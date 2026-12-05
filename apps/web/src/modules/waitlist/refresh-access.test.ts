@@ -15,7 +15,7 @@ vi.mock("@/services/auth", () => ({
 
 import { refreshWaitlistAccess } from "./refresh-access";
 
-function snapshot({ waitlist = false, premium = false } = {}) {
+function snapshot({ waitlist = false, premium = false, creditsAvailable = false } = {}) {
   return {
     ...signedOutSnapshot({ provider: "firebase" }),
     status: "authenticated" as const,
@@ -24,6 +24,7 @@ function snapshot({ waitlist = false, premium = false } = {}) {
       waitlist,
       premium: premium ? ({ source: "waitlist", tier: "pro" } as const) : null,
       entitlements: premium ? ["premium"] : [],
+      creditsAvailable,
     },
   };
 }
@@ -55,6 +56,19 @@ describe("refreshWaitlistAccess", () => {
       .mockReturnValueOnce(snapshot({ premium: true }));
 
     const pending = refreshWaitlistAccess();
+    await vi.runAllTimersAsync();
+    await pending;
+
+    expect(mocks.refreshClaims).toHaveBeenCalledTimes(3);
+  });
+
+  it("keeps refreshing until the wallet claim lands when credits are required", async () => {
+    mocks.getSnapshot
+      .mockReturnValueOnce(snapshot({ waitlist: true, premium: true }))
+      .mockReturnValueOnce(snapshot({ waitlist: true, premium: true }))
+      .mockReturnValueOnce(snapshot({ waitlist: true, premium: true, creditsAvailable: true }));
+
+    const pending = refreshWaitlistAccess({ requireCredits: true });
     await vi.runAllTimersAsync();
     await pending;
 

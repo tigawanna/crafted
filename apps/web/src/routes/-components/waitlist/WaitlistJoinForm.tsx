@@ -3,7 +3,6 @@ import {
   type WaitlistSource,
 } from "@/data-access-layer/waitlist/waitlist-query-options";
 import { useAppForm } from "@/lib/tanstack/form";
-import { logWaitlistAuthSession } from "@/modules/waitlist/debug-session";
 import { refreshWaitlistAccess } from "@/modules/waitlist/refresh-access";
 import { useAuth } from "@/services/auth/use-auth";
 import { unwrapUnknownError } from "@/utils/errors";
@@ -30,7 +29,13 @@ const formOpts = formOptions({ defaultValues });
  * Public waitlist join form. Shared by the landing dialog and `/waitlist`.
  * Includes a honeypot field (`website`) that real users never see.
  */
-export function WaitlistJoinForm({ source }: { source: WaitlistSource }) {
+export function WaitlistJoinForm({
+  source,
+  onJoined,
+}: {
+  source: WaitlistSource;
+  onJoined?: () => void;
+}) {
   const [joined, setJoined] = useState(false);
   const websiteRef = useRef<HTMLInputElement>(null);
   const auth = useAuth();
@@ -38,9 +43,10 @@ export function WaitlistJoinForm({ source }: { source: WaitlistSource }) {
     ...joinWaitlistMutationOptions,
     async onSuccess() {
       setJoined(true);
+      onJoined?.();
       if (auth.status !== "authenticated" || !auth.user?.emailVerified) return;
       try {
-        await refreshWaitlistAccess();
+        await refreshWaitlistAccess({ requireCredits: true });
       } catch (error: unknown) {
         toast.error("Joined, but premium access could not be refreshed", {
           description: unwrapUnknownError(error).message,
@@ -66,10 +72,6 @@ export function WaitlistJoinForm({ source }: { source: WaitlistSource }) {
     },
   });
 
-  useEffect(() => {
-    logWaitlistAuthSession({ label: "join form", snapshot: auth });
-  }, [auth]);
-
   // Prefill the email for a signed-in visitor.
   const sessionEmail = auth.user?.email;
   useEffect(() => {
@@ -84,8 +86,7 @@ export function WaitlistJoinForm({ source }: { source: WaitlistSource }) {
     return (
       <div
         className="flex flex-col items-center gap-2 py-6 text-center"
-        data-test="waitlist-join-success"
-      >
+        data-test="waitlist-join-success">
         <CheckCircle2 className="size-8 text-primary" />
         <p className="font-medium">You're on the list.</p>
         <p className="text-sm text-muted-foreground">
@@ -104,8 +105,7 @@ export function WaitlistJoinForm({ source }: { source: WaitlistSource }) {
         void form.handleSubmit();
       }}
       className="flex flex-col gap-4"
-      data-test="waitlist-join-form"
-    >
+      data-test="waitlist-join-form">
       <form.AppField name="email" validators={{ onChange: z.email("Enter a valid email address") }}>
         {(field) => <field.EmailField label="Email" autoComplete="email" inputMode="email" />}
       </form.AppField>

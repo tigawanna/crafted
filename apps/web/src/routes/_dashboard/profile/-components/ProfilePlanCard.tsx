@@ -1,8 +1,7 @@
-import { clientEnv } from "@/lib/env/client-env";
-import { classifyCreditsAccess, hasPremium } from "@/modules/credits/access";
+import { hasPremium } from "@/modules/credits/access";
 import { AuthSnapshot } from "@/services/auth/types";
-import { Link } from "@tanstack/react-router";
-import { Coins, KeyRound, Layers3, Mailbox, Sparkles } from "lucide-react";
+import { KeyRound, Layers3, Mailbox, Sparkles } from "lucide-react";
+import { ProfileCreditsRow } from "./ProfileCreditsRow";
 import { ProfileGroup, ProfileRow } from "./ProfileFields";
 import { ProfileWaitlistInvite } from "./ProfileWaitlistInvite";
 
@@ -20,7 +19,6 @@ export function profilePlan({
 
 export function ProfilePlanCard({ auth, plan }: { auth: AuthSnapshot; plan: string }) {
   const premium = hasPremium({ snapshot: auth });
-  const creditsState = readCreditsState({ auth });
   const showWaitlist = auth.status === "authenticated";
 
   return (
@@ -38,37 +36,13 @@ export function ProfilePlanCard({ auth, plan }: { auth: AuthSnapshot; plan: stri
           label="Waitlist"
           value={waitlistLabel({ waitlisted: auth.claims.waitlist, premium })}
         />
-        <ProfileRow
-          icon={Coins}
-          label="Credits"
-          value={creditsState}
-          action={
-            <span className="ml-auto flex items-center gap-3 text-sm">
-              <span className="text-muted-foreground">{creditsState}</span>
-              {clientEnv.VITE_CREDITS_ENABLED === "true" ? (
-                <Link className="text-primary underline" to="/credits">
-                  View →
-                </Link>
-              ) : null}
-            </span>
-          }
-        />
+        <ProfileCreditsRow auth={auth} />
       </ProfileGroup>
       {showWaitlist ? (
         <ProfileWaitlistInvite emailVerified={auth.user?.emailVerified === true} />
       ) : null}
     </>
   );
-}
-
-function readCreditsState({ auth }: { auth: AuthSnapshot }): string {
-  if (clientEnv.VITE_CREDITS_ENABLED !== "true") return "Not enabled";
-  const access = classifyCreditsAccess({ snapshot: auth });
-  if (access === "premium") return "Premium wallet available";
-  if (access === "loading") return "Checking access";
-  if (access === "anonymous") return "Sign in required";
-  if (auth.claims.waitlist) return "Activation pending";
-  return "Premium required";
 }
 
 function waitlistLabel({ waitlisted, premium }: { waitlisted: boolean; premium: boolean }): string {
