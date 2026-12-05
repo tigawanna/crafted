@@ -56,12 +56,12 @@ export function ProfileWaitlistInvite({ emailVerified }: { emailVerified: boolea
               <h3 className="text-base font-semibold tracking-tight">
                 {highlighted
                   ? "No waitlist seat for this email yet"
-                  : "Unlock Pro credits from the waitlist"}
+                  : "Activate Pro credits from the waitlist"}
               </h3>
               <p className="text-muted-foreground max-w-lg text-sm leading-relaxed">
                 {highlighted
-                  ? "Join with this account email first. After you are on the list, claim the seat here to activate promotional Pro access."
-                  : "Join with this account email, then claim the seat once it is on the list. Claim only after the email is verified."}
+                  ? "Join with this account email first. After you are on the list, activate credits here so hosted AI can see the Postgres wallet."
+                  : "Firebase badges can look Premium while the server wallet is missing. Join with this email, then activate credits after the address is verified."}
               </p>
             </div>
             <ol className="grid gap-2 sm:grid-cols-2">
@@ -91,7 +91,7 @@ export function ProfileWaitlistInvite({ emailVerified }: { emailVerified: boolea
               >
                 Join the waitlist
               </Button>
-              <ClaimWaitlistButton className="btn btn-sm btn-ghost ring-1 ring-base-content/10" />
+              <ClaimWaitlistButton always className="btn btn-sm btn-primary" />
             </div>
           </div>
         </div>

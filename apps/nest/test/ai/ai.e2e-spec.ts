@@ -65,7 +65,10 @@ describe('hosted AI HTTP contract', () => {
           .send(dashboardBody());
         if (origin) pending.set('Origin', origin);
         const response = await pending.expect(403);
-        expect(response.body).toEqual({ error: 'Forbidden' });
+        expect(response.body).toEqual({
+          error: 'Forbidden',
+          code: 'AI_ORIGIN_FORBIDDEN',
+        });
       }
     },
   );
@@ -79,6 +82,7 @@ describe('hosted AI HTTP contract', () => {
 
     expect(response.body).toEqual({
       error: 'Sign in to use AI. These requests run on our servers.',
+      code: 'AI_SIGN_IN_REQUIRED',
     });
   });
 
@@ -133,6 +137,7 @@ describe('hosted AI HTTP contract', () => {
         .send(dashboardBody())
         .expect(402);
       expect(response.body.error).toContain('Credits reset');
+      expect(response.body.code).toBe('INSUFFICIENT_CREDITS');
     },
   );
 
@@ -144,7 +149,10 @@ describe('hosted AI HTTP contract', () => {
       .send({ ...dashboardBody(), forwardedProps: { page: {} } })
       .expect(400);
 
-    expect(response.body).toEqual({ error: 'Invalid AI request payload' });
+    expect(response.body).toEqual({
+      error: 'Invalid AI request payload',
+      code: 'AI_INVALID_REQUEST',
+    });
   });
 
   it('rejects malformed JSON before orchestration', async () => {
@@ -156,7 +164,10 @@ describe('hosted AI HTTP contract', () => {
       .send('{')
       .expect(400);
 
-    expect(response.body).toEqual({ error: 'Invalid AI request payload' });
+    expect(response.body).toEqual({
+      error: 'Invalid AI request payload',
+      code: 'AI_INVALID_REQUEST',
+    });
   });
 
   it('keeps the missing BYOK key/model error', async () => {
@@ -172,8 +183,11 @@ describe('hosted AI HTTP contract', () => {
           model: undefined,
         },
       })
-      .expect(400);
+      .expect(401);
 
-    expect(response.body).toEqual({ error: 'apiKey and model are required' });
+    expect(response.body).toEqual({
+      error: '[OPENROUTER_API_KEY] apiKey and model are required',
+      code: 'OPENROUTER_API_KEY',
+    });
   });
 });

@@ -7,10 +7,18 @@ import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 
-export function ClaimWaitlistButton({ className }: { className?: string }) {
+export function ClaimWaitlistButton({
+  className,
+  always = false,
+}: {
+  className?: string;
+  /** Profile always offers activation; the banner only nudges accounts without claims. */
+  always?: boolean;
+}) {
   const auth = useAuth();
   const navigate = useNavigate();
   const userId = auth.user?.id ?? null;
+  const alreadyProjected = auth.claims.waitlist || auth.claims.entitlements.includes("premium");
   const mutation = useMutation({
     ...claimWaitlistMutationOptions,
     async onSuccess(result) {
@@ -23,7 +31,7 @@ export function ClaimWaitlistButton({ className }: { className?: string }) {
       }
       try {
         await refreshWaitlistAccess();
-        toast.success("Waitlist seat claimed");
+        toast.success(alreadyProjected ? "Credits activated" : "Waitlist seat claimed");
       } catch (error: unknown) {
         toast.error("Seat claimed, but premium access could not be refreshed", {
           description: unwrapUnknownError(error).message,
@@ -37,7 +45,10 @@ export function ClaimWaitlistButton({ className }: { className?: string }) {
     },
   });
 
-  if (!shouldOfferWaitlistClaim({ snapshot: auth, userId })) return null;
+  if (!always && !shouldOfferWaitlistClaim({ snapshot: auth, userId })) return null;
+  if (always && (auth.status !== "authenticated" || !userId || auth.user?.emailVerified !== true)) {
+    return null;
+  }
 
   return (
     <button
@@ -47,7 +58,19 @@ export function ClaimWaitlistButton({ className }: { className?: string }) {
       data-test="claim-waitlist"
       onClick={() => mutation.mutate()}
     >
-      {mutation.isPending ? "Claiming…" : "Claim waitlist seat"}
+      {claimButtonLabel({ pending: mutation.isPending, alreadyProjected })}
     </button>
   );
+}
+
+function claimButtonLabel({
+  pending,
+  alreadyProjected,
+}: {
+  pending: boolean;
+  alreadyProjected: boolean;
+}) {
+  if (pending) return "Activating…";
+  if (alreadyProjected) return "Activate credits";
+  return "Claim waitlist seat";
 }

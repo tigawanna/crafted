@@ -21,11 +21,7 @@ export function profilePlan({
 export function ProfilePlanCard({ auth, plan }: { auth: AuthSnapshot; plan: string }) {
   const premium = hasPremium({ snapshot: auth });
   const creditsState = readCreditsState({ auth });
-  const canJoin =
-    clientEnv.VITE_CREDITS_ENABLED === "true" &&
-    auth.status === "authenticated" &&
-    !premium &&
-    !auth.claims.waitlist;
+  const showWaitlist = auth.status === "authenticated";
 
   return (
     <>
@@ -47,18 +43,20 @@ export function ProfilePlanCard({ auth, plan }: { auth: AuthSnapshot; plan: stri
           label="Credits"
           value={creditsState}
           action={
-            clientEnv.VITE_CREDITS_ENABLED === "true" ? (
-              <span className="ml-auto flex items-center gap-3 text-sm">
-                <span className="text-muted-foreground">{creditsState}</span>
+            <span className="ml-auto flex items-center gap-3 text-sm">
+              <span className="text-muted-foreground">{creditsState}</span>
+              {clientEnv.VITE_CREDITS_ENABLED === "true" ? (
                 <Link className="text-primary underline" to="/credits">
                   View →
                 </Link>
-              </span>
-            ) : undefined
+              ) : null}
+            </span>
           }
         />
       </ProfileGroup>
-      {canJoin ? <ProfileWaitlistInvite emailVerified={auth.user?.emailVerified === true} /> : null}
+      {showWaitlist ? (
+        <ProfileWaitlistInvite emailVerified={auth.user?.emailVerified === true} />
+      ) : null}
     </>
   );
 }

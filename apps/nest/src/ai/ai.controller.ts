@@ -3,6 +3,10 @@ import { ConfigService } from '@nestjs/config';
 import { ApiExcludeController } from '@nestjs/swagger';
 import { SkipThrottle, Throttle } from '@nestjs/throttler';
 import {
+  AI_ERROR_CODES,
+  classifyAiFailure,
+} from '@repo/isomorphic/agentic/ai-errors';
+import {
   dashboardAssistantForwardedPropsSchema,
   eventSourcedResumeTailorForwardedPropsSchema,
 } from '@repo/isomorphic/agentic/request-schemas';
@@ -58,6 +62,7 @@ export class AiController {
         frontendOrigin,
         message: 'Forbidden',
         status: 403,
+        code: AI_ERROR_CODES.ORIGIN_FORBIDDEN,
       });
       return;
     }
@@ -102,7 +107,7 @@ export class AiController {
     } catch (error: unknown) {
       if (response.headersSent) {
         this.logger.error(
-          "AI stream failed after headers were sent",
+          'AI stream failed after headers were sent',
           error instanceof Error ? error.stack : String(error),
         );
         response.end();
@@ -126,6 +131,7 @@ export class AiController {
         frontendOrigin,
         message: 'Forbidden',
         status: 403,
+        code: AI_ERROR_CODES.ORIGIN_FORBIDDEN,
       });
       return;
     }
@@ -211,6 +217,13 @@ export class AiController {
     error: unknown;
   }) {
     const message = aiErrorMessage(error);
-    sendAiJsonError({ response, frontendOrigin, message, status: 400 });
+    const classified = classifyAiFailure({ message });
+    sendAiJsonError({
+      response,
+      frontendOrigin,
+      message,
+      status: classified.status,
+      code: classified.code,
+    });
   }
 }

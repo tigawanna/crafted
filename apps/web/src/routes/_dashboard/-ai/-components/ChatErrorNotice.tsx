@@ -1,8 +1,9 @@
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { Link } from "@tanstack/react-router";
-import { LogIn, RotateCcw, Settings2 } from "lucide-react";
 import { CHAT_ERROR_HINTS, classifyChatError } from "@/lib/openrouter/chat-error";
+import { cn } from "@/lib/utils";
+import { PROFILE_WAITLIST_HASH } from "@/modules/waitlist/claim";
+import { Link } from "@tanstack/react-router";
+import { Coins, LogIn, RotateCcw, Settings2, UserRound } from "lucide-react";
 
 interface ChatErrorNoticeProps {
   message: string;
@@ -22,9 +23,13 @@ export function ChatErrorNotice({
   className,
 }: ChatErrorNoticeProps) {
   const kind = classifyChatError(message);
-  const canRetry = kind !== "api-key" && kind !== "signed-out";
+  const canRetry =
+    kind !== "api-key" && kind !== "signed-out" && kind !== "premium" && kind !== "credits";
   const settingsLabel = kind === "api-key" ? "Fix key" : "Change model";
-  const showSettings = kind === "api-key" || kind === "rate-limit" || kind === "daily-limit";
+  const showSettings =
+    kind === "api-key" || kind === "openrouter" || kind === "rate-limit" || kind === "daily-limit";
+  const showWaitlist = kind === "premium" || kind === "forbidden";
+  const showCredits = kind === "credits";
 
   return (
     <div
@@ -34,8 +39,7 @@ export function ChatErrorNotice({
         className,
       )}
       data-test="chat-error-notice"
-      data-error-kind={kind}
-    >
+      data-error-kind={kind}>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="text-sm font-medium">{CHAT_ERROR_HINTS[kind]}</p>
         <p className="truncate text-xs opacity-80" title={message}>
@@ -49,10 +53,25 @@ export function ChatErrorNotice({
               to="/auth"
               search={{
                 returnTo: typeof window === "undefined" ? "/" : window.location.pathname,
-              }}
-            >
+              }}>
               <LogIn className="size-3.5" />
               Sign in
+            </Link>
+          </Button>
+        ) : null}
+        {showWaitlist ? (
+          <Button asChild type="button" size="sm" data-test="chat-error-waitlist">
+            <Link to="/profile" hash={PROFILE_WAITLIST_HASH}>
+              <UserRound className="size-3.5" />
+              Profile
+            </Link>
+          </Button>
+        ) : null}
+        {showCredits ? (
+          <Button asChild type="button" size="sm" data-test="chat-error-credits">
+            <Link to="/credits">
+              <Coins className="size-3.5" />
+              Credits
             </Link>
           </Button>
         ) : null}
@@ -62,8 +81,7 @@ export function ChatErrorNotice({
             variant="outline"
             size="sm"
             onClick={onOpenSettings}
-            data-test="chat-error-settings"
-          >
+            data-test="chat-error-settings">
             <Settings2 className="size-3.5" />
             {settingsLabel}
           </Button>
@@ -74,8 +92,7 @@ export function ChatErrorNotice({
             size="sm"
             onClick={onRetry}
             disabled={retryDisabled}
-            data-test="chat-error-retry"
-          >
+            data-test="chat-error-retry">
             <RotateCcw className="size-3.5" />
             Retry
           </Button>

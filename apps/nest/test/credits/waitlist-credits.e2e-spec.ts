@@ -116,6 +116,17 @@ describe("waitlist, credits, and sync", () => {
     expect(wallet?.monthlyBalance).toBe(CREDIT_POLICY.monthlyCredits);
   });
 
+  it("returns claimed when a linked waitlist seat is activated again", async () => {
+    await request(app.getHttpServer())
+      .post("/api/waitlist/claim")
+      .set("x-mock-user", personas.memberWaitlisted.id)
+      .expect(200)
+      .expect({ claimed: true });
+    expect((await walletOf({ db, userId: personas.memberWaitlisted.id }))?.monthlyBalance).toBe(
+      CREDIT_POLICY.monthlyCredits,
+    );
+  });
+
   it("reports the grant, reset time, and policy from GET /credits", async () => {
     const response = await request(app.getHttpServer())
       .get("/api/credits")

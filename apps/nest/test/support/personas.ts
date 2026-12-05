@@ -96,7 +96,7 @@ function persona({
   return {
     key,
     id: `user-${key}`,
-    email: `${key}@example.com`,
+    email: `${key.toLowerCase()}@example.com`,
     name: key,
     role,
     banned,
