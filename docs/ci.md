@@ -257,13 +257,12 @@ Do not add a destroy job. Do not point this workflow at `stacks/github.ts`.
 
 ## Hosting (separate)
 
-`.github/workflows/firebase-hosting-merge.yml` and
-`firebase-hosting-pull-request.yml` build the web app with
-`pnpm --dir apps/web build` and deploy Firebase Hosting. They need
-secrets `VITE_NEST_API_URL`, optional `VITE_SENTRY_DSN`, and
-`FIREBASE_SERVICE_ACCOUNT_MKULIMA_MDOGO_92C1B`. Commands:
-[Deployment §6](deployment.md#6-github-actions-smoother-later-pushes).
-Those jobs do not run Alchemy.
+`.github/workflows/firebase-hosting-merge.yml` builds the web app with
+`pnpm --dir apps/web build` and deploys the live Firebase Hosting channel
+on `main` only. It needs secrets `VITE_NEST_API_URL`, optional
+`VITE_SENTRY_DSN`, and `FIREBASE_SERVICE_ACCOUNT_MKULIMA_MDOGO_92C1B`.
+Commands: [Deployment §6](deployment.md#6-github-actions-smoother-later-pushes).
+That job does not run Alchemy. There is no Hosting PR preview workflow.
 
 ## Files
 

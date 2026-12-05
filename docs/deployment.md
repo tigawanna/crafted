@@ -195,10 +195,18 @@ push provider config.
 
 Workflows already in the repo:
 
-- `.github/workflows/firebase-hosting-merge.yml` — push to `main` → live channel
-- `.github/workflows/firebase-hosting-pull-request.yml` — PR preview channel
+- `.github/workflows/firebase-hosting-merge.yml` — push to `main` (or
+  **Run workflow** with branch `main`) → live Hosting channel
 - `.github/workflows/alchemy-gcp.yml` — push to `main` (Nest/GCP paths) or
-  **Run workflow** → product Alchemy stack via Workload Identity (no JSON key)
+  **Run workflow** with branch `main` → product Alchemy stack via Workload
+  Identity (no JSON key)
+
+There is no PR / preview workflow. `pull_request` and `pull_request_target`
+are not used. Fork PRs do not start Actions, do not get secrets, and do not
+deploy. Preview Hosting channels are not created. GitHub Settings → Actions
+→ General: keep default `GITHUB_TOKEN` **read**, do **not** send write
+tokens to pull-request workflows, and require approval for fork workflows
+if you ever add a PR job later.
 
 Full Alchemy bootstrap (WIF, `admin` profile, `pnpm gcp:github`, what each
 command does, and the error that sits next to it): **[CI](ci.md)**.

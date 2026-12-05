@@ -2,6 +2,8 @@
 # No PR preview stages: physical GCP ids are shared (cravfted-nest, Gateway,
 # adopted Postgres secret). A second stage would collide or clone prod.
 name: Alchemy GCP
+# Trusted trigger only: merge to main (or dispatch from main). Write access
+# is required for workflow_dispatch; outsiders cannot start this job.
 on:
   workflow_dispatch:
   push:
@@ -17,8 +19,11 @@ concurrency:
   group: alchemy-gcp-${{ vars.ALCHEMY_STAGE }}
   cancel-in-progress: false
 
+permissions: {}
+
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       id-token: write
