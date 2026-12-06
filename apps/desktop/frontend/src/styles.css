@@ -1,1 +1,12 @@
 @import "@repo/ui/styles.css";
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  --wails-draggable: drag;
+}
