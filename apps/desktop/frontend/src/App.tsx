@@ -57,19 +57,22 @@ function App() {
   const doGreet = () => {
     let n = name || "anonymous";
     swapTitleName(n);
-    GreetService.Greet(n).then(showToast).catch(console.error);
+    void GreetService.Greet(n)
+      .then(showToast)
+      .catch(() => {});
   };
 
   useEffect(() => {
-    Events.On("time", (timeValue: any) => {
-      // On a narrow screen the full RFC1123 stamp is too wide for the footer, so
-      // show just the clock time there (matching the CSS breakpoint).
-      const full = timeValue.data;
-      const compact = (full.match(/\d{1,2}:\d{2}:\d{2}/) || [full])[0];
-      setTime(window.matchMedia("(max-width: 640px)").matches ? compact : full);
-    });
-    // Reload WML so it picks up the wml tags
-    WML.Reload();
+    try {
+      Events.On("time", (event: { data?: string }) => {
+        const full = event.data ?? "";
+        const compact = full.match(/\d{1,2}:\d{2}:\d{2}/)?.[0] ?? full;
+        setTime(window.matchMedia("(max-width: 640px)").matches ? compact : full);
+      });
+      WML.Reload();
+    } catch {
+      // Browser preview: no Go host is listening.
+    }
   }, []);
 
   return (

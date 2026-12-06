@@ -1,12 +1,22 @@
 # Desktop (Wails)
 
-Run this from the **repo root**, not from `apps/desktop` or `frontend`.
+Run from the **repo root**.
+
+Browser-only UI (no Go, no WebKit). Same idea as assets-toolbox `vp dev` on the frontend: iterate in Chrome, native calls no-op until Wails is running.
+
+```sh
+pnpm desktop:ui
+```
+
+Opens Vite at `http://127.0.0.1:9245`. Native calls and events are ignored when Go is not listening.
+
+Full desktop (Go + WebView):
 
 ```sh
 pnpm desktop:dev
 ```
 
-That is `turbo run dev --filter=desktop`, which runs `wails3 dev`. It starts the Go app and the Vite frontend together.
+That is `turbo run dev --filter=desktop` → `wails3 dev`.
 
 Production binary:
 
@@ -16,12 +26,13 @@ pnpm desktop:build
 
 ## What not to run
 
-| Command | Why it fails |
-| --- | --- |
-| `go run .` | Needs `frontend/dist` (embed). Use Wails. |
-| `pnpm turbo dev` | Starts **every** package (web, nest, desktop…). |
-| `pnpm build` inside `frontend/` | Typechecks before Wails has generated bindings. |
-| `wails3 setup` | Machine tooling only. Does not start the app. |
+| Command                                                                 | Why it fails                                                               |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `go run .`                                                              | Needs `frontend/dist` (embed). Use Wails.                                  |
+| `pnpm turbo dev`                                                        | Starts **every** package (web, nest, desktop…).                            |
+| `pnpm dev` inside `frontend/` with a leftover `node_modules` from `npm` | Broken Rolldown native bindings. Use `pnpm desktop:ui` from the repo root. |
+| `pnpm build` inside `frontend/`                                         | Typechecks before Wails has generated bindings.                            |
+| `wails3 setup`                                                          | Machine tooling only. Does not start the app.                              |
 
 `pnpm build` / `pnpm dev` at the repo root skip desktop on purpose (WebKitGTK).
 
