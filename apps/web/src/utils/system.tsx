@@ -2,12 +2,15 @@ import { WhiskersIcon } from "@/components/icon/WhiskersIcon";
 
 const contactEmail = "denniskinuthiawaweru@gmail.com";
 
-declare const __SITE_URL__: string;
+declare const __SITE_URL__: string | undefined;
+
+const siteUrl =
+  typeof __SITE_URL__ === "string" && __SITE_URL__.length > 0 ? __SITE_URL__ : "https://crafted.tigawanna.vip";
 
 export const AppConfig = {
   name: "CraVfted",
   wordmark: "CraVfted",
-  url: __SITE_URL__,
+  url: siteUrl,
   brief:
     "Turn your résumé into JSON, tailor it with any LLM using a job description, and export a clean PDF—without pasting prose back into a doc.",
   description:

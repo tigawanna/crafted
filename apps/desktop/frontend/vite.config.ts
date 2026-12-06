@@ -6,6 +6,9 @@ import { fileURLToPath, URL } from "url";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
+  define: {
+    __SITE_URL__: JSON.stringify("https://crafted.tigawanna.vip"),
+  },
   resolve: {
     alias: {
       "@/components": fileURLToPath(new URL("../../../packages/ui/src", import.meta.url)),

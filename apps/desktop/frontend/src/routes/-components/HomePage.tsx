@@ -21,7 +21,7 @@ export function HomePage() {
 
   return (
     <div className="h-full w-full flex flex-col ">
-      <div>{time}</div>
+      <div className="text-xl">{time}</div>
     </div>
   );
 }

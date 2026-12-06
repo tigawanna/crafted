@@ -6,5 +6,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootComponent() {
-  return <Outlet />;
+  return (
+    <div className="min-h-screen w-full bg-background">
+      <Outlet />
+    </div>
+  );
 }
