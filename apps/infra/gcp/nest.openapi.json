@@ -18,7 +18,9 @@
             }
           }
         },
-        "tags": ["meta"]
+        "tags": [
+          "meta"
+        ]
       }
     },
     "/github/repos": {
@@ -72,7 +74,9 @@
             "bearer": []
           }
         ],
-        "tags": ["github"]
+        "tags": [
+          "github"
+        ]
       }
     },
     "/github/repos/search": {
@@ -126,7 +130,11 @@
             "schema": {
               "default": "source",
               "type": "string",
-              "enum": ["source", "all", "fork"]
+              "enum": [
+                "source",
+                "all",
+                "fork"
+              ]
             }
           },
           {
@@ -136,7 +144,11 @@
             "schema": {
               "default": "active",
               "type": "string",
-              "enum": ["any", "active", "archived"]
+              "enum": [
+                "any",
+                "active",
+                "archived"
+              ]
             }
           },
           {
@@ -146,7 +158,13 @@
             "schema": {
               "default": "updated",
               "type": "string",
-              "enum": ["updated", "stars", "forks", "help-wanted-issues", "best-match"]
+              "enum": [
+                "updated",
+                "stars",
+                "forks",
+                "help-wanted-issues",
+                "best-match"
+              ]
             }
           },
           {
@@ -156,7 +174,10 @@
             "schema": {
               "default": "desc",
               "type": "string",
-              "enum": ["desc", "asc"]
+              "enum": [
+                "desc",
+                "asc"
+              ]
             }
           }
         ],
@@ -207,7 +228,9 @@
             "bearer": []
           }
         ],
-        "tags": ["github"]
+        "tags": [
+          "github"
+        ]
       }
     },
     "/public-resumes": {
@@ -283,7 +306,9 @@
             "bearer": []
           }
         ],
-        "tags": ["public-resumes"]
+        "tags": [
+          "public-resumes"
+        ]
       },
       "post": {
         "operationId": "PublicResumeController_publish",
@@ -335,7 +360,9 @@
             "bearer": []
           }
         ],
-        "tags": ["public-resumes"]
+        "tags": [
+          "public-resumes"
+        ]
       }
     },
     "/public-resumes/mine": {
@@ -400,7 +427,9 @@
             "bearer": []
           }
         ],
-        "tags": ["public-resumes"]
+        "tags": [
+          "public-resumes"
+        ]
       }
     },
     "/public-resumes/unpublish": {
@@ -454,7 +483,9 @@
             "bearer": []
           }
         ],
-        "tags": ["public-resumes"]
+        "tags": [
+          "public-resumes"
+        ]
       }
     },
     "/public-resumes/{id}": {
@@ -528,7 +559,9 @@
             "bearer": []
           }
         ],
-        "tags": ["public-resumes"]
+        "tags": [
+          "public-resumes"
+        ]
       },
       "get": {
         "operationId": "PublicResumeController_getById",
@@ -565,7 +598,9 @@
             }
           }
         },
-        "tags": ["public-resumes"]
+        "tags": [
+          "public-resumes"
+        ]
       }
     },
     "/public-resumes/{id}/unpublish": {
@@ -619,7 +654,9 @@
             "bearer": []
           }
         ],
-        "tags": ["public-resumes"]
+        "tags": [
+          "public-resumes"
+        ]
       }
     },
     "/legacy-import/talks": {
@@ -649,7 +686,10 @@
             "schema": {
               "default": "after",
               "type": "string",
-              "enum": ["after", "before"]
+              "enum": [
+                "after",
+                "before"
+              ]
             }
           }
         ],
@@ -690,7 +730,9 @@
             "bearer": []
           }
         ],
-        "tags": ["legacy-import"]
+        "tags": [
+          "legacy-import"
+        ]
       }
     },
     "/legacy-import/links": {
@@ -720,7 +762,10 @@
             "schema": {
               "default": "after",
               "type": "string",
-              "enum": ["after", "before"]
+              "enum": [
+                "after",
+                "before"
+              ]
             }
           }
         ],
@@ -761,7 +806,9 @@
             "bearer": []
           }
         ],
-        "tags": ["legacy-import"]
+        "tags": [
+          "legacy-import"
+        ]
       }
     },
     "/legacy-import/projects": {
@@ -791,7 +838,10 @@
             "schema": {
               "default": "after",
               "type": "string",
-              "enum": ["after", "before"]
+              "enum": [
+                "after",
+                "before"
+              ]
             }
           }
         ],
@@ -832,7 +882,9 @@
             "bearer": []
           }
         ],
-        "tags": ["legacy-import"]
+        "tags": [
+          "legacy-import"
+        ]
       }
     },
     "/legacy-import/certifications": {
@@ -862,7 +914,10 @@
             "schema": {
               "default": "after",
               "type": "string",
-              "enum": ["after", "before"]
+              "enum": [
+                "after",
+                "before"
+              ]
             }
           }
         ],
@@ -903,7 +958,9 @@
             "bearer": []
           }
         ],
-        "tags": ["legacy-import"]
+        "tags": [
+          "legacy-import"
+        ]
       }
     },
     "/legacy-import/languages": {
@@ -933,7 +990,10 @@
             "schema": {
               "default": "after",
               "type": "string",
-              "enum": ["after", "before"]
+              "enum": [
+                "after",
+                "before"
+              ]
             }
           }
         ],
@@ -974,7 +1034,9 @@
             "bearer": []
           }
         ],
-        "tags": ["legacy-import"]
+        "tags": [
+          "legacy-import"
+        ]
       }
     },
     "/legacy-import/skill-groups": {
@@ -1004,7 +1066,10 @@
             "schema": {
               "default": "after",
               "type": "string",
-              "enum": ["after", "before"]
+              "enum": [
+                "after",
+                "before"
+              ]
             }
           }
         ],
@@ -1045,7 +1110,9 @@
             "bearer": []
           }
         ],
-        "tags": ["legacy-import"]
+        "tags": [
+          "legacy-import"
+        ]
       }
     },
     "/legacy-import/experiences": {
@@ -1075,7 +1142,10 @@
             "schema": {
               "default": "after",
               "type": "string",
-              "enum": ["after", "before"]
+              "enum": [
+                "after",
+                "before"
+              ]
             }
           }
         ],
@@ -1116,7 +1186,9 @@
             "bearer": []
           }
         ],
-        "tags": ["legacy-import"]
+        "tags": [
+          "legacy-import"
+        ]
       }
     },
     "/legacy-import/education": {
@@ -1146,7 +1218,10 @@
             "schema": {
               "default": "after",
               "type": "string",
-              "enum": ["after", "before"]
+              "enum": [
+                "after",
+                "before"
+              ]
             }
           }
         ],
@@ -1187,7 +1262,9 @@
             "bearer": []
           }
         ],
-        "tags": ["legacy-import"]
+        "tags": [
+          "legacy-import"
+        ]
       }
     },
     "/legacy-import/volunteers": {
@@ -1217,7 +1294,10 @@
             "schema": {
               "default": "after",
               "type": "string",
-              "enum": ["after", "before"]
+              "enum": [
+                "after",
+                "before"
+              ]
             }
           }
         ],
@@ -1258,7 +1338,9 @@
             "bearer": []
           }
         ],
-        "tags": ["legacy-import"]
+        "tags": [
+          "legacy-import"
+        ]
       }
     },
     "/legacy-import/contacts": {
@@ -1288,7 +1370,10 @@
             "schema": {
               "default": "after",
               "type": "string",
-              "enum": ["after", "before"]
+              "enum": [
+                "after",
+                "before"
+              ]
             }
           }
         ],
@@ -1329,7 +1414,9 @@
             "bearer": []
           }
         ],
-        "tags": ["legacy-import"]
+        "tags": [
+          "legacy-import"
+        ]
       }
     },
     "/legacy-import/summaries": {
@@ -1359,7 +1446,10 @@
             "schema": {
               "default": "after",
               "type": "string",
-              "enum": ["after", "before"]
+              "enum": [
+                "after",
+                "before"
+              ]
             }
           }
         ],
@@ -1400,7 +1490,9 @@
             "bearer": []
           }
         ],
-        "tags": ["legacy-import"]
+        "tags": [
+          "legacy-import"
+        ]
       }
     },
     "/legacy-import/resumes": {
@@ -1464,7 +1556,9 @@
             "bearer": []
           }
         ],
-        "tags": ["legacy-import"]
+        "tags": [
+          "legacy-import"
+        ]
       }
     },
     "/legacy-import/resumes/{id}": {
@@ -1524,7 +1618,9 @@
             "bearer": []
           }
         ],
-        "tags": ["legacy-import"]
+        "tags": [
+          "legacy-import"
+        ]
       }
     },
     "/me": {
@@ -1568,7 +1664,9 @@
             "bearer": []
           }
         ],
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/viewer": {
@@ -1613,7 +1711,9 @@
           }
         ],
         "summary": "Read the caller's provider-neutral identity",
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/credits": {
@@ -1668,7 +1768,9 @@
           }
         ],
         "summary": "Read the signed-in user's wallet and policy",
-        "tags": ["credits"]
+        "tags": [
+          "credits"
+        ]
       }
     },
     "/credits/checks": {
@@ -1733,7 +1835,9 @@
           }
         ],
         "summary": "Check available credits without spending any",
-        "tags": ["credits"]
+        "tags": [
+          "credits"
+        ]
       }
     },
     "/credits/ledger": {
@@ -1811,7 +1915,9 @@
           }
         ],
         "summary": "List the signed-in user's credit ledger",
-        "tags": ["credits"]
+        "tags": [
+          "credits"
+        ]
       }
     },
     "/waitlist": {
@@ -1850,7 +1956,9 @@
             }
           }
         },
-        "tags": ["waitlist"]
+        "tags": [
+          "waitlist"
+        ]
       }
     },
     "/waitlist/claim": {
@@ -1894,7 +2002,9 @@
             "bearer": []
           }
         ],
-        "tags": ["waitlist"]
+        "tags": [
+          "waitlist"
+        ]
       }
     },
     "/sync/events": {
@@ -1959,7 +2069,9 @@
           }
         ],
         "summary": "Push a batch of device events",
-        "tags": ["sync"]
+        "tags": [
+          "sync"
+        ]
       },
       "get": {
         "operationId": "SyncController_pullEvents",
@@ -2024,7 +2136,9 @@
           }
         ],
         "summary": "Pull events newer than the cursor",
-        "tags": ["sync"]
+        "tags": [
+          "sync"
+        ]
       }
     },
     "/sync/compact": {
@@ -2089,7 +2203,9 @@
           }
         ],
         "summary": "Append a device-planned library compaction",
-        "tags": ["sync"]
+        "tags": [
+          "sync"
+        ]
       }
     },
     "/admin/waitlist/stats": {
@@ -2144,7 +2260,9 @@
           }
         ],
         "summary": "Count joined, linked, and removed waitlist entries",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/waitlist/export": {
@@ -2199,7 +2317,9 @@
           }
         ],
         "summary": "Export every waitlist entry as CSV",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/waitlist": {
@@ -2221,7 +2341,10 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "enum": ["joined", "removed"]
+              "enum": [
+                "joined",
+                "removed"
+              ]
             }
           },
           {
@@ -2230,7 +2353,10 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "enum": ["true", "false"]
+              "enum": [
+                "true",
+                "false"
+              ]
             }
           },
           {
@@ -2304,7 +2430,9 @@
           }
         ],
         "summary": "List waitlist entries with linked account emails",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       },
       "post": {
         "operationId": "AdminWaitlistController_add",
@@ -2377,7 +2505,9 @@
           }
         ],
         "summary": "Add an email to the waitlist",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/waitlist/{id}": {
@@ -2453,7 +2583,9 @@
           }
         ],
         "summary": "Get a waitlist entry",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       },
       "delete": {
         "operationId": "AdminWaitlistController_remove",
@@ -2527,7 +2659,9 @@
           }
         ],
         "summary": "Mark a waitlist entry as removed",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/waitlist/entries/{id}": {
@@ -2613,7 +2747,9 @@
           }
         ],
         "summary": "Update waitlist status, link, or notes",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/credits/{userId}/ledger": {
@@ -2701,7 +2837,9 @@
           }
         ],
         "summary": "List a user's credit ledger",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/credits/{userId}": {
@@ -2777,7 +2915,9 @@
           }
         ],
         "summary": "Read a user's wallet without allocating credits",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       },
       "patch": {
         "operationId": "AdminCreditsController_adjust",
@@ -2861,7 +3001,9 @@
           }
         ],
         "summary": "Adjust a monthly or bonus credit balance",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/credits/{userId}/grants": {
@@ -2947,7 +3089,9 @@
           }
         ],
         "summary": "Grant bonus credits",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/session": {
@@ -2992,7 +3136,9 @@
           }
         ],
         "summary": "Probe that the current session has admin access",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/stats": {
@@ -3037,7 +3183,9 @@
           }
         ],
         "summary": "Get admin dashboard stats",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/users": {
@@ -3085,7 +3233,9 @@
           }
         ],
         "summary": "List users with event and resume counts",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/tables": {
@@ -3143,7 +3293,9 @@
           }
         ],
         "summary": "List database tables and their columns",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/tables/{table}/rows/{rowKey}": {
@@ -3229,7 +3381,9 @@
           }
         ],
         "summary": "Inspect a database row",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       },
       "patch": {
         "operationId": "AdminTablesController_updateRow",
@@ -3313,7 +3467,9 @@
           }
         ],
         "summary": "Update editable cells in a database row",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       },
       "delete": {
         "operationId": "AdminTablesController_deleteRow",
@@ -3387,7 +3543,9 @@
           }
         ],
         "summary": "Delete a database row and its owned sync children",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/tables/{table}/truncate": {
@@ -3473,7 +3631,9 @@
           }
         ],
         "summary": "Preview truncating a table or rows older than a cutoff",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       },
       "post": {
         "operationId": "AdminTablesController_truncateTable",
@@ -3557,7 +3717,9 @@
           }
         ],
         "summary": "Truncate a table or rows older than a cutoff",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/tables/{table}": {
@@ -3664,7 +3826,9 @@
           }
         ],
         "summary": "Browse a paginated database table",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/event-log/backups": {
@@ -3722,7 +3886,9 @@
           }
         ],
         "summary": "List event log backup tables",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       },
       "post": {
         "operationId": "AdminEventLogController_createBackup",
@@ -3775,7 +3941,9 @@
           }
         ],
         "summary": "Copy the event log into a new backup table",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/event-log/backups/{table}/restore": {
@@ -3842,7 +4010,9 @@
           }
         ],
         "summary": "Additively restore an event log backup",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/event-log/backups/{table}/drop": {
@@ -3919,7 +4089,9 @@
           }
         ],
         "summary": "Drop an event log backup after confirmation",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/event-log/empty": {
@@ -3984,7 +4156,9 @@
           }
         ],
         "summary": "Back up and empty the event log",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/event-log/projection": {
@@ -4039,7 +4213,9 @@
           }
         ],
         "summary": "Apply every pending sync event",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/event-log/requeue-failed": {
@@ -4104,7 +4280,9 @@
           }
         ],
         "summary": "Retry events that failed projection",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/event-log/rebuild": {
@@ -4159,7 +4337,9 @@
           }
         ],
         "summary": "Rebuild every user event log from live rows",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/event-log/rebuild/{userId}": {
@@ -4225,7 +4405,9 @@
           }
         ],
         "summary": "Rebuild one user's event log from live rows",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/event-log/squash": {
@@ -4290,7 +4472,9 @@
           }
         ],
         "summary": "Remove superseded events older than the retention window",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/events": {
@@ -4319,7 +4503,11 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "enum": ["insert", "update", "delete"]
+              "enum": [
+                "insert",
+                "update",
+                "delete"
+              ]
             }
           },
           {
@@ -4328,7 +4516,10 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "enum": ["yes", "no"]
+              "enum": [
+                "yes",
+                "no"
+              ]
             }
           },
           {
@@ -4419,7 +4610,9 @@
             "bearer": []
           }
         ],
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/events/collections": {
@@ -4448,7 +4641,11 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "enum": ["insert", "update", "delete"]
+              "enum": [
+                "insert",
+                "update",
+                "delete"
+              ]
             }
           },
           {
@@ -4457,7 +4654,10 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "enum": ["yes", "no"]
+              "enum": [
+                "yes",
+                "no"
+              ]
             }
           }
         ],
@@ -4501,7 +4701,9 @@
             "bearer": []
           }
         ],
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/events/users": {
@@ -4548,7 +4750,9 @@
             "bearer": []
           }
         ],
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/library/compact": {
@@ -4602,7 +4806,9 @@
             "bearer": []
           }
         ],
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/admin/library/prune": {
@@ -4656,7 +4862,9 @@
             "bearer": []
           }
         ],
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     }
   },
@@ -4785,7 +4993,10 @@
             "type": "boolean"
           }
         },
-        "required": ["repos", "hasToken"]
+        "required": [
+          "repos",
+          "hasToken"
+        ]
       },
       "ApiErrorDto": {
         "type": "object",
@@ -4812,7 +5023,10 @@
             "type": "string"
           }
         },
-        "required": ["statusCode", "message"]
+        "required": [
+          "statusCode",
+          "message"
+        ]
       },
       "GithubSearchResponseDto": {
         "type": "object",
@@ -4903,7 +5117,12 @@
             "type": "boolean"
           }
         },
-        "required": ["repos", "hasToken", "totalCount", "incompleteResults"]
+        "required": [
+          "repos",
+          "hasToken",
+          "totalCount",
+          "incompleteResults"
+        ]
       },
       "PublicResumeListResponseDto": {
         "type": "object",
@@ -4936,14 +5155,24 @@
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
                 }
               },
-              "required": ["id", "sourceResumeId", "title", "headline", "publishedAt", "updatedAt"]
+              "required": [
+                "id",
+                "sourceResumeId",
+                "title",
+                "headline",
+                "publishedAt",
+                "updatedAt"
+              ]
             }
           },
           "total": {
             "type": "number"
           }
         },
-        "required": ["items", "total"]
+        "required": [
+          "items",
+          "total"
+        ]
       },
       "PublicResumeDto": {
         "type": "object",
@@ -4962,17 +5191,26 @@
             "properties": {
               "version": {
                 "type": "number",
-                "enum": [1]
+                "enum": [
+                  1
+                ]
               },
               "meta": {
                 "type": "object",
                 "properties": {
                   "templateId": {
                     "type": "string",
-                    "enum": ["classic", "sidebar", "accent", "modern"]
+                    "enum": [
+                      "classic",
+                      "sidebar",
+                      "accent",
+                      "modern"
+                    ]
                   }
                 },
-                "required": ["templateId"]
+                "required": [
+                  "templateId"
+                ]
               },
               "sectionOrder": {
                 "type": "array",
@@ -5023,7 +5261,11 @@
                           "type": "string"
                         }
                       },
-                      "required": ["type", "value", "label"]
+                      "required": [
+                        "type",
+                        "value",
+                        "label"
+                      ]
                     }
                   },
                   "links": {
@@ -5038,11 +5280,21 @@
                           "type": "string"
                         }
                       },
-                      "required": ["label", "url"]
+                      "required": [
+                        "label",
+                        "url"
+                      ]
                     }
                   }
                 },
-                "required": ["enabled", "fullName", "headline", "email", "location", "links"]
+                "required": [
+                  "enabled",
+                  "fullName",
+                  "headline",
+                  "email",
+                  "location",
+                  "links"
+                ]
               },
               "summary": {
                 "type": "object",
@@ -5054,7 +5306,10 @@
                     "type": "string"
                   }
                 },
-                "required": ["enabled", "text"]
+                "required": [
+                  "enabled",
+                  "text"
+                ]
               },
               "experience": {
                 "type": "object",
@@ -5089,11 +5344,20 @@
                           }
                         }
                       },
-                      "required": ["company", "role", "start", "end", "bullets"]
+                      "required": [
+                        "company",
+                        "role",
+                        "start",
+                        "end",
+                        "bullets"
+                      ]
                     }
                   }
                 },
-                "required": ["enabled", "items"]
+                "required": [
+                  "enabled",
+                  "items"
+                ]
               },
               "education": {
                 "type": "object",
@@ -5128,11 +5392,18 @@
                           }
                         }
                       },
-                      "required": ["school", "degree", "year"]
+                      "required": [
+                        "school",
+                        "degree",
+                        "year"
+                      ]
                     }
                   }
                 },
-                "required": ["enabled", "items"]
+                "required": [
+                  "enabled",
+                  "items"
+                ]
               },
               "projects": {
                 "type": "object",
@@ -5164,11 +5435,19 @@
                           }
                         }
                       },
-                      "required": ["name", "url", "description", "tech"]
+                      "required": [
+                        "name",
+                        "url",
+                        "description",
+                        "tech"
+                      ]
                     }
                   }
                 },
-                "required": ["enabled", "items"]
+                "required": [
+                  "enabled",
+                  "items"
+                ]
               },
               "talks": {
                 "type": "object",
@@ -5202,15 +5481,26 @@
                                 "type": "string"
                               }
                             },
-                            "required": ["label", "url"]
+                            "required": [
+                              "label",
+                              "url"
+                            ]
                           }
                         }
                       },
-                      "required": ["title", "event", "date", "links"]
+                      "required": [
+                        "title",
+                        "event",
+                        "date",
+                        "links"
+                      ]
                     }
                   }
                 },
-                "required": ["enabled", "items"]
+                "required": [
+                  "enabled",
+                  "items"
+                ]
               },
               "skills": {
                 "type": "object",
@@ -5233,11 +5523,17 @@
                           }
                         }
                       },
-                      "required": ["name", "items"]
+                      "required": [
+                        "name",
+                        "items"
+                      ]
                     }
                   }
                 },
-                "required": ["enabled", "groups"]
+                "required": [
+                  "enabled",
+                  "groups"
+                ]
               },
               "notes": {
                 "type": "object",
@@ -5252,7 +5548,11 @@
                     "type": "string"
                   }
                 },
-                "required": ["enabled", "label", "text"]
+                "required": [
+                  "enabled",
+                  "label",
+                  "text"
+                ]
               }
             },
             "required": [
@@ -5280,7 +5580,14 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           }
         },
-        "required": ["id", "sourceResumeId", "title", "document", "publishedAt", "updatedAt"]
+        "required": [
+          "id",
+          "sourceResumeId",
+          "title",
+          "document",
+          "publishedAt",
+          "updatedAt"
+        ]
       },
       "PublishPublicResumeDto": {
         "type": "object",
@@ -5300,17 +5607,26 @@
             "properties": {
               "version": {
                 "type": "number",
-                "enum": [1]
+                "enum": [
+                  1
+                ]
               },
               "meta": {
                 "type": "object",
                 "properties": {
                   "templateId": {
                     "type": "string",
-                    "enum": ["classic", "sidebar", "accent", "modern"]
+                    "enum": [
+                      "classic",
+                      "sidebar",
+                      "accent",
+                      "modern"
+                    ]
                   }
                 },
-                "required": ["templateId"]
+                "required": [
+                  "templateId"
+                ]
               },
               "sectionOrder": {
                 "type": "array",
@@ -5361,7 +5677,11 @@
                           "type": "string"
                         }
                       },
-                      "required": ["type", "value", "label"]
+                      "required": [
+                        "type",
+                        "value",
+                        "label"
+                      ]
                     }
                   },
                   "links": {
@@ -5376,11 +5696,21 @@
                           "type": "string"
                         }
                       },
-                      "required": ["label", "url"]
+                      "required": [
+                        "label",
+                        "url"
+                      ]
                     }
                   }
                 },
-                "required": ["enabled", "fullName", "headline", "email", "location", "links"]
+                "required": [
+                  "enabled",
+                  "fullName",
+                  "headline",
+                  "email",
+                  "location",
+                  "links"
+                ]
               },
               "summary": {
                 "type": "object",
@@ -5392,7 +5722,10 @@
                     "type": "string"
                   }
                 },
-                "required": ["enabled", "text"]
+                "required": [
+                  "enabled",
+                  "text"
+                ]
               },
               "experience": {
                 "type": "object",
@@ -5427,11 +5760,20 @@
                           }
                         }
                       },
-                      "required": ["company", "role", "start", "end", "bullets"]
+                      "required": [
+                        "company",
+                        "role",
+                        "start",
+                        "end",
+                        "bullets"
+                      ]
                     }
                   }
                 },
-                "required": ["enabled", "items"]
+                "required": [
+                  "enabled",
+                  "items"
+                ]
               },
               "education": {
                 "type": "object",
@@ -5466,11 +5808,18 @@
                           }
                         }
                       },
-                      "required": ["school", "degree", "year"]
+                      "required": [
+                        "school",
+                        "degree",
+                        "year"
+                      ]
                     }
                   }
                 },
-                "required": ["enabled", "items"]
+                "required": [
+                  "enabled",
+                  "items"
+                ]
               },
               "projects": {
                 "type": "object",
@@ -5502,11 +5851,19 @@
                           }
                         }
                       },
-                      "required": ["name", "url", "description", "tech"]
+                      "required": [
+                        "name",
+                        "url",
+                        "description",
+                        "tech"
+                      ]
                     }
                   }
                 },
-                "required": ["enabled", "items"]
+                "required": [
+                  "enabled",
+                  "items"
+                ]
               },
               "talks": {
                 "type": "object",
@@ -5540,15 +5897,26 @@
                                 "type": "string"
                               }
                             },
-                            "required": ["label", "url"]
+                            "required": [
+                              "label",
+                              "url"
+                            ]
                           }
                         }
                       },
-                      "required": ["title", "event", "date", "links"]
+                      "required": [
+                        "title",
+                        "event",
+                        "date",
+                        "links"
+                      ]
                     }
                   }
                 },
-                "required": ["enabled", "items"]
+                "required": [
+                  "enabled",
+                  "items"
+                ]
               },
               "skills": {
                 "type": "object",
@@ -5571,11 +5939,17 @@
                           }
                         }
                       },
-                      "required": ["name", "items"]
+                      "required": [
+                        "name",
+                        "items"
+                      ]
                     }
                   }
                 },
-                "required": ["enabled", "groups"]
+                "required": [
+                  "enabled",
+                  "groups"
+                ]
               },
               "notes": {
                 "type": "object",
@@ -5590,7 +5964,11 @@
                     "type": "string"
                   }
                 },
-                "required": ["enabled", "label", "text"]
+                "required": [
+                  "enabled",
+                  "label",
+                  "text"
+                ]
               }
             },
             "required": [
@@ -5608,7 +5986,11 @@
             ]
           }
         },
-        "required": ["sourceResumeId", "title", "document"]
+        "required": [
+          "sourceResumeId",
+          "title",
+          "document"
+        ]
       },
       "UnpublishPublicResumeDto": {
         "type": "object",
@@ -5619,7 +6001,9 @@
             "maxLength": 255
           }
         },
-        "required": ["sourceResumeId"]
+        "required": [
+          "sourceResumeId"
+        ]
       },
       "PublicResumeMutationResponseDto": {
         "type": "object",
@@ -5628,7 +6012,9 @@
             "type": "boolean"
           }
         },
-        "required": ["success"]
+        "required": [
+          "success"
+        ]
       },
       "RenamePublicResumeDto": {
         "type": "object",
@@ -5639,7 +6025,9 @@
             "maxLength": 300
           }
         },
-        "required": ["title"]
+        "required": [
+          "title"
+        ]
       },
       "PublicResumeListItemDto": {
         "type": "object",
@@ -5667,7 +6055,14 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           }
         },
-        "required": ["id", "sourceResumeId", "title", "headline", "publishedAt", "updatedAt"]
+        "required": [
+          "id",
+          "sourceResumeId",
+          "title",
+          "headline",
+          "publishedAt",
+          "updatedAt"
+        ]
       },
       "TalkPageDto": {
         "type": "object",
@@ -5731,7 +6126,9 @@
             "type": "string"
           }
         },
-        "required": ["items"]
+        "required": [
+          "items"
+        ]
       },
       "LinkPageDto": {
         "type": "object",
@@ -5770,7 +6167,15 @@
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
                 }
               },
-              "required": ["id", "label", "url", "icon", "sortOrder", "createdAt", "updatedAt"]
+              "required": [
+                "id",
+                "label",
+                "url",
+                "icon",
+                "sortOrder",
+                "createdAt",
+                "updatedAt"
+              ]
             }
           },
           "nextCursor": {
@@ -5780,7 +6185,9 @@
             "type": "string"
           }
         },
-        "required": ["items"]
+        "required": [
+          "items"
+        ]
       },
       "ProjectPageDto": {
         "type": "object",
@@ -5844,7 +6251,9 @@
             "type": "string"
           }
         },
-        "required": ["items"]
+        "required": [
+          "items"
+        ]
       },
       "CertificationPageDto": {
         "type": "object",
@@ -5904,7 +6313,9 @@
             "type": "string"
           }
         },
-        "required": ["items"]
+        "required": [
+          "items"
+        ]
       },
       "LanguagePageDto": {
         "type": "object",
@@ -5939,7 +6350,14 @@
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
                 }
               },
-              "required": ["id", "name", "proficiency", "sortOrder", "createdAt", "updatedAt"]
+              "required": [
+                "id",
+                "name",
+                "proficiency",
+                "sortOrder",
+                "createdAt",
+                "updatedAt"
+              ]
             }
           },
           "nextCursor": {
@@ -5949,7 +6367,9 @@
             "type": "string"
           }
         },
-        "required": ["items"]
+        "required": [
+          "items"
+        ]
       },
       "SkillGroupPageDto": {
         "type": "object",
@@ -5984,7 +6404,14 @@
                   "type": "string"
                 }
               },
-              "required": ["id", "name", "sortOrder", "createdAt", "updatedAt", "skills"]
+              "required": [
+                "id",
+                "name",
+                "sortOrder",
+                "createdAt",
+                "updatedAt",
+                "skills"
+              ]
             }
           },
           "nextCursor": {
@@ -5994,7 +6421,9 @@
             "type": "string"
           }
         },
-        "required": ["items"]
+        "required": [
+          "items"
+        ]
       },
       "ExperiencePageDto": {
         "type": "object",
@@ -6054,7 +6483,11 @@
                         "maximum": 2147483647
                       }
                     },
-                    "required": ["id", "text", "sortOrder"]
+                    "required": [
+                      "id",
+                      "text",
+                      "sortOrder"
+                    ]
                   }
                 }
               },
@@ -6079,7 +6512,9 @@
             "type": "string"
           }
         },
-        "required": ["items"]
+        "required": [
+          "items"
+        ]
       },
       "EducationPageDto": {
         "type": "object",
@@ -6147,7 +6582,9 @@
             "type": "string"
           }
         },
-        "required": ["items"]
+        "required": [
+          "items"
+        ]
       },
       "VolunteerPageDto": {
         "type": "object",
@@ -6211,7 +6648,9 @@
             "type": "string"
           }
         },
-        "required": ["items"]
+        "required": [
+          "items"
+        ]
       },
       "ContactPageDto": {
         "type": "object",
@@ -6249,7 +6688,15 @@
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
                 }
               },
-              "required": ["id", "type", "value", "label", "sortOrder", "createdAt", "updatedAt"]
+              "required": [
+                "id",
+                "type",
+                "value",
+                "label",
+                "sortOrder",
+                "createdAt",
+                "updatedAt"
+              ]
             }
           },
           "nextCursor": {
@@ -6259,7 +6706,9 @@
             "type": "string"
           }
         },
-        "required": ["items"]
+        "required": [
+          "items"
+        ]
       },
       "SummaryPageDto": {
         "type": "object",
@@ -6291,7 +6740,13 @@
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
                 }
               },
-              "required": ["id", "text", "sortOrder", "createdAt", "updatedAt"]
+              "required": [
+                "id",
+                "text",
+                "sortOrder",
+                "createdAt",
+                "updatedAt"
+              ]
             }
           },
           "nextCursor": {
@@ -6301,7 +6756,9 @@
             "type": "string"
           }
         },
-        "required": ["items"]
+        "required": [
+          "items"
+        ]
       },
       "ResumeListItemDto": {
         "type": "object",
@@ -6400,7 +6857,14 @@
               },
               "status": {
                 "type": "string",
-                "enum": ["saved", "applied", "interviewing", "offer", "rejected", "archived"]
+                "enum": [
+                  "saved",
+                  "applied",
+                  "interviewing",
+                  "offer",
+                  "rejected",
+                  "archived"
+                ]
               }
             },
             "required": [
@@ -6417,7 +6881,12 @@
           },
           "templateId": {
             "type": "string",
-            "enum": ["classic", "sidebar", "accent", "modern"]
+            "enum": [
+              "classic",
+              "sidebar",
+              "accent",
+              "modern"
+            ]
           },
           "createdAt": {
             "type": "string",
@@ -6453,7 +6922,14 @@
                   "type": "number"
                 }
               },
-              "required": ["id", "resumeId", "key", "title", "enabled", "sortOrder"]
+              "required": [
+                "id",
+                "resumeId",
+                "key",
+                "title",
+                "enabled",
+                "sortOrder"
+              ]
             }
           },
           "contacts": {
@@ -6480,7 +6956,14 @@
                   "type": "number"
                 }
               },
-              "required": ["id", "resumeId", "type", "value", "label", "sortOrder"]
+              "required": [
+                "id",
+                "resumeId",
+                "type",
+                "value",
+                "label",
+                "sortOrder"
+              ]
             }
           },
           "links": {
@@ -6508,7 +6991,14 @@
                   "type": "number"
                 }
               },
-              "required": ["id", "resumeId", "label", "url", "icon", "sortOrder"]
+              "required": [
+                "id",
+                "resumeId",
+                "label",
+                "url",
+                "icon",
+                "sortOrder"
+              ]
             }
           },
           "summaries": {
@@ -6529,7 +7019,12 @@
                   "type": "number"
                 }
               },
-              "required": ["id", "resumeId", "text", "sortOrder"]
+              "required": [
+                "id",
+                "resumeId",
+                "text",
+                "sortOrder"
+              ]
             }
           },
           "notes": {
@@ -6553,7 +7048,13 @@
                   "type": "number"
                 }
               },
-              "required": ["id", "resumeId", "label", "text", "sortOrder"]
+              "required": [
+                "id",
+                "resumeId",
+                "label",
+                "text",
+                "sortOrder"
+              ]
             }
           },
           "experiences": {
@@ -6603,7 +7104,12 @@
                         "type": "string"
                       }
                     },
-                    "required": ["id", "text", "sortOrder", "experienceId"]
+                    "required": [
+                      "id",
+                      "text",
+                      "sortOrder",
+                      "experienceId"
+                    ]
                   }
                 }
               },
@@ -6670,7 +7176,12 @@
                         "type": "string"
                       }
                     },
-                    "required": ["id", "text", "sortOrder", "educationId"]
+                    "required": [
+                      "id",
+                      "text",
+                      "sortOrder",
+                      "educationId"
+                    ]
                   }
                 }
               },
@@ -6769,11 +7280,23 @@
                         "type": "number"
                       }
                     },
-                    "required": ["id", "groupId", "name", "level", "sortOrder"]
+                    "required": [
+                      "id",
+                      "groupId",
+                      "name",
+                      "level",
+                      "sortOrder"
+                    ]
                   }
                 }
               },
-              "required": ["id", "resumeId", "name", "sortOrder", "skills"]
+              "required": [
+                "id",
+                "resumeId",
+                "name",
+                "sortOrder",
+                "skills"
+              ]
             }
           },
           "talks": {
@@ -6845,7 +7368,15 @@
                   "type": "number"
                 }
               },
-              "required": ["id", "resumeId", "name", "issuer", "date", "url", "sortOrder"]
+              "required": [
+                "id",
+                "resumeId",
+                "name",
+                "issuer",
+                "date",
+                "url",
+                "sortOrder"
+              ]
             }
           },
           "volunteers": {
@@ -6911,7 +7442,13 @@
                   "type": "number"
                 }
               },
-              "required": ["id", "resumeId", "name", "proficiency", "sortOrder"]
+              "required": [
+                "id",
+                "resumeId",
+                "name",
+                "proficiency",
+                "sortOrder"
+              ]
             }
           }
         },
@@ -6964,7 +7501,13 @@
             "nullable": true
           }
         },
-        "required": ["id", "name", "email", "role", "banned"]
+        "required": [
+          "id",
+          "name",
+          "email",
+          "role",
+          "banned"
+        ]
       },
       "ViewerResponseDto": {
         "type": "object",
@@ -7032,7 +7575,9 @@
             ]
           }
         },
-        "required": ["user"]
+        "required": [
+          "user"
+        ]
       },
       "CreditsResponseDto": {
         "type": "object",
@@ -7081,7 +7626,11 @@
                 "type": "boolean"
               }
             },
-            "required": ["monthlyCredits", "resumeCost", "requireWaitlist"]
+            "required": [
+              "monthlyCredits",
+              "resumeCost",
+              "requireWaitlist"
+            ]
           }
         },
         "required": [
@@ -7099,10 +7648,17 @@
         "properties": {
           "action": {
             "type": "string",
-            "enum": ["create", "clone", "import", "tailor"]
+            "enum": [
+              "create",
+              "clone",
+              "import",
+              "tailor"
+            ]
           }
         },
-        "required": ["action"]
+        "required": [
+          "action"
+        ]
       },
       "WalletCheckResponseDto": {
         "type": "object",
@@ -7128,7 +7684,12 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           }
         },
-        "required": ["available", "monthly", "bonus", "resetsAt"]
+        "required": [
+          "available",
+          "monthly",
+          "bonus",
+          "resetsAt"
+        ]
       },
       "CreditLedgerPageDto": {
         "type": "object",
@@ -7219,13 +7780,22 @@
                 "maximum": 9007199254740991
               }
             },
-            "required": ["page", "perPage", "total", "totalPages"]
+            "required": [
+              "page",
+              "perPage",
+              "total",
+              "totalPages"
+            ]
           },
           "periodKey": {
             "type": "string"
           }
         },
-        "required": ["items", "pagination", "periodKey"]
+        "required": [
+          "items",
+          "pagination",
+          "periodKey"
+        ]
       },
       "JoinWaitlistDto": {
         "type": "object",
@@ -7240,27 +7810,40 @@
           "source": {
             "default": "landing",
             "type": "string",
-            "enum": ["landing", "waitlist-page", "dashboard"]
+            "enum": [
+              "landing",
+              "waitlist-page",
+              "dashboard"
+            ]
           },
           "consent": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "website": {
             "type": "string"
           }
         },
-        "required": ["email", "consent"]
+        "required": [
+          "email",
+          "consent"
+        ]
       },
       "JoinedResponseDto": {
         "type": "object",
         "properties": {
           "joined": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           }
         },
-        "required": ["joined"]
+        "required": [
+          "joined"
+        ]
       },
       "ClaimResponseDto": {
         "type": "object",
@@ -7269,7 +7852,9 @@
             "type": "boolean"
           }
         },
-        "required": ["claimed"]
+        "required": [
+          "claimed"
+        ]
       },
       "OutboundEventBatchDto": {
         "type": "array",
@@ -7285,7 +7870,11 @@
             },
             "type": {
               "type": "string",
-              "enum": ["insert", "update", "delete"]
+              "enum": [
+                "insert",
+                "update",
+                "delete"
+              ]
             },
             "key": {
               "anyOf": [
@@ -7362,7 +7951,10 @@
                   "maximum": 9007199254740991
                 }
               },
-              "required": ["eventId", "globalSeq"]
+              "required": [
+                "eventId",
+                "globalSeq"
+              ]
             }
           },
           "failed": {
@@ -7383,7 +7975,10 @@
                   "type": "boolean"
                 }
               },
-              "required": ["eventId", "message"]
+              "required": [
+                "eventId",
+                "message"
+              ]
             }
           },
           "projectionPending": {
@@ -7392,7 +7987,9 @@
             "maximum": 9007199254740991
           }
         },
-        "required": ["confirmed"]
+        "required": [
+          "confirmed"
+        ]
       },
       "PullResponseDto": {
         "type": "object",
@@ -7416,7 +8013,11 @@
                 },
                 "type": {
                   "type": "string",
-                  "enum": ["insert", "update", "delete"]
+                  "enum": [
+                    "insert",
+                    "update",
+                    "delete"
+                  ]
                 },
                 "key": {
                   "type": "string"
@@ -7479,7 +8080,12 @@
             "type": "string"
           }
         },
-        "required": ["events", "cursor", "hasMore", "backendId"]
+        "required": [
+          "events",
+          "cursor",
+          "hasMore",
+          "backendId"
+        ]
       },
       "CompactionProposalDto": {
         "type": "object",
@@ -7524,7 +8130,10 @@
                 },
                 "type": {
                   "type": "string",
-                  "enum": ["update", "delete"]
+                  "enum": [
+                    "update",
+                    "delete"
+                  ]
                 },
                 "id": {
                   "type": "string",
@@ -7535,18 +8144,33 @@
                   "additionalProperties": {}
                 }
               },
-              "required": ["collectionId", "type", "id", "row"]
+              "required": [
+                "collectionId",
+                "type",
+                "id",
+                "row"
+              ]
             }
           }
         },
-        "required": ["compactionId", "baseSeq", "prune", "merged", "pruned", "ops"]
+        "required": [
+          "compactionId",
+          "baseSeq",
+          "prune",
+          "merged",
+          "pruned",
+          "ops"
+        ]
       },
       "CompactionOutcomeDto": {
         "type": "object",
         "properties": {
           "status": {
             "type": "string",
-            "enum": ["accepted", "stale"]
+            "enum": [
+              "accepted",
+              "stale"
+            ]
           },
           "events": {
             "type": "integer",
@@ -7555,7 +8179,9 @@
             "minimum": 0
           }
         },
-        "required": ["status"]
+        "required": [
+          "status"
+        ]
       },
       "WaitlistStatsDto": {
         "type": "object",
@@ -7576,7 +8202,11 @@
             "maximum": 9007199254740991
           }
         },
-        "required": ["joined", "linked", "removed"]
+        "required": [
+          "joined",
+          "linked",
+          "removed"
+        ]
       },
       "AdminWaitlistPageDto": {
         "type": "object",
@@ -7670,10 +8300,18 @@
                 "maximum": 9007199254740991
               }
             },
-            "required": ["page", "perPage", "total", "totalPages"]
+            "required": [
+              "page",
+              "perPage",
+              "total",
+              "totalPages"
+            ]
           }
         },
-        "required": ["items", "pagination"]
+        "required": [
+          "items",
+          "pagination"
+        ]
       },
       "AddWaitlistEntryDto": {
         "type": "object",
@@ -7690,7 +8328,9 @@
             "type": "string"
           }
         },
-        "required": ["email"]
+        "required": [
+          "email"
+        ]
       },
       "WaitlistEntryDto": {
         "type": "object",
@@ -7760,7 +8400,10 @@
         "properties": {
           "status": {
             "type": "string",
-            "enum": ["joined", "removed"]
+            "enum": [
+              "joined",
+              "removed"
+            ]
           },
           "userId": {
             "type": "string",
@@ -7841,7 +8484,9 @@
             ]
           }
         },
-        "required": ["entry"]
+        "required": [
+          "entry"
+        ]
       },
       "AdminCreditLedgerPageDto": {
         "type": "object",
@@ -7932,10 +8577,18 @@
                 "maximum": 9007199254740991
               }
             },
-            "required": ["page", "perPage", "total", "totalPages"]
+            "required": [
+              "page",
+              "perPage",
+              "total",
+              "totalPages"
+            ]
           }
         },
-        "required": ["items", "pagination"]
+        "required": [
+          "items",
+          "pagination"
+        ]
       },
       "AdminWalletResponseDto": {
         "type": "object",
@@ -7966,7 +8619,14 @@
                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
               }
             },
-            "required": ["id", "name", "email", "role", "banned", "createdAt"]
+            "required": [
+              "id",
+              "name",
+              "email",
+              "role",
+              "banned",
+              "createdAt"
+            ]
           },
           "wallet": {
             "type": "object",
@@ -8009,7 +8669,10 @@
             ]
           }
         },
-        "required": ["user", "wallet"]
+        "required": [
+          "user",
+          "wallet"
+        ]
       },
       "AdminGrantDto": {
         "type": "object",
@@ -8025,7 +8688,10 @@
             "maxLength": 500
           }
         },
-        "required": ["amount", "reason"]
+        "required": [
+          "amount",
+          "reason"
+        ]
       },
       "AdminCreditMutationResponseDto": {
         "type": "object",
@@ -8071,14 +8737,19 @@
             ]
           }
         },
-        "required": ["wallet"]
+        "required": [
+          "wallet"
+        ]
       },
       "AdminAdjustDto": {
         "type": "object",
         "properties": {
           "bucket": {
             "type": "string",
-            "enum": ["monthly", "bonus"]
+            "enum": [
+              "monthly",
+              "bonus"
+            ]
           },
           "amount": {
             "type": "integer",
@@ -8091,7 +8762,11 @@
             "maxLength": 500
           }
         },
-        "required": ["bucket", "amount", "reason"]
+        "required": [
+          "bucket",
+          "amount",
+          "reason"
+        ]
       },
       "AdminSessionDto": {
         "type": "object",
@@ -8110,7 +8785,12 @@
             "nullable": true
           }
         },
-        "required": ["id", "name", "email", "role"]
+        "required": [
+          "id",
+          "name",
+          "email",
+          "role"
+        ]
       },
       "AdminStatsDto": {
         "type": "object",
@@ -8258,11 +8938,20 @@
                   "type": "boolean"
                 }
               },
-              "required": ["name", "type", "notNull", "primaryKey"]
+              "required": [
+                "name",
+                "type",
+                "notNull",
+                "primaryKey"
+              ]
             }
           }
         },
-        "required": ["name", "rowCount", "columns"]
+        "required": [
+          "name",
+          "rowCount",
+          "columns"
+        ]
       },
       "AdminRowDto": {
         "type": "object",
@@ -8275,7 +8964,11 @@
           },
           "mode": {
             "type": "string",
-            "enum": ["synced", "direct", "readonly"]
+            "enum": [
+              "synced",
+              "direct",
+              "readonly"
+            ]
           },
           "fields": {
             "type": "array",
@@ -8307,17 +9000,34 @@
                 },
                 "kind": {
                   "type": "string",
-                  "enum": ["value", "secret", "binary"]
+                  "enum": [
+                    "value",
+                    "secret",
+                    "binary"
+                  ]
                 },
                 "editable": {
                   "type": "boolean"
                 }
               },
-              "required": ["name", "type", "primaryKey", "notNull", "value", "kind", "editable"]
+              "required": [
+                "name",
+                "type",
+                "primaryKey",
+                "notNull",
+                "value",
+                "kind",
+                "editable"
+              ]
             }
           }
         },
-        "required": ["table", "rowKey", "mode", "fields"]
+        "required": [
+          "table",
+          "rowKey",
+          "mode",
+          "fields"
+        ]
       },
       "UpdateAdminRowDto": {
         "type": "object",
@@ -8330,33 +9040,47 @@
             }
           }
         },
-        "required": ["values"]
+        "required": [
+          "values"
+        ]
       },
       "AdminRowUpdateResultDto": {
         "type": "object",
         "properties": {
           "mode": {
             "type": "string",
-            "enum": ["synced", "direct"]
+            "enum": [
+              "synced",
+              "direct"
+            ]
           },
           "changed": {
             "type": "number"
           }
         },
-        "required": ["mode", "changed"]
+        "required": [
+          "mode",
+          "changed"
+        ]
       },
       "AdminRowDeleteResultDto": {
         "type": "object",
         "properties": {
           "mode": {
             "type": "string",
-            "enum": ["synced", "direct"]
+            "enum": [
+              "synced",
+              "direct"
+            ]
           },
           "deletedReferences": {
             "type": "number"
           }
         },
-        "required": ["mode", "deletedReferences"]
+        "required": [
+          "mode",
+          "deletedReferences"
+        ]
       },
       "AdminTruncatePreviewDto": {
         "type": "object",
@@ -8366,7 +9090,12 @@
           },
           "mode": {
             "type": "string",
-            "enum": ["synced", "direct", "readonly", "eventLog"]
+            "enum": [
+              "synced",
+              "direct",
+              "readonly",
+              "eventLog"
+            ]
           },
           "backups": {
             "type": "array",
@@ -8383,7 +9112,11 @@
                   "type": "number"
                 }
               },
-              "required": ["table", "rows", "createdAt"]
+              "required": [
+                "table",
+                "rows",
+                "createdAt"
+              ]
             }
           },
           "cutoffColumns": {
@@ -8407,7 +9140,10 @@
                   "type": "number"
                 }
               },
-              "required": ["table", "rows"]
+              "required": [
+                "table",
+                "rows"
+              ]
             }
           },
           "blockedBy": {
@@ -8425,7 +9161,11 @@
                   "type": "number"
                 }
               },
-              "required": ["table", "column", "rows"]
+              "required": [
+                "table",
+                "column",
+                "rows"
+              ]
             }
           },
           "cascades": {
@@ -8443,7 +9183,11 @@
                   "type": "number"
                 }
               },
-              "required": ["table", "column", "rows"]
+              "required": [
+                "table",
+                "column",
+                "rows"
+              ]
             }
           }
         },
@@ -8479,20 +9223,29 @@
                 "maximum": 9007199254740991
               }
             },
-            "required": ["column", "before"]
+            "required": [
+              "column",
+              "before"
+            ]
           },
           "rebuild": {
             "type": "boolean"
           }
         },
-        "required": ["confirm"]
+        "required": [
+          "confirm"
+        ]
       },
       "AdminTruncateResultDto": {
         "type": "object",
         "properties": {
           "mode": {
             "type": "string",
-            "enum": ["synced", "direct", "eventLog"]
+            "enum": [
+              "synced",
+              "direct",
+              "eventLog"
+            ]
           },
           "deleted": {
             "type": "number"
@@ -8510,7 +9263,12 @@
             "type": "number"
           }
         },
-        "required": ["mode", "deleted", "references", "events"]
+        "required": [
+          "mode",
+          "deleted",
+          "references",
+          "events"
+        ]
       },
       "AdminTablePageDto": {
         "type": "object",
@@ -8545,7 +9303,12 @@
                   "type": "boolean"
                 }
               },
-              "required": ["name", "type", "notNull", "primaryKey"]
+              "required": [
+                "name",
+                "type",
+                "notNull",
+                "primaryKey"
+              ]
             }
           },
           "rows": {
@@ -8574,11 +9337,21 @@
                   }
                 }
               },
-              "required": ["rowKey", "cells"]
+              "required": [
+                "rowKey",
+                "cells"
+              ]
             }
           }
         },
-        "required": ["table", "total", "page", "pageSize", "columns", "rows"]
+        "required": [
+          "table",
+          "total",
+          "page",
+          "pageSize",
+          "columns",
+          "rows"
+        ]
       },
       "EventLogBackupDto": {
         "type": "object",
@@ -8597,7 +9370,11 @@
             "maximum": 9007199254740991
           }
         },
-        "required": ["table", "rows", "createdAt"]
+        "required": [
+          "table",
+          "rows",
+          "createdAt"
+        ]
       },
       "EventLogBackupResultDto": {
         "type": "object",
@@ -8611,7 +9388,10 @@
             "maximum": 9007199254740991
           }
         },
-        "required": ["backup", "rows"]
+        "required": [
+          "backup",
+          "rows"
+        ]
       },
       "RestoreEventLogBackupDto": {
         "type": "object",
@@ -8622,7 +9402,9 @@
             "maximum": 9007199254740991
           }
         },
-        "required": ["restored"]
+        "required": [
+          "restored"
+        ]
       },
       "DropEventLogBackupDto": {
         "type": "object",
@@ -8636,7 +9418,10 @@
             "maxLength": 100
           }
         },
-        "required": ["table", "confirm"]
+        "required": [
+          "table",
+          "confirm"
+        ]
       },
       "DropEventLogBackupResultDto": {
         "type": "object",
@@ -8645,7 +9430,9 @@
             "type": "string"
           }
         },
-        "required": ["dropped"]
+        "required": [
+          "dropped"
+        ]
       },
       "EmptyEventLogDto": {
         "type": "object",
@@ -8659,7 +9446,9 @@
             "type": "boolean"
           }
         },
-        "required": ["confirm"]
+        "required": [
+          "confirm"
+        ]
       },
       "EmptyEventLogResultDto": {
         "type": "object",
@@ -8683,7 +9472,12 @@
             "maximum": 9007199254740991
           }
         },
-        "required": ["backup", "deleted", "rebuiltEvents", "rebuiltUsers"]
+        "required": [
+          "backup",
+          "deleted",
+          "rebuiltEvents",
+          "rebuiltUsers"
+        ]
       },
       "ProjectionResultDto": {
         "type": "object",
@@ -8702,7 +9496,11 @@
             "type": "boolean"
           }
         },
-        "required": ["projected", "pending", "drained"]
+        "required": [
+          "projected",
+          "pending",
+          "drained"
+        ]
       },
       "RequeueFailedDto": {
         "type": "object",
@@ -8723,7 +9521,9 @@
             "maximum": 9007199254740991
           }
         },
-        "required": ["requeued"]
+        "required": [
+          "requeued"
+        ]
       },
       "RebuildAllEventLogsResultDto": {
         "type": "object",
@@ -8754,7 +9554,13 @@
             "maximum": 9007199254740991
           }
         },
-        "required": ["users", "previousEvents", "insertedEvents", "orphanEvents", "projectedFirst"]
+        "required": [
+          "users",
+          "previousEvents",
+          "insertedEvents",
+          "orphanEvents",
+          "projectedFirst"
+        ]
       },
       "RebuildEventLogResultDto": {
         "type": "object",
@@ -8783,7 +9589,12 @@
             }
           }
         },
-        "required": ["previousEvents", "insertedEvents", "projectedFirst", "byCollection"]
+        "required": [
+          "previousEvents",
+          "insertedEvents",
+          "projectedFirst",
+          "byCollection"
+        ]
       },
       "SquashEventLogDto": {
         "type": "object",
@@ -8835,7 +9646,10 @@
                 "maximum": 9007199254740991
               }
             },
-            "required": ["superseded", "deleted"]
+            "required": [
+              "superseded",
+              "deleted"
+            ]
           },
           "before": {
             "type": "integer",
@@ -8843,7 +9657,13 @@
             "maximum": 9007199254740991
           }
         },
-        "required": ["users", "scanned", "removed", "reasons", "before"]
+        "required": [
+          "users",
+          "scanned",
+          "removed",
+          "reasons",
+          "before"
+        ]
       },
       "AdminEventListResponseDto": {
         "type": "object",
@@ -8873,7 +9693,11 @@
                 },
                 "type": {
                   "type": "string",
-                  "enum": ["insert", "update", "delete"]
+                  "enum": [
+                    "insert",
+                    "update",
+                    "delete"
+                  ]
                 },
                 "key": {
                   "type": "string"
@@ -8925,7 +9749,13 @@
             }
           }
         },
-        "required": ["total", "unprojected", "page", "pageSize", "events"]
+        "required": [
+          "total",
+          "unprojected",
+          "page",
+          "pageSize",
+          "events"
+        ]
       },
       "AdminEventCollectionDto": {
         "type": "object",
@@ -8940,7 +9770,11 @@
             "type": "number"
           }
         },
-        "required": ["collectionId", "total", "unprojected"]
+        "required": [
+          "collectionId",
+          "total",
+          "unprojected"
+        ]
       },
       "AdminEventUserDto": {
         "type": "object",
@@ -8965,7 +9799,14 @@
             "nullable": true
           }
         },
-        "required": ["userId", "name", "email", "events", "unprojected", "lastEventAt"]
+        "required": [
+          "userId",
+          "name",
+          "email",
+          "events",
+          "unprojected",
+          "lastEventAt"
+        ]
       },
       "AdminLibraryActionDto": {
         "type": "object",
@@ -8983,7 +9824,9 @@
             "type": "number"
           }
         },
-        "required": ["users"]
+        "required": [
+          "users"
+        ]
       },
       "AdminLibraryPruneResponseDto": {
         "type": "object",
@@ -8995,7 +9838,10 @@
             "type": "number"
           }
         },
-        "required": ["backup", "users"]
+        "required": [
+          "backup",
+          "users"
+        ]
       }
     }
   }
