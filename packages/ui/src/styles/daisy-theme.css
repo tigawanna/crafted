@@ -1,0 +1,86 @@
+@plugin "daisyui" {
+  themes: false;
+  logs: false;
+}
+
+@plugin "daisyui/theme" {
+  name: "light";
+  default: true;
+  color-scheme: light;
+
+  --color-base-100: oklch(from #fbfbf9 l c h);
+  --color-base-200: oklch(from #ffffff l c h);
+  --color-base-300: oklch(from #ffffff l c h);
+  --color-base-content: oklch(from #1b1d1a l c h);
+
+  --color-primary: oklch(from #267d42 l c h);
+  --color-primary-content: oklch(from #ffffff l c h);
+
+  --color-secondary: oklch(from #f3efe7 l c h);
+  --color-secondary-content: oklch(from #1b1d1a l c h);
+
+  --color-accent: oklch(from #ffedd5 l c h);
+  --color-accent-content: oklch(from #fb923c l c h);
+
+  --color-neutral: oklch(from #f5f5f4 l c h);
+  --color-neutral-content: oklch(from #6b7280 l c h);
+
+  --color-info: oklch(from #f97316 l c h);
+  --color-info-content: oklch(from #1b1d1a l c h);
+  --color-success: oklch(from #2f8f4f l c h);
+  --color-success-content: oklch(from #ffffff l c h);
+  --color-warning: oklch(from #56bc7d l c h);
+  --color-warning-content: oklch(from #1b1d1a l c h);
+  --color-error: oklch(from #c2410c l c h);
+  --color-error-content: oklch(from #ffffff l c h);
+
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "dark";
+  prefersdark: true;
+  color-scheme: dark;
+
+  --color-base-100: oklch(from #121613 l c h);
+  --color-base-200: oklch(from #171c18 l c h);
+  --color-base-300: oklch(from #171c18 l c h);
+  --color-base-content: oklch(from #e8ede9 l c h);
+
+  --color-primary: oklch(from #56bc7d l c h);
+  --color-primary-content: oklch(from #0b0f0d l c h);
+
+  --color-secondary: oklch(from #1a201c l c h);
+  --color-secondary-content: oklch(from #e8ede9 l c h);
+
+  --color-accent: oklch(50% 0.15 25);
+  --color-accent-content: oklch(90% 0.08 25);
+
+  --color-neutral: oklch(from #1a201c l c h);
+  --color-neutral-content: oklch(from #b6c2ba l c h);
+
+  --color-info: oklch(from #f59e0b l c h);
+  --color-info-content: oklch(from #e8ede9 l c h);
+  --color-success: oklch(from #56bc7d l c h);
+  --color-success-content: oklch(from #0b0f0d l c h);
+  --color-warning: oklch(from #fb923c l c h);
+  --color-warning-content: oklch(from #e8ede9 l c h);
+  --color-error: oklch(from #f04438 l c h);
+  --color-error-content: oklch(from #0b0f0d l c h);
+
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}

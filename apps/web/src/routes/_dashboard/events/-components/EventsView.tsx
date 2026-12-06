@@ -1,7 +1,7 @@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import { useEventSourcedSyncStatus } from "@/modules/sync/client/use-sync-status";
-import { createSortableColumns } from "@/lib/tanstack/db/sortable-columns";
+import { createSortableColumns } from "@repo/libs/tanstack/db/sortable-columns";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { EventSourcedListScaffold } from "../../-components/EventSourcedListScaffold";

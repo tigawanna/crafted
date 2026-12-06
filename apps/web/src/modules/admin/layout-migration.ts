@@ -3,7 +3,7 @@ import {
   replaceId,
   type LayoutEntityKey,
   type ResumeLayout,
-} from "@/features/resume/resume-layout";
+} from "@repo/isomorphic/resume/layout";
 import { norm } from "@/modules/library/library-keys";
 
 /** One link row: résumé → library entity at a position. */

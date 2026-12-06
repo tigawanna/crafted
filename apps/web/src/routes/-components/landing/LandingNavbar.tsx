@@ -3,7 +3,7 @@ import { Menu, X } from "lucide-react";
 import { useState } from "react";
 
 import { clientEnv } from "@/lib/env/client-env";
-import { useTheme } from "@/lib/tanstack/router/use-theme";
+import { useTheme } from "@repo/libs/tanstack/router/use-theme";
 import { openConsentSettings } from "@/modules/analytics/consent";
 import { AppConfig } from "@/utils/system";
 

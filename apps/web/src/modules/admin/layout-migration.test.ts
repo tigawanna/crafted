@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { emptyResumeLayout, type LayoutEntityKey } from "@/features/resume/resume-layout";
+import { emptyResumeLayout, type LayoutEntityKey } from "@repo/isomorphic/resume/layout";
 import {
   layoutFromLegacyLinks,
   planLayoutMigration,

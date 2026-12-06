@@ -23,7 +23,7 @@ import { useResumeWorkspace } from "@/components/resume/resume-workspace/ResumeW
 import { deleteWithReferences } from "@/data-access-layer/event-sourced/rows/library-resolve";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import { useViewer } from "@/data-access-layer/auth/viewer";
-import { unwrapUnknownError } from "@/utils/errors";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { ResumePdfDocument } from "@/features/resume/resume-pdf";
 import { resumePdfFileStem } from "@/features/resume/resume-pdf-filename";
 import { Link, useNavigate } from "@tanstack/react-router";

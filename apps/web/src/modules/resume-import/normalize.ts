@@ -1,5 +1,5 @@
 import { norm } from "@/modules/library/library-keys";
-import { textSimilarity, wordTokens } from "@/utils/text-similarity";
+import { textSimilarity, wordTokens } from "@repo/utils/text-similarity";
 
 const COMPANY_SUFFIXES = new Set([
   "inc",

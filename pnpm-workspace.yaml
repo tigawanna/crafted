@@ -7,13 +7,21 @@ packages:
   - packages/*
 
 catalog:
-  "@typescript/native-preview": 7.0.0-dev.20260707.2
+  '@typescript/native-preview': 7.0.0-dev.20260707.2
+  drizzle-kit: 0.31.9
+  drizzle-orm: 0.45.2
+  drizzle-zod: 0.8.3
   typescript: 7.0.2
   vite: npm:@voidzero-dev/vite-plus-core@1.6.0
   vite-plus: 1.6.0
-  drizzle-orm: 0.45.2
-  drizzle-zod: 0.8.3
-  drizzle-kit: 0.31.9
+
+dedupePeerDependents: true
+
+ignoredBuiltDependencies:
+  - '@journeyapps/wa-sqlite'
+
+minimumReleaseAgeExclude:
+  - event-sourced-collection
 
 onlyBuiltDependencies:
   - better-sqlite3
@@ -26,24 +34,15 @@ onlyBuiltDependencies:
   - workerd
   - onnxruntime-node
 
-# Fresh publishes of our own package should not be blocked by release-age gates (CI/local).
-minimumReleaseAgeExclude:
-  - event-sourced-collection
-
-dedupePeerDependents: true
-
 overrides:
-  # better-auth and drizzle-orm declare Prisma as an optional peer. Nothing in
-  # this repo uses it. Drop the package so it cannot fork the Drizzle install.
-  "@prisma/client": "-"
-  prisma: "-"
-  "@electric-sql/pglite": "-"
-  "@types/react": ^19.2.14
-  "@types/react-dom": ^19.2.3
-  "@babel/core": ^7.29.13
-  "@protobufjs/utf8": ^1.1.2
-  "@tanstack/db": 0.7.2
-  "@tanstack/db-sqlite-persistence-core": 0.2.12
+  '@babel/core': ^7.29.13
+  '@electric-sql/pglite': '-'
+  '@prisma/client': '-'
+  '@protobufjs/utf8': ^1.1.2
+  '@tanstack/db': 0.7.2
+  '@tanstack/db-sqlite-persistence-core': 0.2.12
+  '@types/react': ^19.2.14
+  '@types/react-dom': ^19.2.3
   adm-zip: ^0.6.1
   baseline-browser-mapping: ^2.11.35
   body-parser: ^2.4.0
@@ -55,22 +54,20 @@ overrides:
   js-yaml: ^4.3.2
   launch-editor: ^2.14.2
   lodash: ^4.18.0
+  picomatch: ^4.0.4
+  postcss: ^8.5.10
+  prisma: '-'
   protobufjs: ^7.6.6
   proxy-addr: ^2.0.8
   qs: ^6.17.1
   seroval: ^1.7.10
-  # apps/web and its devtools still target Solid 1.
-  solid-js: 1.9.19
   sharp: ^0.35.5
   shell-quote: ^1.12.0
+  solid-js: 1.9.19
   source-map-js: ^1.2.2
+  vite@*: 'catalog:'
   ws: ^8.22.2
-  picomatch: ^4.0.4
-  postcss: ^8.5.10
-  vite@*: "catalog:"
 
-# better-auth's optional peers stop at vitest 4 and better-sqlite3 12.
-# Widen them so the catalog vitest and the app's sqlite 13 satisfy the same copy.
 packageExtensions:
   better-auth:
     peerDependencies:
@@ -81,12 +78,9 @@ peerDependencyRules:
   allowAny:
     - vite
   allowedVersions:
-    vite: "*"
-    # Published ranges lag the versions this repo actually runs.
-    better-sqlite3: "13"
-    typescript: "6"
-    ofetch: ">=2.0.0-0"
-    "@vitest/ui": "5"
-    "@tanstack/ai": "0.67"
-ignoredBuiltDependencies:
-  - "@journeyapps/wa-sqlite"
+    '@tanstack/ai': '0.67'
+    '@vitest/ui': '5'
+    better-sqlite3: '13'
+    ofetch: '>=2.0.0-0'
+    typescript: '6'
+    vite: '*'

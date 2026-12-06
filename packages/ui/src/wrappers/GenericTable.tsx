@@ -1,4 +1,4 @@
-import { useViewer } from "@/data-access-layer/auth/viewer";
+import { useViewer } from "@/web/data-access-layer/auth/viewer";
 import { useMutation } from "@tanstack/react-query";
 import { Edit, Loader } from "lucide-react";
 import { useRef, useState } from "react";

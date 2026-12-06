@@ -8,7 +8,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { workbenchTabSchema } from "@/features/agentic-tools/resume-tool-schemas";
-import { RouterPendingComponent } from "@/lib/tanstack/router/RouterPendingComponent";
+import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, FileX } from "lucide-react";
 import { z } from "zod";

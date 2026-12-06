@@ -3,7 +3,7 @@ import {
   resumeDocumentV1Schema,
   safeParseResumeJson,
   type ResumeDocumentV1,
-} from "@/features/resume/resume-schema";
+} from "@repo/isomorphic/resume/schema";
 import { useDebouncedValue } from "@/hooks/use-debouncer";
 import { buildSchemaPrompt } from "@/features/resume/resume-prompt";
 import type { JsonValue } from "@visual-json/core";

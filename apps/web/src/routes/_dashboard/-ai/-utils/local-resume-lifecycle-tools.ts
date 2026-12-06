@@ -28,8 +28,8 @@ import {
 } from "@repo/isomorphic/agentic/tool-schemas/resume/index";
 import { jobKeywords, rankResumes, scoreResume } from "@repo/isomorphic/agentic/rank";
 import { resumeView } from "@repo/isomorphic/agentic/resume-view";
-import { emptyResumeLayout } from "@/features/resume/resume-layout";
-import { SECTION_KEYS, type ResumeDocumentV1 } from "@/features/resume/resume-schema";
+import { emptyResumeLayout } from "@repo/isomorphic/resume/layout";
+import { SECTION_KEYS, type ResumeDocumentV1 } from "@repo/isomorphic/resume/schema";
 import { joinSearchable, libraryRowBase } from "../../-utils/row-helpers";
 import { requireJob, resolveJobTarget } from "./local-job-tools";
 import { requireDetail, targetResumeId } from "./local-resume-tools";

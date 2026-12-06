@@ -24,7 +24,7 @@ import {
 } from "@/data-access-layer/event-sourced/rows/application-answer-rows";
 import { jobListLabel } from "@/data-access-layer/event-sourced/rows/job-rows";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
-import { unwrapUnknownError } from "@/utils/errors";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { useLiveQuery } from "@tanstack/react-db";
 import { useState } from "react";
 import { toast } from "sonner";

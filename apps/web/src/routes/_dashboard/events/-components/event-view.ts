@@ -1,6 +1,6 @@
 import type { InboxEntry, MutationType, OutboxEntry } from "event-sourced-collection";
 
-export { formatLocaleDateTime as formatEventDate } from "@/utils/date-helpers";
+export { formatLocaleDateTime as formatEventDate } from "@repo/utils/date-helpers";
 
 export type SyncEventView = {
   id: string;

@@ -16,10 +16,10 @@ import {
 } from "@/data-access-layer/event-sourced/rows/job-rows";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import type { Job } from "@/data-access-layer/event-sourced/schemas";
-import { RouterPendingComponent } from "@/lib/tanstack/router/RouterPendingComponent";
-import { createSortableColumns } from "@/lib/tanstack/db/sortable-columns";
-import { formatLocaleDate } from "@/utils/date-helpers";
-import { unwrapUnknownError } from "@/utils/errors";
+import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
+import { createSortableColumns } from "@repo/libs/tanstack/db/sortable-columns";
+import { formatLocaleDate } from "@repo/utils/date-helpers";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { count, useLiveQuery } from "@tanstack/react-db";
 import { Link } from "@tanstack/react-router";
 import { Briefcase, Download, Plus } from "lucide-react";

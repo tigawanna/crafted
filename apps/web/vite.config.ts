@@ -1,9 +1,9 @@
-import { defineConfig } from "vite-plus";
 import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
-import { fileURLToPath, URL } from "url";
 import { nitro } from "nitro/vite";
+import { fileURLToPath, URL } from "url";
+import { defineConfig } from "vite-plus";
 
 import tailwindcss from "@tailwindcss/vite";
 
@@ -52,6 +52,12 @@ const config = defineConfig({
   },
   resolve: {
     alias: {
+      "@/components": fileURLToPath(new URL("../../packages/ui/src", import.meta.url)),
+      "@/lib/utils": fileURLToPath(new URL("../../packages/ui/src/lib/utils.ts", import.meta.url)),
+      "@/hooks/use-mobile": fileURLToPath(
+        new URL("../../packages/ui/src/hooks/use-mobile.ts", import.meta.url),
+      ),
+      "@/web": fileURLToPath(new URL("./src", import.meta.url)),
       "@": fileURLToPath(new URL("./src", import.meta.url)),
     },
     tsconfigPaths: true,

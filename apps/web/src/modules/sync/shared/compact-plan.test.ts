@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { emptyResumeLayout, type ResumeLayout } from "@/features/resume/resume-layout";
+import { emptyResumeLayout, type ResumeLayout } from "@repo/isomorphic/resume/layout";
 import { planCompaction, type CompactionOp } from "./compact-plan.ts";
 
 const now = 10_000;

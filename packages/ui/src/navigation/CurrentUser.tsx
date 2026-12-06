@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,9 +8,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { useViewer } from "@/data-access-layer/auth/viewer";
-import { MutationButton } from "@/lib/tanstack/query/MutationButton";
+} from "../ui/dropdown-menu";
+import { useViewer } from "@/web/data-access-layer/auth/viewer";
+import { MutationButton } from "@repo/libs/tanstack/query/MutationButton";
 import { Link, useLocation } from "@tanstack/react-router";
 import { Keyboard, Mail, Settings, User, UserCircle } from "lucide-react";
 

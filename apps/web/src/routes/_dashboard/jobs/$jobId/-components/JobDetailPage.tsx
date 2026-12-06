@@ -26,9 +26,9 @@ import {
   jobListLabel,
 } from "@/data-access-layer/event-sourced/rows/job-rows";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
-import { RouterPendingComponent } from "@/lib/tanstack/router/RouterPendingComponent";
-import { unwrapUnknownError } from "@/utils/errors";
-import { formatLocaleDateTime } from "@/utils/date-helpers";
+import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
+import { unwrapUnknownError } from "@repo/utils/errors";
+import { formatLocaleDateTime } from "@repo/utils/date-helpers";
 import { eq, useLiveQuery } from "@tanstack/react-db";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Briefcase, ExternalLink, MapPin, Trash2 } from "lucide-react";

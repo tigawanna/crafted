@@ -24,7 +24,7 @@ import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import type { CoverLetter } from "@/data-access-layer/event-sourced/schemas";
 import { CoverLetterActions } from "@/features/cover-letter/CoverLetterActions";
 import { CoverLetterPaper } from "@/features/cover-letter/CoverLetterPaper";
-import { unwrapUnknownError } from "@/utils/errors";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Briefcase, FileText, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";

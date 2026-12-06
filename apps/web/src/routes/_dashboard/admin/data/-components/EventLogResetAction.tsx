@@ -6,7 +6,7 @@ import {
   adminStatsQueryOptions,
 } from "@/data-access-layer/admin/admin-query-options";
 import { emptyEventLog } from "@/data-access-layer/admin/admin-event-log-mutations";
-import { unwrapUnknownError } from "@/utils/errors";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";

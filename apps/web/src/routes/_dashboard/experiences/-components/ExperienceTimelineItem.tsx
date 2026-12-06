@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { deleteWithReferences } from "@/data-access-layer/event-sourced/rows/library-resolve";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
-import { unwrapUnknownError } from "@/utils/errors";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { cn } from "@/lib/utils";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Briefcase, MapPin, Trash2 } from "lucide-react";

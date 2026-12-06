@@ -23,7 +23,7 @@ src/
 │   │   ├── -utils/          # Route-only helpers
 │   │   └── -hooks/          # Route-only hooks (UI/state, not query wrappers)
 │   └── -components/         # Shared across multiple routes in this app (e.g. landing)
-├── components/              # Global, reusable UI
+├── components/              # Alias to packages/ui/src (`@/components`)
 │   ├── ui/                  # shadcn codegen ONLY — do not add custom files here
 │   └── <concern>/           # Named by concern — keep folders focused
 ├── data-access-layer/       # queryOptions, collections, typed clients
@@ -47,13 +47,13 @@ src/
 ```
 Route URL or route loader?        → routes/
 UI used on one route?             → routes/<route>/-components/ (or -utils / -hooks)
-UI reused across routes?          → routes/-components/ or components/<concern>/
-shadcn primitives?                → components/ui/ (codegen only)
+UI reused across routes?          → routes/-components/ or packages/ui/src/<concern>/
+shadcn primitives?                → packages/ui/src/ui/ (codegen only)
 queryOptions, collection, client? → data-access-layer/<domain>/
 Coupled to an npm package?        → lib/<package>/
 App business logic / server fns?  → modules/<domain>/
 Raw external API client?          → services/<domain>/
-Generic string/date/url helper?   → utils/
+Generic string/date/url helper?   → packages/utils (`@repo/utils/...`)
 Global type with no inference?    → types/ (sparingly)
 ```
 
@@ -73,7 +73,7 @@ Route files stay thin: `beforeLoad`, loader concerns, and composition. Heavy UI 
 
 ## `components/`
 
-`ui/` is shadcn codegen only. Everything else is a named folder for one concern (`navigation/`, `search/`). Split a folder when it becomes a junk drawer. Presentation only: no fetchers, no business rules, no `queryOptions`.
+Shared UI lives in `packages/ui/src` (imported as `@/components` from web and desktop). `ui/` is shadcn codegen only (`pnpm ui:add` in this package). Stories live in `packages/ui/stories/`. Everything else is a named folder for one concern (`navigation/`, `search/`). Split a folder when it becomes a junk drawer. Presentation only: no fetchers, no business rules, no `queryOptions`. Files inside the package import each other relatively (or via package `@/`). They import host modules as `@/web/...`. If web is housing shareable code, extract it into a package so other UI hosts can use it without compiling `apps/web`.
 
 ## `data-access-layer/`
 
@@ -108,14 +108,15 @@ const { data } = useSuspenseQuery(postsQueryOptions);
 
 Portable wrappers around installed dependencies. The test: the folder works in another project's `lib/` once that dependency is installed.
 
-| Subfolder   | Coupled to                             |
-| ----------- | -------------------------------------- |
-| `tanstack/` | TanStack Form, Query, Router, Devtools |
-| `db/`       | Drizzle / database package             |
-| `envs/`     | Environment parsing                    |
-| `markdown/` | Shiki, markdown pipeline               |
-| `telegram/` | Telegram Bot API client wrapper        |
-| `utils.ts`  | shadcn `cn()`                          |
+TanStack Form, Query, Router, DB helpers, and Devtools live in `packages/libs` (`@repo/libs/tanstack/...`). App `lib/` keeps host-coupled wrappers.
+
+| Subfolder     | Coupled to                    |
+| ------------- | ----------------------------- |
+| `firebase/`   | Firebase SDK                  |
+| `env/`        | Environment parsing           |
+| `openrouter/` | OpenRouter client             |
+| `sentry/`     | Sentry                        |
+| `utils.ts`    | re-export of `@repo/utils/cn` |
 
 Domain business logic belongs in `modules/`.
 
@@ -133,9 +134,9 @@ Global UI behavior and local state: debounce, scroll, media queries, hotkeys. Do
 
 ## The rest
 
-- `utils/`: dependency-light helpers (`slugify`, `errors`, `date-helpers`). Not domain rules.
+- `utils/`: product-only leftovers (currently `system.tsx` / `AppConfig`). Shared helpers live in `packages/utils` (`@repo/utils/slugify`, `@repo/utils/errors`, …).
 - `types/`: only types that cannot be inferred. Prefer `ReturnType` and inference from query options or server functions. Do not define a type and cast an API response to it.
 - `config/`: static metadata, feature flags, link constants. No fetching.
 - `data/`: compile-time fixtures. Not a substitute for `data-access-layer/`.
 - `workflows/`: multi-step async workflows. Steps may call `modules/` and `lib/envs/`.
-- `styles/`: CSS entry files imported from routes or root. Component Tailwind stays in components.
+- `styles/`: App-only CSS (route-local). Shared tokens, DaisyUI themes, and view transitions live in `packages/ui/src/styles.css` (`import "@repo/ui/styles.css"`). Component Tailwind stays in components.

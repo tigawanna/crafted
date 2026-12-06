@@ -1,5 +1,5 @@
 import type { JobStatus } from "@/data-access-layer/event-sourced/schemas";
-import type { TemplateId } from "@/features/resume/resume-schema";
+import type { TemplateId } from "@repo/isomorphic/resume/schema";
 import type {
   ResumeCertificationRow,
   ResumeContactRow,

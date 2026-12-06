@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { unwrapUnknownError } from "@/utils/errors";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { Check, ClipboardCopy } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";

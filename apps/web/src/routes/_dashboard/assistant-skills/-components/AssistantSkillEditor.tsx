@@ -19,7 +19,7 @@ import type {
   AssistantSkillScope,
 } from "@/data-access-layer/event-sourced/schemas";
 import { cn } from "@/lib/utils";
-import { unwrapUnknownError } from "@/utils/errors";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { useNavigate } from "@tanstack/react-router";
 import { Maximize2 } from "lucide-react";
 import { useState } from "react";

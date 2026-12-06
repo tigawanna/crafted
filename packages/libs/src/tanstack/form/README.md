@@ -79,7 +79,7 @@ export const { useAppForm, withForm, withFieldGroup } = createFormHook({
 ### Basic Form
 
 ```typescript
-import { useAppForm } from "@/lib/tanstack/form";
+import { useAppForm } from "@repo/libs/tanstack/form";
 import { formOptions } from "@tanstack/react-form";
 import { z } from "zod";
 
@@ -155,7 +155,7 @@ interface BaseFieldProps {
 Create your own field components using `useFieldContext`:
 
 ```typescript
-import { useFieldContext } from "@/lib/tanstack/form";
+import { useFieldContext } from "@repo/libs/tanstack/form";
 
 function CustomField({ label }: { label: string }) {
   const field = useFieldContext<string>();

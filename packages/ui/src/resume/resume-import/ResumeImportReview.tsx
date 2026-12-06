@@ -1,5 +1,5 @@
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from "../../ui/badge";
+import { Button } from "../../ui/button";
 import {
   Dialog,
   DialogContent,
@@ -7,17 +7,17 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+} from "../../ui/dialog";
+import { Label } from "../../ui/label";
+import { Switch } from "../../ui/switch";
+import { ToggleGroup, ToggleGroupItem } from "../../ui/toggle-group";
 import {
   chosenAction,
   summarizeImport,
   type ImportChoices,
   type ResumeImportPlan,
-} from "@/modules/resume-import/plan-resume-import";
-import type { FieldKind, ImportAction, ImportEntry } from "@/modules/resume-import/reconcile";
+} from "@/web/modules/resume-import/plan-resume-import";
+import type { FieldKind, ImportAction, ImportEntry } from "@/web/modules/resume-import/reconcile";
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { twMerge } from "tailwind-merge";

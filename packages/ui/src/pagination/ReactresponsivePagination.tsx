@@ -1,4 +1,4 @@
-import { useLocation, useNavigate, useSearch } from "@tanstack/react-router";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import ResponsivePagination from "react-responsive-pagination";
 
 interface ListingsPaginationProps {
@@ -6,14 +6,10 @@ interface ListingsPaginationProps {
 }
 
 export function ListPagination({ total_pages }: ListingsPaginationProps) {
-  const location = useLocation();
   const search = useSearch({ from: "__root__" });
   const globalPage =
     "globalPage" in search ? (search as { globalPage?: number }).globalPage : undefined;
-  const navigate = useNavigate({
-    // @ts-expect-error
-    from: location.pathname,
-  });
+  const navigate = useNavigate();
 
   return (
     <div className="flex w-full items-center justify-center">

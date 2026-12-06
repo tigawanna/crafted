@@ -12,7 +12,7 @@ import {
 import type { CoverLetter } from "@/data-access-layer/event-sourced/schemas";
 import { Link } from "@tanstack/react-router";
 import { Pencil, Trash2 } from "lucide-react";
-import { formatLocaleDate } from "@/utils/date-helpers";
+import { formatLocaleDate } from "@repo/utils/date-helpers";
 
 interface CoverLetterCardProps {
   letter: CoverLetter;

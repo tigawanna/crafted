@@ -1,10 +1,5 @@
-import {
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
-} from "@/components/ui/sidebar";
-import { useTheme } from "@/lib/tanstack/router/use-theme";
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "../ui/sidebar";
+import { useTheme } from "@repo/libs/tanstack/router/use-theme";
 import { Moon, Sun } from "lucide-react";
 
 export function DashboardTheme() {

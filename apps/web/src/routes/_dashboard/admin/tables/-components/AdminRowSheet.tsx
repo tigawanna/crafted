@@ -20,8 +20,8 @@ import {
 import { adminRowQueryOptions } from "@/data-access-layer/admin/admin-query-options";
 import { deleteAdminRow, updateAdminRow } from "@/data-access-layer/admin/admin-mutations";
 import type { AdminRowDto } from "@/services/nest/generated/models/AdminRowDto";
-import { useAppForm } from "@/lib/tanstack/form";
-import { unwrapUnknownError } from "@/utils/errors";
+import { useAppForm } from "@repo/libs/tanstack/form";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { KeyRound, Lock } from "lucide-react";
 import { useState } from "react";

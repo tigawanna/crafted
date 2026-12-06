@@ -3,7 +3,7 @@ import {
   resumeDocumentV1Schema,
   SECTION_KEYS,
   type ResumeDocumentV1,
-} from "@/features/resume/resume-schema";
+} from "@repo/isomorphic/resume/schema";
 import { reloadAfterLocalWrites } from "./resume-data/local-db";
 import { signUp } from "./support/auth";
 import { createAndOpenResume } from "./support/resume-workflow";

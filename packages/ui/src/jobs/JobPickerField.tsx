@@ -1,7 +1,7 @@
-import { JobPickerSheet } from "@/components/jobs/JobPickerSheet";
-import { JobPreviewCard, type JobSummary } from "@/components/jobs/JobPreviewCard";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { JobPickerSheet } from "./JobPickerSheet";
+import { JobPreviewCard, type JobSummary } from "./JobPreviewCard";
+import { Button } from "../ui/button";
+import { Label } from "../ui/label";
 import { Link } from "@tanstack/react-router";
 import { Briefcase, Replace, Unlink } from "lucide-react";
 import { useState } from "react";

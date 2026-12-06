@@ -1,5 +1,5 @@
-import { TanstackDBSortSelect } from "@/lib/tanstack/db/TanstackDBColumnfilters";
-import type { CollectionColumns, ColumnConfig } from "@/lib/tanstack/db/sortable-columns";
+import { TanstackDBSortSelect } from "@repo/libs/tanstack/db/TanstackDBColumnfilters";
+import type { CollectionColumns, ColumnConfig } from "@repo/libs/tanstack/db/sortable-columns";
 import type { Collection } from "@tanstack/db";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 

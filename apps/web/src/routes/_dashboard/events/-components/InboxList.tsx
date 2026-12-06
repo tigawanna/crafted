@@ -1,8 +1,8 @@
 import { ADMIN_LIST_PER_PAGE } from "@/components/pagination/constants";
 import { usePageSearchQuery } from "@/components/search/use-page-search-query";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
-import { RouterPendingComponent } from "@/lib/tanstack/router/RouterPendingComponent";
-import { unwrapUnknownError } from "@/utils/errors";
+import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { count, useLiveQuery } from "@tanstack/react-db";
 import { Inbox } from "lucide-react";
 import { useEffect, useState } from "react";

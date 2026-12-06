@@ -1,5 +1,14 @@
 {
-  "include": ["**/*.ts", "**/*.tsx"],
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    "../../packages/ui/src/**/*.ts",
+    "../../packages/ui/src/**/*.tsx",
+    "../../packages/ui/stories/**/*.ts",
+    "../../packages/ui/stories/**/*.tsx",
+    "../../packages/ui/.storybook/**/*.ts",
+    "../../packages/ui/.storybook/**/*.tsx"
+  ],
   "compilerOptions": {
     "target": "ES2022",
     "jsx": "react-jsx",
@@ -21,7 +30,14 @@
     "noUnusedParameters": false,
     "noFallthroughCasesInSwitch": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/components/*": ["../../packages/ui/src/*"],
+      "@/lib/utils": ["../../packages/ui/src/lib/utils.ts"],
+      "@/hooks/use-mobile": ["../../packages/ui/src/hooks/use-mobile.ts"],
+      "@/web/*": ["./src/*"],
+      "@/*": ["./src/*"],
+      "@repo/libs/*": ["../../packages/libs/src/*"],
+      "@repo/utils/*": ["../../packages/utils/src/*"],
+      "@repo/isomorphic/*": ["../../packages/isomorphic/src/*"]
     }
   }
 }

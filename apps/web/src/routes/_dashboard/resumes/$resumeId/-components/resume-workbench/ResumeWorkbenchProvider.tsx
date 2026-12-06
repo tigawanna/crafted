@@ -9,13 +9,13 @@ import { createEventSourcedResumeWorkspace } from "@/data-access-layer/event-sou
 import { resumeDetailToDocument } from "@/data-access-layer/resume/resume-converters";
 import type { ResumeDetailDTO } from "@/data-access-layer/resume/resume.types";
 import type { WorkbenchTab } from "@/features/agentic-tools/resume-tool-schemas";
-import type { ResumeDocumentV1, TemplateId } from "@/features/resume/resume-schema";
+import type { ResumeDocumentV1, TemplateId } from "@repo/isomorphic/resume/schema";
 import {
   summarizeImport,
   type ImportChoices,
   type ResumeImportPlan,
 } from "@/modules/resume-import/plan-resume-import";
-import { unwrapUnknownError } from "@/utils/errors";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { useIsMutating, useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";

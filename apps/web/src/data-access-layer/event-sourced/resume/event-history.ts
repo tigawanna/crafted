@@ -1,5 +1,5 @@
 /* Merged local + remote event history with squash/restore planning. */
-import { layoutReferencedIds, resumeLayoutSchema } from "@/features/resume/resume-layout";
+import { layoutReferencedIds, resumeLayoutSchema } from "@repo/isomorphic/resume/layout";
 import {
   planRestore,
   planSquash,

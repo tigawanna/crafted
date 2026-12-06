@@ -1,7 +1,7 @@
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
+import { Tabs, TabsList, TabsTrigger } from "../ui/tabs";
+import { useEventSourcedDb } from "@/web/data-access-layer/event-sourced/provider";
 import { cn } from "@/lib/utils";
-import type { EventQueueTab } from "@/routes/_dashboard/-utils/list-search";
+import type { EventQueueTab } from "@/web/routes/_dashboard/-utils/list-search";
 import { count, eq, useLiveQuery } from "@tanstack/react-db";
 import { Link } from "@tanstack/react-router";
 import type { MutationType } from "event-sourced-collection";

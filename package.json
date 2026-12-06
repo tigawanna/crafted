@@ -7,6 +7,8 @@
     "dev:core": "turbo run dev --filter=!@repo/experimental-aws-cdk --filter=!desktop --filter=!@repo/desktop --filter=!go-workspace",
     "desktop:dev": "turbo run dev --filter=desktop",
     "desktop:ui": "pnpm --filter @repo/desktop dev",
+    "storybook": "pnpm --filter @repo/ui storybook",
+    "ui:add": "pnpm --filter @repo/ui ui:add",
     "desktop:build": "turbo run build --filter=desktop",
     "lint": "vp lint --deny-warnings .",
     "lint:fix": "vp lint --fix .",

@@ -51,3 +51,5 @@ export function SiteIcon({ className, size = 24, ...props }: SiteIconProps) {
     </svg>
   );
 }
+
+export { SiteIcon as OldSiteIcon };

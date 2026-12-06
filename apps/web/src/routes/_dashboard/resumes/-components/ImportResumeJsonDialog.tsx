@@ -14,8 +14,8 @@ import {
   isCreditDenial,
   isPremiumRequiredDenial,
 } from "@/data-access-layer/event-sourced/resume/resume-credit-guard";
-import { safeParseResumeJson, type ResumeDocumentV1 } from "@/features/resume/resume-schema";
-import { unwrapUnknownError } from "@/utils/errors";
+import { safeParseResumeJson, type ResumeDocumentV1 } from "@repo/isomorphic/resume/schema";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { useNavigate } from "@tanstack/react-router";
 import { FileUp } from "lucide-react";
 import { useState } from "react";

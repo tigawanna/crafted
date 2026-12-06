@@ -208,9 +208,9 @@ interface TanstackDBColumnFiltersProps<
  * @example Full usage (columns + UI + live query)
  * ```tsx
  * import { useNavigate, useSearch } from "@tanstack/react-router";
- * import { TanstackDBColumnFilters } from "@/lib/tanstack/db/TanstackDBColumnfilters";
+ * import { TanstackDBColumnFilters } from "@repo/libs/tanstack/db/TanstackDBColumnfilters";
  * import { organizationsCollection } from "@/data-access-layer/collections/organizations";
- * import { createSortableColumns } from "@/lib/tanstack/db/sortable-columns";
+ * import { createSortableColumns } from "@repo/libs/tanstack/db/sortable-columns";
  *
  * // Step 1: Define your sortable columns (type-safe)
  * const sortableColumns = createSortableColumns(organizationsCollection, [

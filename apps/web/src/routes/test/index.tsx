@@ -1,4 +1,4 @@
-import { RouterPendingComponent } from "@/lib/tanstack/router/RouterPendingComponent";
+import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/test/")({

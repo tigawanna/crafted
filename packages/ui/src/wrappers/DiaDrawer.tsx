@@ -5,7 +5,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from "../ui/dialog";
 import {
   Drawer,
   DrawerClose,
@@ -15,11 +15,11 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from "@/components/ui/drawer";
+} from "../ui/drawer";
 
 import { X } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useMediaQuery } from "@/hooks/use-media-query";
+import { Button } from "../ui/button";
+import { useMediaQuery } from "@/web/hooks/use-media-query";
 interface DiaDrawerProps {
   title: string;
   description: string;

@@ -1,5 +1,5 @@
-import { Button } from "@/components/ui/button";
-import { clientEnv } from "@/lib/env/client-env";
+import { Button } from "../ui/button";
+import { clientEnv } from "@/web/lib/env/client-env";
 import {
   chooseAnalyticsConsent,
   closeConsentSettings,
@@ -7,7 +7,7 @@ import {
   getServerConsentState,
   revealConsentBanner,
   subscribeConsent,
-} from "@/modules/analytics/consent";
+} from "@/web/modules/analytics/consent";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useSyncExternalStore } from "react";
 

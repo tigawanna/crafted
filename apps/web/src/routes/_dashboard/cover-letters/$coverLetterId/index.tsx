@@ -8,7 +8,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
-import { RouterPendingComponent } from "@/lib/tanstack/router/RouterPendingComponent";
+import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import { eq, useLiveQuery } from "@tanstack/react-db";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, MailX } from "lucide-react";

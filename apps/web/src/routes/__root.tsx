@@ -7,8 +7,8 @@ import { AnalyticsConsentBanner } from "@/components/consent/AnalyticsConsentBan
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SentryErrorBoundary, SentryRouterErrorComponent } from "@/lib/sentry/error-boundary";
-import { TanstackDevtools } from "@/lib/tanstack/devtools/devtools";
-import { ThemeProvider } from "@/lib/tanstack/router/theme-provider";
+import { TanstackDevtools } from "@repo/libs/tanstack/devtools/devtools";
+import { ThemeProvider } from "@repo/libs/tanstack/router/theme-provider";
 import { AppConfig } from "@/utils/system";
 import type { QueryClient } from "@tanstack/react-query";
 import { z } from "zod";

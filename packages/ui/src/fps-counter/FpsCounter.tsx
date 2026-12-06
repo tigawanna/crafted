@@ -1,11 +1,11 @@
-import { Button } from "@/components/ui/button";
-import { useFrameStats, type FrameStats } from "@/hooks/use-frame-stats";
+import { Button } from "../ui/button";
+import { useFrameStats, type FrameStats } from "@/web/hooks/use-frame-stats";
 import { cn } from "@/lib/utils";
 import {
   addScriptTimes,
   isLongAnimationFrameSupported,
   logScriptSources,
-} from "@/utils/long-animation-frames";
+} from "@repo/utils/long-animation-frames";
 import { Circle } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 

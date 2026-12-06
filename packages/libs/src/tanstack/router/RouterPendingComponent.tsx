@@ -1,6 +1,6 @@
 import { MorphingShape } from "@/components/loaders/shadcn-loaders";
-import { cn } from "@/lib/utils";
-import { AppConfig } from "@/utils/system";
+import { AppConfig } from "@/web/utils/system";
+import { cn } from "@repo/utils/cn";
 import { Link } from "@tanstack/react-router";
 
 export function RouterPendingComponent({

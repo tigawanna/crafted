@@ -11,17 +11,17 @@ import {
 } from "@/components/ui/dialog";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import type { Resume } from "@/data-access-layer/event-sourced/schemas";
-import { RouterPendingComponent } from "@/lib/tanstack/router/RouterPendingComponent";
-import { getResumeCardDisplayName } from "@/utils/resume-display-name";
-import { formatLocaleDate } from "@/utils/date-helpers";
-import { unwrapUnknownError } from "@/utils/errors";
+import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
+import { getResumeCardDisplayName } from "@repo/utils/resume-display-name";
+import { formatLocaleDate } from "@repo/utils/date-helpers";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { count, useLiveQuery } from "@tanstack/react-db";
 import { useNavigate } from "@tanstack/react-router";
 import { useViewer } from "@/data-access-layer/auth/viewer";
 import { FileText, FileUp, Plus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { createSortableColumns } from "@/lib/tanstack/db/sortable-columns";
+import { createSortableColumns } from "@repo/libs/tanstack/db/sortable-columns";
 import { cloneResume } from "@/data-access-layer/event-sourced/resume/clone-resume";
 import {
   isCreditDenial,

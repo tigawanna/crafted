@@ -1,6 +1,6 @@
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
 import {
   Sheet,
   SheetContent,
@@ -8,9 +8,9 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
-} from "@/components/ui/sheet";
-import type { queryKeyPrefixes } from "@/data-access-layer/query-keys";
-import { useDebouncedValue } from "@/hooks/use-debouncer";
+} from "../ui/sheet";
+import type { queryKeyPrefixes } from "@/web/data-access-layer/query-keys";
+import { useDebouncedValue } from "@/web/hooks/use-debouncer";
 import { cn } from "@/lib/utils";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {

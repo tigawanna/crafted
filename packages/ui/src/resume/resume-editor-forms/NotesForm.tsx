@@ -1,6 +1,6 @@
-import { useResumeWorkspace } from "@/components/resume/resume-workspace/ResumeWorkspaceContext";
-import { useAppForm } from "@/lib/tanstack/form";
-import { unwrapUnknownError } from "@/utils/errors";
+import { useResumeWorkspace } from "../resume-workspace/ResumeWorkspaceContext";
+import { useAppForm } from "@repo/libs/tanstack/form";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { formOptions } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";

@@ -5,7 +5,7 @@ import {
 } from "@/data-access-layer/event-sourced/rows/library-resolve";
 import { attachJobDescription } from "@/data-access-layer/event-sourced/rows/job-rows";
 import type { ResumeDetailDTO } from "@/data-access-layer/resume/resume.types";
-import { emptyResumeLayout, FLAT_LAYOUT_KEYS, setEntities } from "@/features/resume/resume-layout";
+import { emptyResumeLayout, FLAT_LAYOUT_KEYS, setEntities } from "@repo/isomorphic/resume/layout";
 import { normalizeTitle } from "../find-existing";
 import { joinSearchable, nowMs } from "../row-helpers";
 

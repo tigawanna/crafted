@@ -1,6 +1,6 @@
-import { TRouteID } from "@/lib/tanstack/router/router-types";
+import { TRouteID } from "@repo/libs/tanstack/router/router-types";
+import { useRouteSearch } from "@repo/libs/tanstack/router/use-route-search";
 import { useDebouncedCallback } from "@tanstack/react-pacer";
-import { getRouteApi } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 const SEARCH_DEBOUNCE_MS = 400;
@@ -14,10 +14,9 @@ const SEARCH_DEBOUNCE_MS = 400;
  * @param routeID - File route id (e.g. `"/_backstage/backstage/journal"`).
  */
 export function usePageSearchQuery(routeID: TRouteID) {
-  const routeApi = getRouteApi(routeID);
-  const routeSearch = routeApi.useSearch();
-  const navigate = routeApi.useNavigate();
-  const searchQuery = "q" in routeSearch ? (routeSearch.q ?? "") : "";
+  const { search: routeSearch, navigate } = useRouteSearch({ routeID });
+  const q = routeSearch.q;
+  const searchQuery = typeof q === "string" ? q : "";
   const [inputValue, setInputValue] = useState(searchQuery);
 
   useEffect(() => {
@@ -27,7 +26,7 @@ export function usePageSearchQuery(routeID: TRouteID) {
   const commitSearch = useDebouncedCallback(
     (value: string) => {
       const trimmed = value.trim();
-      void navigate({
+      navigate({
         search: (prev) => ({
           ...prev,
           q: trimmed.length > 0 ? trimmed : undefined,
@@ -49,7 +48,7 @@ export function usePageSearchQuery(routeID: TRouteID) {
    */
   function clearSearch() {
     setInputValue("");
-    void navigate({
+    navigate({
       search: (prev) => ({
         ...prev,
         q: undefined,

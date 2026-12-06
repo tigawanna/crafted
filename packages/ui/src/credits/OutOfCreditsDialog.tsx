@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { Button } from "../ui/button";
 import {
   Dialog,
   DialogContent,
@@ -6,15 +6,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { CREDIT_POLICY } from "@/config/credits";
+} from "../ui/dialog";
+import { CREDIT_POLICY } from "@/web/config/credits";
 import {
   CreditAction,
   CreditDenial,
   OUT_OF_CREDITS_EVENT,
   PREMIUM_REQUIRED_EVENT,
-} from "@/data-access-layer/event-sourced/resume/resume-credit-guard";
-import { PROFILE_WAITLIST_HASH } from "@/modules/waitlist/claim";
+} from "@/web/data-access-layer/event-sourced/resume/resume-credit-guard";
+import { PROFILE_WAITLIST_HASH } from "@/web/modules/waitlist/claim";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 

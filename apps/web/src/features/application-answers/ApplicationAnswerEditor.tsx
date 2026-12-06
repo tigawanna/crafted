@@ -10,7 +10,7 @@ import {
 } from "@/data-access-layer/event-sourced/rows/application-answer-rows";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import type { ApplicationAnswer } from "@/data-access-layer/event-sourced/schemas";
-import { unwrapUnknownError } from "@/utils/errors";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";

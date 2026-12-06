@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
-import { RouterPendingComponent } from "@/lib/tanstack/router/RouterPendingComponent";
+import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import { ResumeWorkbenchProvider } from "@/routes/_dashboard/resumes/$resumeId/-components/resume-workbench/ResumeWorkbenchProvider";
 import { ResumeWorkbenchView } from "@/routes/_dashboard/resumes/$resumeId/-components/resume-workbench/ResumeWorkbenchView";
 import { useEventSourcedResumeDetail } from "@/routes/_dashboard/resumes/$resumeId/-hooks/use-event-sourced-resume-detail";

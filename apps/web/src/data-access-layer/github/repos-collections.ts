@@ -1,5 +1,5 @@
-import { tanstackDBPersistence } from "@/lib/tanstack/db/browser-presistor";
-import { queryClient } from "@/lib/tanstack/query/queryclient";
+import { tanstackDBPersistence } from "@repo/libs/tanstack/db/browser-presistor";
+import { queryClient } from "@repo/libs/tanstack/query/queryclient";
 import { githubControllerListRepositories } from "@/services/nest/client";
 import { persistedCollectionOptions } from "@tanstack/browser-db-sqlite-persistence";
 import { createCollection } from "@tanstack/db";

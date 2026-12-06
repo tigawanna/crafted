@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { render } from "takumi-js";
 import { googleFonts } from "takumi-js/helpers";
 
-import { OgImage } from "../src/components/og/OgImage";
+import { OgImage } from "@/components/og/OgImage";
 
 const root = join(process.cwd());
 const out = join(root, "public", "og.png");

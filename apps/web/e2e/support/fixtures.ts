@@ -1,5 +1,5 @@
 import { test as base } from "@playwright/test";
-import { unwrapUnknownError } from "@/utils/errors";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { writeFileSync } from "node:fs";
 import { signUp } from "./auth";
 import { exportBrowserDb } from "./browser-db";

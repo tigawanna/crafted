@@ -1,12 +1,6 @@
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
+import { Label } from "../ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { useEventSourcedDb } from "@/web/data-access-layer/event-sourced/provider";
 import { useLiveSuspenseQuery } from "@tanstack/react-db";
 
 interface ResumePickerFieldProps {

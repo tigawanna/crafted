@@ -8,8 +8,8 @@ import {
   defaultSectionTitle,
   layoutReferencedIds,
   type ResumeLayout,
-} from "@/features/resume/resume-layout";
-import type { ResumeDocumentV1, SectionKey } from "@/features/resume/resume-schema";
+} from "@repo/isomorphic/resume/layout";
+import type { ResumeDocumentV1, SectionKey } from "@repo/isomorphic/resume/schema";
 import { bulletKey, norm } from "@/modules/library/library-keys";
 import { joinSearchable, nowMs } from "@/routes/_dashboard/-utils/row-helpers";
 import {

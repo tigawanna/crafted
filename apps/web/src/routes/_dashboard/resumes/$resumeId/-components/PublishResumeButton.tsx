@@ -18,8 +18,8 @@ import {
   myPublicResumeQueryOptions,
   publicResumeKeys,
 } from "@/data-access-layer/public-resume/query-options";
-import type { ResumeDocumentV1 } from "@/features/resume/resume-schema";
-import { unwrapUnknownError } from "@/utils/errors";
+import type { ResumeDocumentV1 } from "@repo/isomorphic/resume/schema";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Copy, Globe, GlobeLock, Loader2 } from "lucide-react";

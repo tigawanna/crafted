@@ -7,7 +7,7 @@ import {
 } from "@/components/resource-card";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
-import { formatLocaleDate } from "@/utils/date-helpers";
+import { formatLocaleDate } from "@repo/utils/date-helpers";
 import { cn } from "@/lib/utils";
 import {
   ChevronRight,

@@ -1,7 +1,7 @@
 import { authService } from "@/services/auth";
 import type { AuthUser, PasswordInput } from "@/services/auth/types";
 import { useAuth } from "@/services/auth/use-auth";
-import { safeStringToUrl } from "@/utils/url";
+import { safeStringToUrl } from "@repo/utils/url";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { redirect } from "@tanstack/react-router";
 import { createMiddleware } from "@tanstack/react-start";

@@ -1,6 +1,6 @@
-import { ManagedSyncControls } from "@/components/sync/ManagedSyncControls";
-import { SyncActivityPanel } from "@/components/sync/SyncActivityPanel";
-import { buttonVariants } from "@/components/ui/button";
+import { ManagedSyncControls } from "../sync/ManagedSyncControls";
+import { SyncActivityPanel } from "../sync/SyncActivityPanel";
+import { buttonVariants } from "../ui/button";
 import {
   Drawer,
   DrawerContent,
@@ -8,16 +8,19 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from "@/components/ui/drawer";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { useViewer } from "@/data-access-layer/auth/viewer";
-import { APP_SETTINGS_ID, readAppSettings } from "@/data-access-layer/event-sourced/app-settings";
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
-import { useMediaQuery } from "@/hooks/use-media-query";
-import { useOnlineStatus } from "@/hooks/use-online-status";
+} from "../ui/drawer";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
+import { useViewer } from "@/web/data-access-layer/auth/viewer";
+import {
+  APP_SETTINGS_ID,
+  readAppSettings,
+} from "@/web/data-access-layer/event-sourced/app-settings";
+import { useEventSourcedDb } from "@/web/data-access-layer/event-sourced/provider";
+import { useMediaQuery } from "@/web/hooks/use-media-query";
+import { useOnlineStatus } from "@/web/hooks/use-online-status";
 import { cn } from "@/lib/utils";
-import { useSyncTransferProgress } from "@/modules/sync/client/sync-progress";
-import { useEventSourcedSyncStatus } from "@/modules/sync/client/use-sync-status";
+import { useSyncTransferProgress } from "@/web/modules/sync/client/sync-progress";
+import { useEventSourcedSyncStatus } from "@/web/modules/sync/client/use-sync-status";
 import { eq, useLiveQuery } from "@tanstack/react-db";
 import { useLocation } from "@tanstack/react-router";
 import {
@@ -111,7 +114,8 @@ function OfflineIndicator() {
           type="button"
           className={cn(triggerClass, "size-7")}
           data-test="dashboard-offline-status"
-          aria-label="No internet connection">
+          aria-label="No internet connection"
+        >
           <WifiOff className="text-warning size-4" strokeWidth={2.25} />
         </button>
       </TooltipTrigger>
@@ -198,7 +202,8 @@ export function DashboardSyncStatusButton({ className }: { className?: string })
       <Drawer
         open={open}
         onOpenChange={handleDrawerOpenChange}
-        direction={isDesktop ? "right" : "bottom"}>
+        direction={isDesktop ? "right" : "bottom"}
+      >
         <Tooltip open={open ? false : undefined}>
           <TooltipTrigger asChild>
             <DrawerTrigger
@@ -210,7 +215,8 @@ export function DashboardSyncStatusButton({ className }: { className?: string })
               data-sync-state={state}
               data-online={isOnline ? "true" : "false"}
               aria-label={meta.label}
-              aria-busy={state === "syncing" ? true : undefined}>
+              aria-busy={state === "syncing" ? true : undefined}
+            >
               {state === "logged-out" ? (
                 <>
                   <RefreshCwOff className="text-base-content size-4" strokeWidth={2.25} />
@@ -225,7 +231,8 @@ export function DashboardSyncStatusButton({ className }: { className?: string })
         </Tooltip>
         <DrawerContent
           className="data-[vaul-drawer-direction=bottom]:max-h-[85vh] data-[vaul-drawer-direction=right]:sm:max-w-md"
-          data-test="dashboard-sync-drawer">
+          data-test="dashboard-sync-drawer"
+        >
           <DrawerHeader className="shrink-0 gap-3 px-6 pt-8 pb-2">
             <DrawerTitle ref={drawerTitleRef} className="text-lg outline-none" tabIndex={-1}>
               {meta.label}

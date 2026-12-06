@@ -4,7 +4,7 @@ import { clientEnv } from "@/lib/env/client-env";
 import { CreditsAccess } from "@/modules/credits/access";
 import { PROFILE_WAITLIST_RETURN_TO } from "@/modules/waitlist/claim";
 import { useAuth } from "@/services/auth/use-auth";
-import { formatLocaleDate } from "@/utils/date-helpers";
+import { formatLocaleDate } from "@repo/utils/date-helpers";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { CalendarClock, Coins, Gift, LockKeyhole } from "lucide-react";

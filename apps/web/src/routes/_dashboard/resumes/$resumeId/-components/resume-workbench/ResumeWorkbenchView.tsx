@@ -8,7 +8,7 @@ import {
   type WorkbenchTab,
 } from "@/features/agentic-tools/resume-tool-schemas";
 import { cn } from "@/lib/utils";
-import { unwrapUnknownError } from "@/utils/errors";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Save } from "lucide-react";
 import type { ReactNode } from "react";

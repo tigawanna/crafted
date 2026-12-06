@@ -10,11 +10,11 @@ import {
 } from "@/components/ui/dialog";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import type { ResumeExperience } from "@/data-access-layer/event-sourced/schemas";
-import { RouterPendingComponent } from "@/lib/tanstack/router/RouterPendingComponent";
+import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import { inArray, useLiveQuery } from "@tanstack/react-db";
 import { Briefcase, Plus } from "lucide-react";
 import { useState } from "react";
-import { createSortableColumns } from "@/lib/tanstack/db/sortable-columns";
+import { createSortableColumns } from "@repo/libs/tanstack/db/sortable-columns";
 import { EventSourcedListScaffold } from "../../-components/EventSourcedListScaffold";
 import { EventSourcedSortToolbar } from "../../-components/EventSourcedSortToolbar";
 import { ImportFromLegacyButton } from "../../-components/ImportFromLegacyButton";

@@ -15,8 +15,8 @@ import {
   swapEntities,
   type LayoutEntityKey,
   type ResumeLayout,
-} from "@/features/resume/resume-layout";
-import type { ResumeDocumentV1 } from "@/features/resume/resume-schema";
+} from "@repo/isomorphic/resume/layout";
+import type { ResumeDocumentV1 } from "@repo/isomorphic/resume/schema";
 import type {
   AttachableLibraryKey,
   ContactDraft,

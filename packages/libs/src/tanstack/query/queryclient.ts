@@ -1,4 +1,4 @@
-import { queryKeyPrefixes } from "@/data-access-layer/query-keys";
+import { queryKeyPrefixes } from "@/web/data-access-layer/query-keys";
 import { MutationCache, QueryClient } from "@tanstack/react-query";
 
 type QueryKey = [(typeof queryKeyPrefixes)[keyof typeof queryKeyPrefixes], ...(readonly unknown[])];

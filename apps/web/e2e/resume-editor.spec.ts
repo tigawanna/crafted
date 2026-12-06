@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { resumeDocumentV1Schema } from "@/features/resume/resume-schema";
+import { resumeDocumentV1Schema } from "@repo/isomorphic/resume/schema";
 import { reloadAfterLocalWrites } from "./resume-data/local-db";
 import { signUp } from "./support/auth";
 import { openEditorSection } from "./support/resume-editor-sections";

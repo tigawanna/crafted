@@ -8,7 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatLocaleDateTime } from "@/utils/date-helpers";
+import { formatLocaleDateTime } from "@repo/utils/date-helpers";
 import { ledgerAmountLabel, ledgerTypeLabel, type LedgerRow } from "./ledger-labels";
 
 /** Every balance change for one user, newest first. */

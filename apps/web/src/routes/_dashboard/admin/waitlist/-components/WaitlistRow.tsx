@@ -4,7 +4,7 @@ import {
 } from "@/data-access-layer/waitlist/waitlist-query-options";
 import { Badge } from "@/components/ui/badge";
 import { TableCell, TableRow } from "@/components/ui/table";
-import { formatLocaleDate } from "@/utils/date-helpers";
+import { formatLocaleDate } from "@repo/utils/date-helpers";
 import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";

@@ -1,4 +1,4 @@
-import { emptyResumeLayout } from "@/features/resume/resume-layout";
+import { emptyResumeLayout } from "@repo/isomorphic/resume/layout";
 import type { AppDb } from "../../collection";
 import { persisted } from "./history";
 

@@ -1,6 +1,6 @@
-import { useResumeWorkspace } from "@/components/resume/resume-workspace/ResumeWorkspaceContext";
-import { TEMPLATE_IDS } from "@/features/resume/resume-schema";
-import { useAppForm } from "@/lib/tanstack/form";
+import { useResumeWorkspace } from "../resume-workspace/ResumeWorkspaceContext";
+import { TEMPLATE_IDS } from "@repo/isomorphic/resume/schema";
+import { useAppForm } from "@repo/libs/tanstack/form";
 import { formOptions } from "@tanstack/react-form";
 import { z } from "zod";
 import { DraftAutosave } from "./use-resume-autosave";

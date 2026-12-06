@@ -3,7 +3,7 @@ import {
   dropEventLogBackup,
   restoreEventLogBackup,
 } from "@/data-access-layer/admin/admin-event-log-mutations";
-import { unwrapUnknownError } from "@/utils/errors";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";

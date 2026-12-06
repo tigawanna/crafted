@@ -1,5 +1,5 @@
-import { Button } from "@/components/ui/button";
-import type { CreatedResumeOutput } from "@/features/agentic-tools/created-resume-output";
+import { Button } from "../ui/button";
+import type { CreatedResumeOutput } from "@/web/features/agentic-tools/created-resume-output";
 import { Link } from "@tanstack/react-router";
 import { Box, ExternalLink } from "lucide-react";
 

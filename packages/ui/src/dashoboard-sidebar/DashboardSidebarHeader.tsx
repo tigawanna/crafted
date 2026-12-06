@@ -1,6 +1,6 @@
-import { SidebarMenu, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
+import { SidebarMenu, SidebarMenuItem, useSidebar } from "../ui/sidebar";
 import { cn } from "@/lib/utils";
-import { AppConfig } from "@/utils/system";
+import { AppConfig } from "@/web/utils/system";
 import { Link } from "@tanstack/react-router";
 
 export function DashboardSidebarHeader() {

@@ -1,6 +1,6 @@
-import { documentToInsertData } from "@/data-access-layer/resume/resume-converters";
-import type { ResumeDetailDTO } from "@/data-access-layer/resume/resume.types";
-import type { ResumeDocumentV1 } from "@/features/resume/resume-schema";
+import { documentToInsertData } from "@/web/data-access-layer/resume/resume-converters";
+import type { ResumeDetailDTO } from "@/web/data-access-layer/resume/resume.types";
+import type { ResumeDocumentV1 } from "@repo/isomorphic/resume/schema";
 
 export function nowIso() {
   return new Date().toISOString();

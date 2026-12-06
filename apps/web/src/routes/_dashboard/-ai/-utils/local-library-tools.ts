@@ -32,7 +32,7 @@ import {
 } from "@repo/isomorphic/agentic/library-view";
 import { jobKeywords } from "@repo/isomorphic/agentic/rank";
 import { nextOffset, searchTerms } from "@repo/isomorphic/agentic/search-page";
-import { layoutReferencedIds, setExperienceBullets } from "@/features/resume/resume-layout";
+import { layoutReferencedIds, setExperienceBullets } from "@repo/isomorphic/resume/layout";
 import {
   count,
   ilike,

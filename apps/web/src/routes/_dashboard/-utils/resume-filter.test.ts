@@ -1,5 +1,5 @@
 import type { Resume } from "@/data-access-layer/event-sourced/schemas";
-import { emptyResumeLayout } from "@/features/resume/resume-layout";
+import { emptyResumeLayout } from "@repo/isomorphic/resume/layout";
 import { describe, expect, it } from "vite-plus/test";
 import { resumesJobIds, resumesLibraryIds } from "./resume-filter";
 

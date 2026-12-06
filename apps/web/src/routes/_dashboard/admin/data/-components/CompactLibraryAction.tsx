@@ -1,5 +1,5 @@
 import { adminLibraryControllerCompact } from "@/services/nest/client";
-import { unwrapUnknownError } from "@/utils/errors";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";

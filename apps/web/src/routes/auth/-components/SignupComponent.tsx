@@ -1,4 +1,4 @@
-import { useAppForm } from "@/lib/tanstack/form";
+import { useAppForm } from "@repo/libs/tanstack/form";
 import { formOptions } from "@tanstack/react-form";
 import { Link } from "@tanstack/react-router";
 import { Eye, EyeOff } from "lucide-react";

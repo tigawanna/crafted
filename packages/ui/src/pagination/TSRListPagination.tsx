@@ -1,7 +1,7 @@
-import { Button } from "@/components/ui/button";
-import type { TRouteID } from "@/lib/tanstack/router/router-types";
-import { getRouteApi } from "@tanstack/react-router";
+import type { TRouteID } from "@repo/libs/tanstack/router/router-types";
+import { useRouteSearch } from "@repo/libs/tanstack/router/use-route-search";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Button } from "../ui/button";
 
 type TSRListPaginationProps = {
   routeID: TRouteID;
@@ -13,9 +13,7 @@ type TSRListPaginationProps = {
  * Returns null when there is nothing to paginate.
  */
 export function TSRListPagination({ routeID, totalPages }: TSRListPaginationProps) {
-  const routeApi = getRouteApi(routeID);
-  const search = routeApi.useSearch();
-  const navigate = routeApi.useNavigate();
+  const { search, navigate } = useRouteSearch({ routeID });
 
   if (totalPages <= 1) return null;
 
@@ -23,7 +21,7 @@ export function TSRListPagination({ routeID, totalPages }: TSRListPaginationProp
     "page" in search && typeof search.page === "number" && search.page > 0 ? search.page : 1;
 
   function goTo(nextPage: number) {
-    void navigate({
+    navigate({
       search: (prev) => ({
         ...prev,
         page: nextPage <= 1 ? undefined : nextPage,
@@ -39,8 +37,7 @@ export function TSRListPagination({ routeID, totalPages }: TSRListPaginationProp
         size="sm"
         onClick={() => goTo(page - 1)}
         disabled={page <= 1}
-        data-test="pagination-prev"
-      >
+        data-test="pagination-prev">
         <ChevronLeft className="mr-1 size-4" /> Previous
       </Button>
       <span className="text-muted-foreground text-sm">
@@ -52,8 +49,7 @@ export function TSRListPagination({ routeID, totalPages }: TSRListPaginationProp
         size="sm"
         onClick={() => goTo(page + 1)}
         disabled={page >= totalPages}
-        data-test="pagination-next"
-      >
+        data-test="pagination-next">
         Next <ChevronRight className="ml-1 size-4" />
       </Button>
     </div>

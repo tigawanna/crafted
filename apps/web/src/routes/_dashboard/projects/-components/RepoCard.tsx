@@ -5,8 +5,8 @@ import type { GithubRepo } from "@/data-access-layer/github/repos-query-options"
 import { useViewer } from "@/data-access-layer/auth/viewer";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import type { ResumeProject } from "@/data-access-layer/event-sourced/schemas";
-import { unwrapUnknownError } from "@/utils/errors";
-import { formatLocaleDate } from "@/utils/date-helpers";
+import { unwrapUnknownError } from "@repo/utils/errors";
+import { formatLocaleDate } from "@repo/utils/date-helpers";
 import { useMutation } from "@tanstack/react-query";
 import { joinSearchable, libraryRowBase } from "../../-utils/row-helpers";
 import { Bookmark, BookmarkCheck, ExternalLink, GitFork, Globe, Star } from "lucide-react";

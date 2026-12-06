@@ -1,5 +1,5 @@
 import type { Resume } from "@/data-access-layer/event-sourced/schemas";
-import { layoutIds, type LayoutEntityKey } from "@/features/resume/resume-layout";
+import { layoutIds, type LayoutEntityKey } from "@repo/isomorphic/resume/layout";
 
 export function resumeLabel(resume: Pick<Resume, "name" | "fullName">) {
   return resume.name.trim() || resume.fullName.trim() || "Untitled résumé";

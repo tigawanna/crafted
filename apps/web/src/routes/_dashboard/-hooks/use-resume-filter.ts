@@ -1,6 +1,6 @@
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
-import type { LayoutEntityKey } from "@/features/resume/resume-layout";
-import type { TRouteID } from "@/lib/tanstack/router/router-types";
+import type { LayoutEntityKey } from "@repo/isomorphic/resume/layout";
+import type { TRouteID } from "@repo/libs/tanstack/router/router-types";
 import { inArray, useLiveQuery } from "@tanstack/react-db";
 import { getRouteApi } from "@tanstack/react-router";
 import { resumesJobIds, resumesLibraryIds } from "../-utils/resume-filter";

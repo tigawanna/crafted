@@ -5,11 +5,11 @@ import { RESUME_PAPER_WIDTH, ResumeComponentPaper } from "@/features/resume/Resu
 import { ResumePdfDocument } from "@/features/resume/resume-pdf";
 import { resumePdfFileStem } from "@/features/resume/resume-pdf-filename";
 import { resumeDocumentToSpec } from "@/features/resume/resume-to-spec";
-import type { ResumeDocumentV1, TemplateId } from "@/features/resume/resume-schema";
-import { unwrapUnknownError } from "@/utils/errors";
+import type { ResumeDocumentV1, TemplateId } from "@repo/isomorphic/resume/schema";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { PublishResumeButton } from "@/routes/_dashboard/resumes/$resumeId/-components/PublishResumeButton";
 import { pdf } from "@react-pdf/renderer";
-import { useThemeContext } from "@/lib/tanstack/router/theme-provider";
+import { useThemeContext } from "@repo/libs/tanstack/router/theme-provider";
 import { cn } from "@/lib/utils";
 import {
   useResumeWorkbench,

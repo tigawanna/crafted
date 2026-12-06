@@ -1,6 +1,6 @@
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
-import { getResumeCardDisplayName } from "@/utils/resume-display-name";
-import { formatLocaleDate } from "@/utils/date-helpers";
+import { getResumeCardDisplayName } from "@repo/utils/resume-display-name";
+import { formatLocaleDate } from "@repo/utils/date-helpers";
 import { ResourceCard } from "@/components/resource-card";
 import { Link } from "@tanstack/react-router";
 import { FileText, Plus, Sparkles } from "lucide-react";

@@ -1,4 +1,4 @@
-import { useTheme } from "@/lib/tanstack/router/use-theme";
+import { useTheme } from "@repo/libs/tanstack/router/use-theme";
 import { Moon, Sun } from "lucide-react";
 
 interface ThemeToggleProps {}

@@ -1,5 +1,5 @@
 import { reportRenderError } from "@/modules/analytics/error-signals";
-import { RouterErrorComponent } from "@/lib/tanstack/router/RouterErrorComponent";
+import { RouterErrorComponent } from "@repo/libs/tanstack/router/RouterErrorComponent";
 import * as Sentry from "@sentry/tanstackstart-react";
 import { useEffect } from "react";
 

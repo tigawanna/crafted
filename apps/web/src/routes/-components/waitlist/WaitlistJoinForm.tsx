@@ -2,11 +2,11 @@ import {
   joinWaitlistMutationOptions,
   type WaitlistSource,
 } from "@/data-access-layer/waitlist/waitlist-query-options";
-import { useAppForm } from "@/lib/tanstack/form";
+import { useAppForm } from "@repo/libs/tanstack/form";
 import { logWaitlistAuthSession } from "@/modules/waitlist/debug-session";
 import { refreshWaitlistAccess } from "@/modules/waitlist/refresh-access";
 import { useAuth } from "@/services/auth/use-auth";
-import { unwrapUnknownError } from "@/utils/errors";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { formOptions } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { CheckCircle2 } from "lucide-react";

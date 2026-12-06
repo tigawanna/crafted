@@ -1,4 +1,4 @@
-import { emptyResumeLayout, type ResumeLayout } from "@/features/resume/resume-layout";
+import { emptyResumeLayout, type ResumeLayout } from "@repo/isomorphic/resume/layout";
 import { libraryKeys, type LibraryCollectionId } from "@/modules/library/library-keys";
 import { ownedChildren } from "@/modules/library/library-references";
 import type { AppDb } from "../collection";

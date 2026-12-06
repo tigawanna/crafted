@@ -4,7 +4,7 @@ import type { GithubRepo } from "@/data-access-layer/github/repos-query-options"
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import type { ResumeProject } from "@/data-access-layer/event-sourced/schemas";
 import { useDebouncedValue } from "@/hooks/use-debouncer";
-import { RouterPendingComponent } from "@/lib/tanstack/router/RouterPendingComponent";
+import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import { eq, useLiveQuery } from "@tanstack/react-db";
 import { useRouter, useSearch } from "@tanstack/react-router";
 import { useEffect } from "react";

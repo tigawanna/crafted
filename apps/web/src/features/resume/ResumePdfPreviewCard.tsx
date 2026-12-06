@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ResumePdfDocument } from "@/features/resume/resume-pdf";
 import { resumePdfFileStem } from "@/features/resume/resume-pdf-filename";
-import type { ResumeDocumentV1, TemplateId } from "@/features/resume/resume-schema";
+import type { ResumeDocumentV1, TemplateId } from "@repo/isomorphic/resume/schema";
 import { pdf } from "@react-pdf/renderer";
 import { Download, Loader2, RefreshCw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";

@@ -3,9 +3,10 @@ import { createRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 
 // Import the generated route tree
-import { getTanstackQueryContext } from "./lib/tanstack/query/query-provider";
-import { RouterNotFoundComponent } from "./lib/tanstack/router/RouterNotFoundComponent";
-import { RouterPendingComponent } from "./lib/tanstack/router/RouterPendingComponent";
+import "./lib/tanstack/register-route-ids";
+import { getTanstackQueryContext } from "@repo/libs/tanstack/query/query-provider";
+import { RouterNotFoundComponent } from "@repo/libs/tanstack/router/RouterNotFoundComponent";
+import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import { SentryRouterErrorComponent } from "./lib/sentry/error-boundary";
 import { startAnalyticsRuntime } from "./modules/analytics/runtime";
 import { routeTree } from "./routeTree.gen";

@@ -16,7 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { CreditsAccess } from "@/modules/credits/access";
-import { formatLocaleDateTime } from "@/utils/date-helpers";
+import { formatLocaleDateTime } from "@repo/utils/date-helpers";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { LockKeyhole } from "lucide-react";

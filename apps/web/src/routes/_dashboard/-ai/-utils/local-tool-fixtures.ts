@@ -3,7 +3,7 @@ import { openTestAppDb } from "@/data-access-layer/event-sourced/testing/app-tes
 import type { AppDb } from "@/data-access-layer/event-sourced/collection";
 import type { JobStatus } from "@/data-access-layer/event-sourced/schemas";
 import type { LocalToolContext } from "@/features/agentic-tools/definitions/tool-context";
-import { emptyResumeLayout, type ResumeLayout } from "@/features/resume/resume-layout";
+import { emptyResumeLayout, type ResumeLayout } from "@repo/isomorphic/resume/layout";
 
 const embeddable = { searchableText: "", embedding: null, embeddingModel: null };
 const lib = { userId: "u1", ...embeddable, createdAt: 1, updatedAt: 1 };

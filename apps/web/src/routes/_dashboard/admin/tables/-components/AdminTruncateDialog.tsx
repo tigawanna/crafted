@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/select";
 import { adminTruncatePreviewQueryOptions } from "@/data-access-layer/admin/admin-query-options";
 import { truncateAdminTable as truncateNestTable } from "@/data-access-layer/admin/admin-mutations";
-import { unwrapUnknownError } from "@/utils/errors";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { Eraser } from "lucide-react";
 import { useState } from "react";

@@ -1,7 +1,7 @@
 import { SearchBox } from "@/components/search/SearchBox";
 import { usePageSearchQuery } from "@/components/search/use-page-search-query";
 import { TSRListPagination } from "@/components/pagination/TSRListPagination";
-import type { TRouteID } from "@/lib/tanstack/router/router-types";
+import type { TRouteID } from "@repo/libs/tanstack/router/router-types";
 import type { ReactNode } from "react";
 import { ResumeFilterSearchBox } from "./ResumeFilter";
 

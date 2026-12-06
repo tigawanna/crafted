@@ -3,7 +3,7 @@ import {
   LAYOUT_ENTITY_KEYS,
   resumeLayoutSchema,
   type LayoutEntityKey,
-} from "@/features/resume/resume-layout";
+} from "@repo/isomorphic/resume/layout";
 import {
   planLayoutMigration,
   type LegacyLink,

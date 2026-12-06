@@ -1,10 +1,10 @@
-import { EntityPickerSheet } from "@/components/entity-picker/EntityPickerSheet";
-import { useResumeWorkspace } from "@/components/resume/resume-workspace/ResumeWorkspaceContext";
-import { queryKeyPrefixes } from "@/data-access-layer/query-keys";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { unwrapUnknownError } from "@/utils/errors";
+import { EntityPickerSheet } from "../../entity-picker/EntityPickerSheet";
+import { useResumeWorkspace } from "../resume-workspace/ResumeWorkspaceContext";
+import { queryKeyPrefixes } from "@/web/data-access-layer/query-keys";
+import { Badge } from "../../ui/badge";
+import { Button } from "../../ui/button";
+import { Input } from "../../ui/input";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { useMutation } from "@tanstack/react-query";
 import { Library, Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";

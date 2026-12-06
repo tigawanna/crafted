@@ -15,7 +15,7 @@ File placement is the `tanstack-src-layout` skill. This skill is how those files
 
 ## Routing
 
-Routes live in `routes/<route>/index.tsx`. Route-only UI goes in `-components/`. Shared UI goes in `src/components/`. `components/ui/` is shadcn codegen only.
+Routes live in `routes/<route>/index.tsx`. Route-only UI goes in `-components/`. Shared UI lives in `packages/ui/src` and is imported as `@/components`. `packages/ui/src/ui/` is shadcn codegen only — run `pnpm ui:add` from the repo root (or `pnpm ui:add` in `packages/ui`). Stories live in `packages/ui/stories/`, not next to codegen.
 
 Protect routes in `beforeLoad` and throw `redirect()` when the viewer is missing. Keep the route file thin.
 
@@ -80,11 +80,11 @@ const form = useAppForm({
 
 ## Styling
 
-shadcn for UI. DaisyUI for theme utilities (`bg-base-100`, `text-base-content`), button classes (`btn`, `btn-primary`), and simple standalone pieces. Do not nest DaisyUI components inside each other when they need real accessibility, and do not mix DaisyUI component markup with shadcn for the same control. Merge classes with `twMerge`. Use theme variables and responsive prefixes (`md:`, `lg:`). Add `data-test` on interactive elements.
+Shared tokens come from `@repo/ui/styles.css`. shadcn for UI. DaisyUI for theme utilities (`bg-base-100`, `text-base-content`), button classes (`btn`, `btn-primary`), and simple standalone pieces. Do not nest DaisyUI components inside each other when they need real accessibility, and do not mix DaisyUI component markup with shadcn for the same control. Merge classes with `twMerge`. Use theme variables and responsive prefixes (`md:`, `lg:`). Add `data-test` on interactive elements.
 
 ## Imports and types
 
-Use `@/` for app imports. `import type` only for `@api/*`. Prefer `satisfies` over casts. Do not cast to `any` or hide a type error with a cast; ask before doing either.
+Use `@/` for app imports (`@/lib`, `@/hooks`, `@/data-access-layer`). `@/components` is `packages/ui`. Shared helpers are `@repo/utils`. TanStack wrappers are `@repo/libs/tanstack/...`. UI package files use `@/web/` for remaining host modules and `@/lib/utils` for `cn`. `import type` only for `@api/*`. Prefer `satisfies` over casts. Do not cast to `any` or hide a type error with a cast; ask before doing either.
 
 Prefer one named object parameter for functions and components, including single-field objects. Keep positional parameters only when a third-party signature requires them.
 

@@ -1,8 +1,22 @@
 import react from "@vitejs/plugin-react";
 import wails from "@wailsio/runtime/plugins/vite";
+import { fileURLToPath, URL } from "url";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
+  resolve: {
+    alias: {
+      "@/components": fileURLToPath(new URL("../../../packages/ui/src", import.meta.url)),
+      "@/lib/utils": fileURLToPath(
+        new URL("../../../packages/ui/src/lib/utils.ts", import.meta.url),
+      ),
+      "@/hooks/use-mobile": fileURLToPath(
+        new URL("../../../packages/ui/src/hooks/use-mobile.ts", import.meta.url),
+      ),
+      "@/web": fileURLToPath(new URL("../../../apps/web/src", import.meta.url)),
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+    },
+  },
   plugins: [react(), wails("./bindings")],
   server: {
     host: "127.0.0.1",

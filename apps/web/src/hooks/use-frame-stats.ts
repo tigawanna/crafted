@@ -1,4 +1,4 @@
-import { isExtensionSource, readFrameScripts } from "@/utils/long-animation-frames";
+import { isExtensionSource, readFrameScripts } from "@repo/utils/long-animation-frames";
 import { useEffect, useEffectEvent, useState } from "react";
 
 export interface FrameStats {

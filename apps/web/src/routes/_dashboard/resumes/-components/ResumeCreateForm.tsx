@@ -15,14 +15,14 @@ import { useViewer } from "@/data-access-layer/auth/viewer";
 import { searchJobs } from "@/data-access-layer/event-sourced/rows/job-rows";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import { ensureResumeCredit } from "@/data-access-layer/event-sourced/resume/resume-credit-guard";
-import { useAppForm } from "@/lib/tanstack/form";
-import { unwrapUnknownError } from "@/utils/errors";
+import { useAppForm } from "@repo/libs/tanstack/form";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { formOptions } from "@tanstack/react-form";
 import { useLiveQuery } from "@tanstack/react-db";
 import { useState } from "react";
 import { toast } from "sonner";
 import { joinSearchable, libraryRowBase } from "../../-utils/row-helpers";
-import { emptyResumeLayout } from "@/features/resume/resume-layout";
+import { emptyResumeLayout } from "@repo/isomorphic/resume/layout";
 
 const createDefaults: {
   name: string;

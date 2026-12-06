@@ -106,7 +106,7 @@ export interface ColumnConfig<TColumn extends string> {
  * @example
  * ```tsx
  * import { organizationsCollection } from "@/data-access-layer/collections/organizations";
- * import { createSortableColumns } from "@/lib/tanstack/db/sortable-columns";
+ * import { createSortableColumns } from "@repo/libs/tanstack/db/sortable-columns";
  *
  * // TypeScript ensures these column names actually exist in organizationsCollection
  * const sortableColumns = createSortableColumns(organizationsCollection, [

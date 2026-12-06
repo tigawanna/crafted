@@ -8,8 +8,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { safeParseResumeJson } from "@/features/resume/resume-schema";
-import { extractJsonObject } from "@/utils/extract-json";
+import { safeParseResumeJson } from "@repo/isomorphic/resume/schema";
+import { extractJsonObject } from "@repo/utils/extract-json";
 import { useState } from "react";
 import {
   useResumeWorkbench,

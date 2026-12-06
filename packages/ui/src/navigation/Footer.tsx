@@ -1,4 +1,4 @@
-import { AppConfig } from "@/utils/system";
+import { AppConfig } from "@/web/utils/system";
 import { Link, useLocation } from "@tanstack/react-router";
 import { Github, Mail, Twitter } from "lucide-react";
 

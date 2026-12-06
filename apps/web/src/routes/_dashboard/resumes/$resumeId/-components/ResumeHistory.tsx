@@ -4,7 +4,7 @@ import {
   mergeEventHistory,
   resumeEventHistory,
 } from "@/data-access-layer/event-sourced/resume/event-history";
-import { formatLocaleDateTime } from "@/utils/date-helpers";
+import { formatLocaleDateTime } from "@repo/utils/date-helpers";
 import { useLiveQuery } from "@tanstack/react-db";
 import { Link } from "@tanstack/react-router";
 import { History } from "lucide-react";

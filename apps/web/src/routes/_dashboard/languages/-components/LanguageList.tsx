@@ -11,13 +11,13 @@ import {
 } from "@/components/ui/dialog";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import type { ResumeLanguage } from "@/data-access-layer/event-sourced/schemas";
-import { RouterPendingComponent } from "@/lib/tanstack/router/RouterPendingComponent";
+import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import { count, inArray, useLiveQuery } from "@tanstack/react-db";
 import { Globe, Plus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { createSortableColumns } from "@/lib/tanstack/db/sortable-columns";
-import { formatLocaleDate } from "@/utils/date-helpers";
+import { createSortableColumns } from "@repo/libs/tanstack/db/sortable-columns";
+import { formatLocaleDate } from "@repo/utils/date-helpers";
 import { EntityViewToggle } from "../../-components/EntityViewToggle";
 import { EventSourcedListScaffold } from "../../-components/EventSourcedListScaffold";
 import { EventSourcedSortToolbar } from "../../-components/EventSourcedSortToolbar";
@@ -34,7 +34,7 @@ import {
   orIlike,
   totalPagesFromCount,
 } from "../../-utils/list-query";
-import { unwrapUnknownError } from "@/utils/errors";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { Route } from "..";
 import { LanguageCreateForm, LanguageCreateFormDialog } from "./LanguageCreateForm";
 import { LanguageEditForm } from "./LanguageEditForm";

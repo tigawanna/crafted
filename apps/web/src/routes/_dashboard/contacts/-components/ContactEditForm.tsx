@@ -12,8 +12,8 @@ import { Label } from "@/components/ui/label";
 
 import type { ResumeContact } from "@/data-access-layer/event-sourced/schemas";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
-import { useAppForm } from "@/lib/tanstack/form";
-import { unwrapUnknownError } from "@/utils/errors";
+import { useAppForm } from "@repo/libs/tanstack/form";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { formOptions } from "@tanstack/react-form";
 import { useState, useRef } from "react";
 import { toast } from "sonner";

@@ -1,20 +1,15 @@
-import { ContactsForm } from "@/components/resume/resume-editor-forms/ContactsForm";
-import { EducationSection } from "@/components/resume/resume-editor-forms/EducationSection";
-import { ExperienceSection } from "@/components/resume/resume-editor-forms/ExperienceSection";
-import { LinksForm } from "@/components/resume/resume-editor-forms/LinksForm";
-import { MetadataForm } from "@/components/resume/resume-editor-forms/MetadataForm";
-import { ProjectSection } from "@/components/resume/resume-editor-forms/ProjectSection";
-import { SkillsForm } from "@/components/resume/resume-editor-forms/SkillsForm";
-import { NotesForm } from "@/components/resume/resume-editor-forms/NotesForm";
-import { SummaryForm } from "@/components/resume/resume-editor-forms/SummaryForm";
-import { TalksSection } from "@/components/resume/resume-editor-forms/TalksSection";
-import { TargetJobSection } from "@/components/resume/resume-editor-forms/TargetJobSection";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { ContactsForm } from "./resume-editor-forms/ContactsForm";
+import { EducationSection } from "./resume-editor-forms/EducationSection";
+import { ExperienceSection } from "./resume-editor-forms/ExperienceSection";
+import { LinksForm } from "./resume-editor-forms/LinksForm";
+import { MetadataForm } from "./resume-editor-forms/MetadataForm";
+import { ProjectSection } from "./resume-editor-forms/ProjectSection";
+import { SkillsForm } from "./resume-editor-forms/SkillsForm";
+import { NotesForm } from "./resume-editor-forms/NotesForm";
+import { SummaryForm } from "./resume-editor-forms/SummaryForm";
+import { TalksSection } from "./resume-editor-forms/TalksSection";
+import { TargetJobSection } from "./resume-editor-forms/TargetJobSection";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../ui/accordion";
 
 const EDITOR_SECTIONS = [
   "details",

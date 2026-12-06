@@ -57,7 +57,7 @@ import {
   removeEntity,
   setEntities,
   type LayoutEntityKey,
-} from "@/features/resume/resume-layout";
+} from "@repo/isomorphic/resume/layout";
 import { nowMs } from "../../-utils/row-helpers";
 import { requireDetail, targetResumeId } from "./local-resume-tools";
 

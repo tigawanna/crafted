@@ -3,7 +3,7 @@ import {
   layoutReferencedIds,
   removeIdEverywhere,
   type ResumeLayout,
-} from "@/features/resume/resume-layout";
+} from "@repo/isomorphic/resume/layout";
 import { nowMs } from "@/routes/_dashboard/-utils/row-helpers";
 import type { AppDb } from "../collection";
 import { resumeLayoutOf } from "../resume/assemble-resume-detail";

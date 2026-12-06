@@ -1,0 +1,168 @@
+@layer components {
+  .resume-preview-paper {
+    color: var(--color-base-content);
+  }
+
+  .resume-preview-paper [data-slot="card"] {
+    background-color: var(--color-base-100);
+    color: var(--color-base-content);
+    border-color: color-mix(in oklch, var(--color-base-content) 14%, transparent);
+    box-shadow:
+      0 1px 2px color-mix(in oklch, var(--color-base-content) 8%, transparent),
+      0 0 0 1px color-mix(in oklch, var(--color-base-content) 8%, transparent);
+  }
+
+  .resume-preview-paper [data-slot="card-title"],
+  .resume-preview-paper h1,
+  .resume-preview-paper h2,
+  .resume-preview-paper h3,
+  .resume-preview-paper h4 {
+    color: var(--color-base-content);
+  }
+
+  .resume-preview-paper p,
+  .resume-preview-paper [data-slot="card-content"] {
+    color: color-mix(in oklch, var(--color-base-content) 86%, transparent);
+  }
+
+  .resume-preview-paper a {
+    color: var(--color-primary);
+  }
+
+  .resume-preview-paper [data-slot="separator"] {
+    background-color: color-mix(in oklch, var(--color-base-content) 14%, transparent);
+  }
+
+  .resume-preview-paper [data-slot="badge"] {
+    color: var(--color-base-content);
+    border-color: color-mix(in oklch, var(--color-base-content) 18%, transparent);
+  }
+}
+
+.glass-card {
+  @apply bg-base-100/50 border-base-content/10 border backdrop-blur-md;
+}
+
+@keyframes hero-part-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.hero-part-float {
+  animation: hero-part-float 7.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-cell-ripple,
+  .hero-part-float {
+    animation: none;
+  }
+}
+
+@property --ai-glow-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes ai-glow-spin {
+  to {
+    --ai-glow-angle: 360deg;
+  }
+}
+
+.ai-glow-ring {
+  position: absolute;
+  inset: -1px;
+  padding: 2px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--ai-glow-angle),
+    transparent 0deg 200deg,
+    color-mix(in oklch, var(--color-primary) 35%, transparent) 280deg,
+    var(--color-primary) 345deg,
+    transparent 360deg
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: ai-glow-spin 2.4s linear infinite;
+}
+
+.ai-glow-halo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  filter: blur(6px);
+  opacity: 0.8;
+}
+
+.ai-glow-halo > .ai-glow-ring {
+  inset: -2px;
+  padding: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-glow-ring {
+    animation: none;
+    background: color-mix(in oklch, var(--color-primary) 60%, transparent);
+  }
+}
+
+@utility animate-fade-in {
+  animation: fade-in 0.6s ease-out both;
+}
+
+@utility bg-grid {
+  background-image: radial-gradient(circle, var(--color-base-content) 0.5px, transparent 0.5px);
+  background-size: 24px 24px;
+  background-position: 0 0;
+  opacity: 1;
+  &::before {
+    content: none;
+  }
+}
+
+.bg-grid {
+  position: relative;
+}
+
+.bg-grid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, var(--color-base-content) 0.5px, transparent 0.5px);
+  background-size: 24px 24px;
+  opacity: 0.07;
+  z-index: 0;
+}
+
+.bg-grid > * {
+  position: relative;
+  z-index: 1;
+}
+
+@utility btn {
+  @apply rounded-xl hover:brightness-125;
+}
+
+@utility btn-outline {
+  @apply border-border hover:bg-primary/10 hover:text-primary;
+}
+
+@utility animate-snake {
+  animation: snake 2s linear infinite;
+}
+
+@utility animate-shimmer {
+  animation: shimmer 2s infinite;
+}

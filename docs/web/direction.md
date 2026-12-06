@@ -54,7 +54,7 @@ harness. Render the effect of each tool call. Same ordered steps for animation
 and static output. `IntersectionObserver` starts/stops the loop; hold the
 completed pass before replay. Chat scrolling stays inside the panel.
 
-`styles.css` currently clears dark-mode borders globally. Landing restores them
+Shared theme CSS lives in `packages/ui/src/styles.css`. It currently clears dark-mode borders globally. Landing restores them
 inside `.landing`; accent lines use ring or inset shadow. Do not extract figure
 primitives until a second surface needs them.
 

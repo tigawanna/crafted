@@ -2,7 +2,7 @@ import { claimWaitlistMutationOptions } from "@/data-access-layer/waitlist/waitl
 import { PROFILE_WAITLIST_HASH, shouldOfferWaitlistClaim } from "@/modules/waitlist/claim";
 import { refreshWaitlistAccess } from "@/modules/waitlist/refresh-access";
 import { useAuth } from "@/services/auth/use-auth";
-import { unwrapUnknownError } from "@/utils/errors";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";

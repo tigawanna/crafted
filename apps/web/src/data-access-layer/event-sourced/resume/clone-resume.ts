@@ -1,5 +1,5 @@
 /* Clones a résumé and the library rows its layout points at. */
-import { resumeLayoutSchema } from "@/features/resume/resume-layout";
+import { resumeLayoutSchema } from "@repo/isomorphic/resume/layout";
 import { joinSearchable, newId, nowMs } from "@/routes/_dashboard/-utils/row-helpers";
 import { requireResumeCredit } from "./resume-credit-guard";
 import type { AppDb } from "../collection";

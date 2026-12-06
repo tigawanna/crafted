@@ -16,9 +16,9 @@ import {
 import { jobListLabel } from "@/data-access-layer/event-sourced/rows/job-rows";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import type { Resume } from "@/data-access-layer/event-sourced/schemas";
-import { RouterPendingComponent } from "@/lib/tanstack/router/RouterPendingComponent";
+import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import { cn } from "@/lib/utils";
-import { formatLocaleDate } from "@/utils/date-helpers";
+import { formatLocaleDate } from "@repo/utils/date-helpers";
 import { useLiveQuery } from "@tanstack/react-db";
 import { Check, Search, X } from "lucide-react";
 import { useState, type ReactNode } from "react";

@@ -1,11 +1,11 @@
-import { EntityPickerSheet } from "@/components/entity-picker/EntityPickerSheet";
-import type { JobSummary } from "@/components/jobs/JobPreviewCard";
+import { EntityPickerSheet } from "../entity-picker/EntityPickerSheet";
+import type { JobSummary } from "./JobPreviewCard";
 import {
   JOB_STATUS_LABELS,
   jobDescriptionPreview,
   jobListLabel,
-} from "@/data-access-layer/event-sourced/rows/job-rows";
-import { queryKeyPrefixes } from "@/data-access-layer/query-keys";
+} from "@/web/data-access-layer/event-sourced/rows/job-rows";
+import { queryKeyPrefixes } from "@/web/data-access-layer/query-keys";
 
 interface JobPickerSheetProps<T extends JobSummary> {
   open: boolean;

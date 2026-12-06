@@ -1,5 +1,5 @@
-import { useViewer } from "@/data-access-layer/auth/viewer";
-import { MutationButton } from "@/lib/tanstack/query/MutationButton";
+import { useViewer } from "@/web/data-access-layer/auth/viewer";
+import { MutationButton } from "@repo/libs/tanstack/query/MutationButton";
 
 export function LogoutButton() {
   const { logoutMutation } = useViewer();

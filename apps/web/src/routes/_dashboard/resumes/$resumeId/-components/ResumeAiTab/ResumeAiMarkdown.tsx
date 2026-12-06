@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { unwrapUnknownError } from "@/utils/errors";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { createHighlighter } from "@tanstack/highlight/core";
 import * as languages from "@tanstack/highlight/languages";
 import { createTanStackMarkdownHighlighter } from "@tanstack/highlight/markdown";

@@ -5,7 +5,7 @@ import {
   type ResumeDocumentV1,
   type SectionKey,
   type TemplateId,
-} from "@/features/resume/resume-schema";
+} from "@repo/isomorphic/resume/schema";
 import type { ResumeDetailDTO } from "./resume.types";
 
 /** Convert a fully-loaded normalized ResumeDetailDTO into the flat ResumeDocumentV1 used for rendering, PDF, and LLM prompts. */

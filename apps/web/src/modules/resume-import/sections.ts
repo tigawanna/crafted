@@ -1,6 +1,6 @@
 import { libraryKeys, norm } from "@/modules/library/library-keys";
 import { joinSearchable, libraryRowBase, nowMs } from "@/routes/_dashboard/-utils/row-helpers";
-import { textSimilarity } from "@/utils/text-similarity";
+import { textSimilarity } from "@repo/utils/text-similarity";
 import {
   canonicalDate,
   canonicalName,

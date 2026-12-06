@@ -1,4 +1,4 @@
-import { RouterPendingComponent } from "@/lib/tanstack/router/RouterPendingComponent";
+import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { openDashboardAssistant } from "./-ai/-hooks/use-dashboard-assistant";

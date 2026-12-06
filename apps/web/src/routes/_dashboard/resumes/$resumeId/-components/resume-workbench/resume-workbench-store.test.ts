@@ -1,4 +1,4 @@
-import { createDefaultResume } from "@/features/resume/resume-schema";
+import { createDefaultResume } from "@repo/isomorphic/resume/schema";
 import { describe, expect, it } from "vite-plus/test";
 import { createResumeWorkbenchStore } from "./resume-workbench-store";
 

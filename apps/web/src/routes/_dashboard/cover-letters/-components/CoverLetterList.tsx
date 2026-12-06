@@ -8,10 +8,10 @@ import {
   insertCoverLetter,
 } from "@/data-access-layer/event-sourced/rows/cover-letter-rows";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
-import { createSortableColumns } from "@/lib/tanstack/db/sortable-columns";
-import { RouterPendingComponent } from "@/lib/tanstack/router/RouterPendingComponent";
-import { formatLocaleDate } from "@/utils/date-helpers";
-import { unwrapUnknownError } from "@/utils/errors";
+import { createSortableColumns } from "@repo/libs/tanstack/db/sortable-columns";
+import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
+import { formatLocaleDate } from "@repo/utils/date-helpers";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { count, useLiveQuery } from "@tanstack/react-db";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Mail, Plus } from "lucide-react";

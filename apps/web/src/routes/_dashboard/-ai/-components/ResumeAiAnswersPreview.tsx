@@ -9,7 +9,7 @@ import { jobListLabel } from "@/data-access-layer/event-sourced/rows/job-rows";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import { ApplicationAnswerEditor } from "@/features/application-answers/ApplicationAnswerEditor";
 import { CopyTextButton } from "@/features/application-answers/CopyTextButton";
-import { unwrapUnknownError } from "@/utils/errors";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { useLiveQuery } from "@tanstack/react-db";
 import { Link } from "@tanstack/react-router";
 import { ExternalLink, MessageSquareText, Plus } from "lucide-react";

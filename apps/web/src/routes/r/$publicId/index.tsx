@@ -8,7 +8,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { publicResumeQueryOptions } from "@/data-access-layer/public-resume/query-options";
-import { TEMPLATE_IDS, type TemplateId } from "@/features/resume/resume-schema";
+import { TEMPLATE_IDS, type TemplateId } from "@repo/isomorphic/resume/schema";
 import { ResumePreviewView } from "@/routes/_dashboard/resumes/$resumeId/-components/ResumePreviewTab";
 import { AppConfig } from "@/utils/system";
 import { createFileRoute, Link } from "@tanstack/react-router";

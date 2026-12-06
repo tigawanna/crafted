@@ -1,17 +1,17 @@
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { useViewer } from "@/data-access-layer/auth/viewer";
+import { Button } from "../ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
+import { Label } from "../ui/label";
+import { Switch } from "../ui/switch";
+import { useViewer } from "@/web/data-access-layer/auth/viewer";
 import {
   applyManagedSyncGate,
   runManagedSync,
   readAppSettings,
   setManagedSyncEnabled,
-} from "@/data-access-layer/event-sourced/app-settings";
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
-import { useEventSourcedSyncStatus } from "@/modules/sync/client/use-sync-status";
-import { unwrapUnknownError } from "@/utils/errors";
+} from "@/web/data-access-layer/event-sourced/app-settings";
+import { useEventSourcedDb } from "@/web/data-access-layer/event-sourced/provider";
+import { useEventSourcedSyncStatus } from "@/web/modules/sync/client/use-sync-status";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { Link } from "@tanstack/react-router";
 import { RefreshCw } from "lucide-react";
 import { ResetLocalCopyButton } from "./ResetLocalCopyButton";

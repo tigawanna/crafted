@@ -1,5 +1,5 @@
 import { useFrameStats, type FrameStats } from "@/hooks/use-frame-stats";
-import { addScriptTimes, logScriptSources } from "@/utils/long-animation-frames";
+import { addScriptTimes, logScriptSources } from "@repo/utils/long-animation-frames";
 import { useEffect, useRef, useState } from "react";
 import type { StressProgress } from "../-utils/fake-chat-stream";
 

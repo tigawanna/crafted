@@ -1,5 +1,5 @@
 /* Resolves imported library rows by natural key and maps which rows are safe to delete. */
-import { layoutReferencedIds } from "@/features/resume/resume-layout";
+import { layoutReferencedIds } from "@repo/isomorphic/resume/layout";
 import { bulletKey, libraryKeys, norm } from "@/modules/library/library-keys";
 import { rowsToDeleteWith } from "@/modules/library/library-references";
 import { libraryRowBase, newId, nowMs } from "@/routes/_dashboard/-utils/row-helpers";

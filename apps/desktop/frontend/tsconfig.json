@@ -19,7 +19,17 @@
     "noUnusedLocals": true,
     "noUnusedParameters": false,
     "noImplicitAny": false,
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
+    "paths": {
+      "@/components/*": ["../../../packages/ui/src/*"],
+      "@/lib/utils": ["../../../packages/ui/src/lib/utils.ts"],
+      "@/hooks/use-mobile": ["../../../packages/ui/src/hooks/use-mobile.ts"],
+      "@/web/*": ["../../../apps/web/src/*"],
+      "@/*": ["./src/*"],
+      "@repo/libs/*": ["../../../packages/libs/src/*"],
+      "@repo/utils/*": ["../../../packages/utils/src/*"],
+      "@repo/isomorphic/*": ["../../../packages/isomorphic/src/*"]
+    }
   },
-  "include": ["src", "bindings"],
+  "include": ["src", "bindings"]
 }

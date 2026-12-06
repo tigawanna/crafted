@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "jsx": "react-jsx",
+    "module": "ESNext",
+    "lib": ["ES2022", "DOM", "DOM.Iterable", "DOM.AsyncIterable"],
+    "types": ["vite/client"],
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": false,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noFallthroughCasesInSwitch": true,
+    "paths": {
+      "@/components/*": ["../ui/src/*"],
+      "@/web/*": ["../../apps/web/src/*"],
+      "@/*": ["../../apps/web/src/*"],
+      "@repo/libs/*": ["./src/*"],
+      "@repo/utils/*": ["../utils/src/*"],
+      "@repo/isomorphic/*": ["../isomorphic/src/*"]
+    }
+  },
+  "include": ["src"]
+}

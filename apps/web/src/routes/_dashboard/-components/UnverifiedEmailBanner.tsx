@@ -1,6 +1,6 @@
 import { useViewer } from "@/data-access-layer/auth/viewer";
 import { authService } from "@/services/auth";
-import { unwrapUnknownError } from "@/utils/errors";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { useMutation } from "@tanstack/react-query";
 import { MailWarning } from "lucide-react";
 import { toast } from "sonner";

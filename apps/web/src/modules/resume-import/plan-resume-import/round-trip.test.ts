@@ -5,8 +5,8 @@ import { assembleResumeDetail } from "@/data-access-layer/event-sourced/resume/a
 import { snapshotEventSourcedResume } from "@/data-access-layer/event-sourced/resume/snapshot-resume";
 import { openTestAppDb } from "@/data-access-layer/event-sourced/testing/app-test-db";
 import { resumeDetailToDocument } from "@/data-access-layer/resume/resume-converters";
-import { emptyResumeLayout, type ResumeLayout } from "@/features/resume/resume-layout";
-import { SECTION_KEYS, type ResumeDocumentV1 } from "@/features/resume/resume-schema";
+import { emptyResumeLayout, type ResumeLayout } from "@repo/isomorphic/resume/layout";
+import { SECTION_KEYS, type ResumeDocumentV1 } from "@repo/isomorphic/resume/schema";
 import { applyResumeImport, planResumeImport } from "../plan-resume-import";
 
 const ts = { createdAt: 1, updatedAt: 1 };

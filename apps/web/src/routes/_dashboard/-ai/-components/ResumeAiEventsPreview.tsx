@@ -15,7 +15,7 @@ import {
   TYPE_STYLES,
 } from "@/routes/_dashboard/resumes/$resumeId/-components/event-labels";
 import { RestoreEventDialog } from "@/routes/_dashboard/resumes/$resumeId/events/-components/RestoreEventDialog";
-import { formatLocaleDateTime } from "@/utils/date-helpers";
+import { formatLocaleDateTime } from "@repo/utils/date-helpers";
 import { useLiveQuery } from "@tanstack/react-db";
 import { History, Loader2 } from "lucide-react";
 import { useState } from "react";

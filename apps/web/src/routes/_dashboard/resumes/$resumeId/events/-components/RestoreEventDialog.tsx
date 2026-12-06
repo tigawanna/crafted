@@ -14,8 +14,8 @@ import {
   type HistoryEvent,
 } from "@/data-access-layer/event-sourced/resume/event-history";
 import { planRestore } from "@/modules/sync/shared/squash-plan";
-import { formatLocaleDateTime } from "@/utils/date-helpers";
-import { unwrapUnknownError } from "@/utils/errors";
+import { formatLocaleDateTime } from "@repo/utils/date-helpers";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { toast } from "sonner";
 import { collectionLabel } from "../../-components/event-labels";
 

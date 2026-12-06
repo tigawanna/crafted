@@ -1,4 +1,4 @@
-import type { ResumeDocumentV1, TemplateId } from "@/features/resume/resume-schema";
+import type { ResumeDocumentV1, TemplateId } from "@repo/isomorphic/resume/schema";
 import type { ResumeImportPlan } from "@/modules/resume-import/plan-resume-import";
 import { Store } from "@tanstack/react-store";
 

@@ -1,7 +1,7 @@
 import { SearchBox } from "@/components/search/SearchBox";
 import { Badge } from "@/components/ui/badge";
 import { InputGroupButton } from "@/components/ui/input-group";
-import type { TRouteID } from "@/lib/tanstack/router/router-types";
+import type { TRouteID } from "@repo/libs/tanstack/router/router-types";
 import { FileText, X } from "lucide-react";
 import { useState, type ComponentProps } from "react";
 import { useResumeFilter } from "../-hooks/use-resume-filter";

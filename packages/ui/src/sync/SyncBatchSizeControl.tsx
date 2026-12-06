@@ -1,14 +1,14 @@
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Slider } from "@/components/ui/slider";
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
+import { Button } from "../ui/button";
+import { Label } from "../ui/label";
+import { Slider } from "../ui/slider";
+import { useEventSourcedDb } from "@/web/data-access-layer/event-sourced/provider";
 import {
   eventsThatFit,
   getPresetPushLimits,
   resetSyncPushTuning,
   setSyncPushBatchSize,
   useSyncPushTuning,
-} from "@/modules/sync/client/sync-push-tuning";
+} from "@/web/modules/sync/client/sync-push-tuning";
 import { useId, useState } from "react";
 
 function formatBytes(bytes: number) {

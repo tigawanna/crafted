@@ -8,11 +8,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
-import { resetLocalCopy } from "@/data-access-layer/event-sourced/app-settings";
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
-import { unwrapUnknownError } from "@/utils/errors";
+} from "../ui/alert-dialog";
+import { Button } from "../ui/button";
+import { resetLocalCopy } from "@/web/data-access-layer/event-sourced/app-settings";
+import { useEventSourcedDb } from "@/web/data-access-layer/event-sourced/provider";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { DatabaseBackup } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";

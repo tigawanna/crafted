@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import type { HistoryEvent } from "@/data-access-layer/event-sourced/resume/event-history";
-import { formatLocaleDateTime } from "@/utils/date-helpers";
+import { formatLocaleDateTime } from "@repo/utils/date-helpers";
 import { History } from "lucide-react";
 import { useState } from "react";
 import { twMerge } from "tailwind-merge";

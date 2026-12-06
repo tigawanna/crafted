@@ -17,13 +17,13 @@ import {
   myPublicResumesListQueryOptions,
   publicResumeKeys,
 } from "@/data-access-layer/public-resume/query-options";
-import { RouterPendingComponent } from "@/lib/tanstack/router/RouterPendingComponent";
+import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import {
   publicResumeControllerRename,
   publicResumeControllerUnpublishById,
 } from "@/services/nest/client";
 import type { PublicResumeListItemDto } from "@/services/nest/generated/models";
-import { unwrapUnknownError } from "@/utils/errors";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { Check, Copy, ExternalLink, FileText, Globe, Pencil, Trash2 } from "lucide-react";

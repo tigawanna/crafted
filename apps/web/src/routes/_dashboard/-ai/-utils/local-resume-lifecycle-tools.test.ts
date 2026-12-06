@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vite-plus/test";
-import { createDefaultResume } from "@/features/resume/resume-schema";
+import { createDefaultResume } from "@repo/isomorphic/resume/schema";
 import { useLocalToolDb } from "./local-tool-fixtures";
 import {
   cloneLocalResume,

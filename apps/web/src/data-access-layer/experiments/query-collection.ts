@@ -1,4 +1,4 @@
-import { getTanstackQueryContext } from "@/lib/tanstack/query/query-provider";
+import { getTanstackQueryContext } from "@repo/libs/tanstack/query/query-provider";
 import { BasicIndex, createCollection, parseWhereExpression } from "@tanstack/db";
 import { queryCollectionOptions } from "@tanstack/query-db-collection";
 import { queryKeyPrefixes } from "../query-keys";
