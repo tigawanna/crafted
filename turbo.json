@@ -1,6 +1,18 @@
 {
   "$schema": "./node_modules/turbo/schema.json",
   "ui": "tui",
+  "futureFlags": {
+    "experimentalGoWorkspaces": true,
+    "experimentalTaskCommand": true
+  },
+  "globalEnv": ["PKG_CONFIG_PATH", "LD_LIBRARY_PATH"],
+  "globalPassThroughEnv": [
+    "DISPLAY",
+    "WAYLAND_DISPLAY",
+    "XDG_RUNTIME_DIR",
+    "DBUS_SESSION_BUS_ADDRESS",
+    "WAILS_VITE_PORT"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

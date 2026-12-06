@@ -1,0 +1,23 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["@repo/desktop#build"],
+      "command": ["wails3", "build"],
+      "outputs": ["build/bin/**", "frontend/dist/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "command": ["wails3", "dev"]
+    },
+    "test": {
+      "dependsOn": ["@repo/desktop#build", "@repo/desktop#check-types"],
+      "command": ["go", "test", "-tags=gtk3", "./..."]
+    },
+    "lint": {
+      "dependsOn": ["@repo/desktop#build", "@repo/desktop#check-types"],
+      "command": ["go", "vet", "-tags=gtk3", "./..."]
+    }
+  }
+}

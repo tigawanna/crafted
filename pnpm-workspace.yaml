@@ -1,5 +1,6 @@
 packages:
   - apps/*
+  - apps/desktop/frontend
   - infra/*
   - infra/gcp/runtime
   - dev/*

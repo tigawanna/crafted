@@ -1,4 +1,4 @@
-module changeme
+module github.com/tigawanna/crafted/apps/desktop
 
 go 1.26.0
 
