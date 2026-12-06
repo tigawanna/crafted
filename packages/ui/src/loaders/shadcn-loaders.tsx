@@ -30,8 +30,6 @@ export function BlocksWave({ className = "" }: LoaderProps) {
   );
 }
 
-import * as React from "react";
-
 type MorphingShapeProps = {
   className?: string;
   containerSize?: string;

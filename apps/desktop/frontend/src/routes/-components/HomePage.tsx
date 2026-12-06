@@ -1,0 +1,27 @@
+import { Events, WML } from "@wailsio/runtime";
+import { useEffect, useState } from "react";
+
+// Show the actual Wails version this project was generated against.
+
+export function HomePage() {
+  const [time, setTime] = useState<string>("Listening for Time event...");
+
+  useEffect(() => {
+    try {
+      Events.On("time", (event: { data?: string }) => {
+        const full = event.data ?? "";
+        const compact = full.match(/\d{1,2}:\d{2}:\d{2}/)?.[0] ?? full;
+        setTime(window.matchMedia("(max-width: 640px)").matches ? compact : full);
+      });
+      WML.Reload();
+    } catch {
+      // Browser preview: no Go host is listening.
+    }
+  }, []);
+
+  return (
+    <div className="h-full w-full flex flex-col ">
+      <div>{time}</div>
+    </div>
+  );
+}
