@@ -20,7 +20,7 @@ export function HomePage() {
   }, []);
 
   return (
-    <div className="h-full w-full flex flex-col ">
+    <div className="h-full w-full flex flex-col bg-primary/10 p-5 min-h-screen">
       <div className="text-xl">{time}</div>
     </div>
   );

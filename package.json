@@ -1,5 +1,5 @@
 {
-  "name": "agentic-json-resume",
+  "name": "cravfted",
   "private": true,
   "scripts": {
     "build": "turbo run build --filter=!desktop --filter=!@repo/desktop --filter=!go-workspace",
