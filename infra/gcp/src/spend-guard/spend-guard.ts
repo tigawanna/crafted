@@ -65,7 +65,9 @@ export default class SpendGuard extends GCP.Run.Service<SpendGuard>()(
             name: "spend-guard",
             image: imageRef,
             ports: [{ containerPort: 8080 }],
-            resources: { limits: { cpu: "1", memory: "512Mi" } },
+            // Request-based billing: without this Cloud Run keeps CPU allocated and
+            // bills ~15 idle min per budget push (~15 instance-hours/day).
+            resources: { limits: { cpu: "1", memory: "512Mi" }, cpuIdle: true },
             startupProbe: {
               httpGet: { path: "/healthz", port: 8080 },
               periodSeconds: 5,
