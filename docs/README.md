@@ -27,6 +27,11 @@ for implementation work. Files under `do-not-reference/` are historical only.
 - [Admin API](nestjs/admin.md) — admin endpoints, Postgres table browser, event
   maintenance, and audit logging.
 
+## Desktop
+
+- [Desktop plan](desktop/README.md) — Wails app: phased plan (auth deep link,
+  shared résumé adapter, Go-owned SQLite, local AI) and discovery report.
+
 ## Web and frontend
 
 - [Web product direction](web/direction.md) — users, brand, landing, editor,
