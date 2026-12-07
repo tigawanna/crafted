@@ -15,7 +15,11 @@
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
+    "@json-render/core": "^0.21.0",
+    "@json-render/react": "^0.21.0",
+    "@json-render/shadcn": "^0.21.0",
     "@lucasmarkes/hairline": "catalog:",
+    "@react-pdf/renderer": "^4.4.1",
     "@repo/app-db": "workspace:*",
     "@repo/isomorphic": "workspace:*",
     "@repo/libs": "workspace:*",

@@ -1,52 +1,18 @@
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { ResumeComponentPaper } from "@/features/resume/ResumeComponentPaper";
+/* Preview tab body: component or PDF view, theme toggle, regenerate and download. */
 import type { ResumeDocumentV1, TemplateId } from "@repo/isomorphic/resume/schema";
-import { resumeDocumentToSpec } from "@/features/resume/resume-to-spec";
-import { useResumePdf } from "@/features/resume/use-resume-pdf";
 import { useThemeContext } from "@repo/libs/tanstack/router/theme-provider";
-import type { Spec } from "@json-render/core";
 import { Download, FileDown, FileText, Loader2, Moon, RefreshCw, Sun } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { PublishResumeButton } from "./PublishResumeButton";
+import { Button } from "../../../ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../../ui/tabs";
+import { ToggleGroup, ToggleGroupItem } from "../../../ui/toggle-group";
+import { resumeDocumentToSpec } from "../../render/spec/templates";
+import { useResumePdf } from "../../render/use-resume-pdf";
+import { ComponentPreviewPanel, type PreviewTheme } from "./ComponentPreviewPanel";
+import { PdfPreviewPanel } from "./PdfPreviewPanel";
 
 type PreviewPane = "component" | "pdf";
-type PreviewTheme = "light" | "dark";
-
-function pdfPreviewBody({
-  generating,
-  blobUrl,
-  fileLabel,
-  empty = "Regenerate to build the PDF preview.",
-}: {
-  generating: boolean;
-  blobUrl: string | null;
-  fileLabel: string;
-  minHeightClass?: string;
-  empty?: string;
-  frameClass?: string;
-}) {
-  if (generating && !blobUrl) {
-    return (
-      <div className="flex h-[72vh] min-h-150 items-center justify-center">
-        <Loader2 className="text-base-content/40 size-8 animate-spin" />
-      </div>
-    );
-  }
-  if (blobUrl) {
-    return (
-      <iframe
-        src={blobUrl}
-        title={fileLabel}
-        className="h-[72vh] min-h-150 w-full rounded-md border bg-white"
-        data-test="pdf-preview-iframe"
-      />
-    );
-  }
-  return <p className="text-base-content/60 py-12 text-center text-sm">{empty}</p>;
-}
 
 function isPreviewPane(value: string): value is PreviewPane {
   return value === "component" || value === "pdf";
@@ -56,15 +22,15 @@ interface ResumePreviewViewProps {
   resumeName: string;
   selectedTemplate: TemplateId;
   doc: ResumeDocumentV1;
-  /** Set on the editor so Download and Make public sit above the preview. */
-  resumeId?: string;
+  /** Host buttons after Download (web: Make public). */
+  actions?: ReactNode;
 }
 
 export function ResumePreviewView({
   resumeName,
   selectedTemplate,
   doc,
-  resumeId,
+  actions,
 }: ResumePreviewViewProps) {
   const { resolvedTheme } = useThemeContext();
 
@@ -181,72 +147,18 @@ export function ResumePreviewView({
               )}
               Download
             </Button>
-            {resumeId ? (
-              <PublishResumeButton
-                sourceResumeId={resumeId}
-                title={resumeName}
-                document={doc}
-                className="h-8"
-              />
-            ) : null}
+            {actions}
           </div>
         </div>
 
         <TabsContent value="component" className="mt-0">
-          <ResumeComponentPreviewPanel spec={spec} theme={previewTheme} />
+          <ComponentPreviewPanel spec={spec} theme={previewTheme} />
         </TabsContent>
 
         <TabsContent value="pdf" className="mt-0">
-          <section
-            className="bg-base-200 border-base-content/10 min-w-0 overflow-hidden rounded-lg border"
-            data-test="resume-pdf-preview-panel"
-          >
-            <div className="border-base-content/10 flex min-h-12 items-center justify-between gap-3 border-b px-4 py-3">
-              <div className="min-w-0">
-                <h2 className="text-sm font-semibold">PDF preview</h2>
-                <p className="text-muted-foreground truncate text-xs">{fileLabel}</p>
-              </div>
-              {generating ? (
-                <span className="text-muted-foreground inline-flex items-center gap-2 text-xs">
-                  <Loader2 className="size-3.5 animate-spin" />
-                  Rendering
-                </span>
-              ) : null}
-            </div>
-            <div className="bg-base-100 p-3">
-              {pdfPreviewBody({
-                generating,
-                blobUrl,
-                fileLabel,
-                minHeightClass: "h-[72vh] min-h-150",
-                empty: "Regenerate to build the PDF preview.",
-                frameClass: "rounded-md border bg-white",
-              })}
-            </div>
-          </section>
+          <PdfPreviewPanel generating={generating} blobUrl={blobUrl} fileLabel={fileLabel} />
         </TabsContent>
       </Tabs>
     </div>
-  );
-}
-
-function ResumeComponentPreviewPanel({ spec, theme }: { spec: Spec; theme: PreviewTheme }) {
-  return (
-    <section
-      className="bg-base-200 border-base-content/10 min-w-0 overflow-hidden rounded-lg border"
-      data-test={`resume-component-preview-${theme}`}
-    >
-      <div className="border-base-content/10 border-b px-4 py-3">
-        <h2 className="text-sm font-semibold">
-          {theme === "light" ? "Light" : "Dark"} component preview
-        </h2>
-      </div>
-      <div
-        className="h-[72vh] min-h-150 overflow-auto bg-base-100 p-6"
-        data-test={`resume-preview-paper-${theme}`}
-      >
-        <ResumeComponentPaper spec={spec} theme={theme} />
-      </div>
-    </section>
   );
 }

@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/empty";
 import { publicResumeQueryOptions } from "@/data-access-layer/public-resume/query-options";
 import { TEMPLATE_IDS, type TemplateId } from "@repo/isomorphic/resume/schema";
-import { ResumePreviewView } from "@/routes/_dashboard/resumes/$resumeId/-components/ResumePreviewTab";
+import { ResumePreviewView } from "@/components/resume/workbench/preview/ResumePreviewView";
 import { AppConfig } from "@/utils/system";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
