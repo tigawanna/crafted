@@ -1,7 +1,8 @@
 # Desktop (Wails) plan
 
-Status: **planning**. Branch `feat/desktop`. Nothing here is implemented yet
-beyond the Wails v3 boilerplate in `apps/desktop`.
+Status: phase 1 done in code (manual device spike pending); **phase 2 in
+progress** — DB context, memory driver, dashboard home, all library pages, and jobs are
+shared; the résumé workbench is next. Branch `feat/desktop`.
 
 The desktop app is a Wails v3 shell (`apps/desktop`, Go module
 `github.com/tigawanna/crafted/apps/desktop`) around a React frontend
@@ -15,13 +16,13 @@ talks to AI.
 Work is ordered by risk. Each phase has an exit gate; do not start the next
 phase's implementation until the gate passes (design reading ahead is fine).
 
-| Phase | Workstream                         | Why this order                                                 | Doc                                             |
-| ----- | ---------------------------------- | -------------------------------------------------------------- | ----------------------------------------------- |
-| 0     | Discovery                          | Ground every later decision in the actual repo                 | [00-discovery](00-discovery.md)                 |
-| **1** | Desktop sign-in via deep link      | No auth → no sync, no AI, no shared account → no product       | [01-auth](01-auth.md)                           |
-| 2     | Shared résumé components + adapter | Prevents a second résumé editor; unlocks Storybook and desktop | [02-shared-resume](02-shared-resume.md)         |
-| 3     | Go-owned local persistence         | Local-first foundation; replaces WebView OPFS with a real file | [03-local-persistence](03-local-persistence.md) |
-| 4     | Local AI endpoints                 | Differentiator, but needs auth, data, and UI reuse first       | [04-local-ai](04-local-ai.md)                   |
+| Phase | Workstream                    | Why this order                                                 | Doc                                             |
+| ----- | ----------------------------- | -------------------------------------------------------------- | ----------------------------------------------- |
+| 0     | Discovery                     | Ground every later decision in the actual repo                 | [00-discovery](00-discovery.md)                 |
+| 1     | Desktop sign-in via deep link | No auth → no sync, no AI, no shared account → no product       | [01-auth](01-auth.md)                           |
+| **2** | Shared dashboard components   | One dashboard UI for web, desktop, Storybook; DB via context   | [02-shared-resume](02-shared-resume.md)         |
+| 3     | Go-owned local persistence    | Local-first foundation; replaces WebView OPFS with a real file | [03-local-persistence](03-local-persistence.md) |
+| 4     | Local AI endpoints            | Differentiator, but needs auth, data, and UI reuse first       | [04-local-ai](04-local-ai.md)                   |
 
 Principles:
 
@@ -41,8 +42,9 @@ Principles:
 - **Phase 1:** sign in from desktop through the system browser, land back in
   the app signed in, call an authenticated Nest route (`/api/sync/events` GET),
   quit, relaunch, still signed in. Sign-out clears the keychain entry.
-- **Phase 2:** the résumé editor renders in web, desktop, and Storybook with no
-  `@/web/*` imports under `packages/ui/src/resume/`. Only the adapter differs.
+- **Phase 2:** dashboard pages and the résumé editor render in web, desktop,
+  and Storybook with no `@/web/*` imports under `packages/ui/src/`. Only the
+  `AppDb` handed to `AppDbProvider` (and host link slots) differ.
 - **Phase 3:** desktop reads and writes résumés with the network off. The DB
   file lives in the OS app-data dir. Managed sync still works when on.
 - **Phase 4:** with the flag on and a local model available, résumé chat

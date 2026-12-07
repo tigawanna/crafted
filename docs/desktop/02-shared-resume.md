@@ -1,94 +1,139 @@
-# Phase 2 — Shared résumé components
+# Phase 2 — Shared dashboard components
 
-Goal: one résumé editor in `@repo/ui`, rendered by web, desktop, and Storybook.
-Hosts differ only in the adapter they pass.
+Goal: the dashboard UI lives in `@repo/ui` and renders in web, desktop, and
+Storybook. Desktop is dashboard-only (no landing, auth pages, or admin). Hosts
+differ only in **which database they hand to the components** and in routing.
 
-## Starting point
+Status:
 
-The contract already exists. `ResumeWorkspaceAdapter`
-(`packages/ui/src/resume/resume-workspace/resume-workspace-types.ts`) is a set
-of async functions — `updateSummary`, `createExperience`, `reorderTalk`,
-`planDocumentImport`, … — plus `resume: ResumeDetailDTO` and optional
-`searches`. `ResumeWorkspaceProvider` / `useResumeWorkspace` provide it, and
-web builds it in `event-sourced-resume-workspace.ts`.
+| Part                                                        | State                                                     |
+| ----------------------------------------------------------- | --------------------------------------------------------- |
+| `@repo/app-db`: collection configs, `AppDb` type            | **Done** (`packages/app-db/src/collections/`)             |
+| `AppDbProvider` / `useAppDb` context                        | **Done** (`packages/app-db/src/react/`)                   |
+| Memory driver + sample seed                                 | **Done** (`packages/app-db/src/memory/`, 4 tests)         |
+| Web provides the shared context                             | **Done**; `useEventSourcedDb` is an alias of `useAppDb`   |
+| `packages/ui` off the web DB provider                       | **Done** (6 files now use `useAppDb`)                     |
+| Dashboard home widgets hoisted                              | **Done** (`packages/ui/src/dashboard-home/`)              |
+| Desktop `_dashboard` shell on a memory `AppDb`              | **Done** (`apps/desktop/frontend/src/data-access-layer/`) |
+| Storybook memory-DB loader/decorator + stories              | **Done** (`.storybook/decorators/app-db.tsx`)             |
+| Row helpers (`row-helpers`, `library-resolve`, layout rows) | **Done** (`packages/app-db/src/rows/`; web re-exports)    |
+| List query/search helpers + `find-existing`                 | **Done** (`packages/app-db/src/query/`, tests moved)      |
+| List scaffold + résumé filter                               | **Done** (`packages/ui/src/library/`)                     |
+| Notes end to end (web, desktop, Storybook)                  | **Done** (`packages/ui/src/library/notes/`)               |
+| All 13 library pages + experience detail                    | **Done**; desktop mounts the same routes                  |
+| Jobs list + job detail                                      | **Done** (`packages/ui/src/library/jobs/`)                |
+| Credit gate (host-registered check)                         | **Done** (`@repo/app-db/resume/credit-gate`)              |
+| Résumé workbench (`/resumes/$resumeId`)                     | Not started; desktop shows a placeholder at the same path |
+| Résumé editor (`ResumeWorkspaceAdapter`)                    | Not started                                               |
+| Remaining `@/web` imports in `packages/ui/src`              | 37 files (12 under `resume/`)                             |
 
-So this phase does not design a provider. It removes what stops the existing
-one from being host-neutral.
+## Model
 
-## What leaks today
+The review notes below replaced the first plan (hoisting the data layer into
+`@repo/isomorphic`). What is shared is the **shape** of the database and the
+**components**; how the database is opened is per host.
 
-| Import from `@/web/*`                                   | Used by                      | Move to                                   |
-| ------------------------------------------------------- | ---------------------------- | ----------------------------------------- |
-| `data-access-layer/resume/resume.types`                 | 7 forms + adapter types      | `@repo/isomorphic/resume/dto`             |
-| `data-access-layer/query-keys` (`queryKeyPrefixes`)     | 7 forms (`meta.invalidates`) | adapter field or `@repo/isomorphic/query` |
-| `modules/resume-import/plan-resume-import`, `reconcile` | adapter types, import review | `@repo/isomorphic/resume/import`          |
-| `modules/links/link-form`                               | `LinksForm`                  | `packages/ui/src/resume/links/`           |
-| `features/resume/resume-prompt`                         | `PromptCopySection`          | `@repo/isomorphic/resume/prompt`          |
-| `data-access-layer/resume/resume-converters`            | `resume-workspace-utils`     | `@repo/isomorphic/resume/converters`      |
+```text
+@repo/app-db            schemas, appCollectionConfigs, AppDb type,
+                        AppDbProvider/useAppDb, memory driver
+   ▲            ▲              ▲
+web DAL      desktop DAL     Storybook / tests
+OPFS SQLite  memory → Go     memory + sample seed
+(provider.tsx) SQLite (ph.3) (appDbLoader + withAppDb)
+   └───── <AppDbProvider db={…}> ─────┘
+                   │
+        @repo/ui components: const db = useAppDb();
+        useLiveQuery(q => q.from({ row: db.collections.resumeNote }) …)
+        db.collections.resumeNote.insert/update/delete
+```
 
-Rule for the move: pure types and functions go to `@repo/isomorphic`; React
-pieces stay in `@repo/ui`. Web re-exports from the old paths during the move
-so call sites can migrate in small PRs.
+Rules:
 
-## Query invalidation
+1. Shared components call `useAppDb()` and use `db.collections.<table>`
+   (live queries, insert/update/delete, transactions). They never import a
+   host data layer, OPFS, Firebase, or `@/web/*`.
+2. Each host owns its router (web: TanStack Start, desktop: TanStack Router)
+   at the root. Shared components call router APIs directly (`Link`,
+   `useNavigate`, `getRouteApi(id).useSearch()`). Both hosts mount the same
+   paths with the same `validateSearch`, so the same component behaves the
+   same. Do not share the router or wrap links in slots. A shared `Link` to a
+   route a host lacks fails that host's type check (`HostRouteTree`), which is
+   how drift gets caught.
+3. Host-only features (assistant, credits, legacy import, admin) are optional
+   callbacks or slots. Desktop leaves them out.
+4. The memory driver is the only DB Storybook uses. Desktop uses it until
+   phase 3 swaps the body of `openDesktopDb()` for Go-owned SQLite.
 
-Forms call `useMutation` with `meta.invalidates: [queryKeyPrefixes.x]`. With
-TanStack DB live queries, local writes already re-render, so most of these
-tags exist for the remote mode. Options, in order of preference:
+## What exists
 
-1. Drop the tags where every host uses live collections (check `mode`).
-2. Otherwise add `invalidates?: { resume: QueryKey; library: QueryKey }` to the
-   adapter so the host supplies keys; forms never import a key registry.
+- `packages/app-db/src/memory/memory-persistence.ts` implements TanStack DB's
+  `PersistenceAdapter` over Maps (`loadSubset` returns all rows; the live
+  query filters). `createMemoryAppDb({ seed })` runs the real
+  `createEventSourcedDB`, so outbox, events, and sync APIs behave as in web.
+  Seed rows go through a mock sync backend, so they arrive as synced rows.
+- `sampleLibrarySeed` is deterministic (fixed timestamps) for stable stories.
+- Desktop: `routes/_dashboard/route.tsx` wraps every route in
+  `DesktopDbProvider`. Non-production builds seed the sample library; the home
+  shows a banner while data is in memory (`desktopDbPersists = false`).
+- Storybook: `loaders: [appDbLoader({ seed })]` + `decorators: [withAppDb]`
+  give each story a fresh DB. `stories/dashboard-home/` covers the widgets.
 
-Keep the CLAUDE.md rule: invalidate through `meta.invalidates`, never
-`invalidateQueries` in `onSuccess`.
+## Next slices
 
-## Adapters
+Do these in order; each one should leave web E2E green and add the page to
+desktop and Storybook in the same change.
 
-| Host      | Adapter                                       | Backing                                |
-| --------- | --------------------------------------------- | -------------------------------------- |
-| Web       | `createEventSourcedResumeWorkspace` (exists)  | browser OPFS collections               |
-| Desktop   | same function, fed the desktop `AppDb`        | Go-backed SQLite driver (phase 3)      |
-| Storybook | `createMemoryResumeWorkspace({ seed })` (new) | plain objects in a React state reducer |
-| Tests     | the memory adapter                            | —                                      |
+Done: row helpers, list scaffold, and notes (steps 1–3 of the original list).
 
-Desktop should not need its own adapter. Once the web adapter takes the DB
-as a parameter instead of importing the web singleton, desktop calls it with
-its own DB. Move it to a shared package (e.g. `packages/resume-data/`) when it
-no longer imports anything from `apps/web`.
+### Pattern for a library entity (copy notes)
 
-The memory adapter lives in `packages/ui/src/resume/resume-workspace/memory/`
-with a seed built from `@faker-js/faker` (already a root dev dependency).
+- List and forms go to `packages/ui/src/library/<entity>/`. Read search with
+  `resumeFilteredListSearchSchema.parse(getRouteApi(ROUTE_ID).useSearch())`;
+  `ROUTE_ID` is the shared id (`/_dashboard/<entity>/`), typed per host through
+  `HostRouteTree` (web and desktop each register theirs in
+  `lib/tanstack/register-route-ids.ts`).
+- Data: `useAppDb()`; owner for new rows: `useAppDbUserId()` (web passes the
+  viewer id; desktop passes none until phase 3 knows the Postgres user id).
+- Web-only buttons (legacy import) come in through `extraActions`.
+- Routes: web keeps `routes/_dashboard/<entity>/index.tsx` with
+  `validateSearch`; desktop adds the same file under its `_dashboard`.
+- Story: `withDashboardRoute({ path: "<entity>/", initialUrl })` +
+  `withAppDb` + `appDbLoader({ seed })`; override the URL per story with
+  `parameters.routerUrl`.
+- Keep each file under 200 lines (notes split the table/cards view into
+  `NoteListItems.tsx`).
 
-## Storybook
+Remaining:
 
-- Add `packages/ui/.storybook/decorators/resume-workspace.tsx`: wraps a story
-  in `QueryClientProvider` + `ResumeWorkspaceProvider` with the memory adapter.
-  Stories opt in with `decorators: [withResumeWorkspace({ seed })]`.
-- Stories under `packages/ui/stories/resume/`: each form, the edit panel,
-  template picker, import review (with a canned `ResumeImportPlan`).
-- Once the leaks are gone, remove the `@/web` and `@` → `apps/web/src`
-  aliases from `.storybook/main.ts`; a story that still needs them fails fast.
+1. **Résumé workbench.** Move `resumes/$resumeId` (edit tab first; then
+   preview, JSON, prompt, history). `ImportResumeJsonDialog` and the AI tab
+   depend on the assistant's résumé tools and stay web-only until AI (phase 4).
+   Cover letters and application answers come with it, since jobs and résumés
+   link to them.
+2. **Split oversized files.** Most moved list pages are 270–340 lines (they
+   were in web too). Split each like notes: a `<Entity>ListItems.tsx` for the
+   cards/table view and one scaffold render.
+3. **Viewer.** Components that read `useViewer` take what they need as props,
+   or read a small host auth context (web: Firebase viewer; desktop:
+   `desktopAuth` snapshot). Share the `AuthSnapshot` types.
+4. **Résumé editor internals.** Finish removing `@/web` from `packages/ui/src/resume/`
+   (DTO types, `query-keys`, import planner, converters, prompt, link form),
+   make `createEventSourcedResumeWorkspace` take `db` as a parameter, and
+   render `ResumeEditPanel` in desktop.
+5. **Guard.** Drop the `@/web` alias from Storybook and desktop once
+   `packages/ui/src` is clean; add a lint/grep check so it stays clean.
 
-## Order
-
-1. Move DTO types; re-export from web. (No behaviour change.)
-2. Move import planner, converters, prompt builder.
-3. Move link-form helpers into the UI package.
-4. Replace query-key imports (option 1 or 2 above).
-5. Parameterise the web adapter by DB; move it to a shared package.
-6. Memory adapter, decorator, stories.
-7. Drop `@/web` from Storybook and desktop aliases. CI fails if
-   `packages/ui/src/resume` imports `@/web` (lint rule or grep check).
+Out of scope for desktop: landing, `/auth/*`, admin, credits purchase, and
+the dev routes.
 
 ## Exit gate
 
-- `grep -r "@/web" packages/ui/src/resume` is empty.
-- Résumé stories render with the memory adapter.
-- Desktop route renders `ResumeEditPanel` with the shared adapter.
-- `pnpm lint`, `pnpm check-types`, web résumé tests and E2E stay green.
+- `grep -r "@/web" packages/ui/src` is empty and the desktop/Storybook
+  `@/web` aliases are gone.
+- Library pages and the résumé editor render in web, desktop, and Storybook
+  from the same components; only the `AppDb` and link slots differ.
+- `pnpm lint`, `pnpm check-types`, web unit tests and E2E stay green.
 
+## Review notes (owner)
 
-
-## revier notes
 Some review notes that are in here is that, yes, we want to hoist a lot of things. But the way you're suggesting leaves a bit to desired. First of all, you're trying to hoist the data layer and put it inside isomorphic, which is kind of it's okay. It's cute. But now I think that we shouldn't do that. What we should do is figure out a way in to rewrite the inputs to those data layer based on where you are. Because for example, since we can't use OFs reliably in the Well desktop desktop web view, then that means that we're going to have to read directly from the SQ light. and that means that our data access layer, we need to be a bit different because it's going to read from the it's going to read from another data source, it's not going to read directly from the from the event source collection. So this means that if we have a shared. TheData access layer. Then that's going to be tricky to trend detangle the two. So in this case, I think what we need to yank out is the components themselves that consume all of this. If possible, everything will be piped down via via the context. And then they just have a D B that they can call. And the D B will be a collection of collections so they can say D B dots tables D B dots table name dots. There no more transect queries that you can run. But where they importing from will be they a bit different thing because the data access layer will vary from implementation to implementation. So that's one thing I want us to work on. Yes, so mostly let's just figuring out the components. Look at the resume based components, everything inside dashboard. Figure out how we can divide that. we can hoist it out. So that those components are the only reusable component. And then even install a book when we do, let's say you call the resume editor, you will wrap itina in that in that context, provided it with a Db and that Db will probably import from a data access layer and that data access layer will now have like the in memory and Db without without the OF or even the way backend, it's just in memory because we are just trying to see how it looks..
