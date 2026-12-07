@@ -1,0 +1,105 @@
+/* Résumé credit gate: shared denial types and events, plus a check each host registers. */
+import { CREDIT_POLICY } from "@repo/isomorphic/credits-policy";
+
+/** Fired when a creation is blocked, so the dashboard can show one shared dialog. */
+export const OUT_OF_CREDITS_EVENT = "credits:out-of-credits";
+export const PREMIUM_REQUIRED_EVENT = "credits:premium-required";
+
+export type CreditAction = "create" | "clone" | "import" | "tailor";
+
+export type CreditDenial = {
+  action: CreditAction;
+  available: number;
+  resetsAt: string;
+};
+
+export type CreditGuardResult =
+  | { ok: true }
+  | ({ ok: false; reason: "insufficient" } & CreditDenial)
+  | { ok: false; reason: "premium-required"; action: CreditAction };
+
+/** Thrown by the shared write helpers so local data is not written at 0 credits. */
+export class InsufficientCreditsClientError extends Error {
+  readonly denial: CreditDenial;
+
+  constructor({ denial }: { denial: CreditDenial }) {
+    const resetDate = new Date(denial.resetsAt).toLocaleDateString(undefined, {
+      month: "long",
+      day: "numeric",
+    });
+    // AI tool handlers throw this; @tanstack/ai relays the message to the model.
+    super(
+      `You've used your ${CREDIT_POLICY.monthlyCredits} résumés this month. Credits reset on ${resetDate}. Editing existing résumés is free.`,
+    );
+    this.name = "InsufficientCreditsClientError";
+    this.denial = denial;
+  }
+}
+
+export function isCreditDenial(err: unknown): err is InsufficientCreditsClientError {
+  return err instanceof InsufficientCreditsClientError;
+}
+
+export class PremiumRequiredCreditsClientError extends Error {
+  readonly action: CreditAction;
+
+  constructor({ action }: { action: CreditAction }) {
+    super(
+      "Premium is required for online résumé creation. Join the waitlist from Credits to activate promotional Pro access. Editing existing résumés is free.",
+    );
+    this.name = "PremiumRequiredCreditsClientError";
+    this.action = action;
+  }
+}
+
+export function isPremiumRequiredDenial(err: unknown): err is PremiumRequiredCreditsClientError {
+  return err instanceof PremiumRequiredCreditsClientError;
+}
+
+export function dispatchOutOfCredits({ denial }: { denial: CreditDenial }): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent(OUT_OF_CREDITS_EVENT, { detail: denial }));
+}
+
+export function dispatchPremiumRequired({ action }: { action: CreditAction }): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent(PREMIUM_REQUIRED_EVENT, { detail: { action } }));
+}
+
+export type ResumeCreditCheck = (input: {
+  action: CreditAction;
+  notify?: boolean;
+}) => Promise<CreditGuardResult>;
+
+/** No host check registered: creation is allowed (desktop is free locally, decision D4). */
+const allowAll: ResumeCreditCheck = async () => ({ ok: true });
+let registeredCheck: ResumeCreditCheck = allowAll;
+
+/**
+ * Hosts that meter résumé creation register their check once at startup
+ * (web: Nest wallet + Firebase claims). Shared write helpers call
+ * {@link ensureResumeCredit} / {@link requireResumeCredit} and never know which.
+ */
+export function setResumeCreditCheck(check: ResumeCreditCheck | null): void {
+  registeredCheck = check ?? allowAll;
+}
+
+/** Pre-flight before a local résumé insert, using the host's registered check. */
+export function ensureResumeCredit(input: {
+  action: CreditAction;
+  notify?: boolean;
+}): Promise<CreditGuardResult> {
+  return registeredCheck(input);
+}
+
+/** Guard for shared write helpers: throws before any local insert on a denial. */
+export async function requireResumeCredit(input: {
+  action: CreditAction;
+  notify?: boolean;
+}): Promise<void> {
+  const result = await ensureResumeCredit(input);
+  if (!result.ok && result.reason === "premium-required") {
+    throw new PremiumRequiredCreditsClientError({ action: result.action });
+  }
+  if (!result.ok) throw new InsufficientCreditsClientError({ denial: result });
+}

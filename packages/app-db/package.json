@@ -1,0 +1,32 @@
+{
+  "name": "@repo/app-db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts",
+    "./react": "./src/react/AppDbProvider.tsx"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@repo/isomorphic": "workspace:*",
+    "@tanstack/db": "catalog:",
+    "@tanstack/db-sqlite-persistence-core": "^0.2.12",
+    "event-sourced-collection": "catalog:",
+    "uuidv7": "^1.2.1",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "@types/react": "catalog:",
+    "react": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "5.1.0"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  }
+}
