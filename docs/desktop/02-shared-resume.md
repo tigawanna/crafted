@@ -6,26 +6,26 @@ differ only in **which database they hand to the components** and in routing.
 
 Status:
 
-| Part                                                        | State                                                     |
-| ----------------------------------------------------------- | --------------------------------------------------------- |
-| `@repo/app-db`: collection configs, `AppDb` type            | **Done** (`packages/app-db/src/collections/`)             |
-| `AppDbProvider` / `useAppDb` context                        | **Done** (`packages/app-db/src/react/`)                   |
-| Memory driver + sample seed                                 | **Done** (`packages/app-db/src/memory/`, 4 tests)         |
-| Web provides the shared context                             | **Done**; `useEventSourcedDb` is an alias of `useAppDb`   |
-| `packages/ui` off the web DB provider                       | **Done** (6 files now use `useAppDb`)                     |
-| Dashboard home widgets hoisted                              | **Done** (`packages/ui/src/dashboard-home/`)              |
-| Desktop `_dashboard` shell on a memory `AppDb`              | **Done** (`apps/desktop/frontend/src/data-access-layer/`) |
-| Storybook memory-DB loader/decorator + stories              | **Done** (`.storybook/decorators/app-db.tsx`)             |
-| Row helpers (`row-helpers`, `library-resolve`, layout rows) | **Done** (`packages/app-db/src/rows/`; web re-exports)    |
-| List query/search helpers + `find-existing`                 | **Done** (`packages/app-db/src/query/`, tests moved)      |
-| List scaffold + résumé filter                               | **Done** (`packages/ui/src/library/`)                     |
-| Notes end to end (web, desktop, Storybook)                  | **Done** (`packages/ui/src/library/notes/`)               |
-| All 13 library pages + experience detail                    | **Done**; desktop mounts the same routes                  |
-| Jobs list + job detail                                      | **Done** (`packages/ui/src/library/jobs/`)                |
-| Credit gate (host-registered check)                         | **Done** (`@repo/app-db/resume/credit-gate`)              |
-| Résumé workbench (`/resumes/$resumeId`)                     | Not started; desktop shows a placeholder at the same path |
-| Résumé editor (`ResumeWorkspaceAdapter`)                    | Not started                                               |
-| Remaining `@/web` imports in `packages/ui/src`              | 37 files (12 under `resume/`)                             |
+| Part                                                        | State                                                                                                |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `@repo/app-db`: collection configs, `AppDb` type            | **Done** (`packages/app-db/src/collections/`)                                                        |
+| `AppDbProvider` / `useAppDb` context                        | **Done** (`packages/app-db/src/react/`)                                                              |
+| Memory driver + sample seed                                 | **Done** (`packages/app-db/src/memory/`, 4 tests)                                                    |
+| Web provides the shared context                             | **Done**; `useEventSourcedDb` is an alias of `useAppDb`                                              |
+| `packages/ui` off the web DB provider                       | **Done** (6 files now use `useAppDb`)                                                                |
+| Dashboard home widgets hoisted                              | **Done** (`packages/ui/src/dashboard-home/`)                                                         |
+| Desktop `_dashboard` shell on a memory `AppDb`              | **Done** (`apps/desktop/frontend/src/data-access-layer/`)                                            |
+| Storybook memory-DB loader/decorator + stories              | **Done** (`.storybook/decorators/app-db.tsx`)                                                        |
+| Row helpers (`row-helpers`, `library-resolve`, layout rows) | **Done** (`packages/app-db/src/rows/`; web re-exports)                                               |
+| List query/search helpers + `find-existing`                 | **Done** (`packages/app-db/src/query/`, tests moved)                                                 |
+| List scaffold + résumé filter                               | **Done** (`packages/ui/src/library/`)                                                                |
+| Notes end to end (web, desktop, Storybook)                  | **Done** (`packages/ui/src/library/notes/`)                                                          |
+| All 13 library pages + experience detail                    | **Done**; desktop mounts the same routes                                                             |
+| Jobs list + job detail                                      | **Done** (`packages/ui/src/library/jobs/`)                                                           |
+| Credit gate (host-registered check)                         | **Done** (`@repo/app-db/resume/credit-gate`)                                                         |
+| Résumé editor internals off `@/web`                         | **Done**: DTOs, converters, prompt, query keys in isomorphic; import planner and workspace in app-db |
+| Résumé workbench (`/resumes/$resumeId`)                     | **Edit tab shared** (`packages/ui/src/resume/workbench/`); web adds preview, JSON, prompt, AI        |
+| Remaining `@/web` imports in `packages/ui/src`              | 20 files, none under `resume/` (viewer, sync, nav, consent)                                          |
 
 ## Model
 
@@ -105,23 +105,27 @@ Done: row helpers, list scaffold, and notes (steps 1–3 of the original list).
 
 Remaining:
 
-1. **Résumé workbench.** Move `resumes/$resumeId` (edit tab first; then
-   preview, JSON, prompt, history). `ImportResumeJsonDialog` and the AI tab
-   depend on the assistant's résumé tools and stay web-only until AI (phase 4).
-   Cover letters and application answers come with it, since jobs and résumés
-   link to them.
-2. **Split oversized files.** Most moved list pages are 270–340 lines (they
-   were in web too). Split each like notes: a `<Entity>ListItems.tsx` for the
-   cards/table view and one scaffold render.
+1. **Workbench tabs on desktop.** The shell (`ResumeWorkbenchView`) takes
+   `panels`, `headerActions`, and `footer`; web passes preview, JSON, prompt,
+   AI, the actions sheet, and the JSON import dialog. Next to hoist: Prompt
+   (`PromptCopySection` is shared already), JSON, then Preview (PDF code lives in
+   `apps/web/src/features/resume/`). AI stays web-only until phase 4. Cover
+   letters and application answers come with the AI tab.
+2. **Split oversized files.** Moved list pages are 270–340 lines, and three
+   moved modules are over 200: `isomorphic/resume/converters/document-to-insert.ts`
+   (one 300-line function), `app-db/resume-import/sections.ts`, and
+   `plan-resume-import.ts`. Split each by responsibility.
 3. **Viewer.** Components that read `useViewer` take what they need as props,
    or read a small host auth context (web: Firebase viewer; desktop:
    `desktopAuth` snapshot). Share the `AuthSnapshot` types.
-4. **Résumé editor internals.** Finish removing `@/web` from `packages/ui/src/resume/`
-   (DTO types, `query-keys`, import planner, converters, prompt, link form),
-   make `createEventSourcedResumeWorkspace` take `db` as a parameter, and
-   render `ResumeEditPanel` in desktop.
+4. **Remaining `@/web` imports** (20 files: sidebar, sync controls, nav,
+   consent, legal, `GenericTable`, `CreatedResumeCard`). Most belong to web-only
+   chrome; move the shared ones and leave the rest in web.
 5. **Guard.** Drop the `@/web` alias from Storybook and desktop once
    `packages/ui/src` is clean; add a lint/grep check so it stays clean.
+6. **Tests.** The workspace, import planner, and workbench store tests still
+   run in web against the moved modules (through the old paths). Move them next
+   to the code once app-db/ui have a node SQLite test DB or use the memory DB.
 
 Out of scope for desktop: landing, `/auth/*`, admin, credits purchase, and
 the dev routes.
