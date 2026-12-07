@@ -1,9 +1,10 @@
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { applicationDefault, getApp, getApps, initializeApp } from "firebase-admin/app";
+import { getApp, getApps, initializeApp } from "firebase-admin/app";
 import { getAuth, type DecodedIdToken } from "firebase-admin/auth";
 import type { AppEnv } from "../../config/env.schema.js";
 import type { AppClaims } from "../claims/claims.js";
+import { firebaseCredential } from "./credential.js";
 
 @Injectable()
 export class FirebaseAdminService {
@@ -48,9 +49,17 @@ export class FirebaseAdminService {
     const projectId = this.config.get("FIREBASE_PROJECT_ID", { infer: true });
     if (!projectId) throw new Error("FIREBASE_PROJECT_ID is required for Firebase Admin");
     const emulatorHost = this.config.get("FIREBASE_AUTH_EMULATOR_HOST", { infer: true });
+    const serviceAccountId = this.config.get("FIREBASE_SERVICE_ACCOUNT_EMAIL", { infer: true });
     return initializeApp({
       projectId,
-      ...(emulatorHost ? {} : { credential: applicationDefault() }),
+      ...(emulatorHost
+        ? {}
+        : {
+            credential: firebaseCredential({
+              keyFile: this.config.get("GOOGLE_APPLICATION_CREDENTIALS", { infer: true }),
+            }),
+          }),
+      ...(serviceAccountId ? { serviceAccountId } : {}),
     });
   }
 }

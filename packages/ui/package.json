@@ -14,11 +14,11 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
+    "@base-ui/react": "catalog:",
+    "@lucasmarkes/hairline": "catalog:",
     "@repo/isomorphic": "workspace:*",
     "@repo/libs": "workspace:*",
     "@repo/utils": "workspace:*",
-    "@base-ui/react": "catalog:",
-    "@lucasmarkes/hairline": "catalog:",
     "@tanem/react-nprogress": "catalog:",
     "@tanstack/react-db": "catalog:",
     "@tanstack/react-form": "catalog:",

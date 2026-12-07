@@ -15,15 +15,20 @@ export function sanitizeReturnTo({ value }: { value: string | undefined }): stri
   }
 }
 
-/** Split a sanitized returnTo into TanStack `to` + `hash` so fragments survive login. */
+/**
+ * Split a sanitized returnTo into TanStack `to` + `search` + `hash` so the
+ * query and fragment both survive login (e.g. `/auth/desktop?codeChallenge=…`).
+ */
 export function returnToNavigate({ value }: { value: string | undefined }): {
   to: string;
+  search: Record<string, string>;
   hash: string | undefined;
 } {
   const url = new URL(sanitizeReturnTo({ value }), SAFE_RETURN_ORIGIN);
   const hash = url.hash.replace(/^#/, "");
   return {
     to: url.pathname || "/",
+    search: Object.fromEntries(url.searchParams),
     hash: hash === "" ? undefined : hash,
   };
 }

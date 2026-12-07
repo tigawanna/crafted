@@ -425,6 +425,7 @@ export type {
   CompactionProposalDtoOpsTypeEnumKey,
 } from "./CompactionProposalDto";
 export type { ContactPageDto } from "./ContactPageDto";
+export type { CreateDesktopCodeDto } from "./CreateDesktopCodeDto";
 export type { CreditLedgerPageDto } from "./CreditLedgerPageDto";
 export type {
   CreditsControllerCheckBody,
@@ -456,6 +457,24 @@ export type {
   CreditsControllerReadStatus403,
 } from "./CreditsControllerRead";
 export type { CreditsResponseDto } from "./CreditsResponseDto";
+export type { DesktopCodeResponseDto } from "./DesktopCodeResponseDto";
+export type {
+  DesktopHandoffControllerCreateCodeBody,
+  DesktopHandoffControllerCreateCodeOptions,
+  DesktopHandoffControllerCreateCodeResponse,
+  DesktopHandoffControllerCreateCodeResponses,
+  DesktopHandoffControllerCreateCodeStatus200,
+  DesktopHandoffControllerCreateCodeStatus400,
+} from "./DesktopHandoffControllerCreateCode";
+export type {
+  DesktopHandoffControllerRedeemBody,
+  DesktopHandoffControllerRedeemOptions,
+  DesktopHandoffControllerRedeemResponse,
+  DesktopHandoffControllerRedeemResponses,
+  DesktopHandoffControllerRedeemStatus200,
+  DesktopHandoffControllerRedeemStatus400,
+} from "./DesktopHandoffControllerRedeem";
+export type { DesktopTokenResponseDto } from "./DesktopTokenResponseDto";
 export type { DropEventLogBackupDto } from "./DropEventLogBackupDto";
 export type { DropEventLogBackupResultDto } from "./DropEventLogBackupResultDto";
 export type { EducationPageDto } from "./EducationPageDto";
@@ -718,6 +737,7 @@ export type { PullResponseDto, PullResponseDtoEventsTypeEnumKey } from "./PullRe
 export type { PushResponseDto } from "./PushResponseDto";
 export type { RebuildAllEventLogsResultDto } from "./RebuildAllEventLogsResultDto";
 export type { RebuildEventLogResultDto } from "./RebuildEventLogResultDto";
+export type { RedeemDesktopCodeDto } from "./RedeemDesktopCodeDto";
 export type { RenamePublicResumeDto } from "./RenamePublicResumeDto";
 export type { RequeueFailedDto } from "./RequeueFailedDto";
 export type { RequeueFailedResultDto } from "./RequeueFailedResultDto";

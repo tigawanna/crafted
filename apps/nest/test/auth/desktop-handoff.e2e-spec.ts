@@ -142,4 +142,12 @@ describe("Desktop sign-in handoff", () => {
     await redeem({ code: minted.body.code, codeVerifier: verifier, redirectUri }).expect(403);
     await db.update(user).set({ banned: false }).where(eq(user.id, identity.userId));
   });
+
+  it("returns 503 CUSTOM_TOKEN_UNAVAILABLE when the server cannot sign tokens", async () => {
+    const minted = await mintDirect().expect(200);
+    createCustomToken.mockRejectedValueOnce(new Error("Failed to determine service account"));
+    const response = await redeem({ code: minted.body.code, codeVerifier: verifier, redirectUri });
+    expect(response.status).toBe(503);
+    expect(response.body.code).toBe("CUSTOM_TOKEN_UNAVAILABLE");
+  });
 });

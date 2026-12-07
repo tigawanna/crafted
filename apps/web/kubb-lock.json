@@ -1,5 +1,11 @@
 {
   "lockfileVersion": 1,
+  "inputs": {
+    "nest-api": {
+      "hash": "3195768f25e8b4fc40a8c48678950b1f2c9a0a9b5b6fc8d2f80383624b79dcc7",
+      "sources": ["../infra/gcp/nest.openapi.json"]
+    }
+  },
   "files": {
     "src/services/nest/generated/.kubb/auth.ts": {
       "source": "5a9f613ef5bbef0606396a92a0b95daf125e7f5330a01d3652c9cb2b5dd8a1c9",
@@ -193,9 +199,17 @@
       "source": "ba031e5e9e248c2706e7f9a1761e2dfb3262bfcc1fac2bcf0702ed9eaa3918ef",
       "output": "eeff29f7f1730e91a706e5693001f4033180abbf8656a35a68fa1343e01c2fbb"
     },
+    "src/services/nest/generated/clients/auth/desktopHandoffControllerCreateCode.ts": {
+      "source": "5a7877243869b72270f91585575640c6d217ee09174d35fe3c169e5e87140db6",
+      "output": "55e79378cadbff2a75f67089c37583d090585327ad5fc358ffbf769117d071da"
+    },
+    "src/services/nest/generated/clients/auth/desktopHandoffControllerRedeem.ts": {
+      "source": "fcec81d459ec0d6274efef5325821879753f8a1c1c846176df6d7c5fc5bca133",
+      "output": "2f8b96f4ce708020e28740a5cdca007e55fce44a21dbaa00620f8a5b8bf22960"
+    },
     "src/services/nest/generated/clients/auth/index.ts": {
-      "source": "35186376fa001add1d084b52648f9c8a61041eb9c8f1be75cd9855b84a4d61b9",
-      "output": "69da2e4b96497ffadb7473d7a1a25742b3e839f1190cb918e5e46483149ca808"
+      "source": "aa610c542484e2565de9f48b2e1cad043b4d3b2f3bb6325f59525cb6ba896d6a",
+      "output": "31bf1471478dbd8abcf3e7d45d11420d5b01254c23d4f9eb0dec364e1b1381e4"
     },
     "src/services/nest/generated/clients/auth/meControllerMe.ts": {
       "source": "05283d61ee2badbac1c3baa9219772525426afd1a3a051d2d6eb77eafb7e40be",
@@ -234,8 +248,8 @@
       "output": "fade6d3dc89f49e3897acd334d6d3dfdf64daab803d41d93376efcb620b687d7"
     },
     "src/services/nest/generated/clients/index.ts": {
-      "source": "6e9e5f542d02ac6bfb07f851fdfe57a33e93c0654c5e2ddb105d94fe6ffeadc1",
-      "output": "a82ccad69298ed9e85500c5d8af9a862da93a293b405d6ac9b31e0fddd93b11f"
+      "source": "be85f6a817350bd216f378a5eda155d4d5d7508e61ee0f68140d3a3c5d18bde7",
+      "output": "a83b270c28176cc92a53f92d1fd306ad5a8336dc09e00f3275bbc1b24c46a645"
     },
     "src/services/nest/generated/clients/legacyImport/index.ts": {
       "source": "91acaf2874cf746b733a7141c90faad58ef795bdaf3ede38f8c8c953179d4dcd",
@@ -625,6 +639,10 @@
       "source": "b2e5d128c269d5c95c8eb1401ad1cfb0a8853b9efc060dce99f6b4e94633040a",
       "output": "cfad59bfc66b1e9f4987d1ff83d2b72327543f1f6d5ca7e012d29c7ae3d36c7f"
     },
+    "src/services/nest/generated/models/CreateDesktopCodeDto.ts": {
+      "source": "52a8966c34812661bff66f10dcaef348fd5e7286b311538550f617e5d2683603",
+      "output": "c6d90d8b0933afacef9968add252271a84c99cae8b99a01f736bd1c19290d5c8"
+    },
     "src/services/nest/generated/models/CreditLedgerPageDto.ts": {
       "source": "b0d0fe6b9a23e3a95409588411a4a58a02a8f76f26474484de6dd3a5a6f11bf7",
       "output": "c3aef4c190b941d4b4365eff2897cd9877065f49e9d4a9c134827cbcf533f827"
@@ -644,6 +662,22 @@
     "src/services/nest/generated/models/CreditsResponseDto.ts": {
       "source": "13044a5d2889051e526d9f1935c988a65a166064468d44246c2f74a0d0f7aac1",
       "output": "9778f24f4d83400a995626b201aa552141b0ac22abf44ec50c33d815243ad314"
+    },
+    "src/services/nest/generated/models/DesktopCodeResponseDto.ts": {
+      "source": "69865f2c34bd0ad193b502df84b60747c480a6a011bcdb63c555aa96c84bc9ff",
+      "output": "5de74dee5a321b036712b6fcf14f3658473acc461152877aa47f0836baa6ca50"
+    },
+    "src/services/nest/generated/models/DesktopHandoffControllerCreateCode.ts": {
+      "source": "ecc1d5d2088b50b4cde91359425463b856bc5cbf916302b8b7b0612af181c3f1",
+      "output": "8457c3295279efd346ad56ec157a23947a8d163a2b79a1126e598de16cf39f3c"
+    },
+    "src/services/nest/generated/models/DesktopHandoffControllerRedeem.ts": {
+      "source": "1e91614cf07d9b71d03f36c6b0e6f5fb97ccdc5136865c25101253bedc4ea321",
+      "output": "73952d8a210e907a5761aca6c076d0a5b300e3e0dd1c2fb0e954c9ed69704219"
+    },
+    "src/services/nest/generated/models/DesktopTokenResponseDto.ts": {
+      "source": "67a6d48f3c067b763521718f34d205eddc0d16068f46967dcdab4650d01f179d",
+      "output": "25f5436dbeb5b7bbd09ffd5309e31fdc3a8bdb54650f838d920e1597f3399b8b"
     },
     "src/services/nest/generated/models/DropEventLogBackupDto.ts": {
       "source": "41a381d139578d672f9e1c754be0383424645e85f9e12abc715e65bd14f03152",
@@ -845,6 +879,10 @@
       "source": "376e979d9c3714c210dbc7ad29fd4c0b6cf2f1d5a3d1af34dcf10c9b3eeeb776",
       "output": "666eaa3306d3ad1ac39a645b649886de5d4035d1784041a822358f8d4ee92c70"
     },
+    "src/services/nest/generated/models/RedeemDesktopCodeDto.ts": {
+      "source": "527b89265f5cfa8bf01002ce035df18f42f7b73838a528aa5724427ddca2b78b",
+      "output": "146b48effa981d0fd83dd4d59594652faf33cb1af18e0a78da0b1cf52570357d"
+    },
     "src/services/nest/generated/models/RenamePublicResumeDto.ts": {
       "source": "c62c2ef24de4f079866d6a0c6ba5c23c17ad8d3655c198c5e333323efe569551",
       "output": "12d8d030426a684e1b8127d77a389b6de74fe95e294ef265e1125d9c1563b6aa"
@@ -958,8 +996,8 @@
       "output": "f5ad23de37f1b29fc9f24e119ed84115996e09fff2d3df27f9d7cfb94968f83a"
     },
     "src/services/nest/generated/models/index.ts": {
-      "source": "76fa449c898d895b35d70366da6ba422b419c0f887c85d44c64d99e1d93597b8",
-      "output": "4cfb6057aeea10de818ab30c4e6fdb58490503e75e761ddb46cd48de960f43a8"
+      "source": "5dea56e4fe8546770fd13fa50ed4ea5d38ca28d17ab34ce83cb2a394625bb519",
+      "output": "bd3e5bb0241f0450ebeb8137a0f683d652be5e81021dd204e16d6930069b78a0"
     }
   }
 }

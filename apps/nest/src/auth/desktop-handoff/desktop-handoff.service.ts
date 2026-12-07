@@ -1,5 +1,13 @@
-import { BadRequestException, ForbiddenException, Inject, Injectable } from "@nestjs/common";
+import {
+  BadRequestException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  Logger,
+  ServiceUnavailableException,
+} from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { isAllowedDesktopRedirect } from "@repo/isomorphic/auth/desktop-handoff";
 import { authIdentity } from "@repo/db/postgres/schema/auth-access-schema";
 import { user } from "@repo/db/postgres/schema/auth-schema";
 import { desktopAuthCode } from "@repo/db/postgres/schema/desktop-auth-schema";
@@ -10,7 +18,6 @@ import { FirebaseAdminService } from "../firebase/firebase-admin.service.js";
 import { DESKTOP_CODE_TTL_MS } from "./desktop-handoff.constants.js";
 import type { CreateDesktopCodeDto, RedeemDesktopCodeDto } from "./desktop-handoff.dto.js";
 import { hashHandoffCode, newHandoffCode, verifyPkce } from "./pkce.js";
-import { isAllowedDesktopRedirect } from "./redirect-uri.js";
 
 /**
  * PKCE handoff from a signed-in browser session to the desktop app.
@@ -19,6 +26,8 @@ import { isAllowedDesktopRedirect } from "./redirect-uri.js";
  */
 @Injectable()
 export class DesktopHandoffService {
+  private readonly logger = new Logger("DesktopHandoff");
+
   constructor(
     @Inject(DRIZZLE) private readonly db: DrizzleDB,
     private readonly config: ConfigService<AppEnv, true>,
@@ -26,8 +35,8 @@ export class DesktopHandoffService {
   ) {}
 
   async createCode({ userId, body }: { userId: string; body: CreateDesktopCodeDto }) {
-    const nodeEnv = this.config.get("NODE_ENV", { infer: true });
-    if (!isAllowedDesktopRedirect({ value: body.redirectUri, nodeEnv })) {
+    const production = this.config.get("NODE_ENV", { infer: true }) === "production";
+    if (!isAllowedDesktopRedirect({ value: body.redirectUri, production })) {
       throw new BadRequestException({
         message: "Redirect URI is not an allowed desktop callback",
         code: "REDIRECT_NOT_ALLOWED",
@@ -86,8 +95,27 @@ export class DesktopHandoffService {
     if (!account) throw invalidGrant();
     if (account.banned) throw new ForbiddenException("Account is banned");
 
-    const customToken = await this.firebase.createCustomToken({ uid: account.subject });
-    return { customToken };
+    return { customToken: await this.signCustomToken({ uid: account.subject }) };
+  }
+
+  /**
+   * Signing needs a service-account signer: automatic on Cloud Run, the
+   * emulator locally, or FIREBASE_SERVICE_ACCOUNT_EMAIL with user ADC.
+   * The code is already spent, so the desktop restarts sign-in after fixing it.
+   */
+  private async signCustomToken({ uid }: { uid: string }) {
+    try {
+      return await this.firebase.createCustomToken({ uid });
+    } catch (error: unknown) {
+      this.logger.error(
+        "createCustomToken failed: set FIREBASE_AUTH_EMULATOR_HOST, or FIREBASE_SERVICE_ACCOUNT_EMAIL with iam.serviceAccounts.signBlob",
+        error instanceof Error ? error.stack : String(error),
+      );
+      throw new ServiceUnavailableException({
+        message: "Desktop sign-in is not available on this server right now",
+        code: "CUSTOM_TOKEN_UNAVAILABLE",
+      });
+    }
   }
 
   private async firebaseSubject({ userId }: { userId: string }) {

@@ -114,7 +114,8 @@ export function PublicResumeList() {
       open={Boolean(renaming)}
       onOpenChange={(open) => {
         if (!open) setRenaming(null);
-      }}>
+      }}
+    >
       <DialogContent className="sm:max-w-md" data-test="rename-public-resume-dialog">
         <DialogHeader>
           <DialogTitle>Rename public listing</DialogTitle>
@@ -144,7 +145,8 @@ export function PublicResumeList() {
                 title: renameTitle.trim(),
               });
             }}
-            data-test="rename-public-resume-save">
+            data-test="rename-public-resume-save"
+          >
             Save
           </Button>
         </DialogFooter>
@@ -159,7 +161,8 @@ export function PublicResumeList() {
         title="Public résumés"
         description="Every published snapshot. Anyone with a link can still open /r/:id."
         searchPlaceholder="Search public résumés…"
-        dataTest="public-resumes-list-page">
+        dataTest="public-resumes-list-page"
+      >
         <RouterPendingComponent />
         {renameDialog}
       </EventSourcedListScaffold>
@@ -174,7 +177,8 @@ export function PublicResumeList() {
         description="Every published snapshot. Anyone with a link can still open /r/:id."
         searchPlaceholder="Search public résumés…"
         totalPages={0}
-        dataTest="public-resumes-list-page">
+        dataTest="public-resumes-list-page"
+      >
         <LibraryEmpty
           icon={Globe}
           title="No public résumés"
@@ -195,7 +199,8 @@ export function PublicResumeList() {
       description="Every published snapshot. Anyone with a link can still open /r/:id."
       searchPlaceholder="Search public résumés…"
       totalPages={totalPages}
-      dataTest="public-resumes-list-page">
+      dataTest="public-resumes-list-page"
+    >
       <LibraryEntityCardGrid dataTest="public-resumes-table">
         {items.map((row) => (
           <LibraryEntityCard
@@ -213,7 +218,8 @@ export function PublicResumeList() {
               <ResourceCardActions label="Public résumé actions">
                 <DropdownMenuItem
                   onSelect={() => void handleCopy(row.id)}
-                  data-test="public-resume-copy-btn">
+                  data-test="public-resume-copy-btn"
+                >
                   {copiedId === row.id ? (
                     <Check className="text-muted-foreground" />
                   ) : (
@@ -225,7 +231,8 @@ export function PublicResumeList() {
                   onSelect={() => {
                     window.open(`/r/${row.id}`, "_blank", "noopener,noreferrer");
                   }}
-                  data-test="public-resume-open-btn">
+                  data-test="public-resume-open-btn"
+                >
                   <ExternalLink className="text-muted-foreground" /> Open public page
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -236,7 +243,8 @@ export function PublicResumeList() {
                       search: { tab: "edit" },
                     })
                   }
-                  data-test="public-resume-source-btn">
+                  data-test="public-resume-source-btn"
+                >
                   <FileText className="text-muted-foreground" /> Open source résumé
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -244,7 +252,8 @@ export function PublicResumeList() {
                     setRenaming(row);
                     setRenameTitle(row.title);
                   }}
-                  data-test="public-resume-rename-btn">
+                  data-test="public-resume-rename-btn"
+                >
                   <Pencil className="text-muted-foreground" /> Rename
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
@@ -252,7 +261,8 @@ export function PublicResumeList() {
                   variant="destructive"
                   disabled={unpublishMutation.isPending}
                   onSelect={() => void unpublishMutation.mutateAsync(row.id)}
-                  data-test="public-resume-unpublish-btn">
+                  data-test="public-resume-unpublish-btn"
+                >
                   <Trash2 /> Unpublish
                 </DropdownMenuItem>
               </ResourceCardActions>

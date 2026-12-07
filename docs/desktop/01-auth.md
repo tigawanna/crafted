@@ -9,9 +9,12 @@ Status:
 | -------------------------------------- | ------------------------------------------------ |
 | Nest handoff endpoints + table         | **Done** (`apps/nest/src/auth/desktop-handoff/`) |
 | Gateway policy + runtime SA `signBlob` | **Done in code**, not deployed                   |
-| Web `/auth/desktop` page               | Next                                             |
-| Desktop Go auth service + keychain     | Next                                             |
-| Wails protocol + single instance       | Next                                             |
+| Shared contract (`@repo/isomorphic`)   | **Done** (`auth/desktop-handoff.ts`)             |
+| Web `/auth/desktop` page               | **Done**                                         |
+| Desktop Go auth service + keychain     | **Done** (`apps/desktop/auth/`)                  |
+| Wails protocol + single instance       | **Done** (see note on ignored `build/`)          |
+| Desktop sign-in card                   | **Done** (minimal, on the home route)            |
+| Manual spike on real devices           | **Not done** — checklist at the end              |
 
 ## Constraints
 
@@ -80,7 +83,19 @@ format for Nest to verify. Every existing Nest route keeps working unchanged.
   `sha256(code)` is stored. Redeem is `DELETE … RETURNING`, so a code is gone
   after any attempt, right or wrong. Each mint drops that user's expired rows.
 - Rate limits: mint 10/min per user, redeem 20/min per IP.
-- `FirebaseAdminService.createCustomToken({ uid })` added.
+- `FirebaseAdminService.createCustomToken({ uid })` added. It needs a signer:
+  - **Local, key file:** `GOOGLE_APPLICATION_CREDENTIALS=<service-account.json>`.
+    Nest loads it with `cert()` (`auth/firebase/credential.ts`) and signs
+    locally. `applicationDefault()` would instead call the IAM Credentials API
+    even with a key file, which fails while that API is disabled.
+  - **Local, emulator:** `FIREBASE_AUTH_EMULATOR_HOST`; tokens are unsigned.
+  - **Local, user ADC:** `FIREBASE_SERVICE_ACCOUNT_EMAIL` plus Token Creator on
+    that account and `iamcredentials.googleapis.com` enabled.
+  - **Cloud Run:** ADC + `signBlob`. `infra/gcp` enables
+    `iamcredentials.googleapis.com` (`IamCredentialsApi`) and grants the
+    runtime SA Token Creator on itself (`NestSignsCustomTokens`).
+  - Without a signer, redeem returns `503 CUSTOM_TOKEN_UNAVAILABLE` and Nest
+    logs the cause.
 - Tests: `desktop-handoff.spec.ts` (PKCE vs Web Crypto, allowlist cases) and
   `test/auth/desktop-handoff.e2e-spec.ts` (direct and Gateway topologies,
   wrong verifier, reuse, redirect binding, expiry, hash-only storage, ban).
@@ -93,52 +108,96 @@ format for Nest to verify. Every existing Nest route keeps working unchanged.
 - `gateway/openapi/policy.ts`: `post /api/auth/desktop/token` is public at the
   Gateway (desktop has no Firebase token yet). `code` stays Firebase-secured.
 
-### Web (`apps/web/src/routes/auth/desktop.tsx`)
+### Shared contract (`packages/isomorphic/src/auth/desktop-handoff.ts`) — done
 
-- Validate `challenge`, `state`, `redirect` with Zod. Do not pass `redirect`
-  through `sanitizeReturnTo`; compare it to a client allowlist and let Nest
-  enforce the real one.
-- If signed out, run the normal sign-in, then come back here (`returnTo`).
-- Show "Open CraVfted desktop?" with the account email and a button. On click,
-  mint the code and `window.location.assign(redirect + "?code&state")`.
-- For a loopback redirect the browser hits the desktop's local listener, which
-  answers with a small "You can close this tab" page.
+Redirect allowlist, PKCE/state/code Zod schemas, and `desktopCallbackUrl`.
+Nest DTOs, the web page, and tests all import it, so the allowlist cannot drift.
 
-### Desktop Go (`apps/desktop/auth/`)
+### Web (`apps/web/src/routes/auth/desktop.tsx`) — done
 
-- `AuthService` bound to Wails: `StartSignIn()`, `SignOut()`, `GetIdToken(force)`,
-  `Session()`; emits `auth:changed`.
-- PKCE + state generated in Go; open the browser with `app.Browser.OpenURL`.
-- Two callback receivers behind one interface; the rest of the flow is shared:
-  - **Deep link:** `ApplicationLaunchedWithUrl` **and**
-    `SingleInstance.OnSecondInstanceLaunch` (Linux/Windows start a second
-    process for each URL open).
-  - **Loopback:** listen on `127.0.0.1:0` for a single request to
-    `/auth/callback`, then close. Time out after 5 minutes.
-- Choosing: use the deep link where the scheme is registered; use loopback
-  when it is not (unpackaged `wails3 dev`, Linux without a `.desktop` entry,
-  locked-down machines) or after a deep-link attempt times out. A setting can
-  force loopback for devices where deep links misbehave.
-- Firebase REST: `accounts:signInWithCustomToken` then
-  `securetoken.googleapis.com/v1/token` for refresh. Honour
-  `FIREBASE_AUTH_EMULATOR_HOST` in dev.
-- Keychain via `github.com/zalando/go-keyring` (macOS Keychain, Windows
-  Credential Manager, Secret Service on Linux). If Secret Service is missing,
-  stay signed in for the session only and say so in the UI.
+- Search: `codeChallenge`, `state`, `redirectUri`. Parsed loosely by the
+  route; `DesktopHandoffComponent` checks them with the shared schemas and the
+  allowlist (`production = import.meta.env.PROD`) and shows an "invalid link"
+  state instead of minting.
+- Signed out → `redirect` to `/auth?returnTo=<this href>`; the normal sign-in
+  comes back here. `redirectUri` never goes through `sanitizeReturnTo`.
+- Shows the account and an explicit "Open … desktop" button, so a link
+  someone else sent cannot mint a code without a click. Mints with the
+  generated client `desktopHandoffControllerCreateCode`, then
+  `window.location.assign(desktopCallbackUrl(...))`.
+- Client regenerated with `NEST_OPENAPI_URL=../infra/gcp/nest.openapi.json pnpm gen:api`
+  (after `pnpm --dir apps/nest build` exports the spec).
 
-### Desktop frontend
+### Desktop Go (`apps/desktop/auth/`) — done
 
-- A desktop `AuthService` implementation that satisfies the same
-  `AuthSnapshot` shape as web (`loading` / `authenticated` / `unauthenticated`)
-  by calling the Go bindings. Moving `services/auth/types.ts` into a shared
-  package (e.g. `@repo/isomorphic/auth`) lets both hosts import it.
-- Sync transport and AI calls get their bearer from `GetIdToken`.
+| File          | Role                                                                                                                         |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `config.go`   | Build-time defaults (`-ldflags -X`) + env overrides (table below)                                                            |
+| `pkce.go`     | Verifier/challenge/state, constant-time state compare                                                                        |
+| `callback.go` | Callback parsing (bound to the pending redirect) + one-shot loopback                                                         |
+| `handoff.go`  | Web sign-in URL, Nest redeem (`400` → `ErrSignInExpired`)                                                                    |
+| `firebase.go` | REST `signInWithCustomToken` + refresh; emulator-aware                                                                       |
+| `store.go`    | Keychain (go-keyring) with in-memory fallback, `Persistent()`                                                                |
+| `service.go`  | Wails-bound API: `Session`, `StartSignIn(useLoopback)`, `CancelSignIn`, `GetIdToken(force)`, `SignOut`; emits `auth:changed` |
+| `signin.go`   | Browser flow, 5-minute timeout, supersede/cancel safety                                                                      |
+| `session.go`  | Keychain restore at startup, refresh with rotation, revoke → signed out                                                      |
 
-### Wails config
+- `HandleDeepLink(service, url)` is a package function, not a method, so the
+  WebView cannot call it. `main.go` feeds it from `ApplicationLaunchedWithUrl`
+  and `SingleInstance.OnSecondInstanceLaunch`, then focuses the window.
+- Refresh tokens never reach the WebView. Offline at startup keeps the saved
+  token and retries on the next `GetIdToken`; a Firebase `400` signs out.
+- Callback choice is automatic, detected once at startup
+  (`Config.DeepLinksUsable`): loopback when `CRAVFTED_AUTH_LOOPBACK=1`, during
+  `wails3 dev` (`FRONTEND_DEVSERVER_URL` set), or on Linux when `xdg-mime` finds
+  no handler for the scheme; otherwise the deep link. `SessionInfo.deepLinks`
+  tells the UI, which only offers "try another way" when deep links were used.
+- Any completed sign-in focuses the window (`auth.OnSignedIn`) and the UI
+  shows a "Signed in" toast.
+- Tests (`go test -race ./auth/`): PKCE, callback parsing, loopback, and full
+  sign-in/refresh/sign-out against a fake Nest + Firebase; forged state; revoked
+  restore.
 
-- `build/config.yml`: add `protocols: [{ scheme: cravfted, description: ... }]`
-  and `cravfted-dev` for dev builds; regenerate build assets.
-- `main.go`: enable `SingleInstance{UniqueID: "com.cravfted.desktop"}`.
+| Env var                       | Default (build)         | Purpose                            |
+| ----------------------------- | ----------------------- | ---------------------------------- |
+| `CRAVFTED_API_URL`            | `http://localhost:5040` | Gateway **or** Nest base URL       |
+| `CRAVFTED_WEB_URL`            | `http://localhost:3040` | Serves `/auth/desktop`             |
+| `CRAVFTED_FIREBASE_API_KEY`   | public web key          | Firebase REST                      |
+| `FIREBASE_AUTH_EMULATOR_HOST` | unset                   | Auth emulator `host:port`          |
+| `CRAVFTED_CALLBACK_SCHEME`    | `cravfted-dev`          | `cravfted` for production builds   |
+| `CRAVFTED_AUTH_LOOPBACK`      | unset                   | `1` forces loopback on this device |
+
+Logs (`apps/desktop/applog/`): JSON lines in
+`$XDG_STATE_HOME/CraVfted/logs/desktop.log` (`~/.local/state/…` on Linux,
+`~/Library/Application Support/…` on macOS, `%LOCALAPPDATA%\…` on Windows),
+plus text on stderr. Wails system messages go there too. `CRAVFTED_LOG_LEVEL`
+= `debug` | `info` (default) | `warn` | `error`. Each failed step is logged with
+the endpoint, status, and the server's `code`/`message`, never tokens, codes, or
+verifiers. The UI shows only a short message pointing at the log.
+
+Production builds set the defaults with
+`-ldflags "-X github.com/tigawanna/crafted/apps/desktop/auth.apiBaseURL=… -X ….callbackScheme=cravfted"`.
+
+### Desktop frontend — done (minimal)
+
+- `src/services/auth/desktop-auth.ts`: store over the bindings
+  (`getSnapshot`, `observe`, `startSignIn`, `cancelSignIn`, `signOut`,
+  `getIdToken`). In browser preview it reports "needs the desktop app".
+- `use-desktop-auth.ts`: `useSyncExternalStore` hook.
+- `routes/_dashboard/-components/AccountCard.tsx`: sign in, "browser didn't
+  return? try another way" (loopback), cancel, sign out, keychain warning.
+- Still to do: share `AuthSnapshot` types with web and give the sync
+  transport its bearer from `desktopAuth.getIdToken` (phase 3).
+
+### Wails config — done
+
+- `build/config.yml` `protocols:` registers `cravfted` and `cravfted-dev`;
+  `wails3 task common:update:build-assets` regenerated macOS plists and NSIS.
+- `build/linux/Taskfile.yml` `generate:dotdesktop` now passes `Exec=… %u` and
+  `MimeType=x-scheme-handler/cravfted;x-scheme-handler/cravfted-dev;`.
+- `main.go`: `SingleInstance{UniqueID: "com.cravfted.desktop"}`.
+- **`apps/desktop/.gitignore` ignores `build/`**, so these changes exist only
+  on the machine that made them until `build/` (or the files above) is tracked.
 
 ## Topology: Gateway or direct
 

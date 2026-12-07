@@ -37,7 +37,8 @@ export function TSRListPagination({ routeID, totalPages }: TSRListPaginationProp
         size="sm"
         onClick={() => goTo(page - 1)}
         disabled={page <= 1}
-        data-test="pagination-prev">
+        data-test="pagination-prev"
+      >
         <ChevronLeft className="mr-1 size-4" /> Previous
       </Button>
       <span className="text-muted-foreground text-sm">
@@ -49,7 +50,8 @@ export function TSRListPagination({ routeID, totalPages }: TSRListPaginationProp
         size="sm"
         onClick={() => goTo(page + 1)}
         disabled={page >= totalPages}
-        data-test="pagination-next">
+        data-test="pagination-next"
+      >
         Next <ChevronRight className="ml-1 size-4" />
       </Button>
     </div>

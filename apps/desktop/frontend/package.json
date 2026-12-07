@@ -1,7 +1,7 @@
 {
   "name": "@repo/desktop",
-  "private": true,
   "version": "0.0.0",
+  "private": true,
   "type": "module",
   "scripts": {
     "dev": "vp dev --host 127.0.0.1",

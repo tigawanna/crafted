@@ -34,6 +34,8 @@ export { adminWaitlistControllerFindOne } from "./admin/adminWaitlistControllerF
 export { adminWaitlistControllerRemove } from "./admin/adminWaitlistControllerRemove";
 export { adminWaitlistControllerStats } from "./admin/adminWaitlistControllerStats";
 export { adminWaitlistControllerUpdate } from "./admin/adminWaitlistControllerUpdate";
+export { desktopHandoffControllerCreateCode } from "./auth/desktopHandoffControllerCreateCode";
+export { desktopHandoffControllerRedeem } from "./auth/desktopHandoffControllerRedeem";
 export { meControllerMe } from "./auth/meControllerMe";
 export { viewerControllerViewer } from "./auth/viewerControllerViewer";
 export { creditsControllerCheck } from "./credits/creditsControllerCheck";

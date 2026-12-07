@@ -2,11 +2,15 @@ package main
 
 import (
 	"embed"
+	"strings"
 
 	"log"
 	"time"
 
+	"github.com/tigawanna/crafted/apps/desktop/applog"
+	"github.com/tigawanna/crafted/apps/desktop/auth"
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
 )
 
 // Wails uses Go's `embed` package to embed the frontend files into the binary.
@@ -22,12 +26,21 @@ func init() {
 	// This is not required, but the binding generator will pick up registered events
 	// and provide a strongly typed JS/TS API for them.
 	application.RegisterEvent[string]("time")
+	application.RegisterEvent[auth.SessionInfo](auth.ChangedEvent)
 }
 
 // main function serves as the application's entry point. It initializes the application, creates a window,
 // and starts a goroutine that emits a time-based event every second. It subsequently runs the application and
 // logs any error that might occur.
 func main() {
+	// Logs go to stderr and to $XDG_STATE_HOME/CraVfted/logs/desktop.log
+	// (~/.local/state/... on Linux). CRAVFTED_LOG_LEVEL=debug for more.
+	logger, _, logFile := applog.Open("CraVfted")
+	defer logFile.Close()
+
+	authService := auth.NewService(auth.LoadConfig(), logger)
+	// Loopback sign-ins finish without an OS event; bring the window forward.
+	auth.OnSignedIn(authService, focusMainWindow)
 
 	// Create a new Wails application by providing the necessary options.
 	// Variables 'Name' and 'Description' are for application metadata.
@@ -36,9 +49,24 @@ func main() {
 	// 'Mac' options tailor the application when running an macOS.
 	app := application.New(application.Options{
 		Name:        "CraVfted",
+		Logger:      logger,
 		Description: "CraVfted desktop",
 		Services: []application.Service{
 			application.NewService(&GreetService{}),
+			application.NewService(authService),
+		},
+		// Linux and Windows start a new process per deep-link open; forward its
+		// URL to the running instance instead of opening a second window.
+		SingleInstance: &application.SingleInstanceOptions{
+			UniqueID: "com.cravfted.desktop",
+			OnSecondInstanceLaunch: func(data application.SecondInstanceData) {
+				for _, arg := range data.Args {
+					if strings.Contains(arg, "://") {
+						auth.HandleDeepLink(authService, arg)
+					}
+				}
+				focusMainWindow()
+			},
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
@@ -46,6 +74,13 @@ func main() {
 		Mac: application.MacOptions{
 			ApplicationShouldTerminateAfterLastWindowClosed: true,
 		},
+	})
+
+	// macOS delivers deep links as an Apple Event; Linux passes the first
+	// launch's URL as os.Args[1]. Wails reports both as this event.
+	app.Event.OnApplicationEvent(events.Common.ApplicationLaunchedWithUrl, func(event *application.ApplicationEvent) {
+		auth.HandleDeepLink(authService, event.Context().URL())
+		focusMainWindow()
 	})
 
 	// Create a new window with the necessary options.
@@ -56,8 +91,8 @@ func main() {
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title: "Cravfted",
 		// Window sized to the golden ratio (1000 / 618 ≈ 1.618).
-		Width:  1000,
-		Height: 618,
+		Width:  1300,
+		Height: 803,
 		Mac: application.MacWindow{
 			InvisibleTitleBarHeight: 50,
 			Backdrop:                application.MacBackdropTranslucent,
@@ -84,4 +119,18 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+}
+
+// focusMainWindow brings the app forward after the browser hands back.
+func focusMainWindow() {
+	app := application.Get()
+	if app == nil {
+		return
+	}
+	windows := app.Window.GetAll()
+	if len(windows) == 0 {
+		return
+	}
+	windows[0].Show()
+	windows[0].Focus()
 }

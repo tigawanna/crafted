@@ -1,5 +1,6 @@
 import { Events, WML } from "@wailsio/runtime";
 import { useEffect, useState } from "react";
+import { AccountCard } from "../_dashboard/-components/AccountCard";
 
 // Show the actual Wails version this project was generated against.
 
@@ -22,6 +23,9 @@ export function HomePage() {
   return (
     <div className="h-full w-full flex flex-col bg-primary/10 p-5 min-h-screen">
       <div className="text-xl">{time}</div>
+      <div className="mt-4 max-w-md">
+        <AccountCard />
+      </div>
     </div>
   );
 }

@@ -1,8 +1,4 @@
-import {
-  TEMPLATE_IDS,
-  TEMPLATE_LABELS,
-  type TemplateId,
-} from "@repo/isomorphic/resume/schema";
+import { TEMPLATE_IDS, TEMPLATE_LABELS, type TemplateId } from "@repo/isomorphic/resume/schema";
 import { twMerge } from "tailwind-merge";
 
 const TEMPLATE_DESCRIPTIONS: Record<TemplateId, string> = {

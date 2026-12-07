@@ -5,7 +5,9 @@ const contactEmail = "denniskinuthiawaweru@gmail.com";
 declare const __SITE_URL__: string | undefined;
 
 const siteUrl =
-  typeof __SITE_URL__ === "string" && __SITE_URL__.length > 0 ? __SITE_URL__ : "https://crafted.tigawanna.vip";
+  typeof __SITE_URL__ === "string" && __SITE_URL__.length > 0
+    ? __SITE_URL__
+    : "https://crafted.tigawanna.vip";
 
 export const AppConfig = {
   name: "CraVfted",

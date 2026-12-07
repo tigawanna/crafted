@@ -25,6 +25,14 @@ const EnvSchema = z
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
     FIREBASE_PROJECT_ID: z.string().trim().min(1),
     FIREBASE_AUTH_EMULATOR_HOST: z.string().trim().min(1).optional(),
+    /**
+     * Service account Firebase Admin signs custom tokens as (desktop sign-in).
+     * Cloud Run discovers its own; set this for local dev against the live
+     * project with user ADC (needs Token Creator on that account).
+     */
+    FIREBASE_SERVICE_ACCOUNT_EMAIL: z.email().optional(),
+    /** Local dev only: a service-account key file signs custom tokens locally. */
+    GOOGLE_APPLICATION_CREDENTIALS: z.string().trim().min(1).optional(),
     GATEWAY_BACKEND_AUDIENCE: z.string().trim().min(1).optional(),
     GATEWAY_SERVICE_ACCOUNT_EMAIL: z.string().trim().min(1).optional(),
     PORT: z.coerce.number().default(defaultPort),

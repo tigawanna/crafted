@@ -37,7 +37,12 @@ export default class NestApi extends GCP.Run.Service<NestApi>()(
     }).pipe(adopt(true));
 
     // Firebase Admin `createCustomToken` (desktop sign-in) signs via IAM `signBlob`
-    // under ADC. Scoped to the runtime SA itself; it cannot mint for any other SA.
+    // under ADC, which is the IAM Credentials API: disabled by default.
+    yield* GCP.ServiceUsage.ProjectService("IamCredentialsApi", {
+      service: "iamcredentials.googleapis.com",
+    });
+
+    // Scoped to the runtime SA itself; it cannot mint for any other SA.
     yield* GCP.IAM.Member("NestSignsCustomTokens", {
       kind: "iam.serviceAccount",
       name: runtime.name,
