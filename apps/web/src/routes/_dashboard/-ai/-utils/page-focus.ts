@@ -6,10 +6,7 @@ import {
   limitExperienceSnapshot,
   type ExperienceGroupSnapshot,
 } from "@/features/agentic-tools/experience-snapshot";
-import {
-  companyGroupKey,
-  splitCompanyHint,
-} from "@/routes/_dashboard/experiences/-utils/split-company";
+import { companyGroupKey, splitCompanyHint } from "@/components/library/experiences/split-company";
 
 export type PageFocus = { collection: QueryCollection; id: string; title: string };
 

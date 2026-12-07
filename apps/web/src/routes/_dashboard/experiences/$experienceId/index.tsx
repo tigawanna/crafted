@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ExperienceDetailPage } from "./-components/ExperienceDetailPage";
+import { ExperienceDetailPage } from "@/components/library/experiences/detail/ExperienceDetailPage";
 
 export const Route = createFileRoute("/_dashboard/experiences/$experienceId/")({
   component: RouteComponent,

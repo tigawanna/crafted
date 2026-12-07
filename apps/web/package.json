@@ -37,6 +37,7 @@
     "@lucasmarkes/hairline": "catalog:",
     "@pierre/diffs": "^1.1.15",
     "@react-pdf/renderer": "^4.4.1",
+    "@repo/app-db": "workspace:*",
     "@repo/isomorphic": "workspace:*",
     "@repo/libs": "workspace:*",
     "@repo/ui": "workspace:*",

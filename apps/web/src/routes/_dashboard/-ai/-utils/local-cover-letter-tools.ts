@@ -23,7 +23,7 @@ import {
 import type { LocalToolContext } from "@/features/agentic-tools/definitions/tool-context";
 import { nextOffset, searchTerms } from "@repo/isomorphic/agentic/search-page";
 import { count, eq, queryOnce, type InitialQueryBuilder } from "@tanstack/db";
-import { orIlike } from "../../-utils/list-query";
+import { orIlike } from "@repo/app-db/query/list-query";
 import { requireJob } from "./local-job-tools";
 import { targetResumeId } from "./local-resume-tools";
 

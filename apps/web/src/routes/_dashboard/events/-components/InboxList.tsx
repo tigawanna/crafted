@@ -7,15 +7,15 @@ import { count, useLiveQuery } from "@tanstack/react-db";
 import { Inbox } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { LibraryEmpty } from "../../-components/LibraryEmpty";
-import { ResponsiveEntityTable } from "../../-components/ResponsiveEntityTable";
+import { LibraryEmpty } from "@/components/library/LibraryEmpty";
+import { ResponsiveEntityTable } from "@/components/library/ResponsiveEntityTable";
 import {
   listOffset,
   listOrderByRef,
   listSortDirection,
   orIlike,
   totalPagesFromCount,
-} from "../../-utils/list-query";
+} from "@repo/app-db/query/list-query";
 import { Route } from "..";
 import { EventPayloadDialog } from "./EventPayloadDialog";
 import { EventQueueRowActions, eventQueueColumns } from "./event-queue-table";

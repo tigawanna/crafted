@@ -17,13 +17,13 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Mail, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { CoverLetterCard } from "./CoverLetterCard";
-import { EntityViewToggle } from "../../-components/EntityViewToggle";
-import { EventSourcedListScaffold } from "../../-components/EventSourcedListScaffold";
-import { EventSourcedSortToolbar } from "../../-components/EventSourcedSortToolbar";
-import { LibraryEmpty } from "../../-components/LibraryEmpty";
-import { ResponsiveEntityTable } from "../../-components/ResponsiveEntityTable";
-import { RowActionButtons } from "../../-components/RowActionButtons";
-import { TruncatedWithTooltip } from "../../-components/TruncatedWithTooltip";
+import { EntityViewToggle } from "@/components/library/EntityViewToggle";
+import { EventSourcedListScaffold } from "@/components/library/EventSourcedListScaffold";
+import { EventSourcedSortToolbar } from "@/components/library/EventSourcedSortToolbar";
+import { LibraryEmpty } from "@/components/library/LibraryEmpty";
+import { ResponsiveEntityTable } from "@/components/library/ResponsiveEntityTable";
+import { RowActionButtons } from "@/components/library/RowActionButtons";
+import { TruncatedWithTooltip } from "@/components/library/TruncatedWithTooltip";
 import {
   listOffset,
   listOrderByRef,
@@ -31,9 +31,9 @@ import {
   orIlike,
   totalPagesFromCount,
   writtenForResumes,
-} from "../../-utils/list-query";
-import { useResumeFilter } from "../../-hooks/use-resume-filter";
-import { usePersistedListTablePrefs } from "../../-utils/use-persisted-list-table-prefs";
+} from "@repo/app-db/query/list-query";
+import { useResumeFilter } from "@/components/library/resume-filter/use-resume-filter";
+import { usePersistedListTablePrefs } from "@/components/library/use-persisted-list-table-prefs";
 import { Route } from "..";
 
 const ROUTE_ID = "/_dashboard/cover-letters/" as const;

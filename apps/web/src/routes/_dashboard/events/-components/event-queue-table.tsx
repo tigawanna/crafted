@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { ResponsiveColumn } from "../../-components/ResponsiveEntityTable";
+import type { ResponsiveColumn } from "@/components/library/ResponsiveEntityTable";
 import { Eye, Trash2 } from "lucide-react";
 import { formatEventDate, type SyncEventView } from "./event-view";
 

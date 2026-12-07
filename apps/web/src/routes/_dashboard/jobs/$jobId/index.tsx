@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { JobDetailPage } from "./-components/JobDetailPage";
+import { JobDetailPage } from "@/components/library/jobs/detail/JobDetailPage";
 
 export const Route = createFileRoute("/_dashboard/jobs/$jobId/")({
   component: RouteComponent,

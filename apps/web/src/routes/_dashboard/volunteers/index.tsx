@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { resumeFilteredListSearchSchema } from "../-utils/list-search";
-import { VolunteerList } from "./-components/VolunteerList";
+import { resumeFilteredListSearchSchema } from "@repo/app-db/query/list-search";
+import { VolunteerList } from "@/components/library/volunteers/VolunteerList";
+import { ImportFromLegacyButton } from "../-components/ImportFromLegacyButton";
 
 export const Route = createFileRoute("/_dashboard/volunteers/")({
   component: RouteComponent,
@@ -12,5 +13,5 @@ export const Route = createFileRoute("/_dashboard/volunteers/")({
 });
 
 function RouteComponent() {
-  return <VolunteerList />;
+  return <VolunteerList extraActions={<ImportFromLegacyButton importer="volunteers" />} />;
 }

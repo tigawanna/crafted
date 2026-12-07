@@ -28,7 +28,7 @@ import {
 import { jobDetailView, jobRowView, linkedResumesByJob } from "@repo/isomorphic/agentic/job-view";
 import { nextOffset, searchTerms } from "@repo/isomorphic/agentic/search-page";
 import { count, eq, inArray, queryOnce, type InitialQueryBuilder } from "@tanstack/db";
-import { orIlike } from "../../-utils/list-query";
+import { orIlike } from "@repo/app-db/query/list-query";
 import { targetResumeId } from "./local-resume-tools";
 
 async function linkedResumeIds(db: AppDb, jobIds: string[]) {

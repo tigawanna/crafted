@@ -29,11 +29,11 @@ import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { Check, Copy, ExternalLink, FileText, Globe, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { EventSourcedListScaffold } from "../../../-components/EventSourcedListScaffold";
-import { LibraryEmpty } from "../../../-components/LibraryEmpty";
-import { LibraryEntityCard, LibraryEntityCardGrid } from "../../../-components/LibraryEntityCard";
-import { totalPagesFromCount } from "../../../-utils/list-query";
-import { eventSourcedListSearchSchema } from "../../../-utils/list-search";
+import { EventSourcedListScaffold } from "@/components/library/EventSourcedListScaffold";
+import { LibraryEmpty } from "@/components/library/LibraryEmpty";
+import { LibraryEntityCard, LibraryEntityCardGrid } from "@/components/library/LibraryEntityCard";
+import { totalPagesFromCount } from "@repo/app-db/query/list-query";
+import { eventSourcedListSearchSchema } from "@repo/app-db/query/list-search";
 
 const ROUTE_ID = "/_dashboard/admin/public-resumes/" as const;
 const routeApi = getRouteApi(ROUTE_ID);

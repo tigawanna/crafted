@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { resumeFilteredListSearchSchema } from "../-utils/list-search";
-import { LanguageList } from "./-components/LanguageList";
+import { resumeFilteredListSearchSchema } from "@repo/app-db/query/list-search";
+import { LanguageList } from "@/components/library/languages/LanguageList";
+import { ImportFromLegacyButton } from "../-components/ImportFromLegacyButton";
 
 export const Route = createFileRoute("/_dashboard/languages/")({
   component: RouteComponent,
@@ -17,5 +18,5 @@ export const Route = createFileRoute("/_dashboard/languages/")({
 });
 
 function RouteComponent() {
-  return <LanguageList />;
+  return <LanguageList extraActions={<ImportFromLegacyButton importer="languages" />} />;
 }

@@ -17,7 +17,7 @@ import {
 import { resumeView } from "@repo/isomorphic/agentic/resume-view";
 import { nextOffset, searchTerms } from "@repo/isomorphic/agentic/search-page";
 import { count, eq, queryOnce, type InitialQueryBuilder } from "@tanstack/db";
-import { orIlike } from "../../-utils/list-query";
+import { orIlike } from "@repo/app-db/query/list-query";
 
 /** The résumé a tool works on: the one it was given, else the active one. */
 export function targetResumeId(

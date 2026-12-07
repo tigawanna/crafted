@@ -1,6 +1,6 @@
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { orIlike } from "@/routes/_dashboard/-utils/list-query";
+import { orIlike } from "@repo/app-db/query/list-query";
 import { cn } from "@/lib/utils";
 import { Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Activity } from "react";
 import { DashboardSheetBrand } from "./DashboardSheetBrand";
 import { AppConfig } from "@/utils/system";
-import { ResumeCreateFormDialog } from "../../resumes/-components/ResumeCreateForm";
+import { ResumeCreateFormDialog } from "@/components/library/resumes/ResumeCreateForm";
 
 type SearchCollectionKey =
   | "resume"

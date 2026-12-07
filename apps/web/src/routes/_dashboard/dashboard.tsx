@@ -1,10 +1,10 @@
 import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
+import { RecentResumes } from "@/components/dashboard-home/RecentResumes";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { openDashboardAssistant } from "./-ai/-hooks/use-dashboard-assistant";
 import { CreditBalanceCard } from "./-components/credits/CreditBalanceCard";
 import { DashboardSearch } from "./-components/dashboard/DashboardSearch";
-import { RecentResumes } from "./-components/dashboard/RecentResumes";
 
 export const Route = createFileRoute("/_dashboard/dashboard")({
   component: RouteComponent,
@@ -33,7 +33,17 @@ function RouteComponent() {
           </div>
         </div>
         <div className="w-full max-w-[90%] md:max-w-[70%]">
-          <RecentResumes onStartFromJob={() => openDashboardAssistant({ fresh: true })} />
+          <RecentResumes
+            onStartFromJob={() => openDashboardAssistant({ fresh: true })}
+            onCreateFromScratch={() =>
+              openDashboardAssistant({
+                fresh: true,
+                send: true,
+                prompt:
+                  "I have no résumé here yet. Make a starter résumé now, then ask me how to improve it.",
+              })
+            }
+          />
         </div>
       </div>
     </div>

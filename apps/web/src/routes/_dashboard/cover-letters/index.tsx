@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { resumeFilteredListSearchSchema } from "../-utils/list-search";
+import { resumeFilteredListSearchSchema } from "@repo/app-db/query/list-search";
 import { CoverLetterList } from "./-components/CoverLetterList";
 
 export const Route = createFileRoute("/_dashboard/cover-letters/")({

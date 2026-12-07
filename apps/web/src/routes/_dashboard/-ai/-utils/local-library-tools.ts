@@ -42,7 +42,7 @@ import {
   type Collection,
   type InitialQueryBuilder,
 } from "@tanstack/db";
-import { keywordPattern, orIlike } from "../../-utils/list-query";
+import { keywordPattern, orIlike } from "@repo/app-db/query/list-query";
 import { openWorkspace } from "./local-resume-edit-tools";
 import { resolveJobTarget } from "./local-job-tools";
 

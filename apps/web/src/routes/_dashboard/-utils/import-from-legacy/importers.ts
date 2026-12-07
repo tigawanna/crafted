@@ -15,7 +15,7 @@ import {
   listVolunteers,
 } from "@/data-access-layer/legacy-import/legacy-import-client";
 import { resolveSkillIds } from "@/data-access-layer/event-sourced/rows/library-resolve";
-import { findExistingByExactTitle, normalizeTitle } from "../find-existing";
+import { findExistingByExactTitle, normalizeTitle } from "@repo/app-db/query/find-existing";
 import { attachResumeDetail, insertImportedResume, purgeLocalResumes } from "./resume-import";
 import { joinSearchable } from "../row-helpers";
 import {

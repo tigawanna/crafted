@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { eventSourcedListSearchSchema } from "../../-utils/list-search";
+import { eventSourcedListSearchSchema } from "@repo/app-db/query/list-search";
 import { PublicResumeList } from "./-components/PublicResumeList";
 
 export const Route = createFileRoute("/_dashboard/admin/public-resumes/")({

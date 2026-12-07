@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { resumeFilteredListSearchSchema } from "../-utils/list-search";
-import { SkillGroupList } from "./-components/SkillGroupList";
+import { resumeFilteredListSearchSchema } from "@repo/app-db/query/list-search";
+import { SkillGroupList } from "@/components/library/skill-groups/SkillGroupList";
+import { ImportFromLegacyButton } from "../-components/ImportFromLegacyButton";
 
 export const Route = createFileRoute("/_dashboard/skill-groups/")({
   component: RouteComponent,
@@ -12,5 +13,5 @@ export const Route = createFileRoute("/_dashboard/skill-groups/")({
 });
 
 function RouteComponent() {
-  return <SkillGroupList />;
+  return <SkillGroupList extraActions={<ImportFromLegacyButton importer="skill-groups" />} />;
 }

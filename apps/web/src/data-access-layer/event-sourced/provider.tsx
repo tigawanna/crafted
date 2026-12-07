@@ -1,7 +1,8 @@
 /* React context providing the opened event-sourced DB, with OPFS recovery and resync handling. */
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { useEnsureDb } from "event-sourced-collection/react";
+import { AppDbProvider, useAppDb } from "@repo/app-db/react";
 import { useViewer } from "@/data-access-layer/auth/viewer";
 import { applyManagedSyncGate, kickManagedSync, setManagedSyncEnabled } from "./app-settings";
 import { consumeResyncAfterReset } from "./recovery/local-reset";
@@ -25,12 +26,6 @@ declare global {
     __e2eEventSourcedDb?: AppDb;
   }
 }
-
-type EventSourcedDbContextValue = {
-  db: AppDb;
-};
-
-const EventSourcedDbContext = createContext<EventSourcedDbContextValue | null>(null);
 
 type EventSourcedDbProviderProps = {
   children: ReactNode;
@@ -104,18 +99,16 @@ export function EventSourcedDbProvider({
     );
   }
 
-  return <EventSourcedDbContext value={{ db: dbProxy }}>{children}</EventSourcedDbContext>;
+  return (
+    <AppDbProvider db={dbProxy} userId={viewer.user?.id ?? null}>
+      {children}
+    </AppDbProvider>
+  );
 }
 
 /**
- * Resolved event-sourced DB for the nearest {@link EventSourcedDbProvider}.
- * Throws if used outside the provider or before init finishes (children only
- * render after ready).
+ * Resolved DB for the nearest {@link EventSourcedDbProvider}. Alias of the
+ * shared `useAppDb`, kept so web call sites need not change; new shared
+ * components import `useAppDb` from `@repo/app-db/react` directly.
  */
-export function useEventSourcedDb(): AppDb {
-  const ctx = useContext(EventSourcedDbContext);
-  if (!ctx) {
-    throw new Error("useDb must be used within EventSourcedDbProvider");
-  }
-  return ctx.db;
-}
+export const useEventSourcedDb: () => AppDb = useAppDb;

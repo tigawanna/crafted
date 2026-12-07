@@ -4,9 +4,9 @@ import { useEventSourcedSyncStatus } from "@/modules/sync/client/use-sync-status
 import { createSortableColumns } from "@repo/libs/tanstack/db/sortable-columns";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
-import { EventSourcedListScaffold } from "../../-components/EventSourcedListScaffold";
-import { EventSourcedSortToolbar } from "../../-components/EventSourcedSortToolbar";
-import type { EventQueueTab } from "../../-utils/list-search";
+import { EventSourcedListScaffold } from "@/components/library/EventSourcedListScaffold";
+import { EventSourcedSortToolbar } from "@/components/library/EventSourcedSortToolbar";
+import type { EventQueueTab } from "@repo/app-db/query/list-search";
 import { Route } from "..";
 import { DeadLetterList, DeadLetterRetryAllButton } from "./DeadLetterList";
 import { InboxList } from "./InboxList";

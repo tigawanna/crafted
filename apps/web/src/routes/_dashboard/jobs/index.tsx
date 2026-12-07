@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { eventSourcedListSearchSchema } from "../-utils/list-search";
-import { JobList } from "./-components/JobList";
+import { eventSourcedListSearchSchema } from "@repo/app-db/query/list-search";
+import { JobList } from "@/components/library/jobs/JobList";
 
 export const Route = createFileRoute("/_dashboard/jobs/")({
   component: RouteComponent,

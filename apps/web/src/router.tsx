@@ -4,6 +4,7 @@ import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query
 
 // Import the generated route tree
 import "./lib/tanstack/register-route-ids";
+import "./data-access-layer/event-sourced/resume/resume-credit-guard";
 import { getTanstackQueryContext } from "@repo/libs/tanstack/query/query-provider";
 import { RouterNotFoundComponent } from "@repo/libs/tanstack/router/RouterNotFoundComponent";
 import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";

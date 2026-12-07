@@ -6,7 +6,7 @@ import {
 import { attachJobDescription } from "@/data-access-layer/event-sourced/rows/job-rows";
 import type { ResumeDetailDTO } from "@/data-access-layer/resume/resume.types";
 import { emptyResumeLayout, FLAT_LAYOUT_KEYS, setEntities } from "@repo/isomorphic/resume/layout";
-import { normalizeTitle } from "../find-existing";
+import { normalizeTitle } from "@repo/app-db/query/find-existing";
 import { joinSearchable, nowMs } from "../row-helpers";
 
 type SeedCtx = {
