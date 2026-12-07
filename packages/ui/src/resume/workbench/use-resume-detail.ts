@@ -1,16 +1,17 @@
+/* Live résumé detail plus the row snapshots the workspace searches over, from the host AppDb. */
+import { useAppDb } from "@repo/app-db/react";
 import {
   assembleResumeDetail,
   type EventSourcedResumeSnapshots,
-} from "@/data-access-layer/event-sourced/resume/assemble-resume-detail";
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
+} from "@repo/isomorphic/resume/assemble-detail";
 import { eq, useLiveQuery } from "@tanstack/react-db";
 
 function asRows<T>(data: T[] | undefined) {
   return data ?? [];
 }
 
-export function useEventSourcedResumeDetail(resumeId: string) {
-  const db = useEventSourcedDb();
+export function useResumeDetail({ resumeId }: { resumeId: string }) {
+  const db = useAppDb();
 
   const resumeQuery = useLiveQuery(
     (q) => q.from({ row: db.collections.resume }).where(({ row }) => eq(row.id, resumeId)),

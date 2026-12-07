@@ -1027,6 +1027,9 @@ importers:
       '@repo/isomorphic':
         specifier: workspace:*
         version: link:../isomorphic
+      '@repo/utils':
+        specifier: workspace:*
+        version: link:../utils
       '@tanstack/db':
         specifier: 0.7.2
         version: 0.7.2(typescript@7.0.2)
@@ -1271,6 +1274,9 @@ importers:
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.170.41(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
+      '@tanstack/react-store':
+        specifier: ^0.11.2
+        version: 0.11.2(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
       class-variance-authority:
         specifier: 'catalog:'
         version: 0.7.1

@@ -12,7 +12,7 @@ import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import { ResumeWorkbenchProvider } from "@/routes/_dashboard/resumes/$resumeId/-components/resume-workbench/ResumeWorkbenchProvider";
 import { ResumeWorkbenchView } from "@/routes/_dashboard/resumes/$resumeId/-components/resume-workbench/ResumeWorkbenchView";
-import { useEventSourcedResumeDetail } from "@/routes/_dashboard/resumes/$resumeId/-hooks/use-event-sourced-resume-detail";
+import { useResumeDetail } from "@/components/resume/workbench/use-resume-detail";
 import { useLiveQuery } from "@tanstack/react-db";
 import * as Sentry from "@sentry/tanstackstart-react";
 import { FlaskConical, Trash2 } from "lucide-react";
@@ -182,7 +182,7 @@ function ChatLabWorkbench({
   preset: ChatLabPresetId;
   navExtra: ReactNode;
 }) {
-  const { db, detail, snapshots, isLoading } = useEventSourcedResumeDetail(resumeId);
+  const { db, detail, snapshots, isLoading } = useResumeDetail({ resumeId });
 
   if (isLoading) return <RouterPendingComponent />;
   if (!detail) {

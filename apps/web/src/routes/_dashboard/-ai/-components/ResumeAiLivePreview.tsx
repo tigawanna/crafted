@@ -17,7 +17,7 @@ import {
   useWorkbenchTemplate,
 } from "@/routes/_dashboard/resumes/$resumeId/-components/resume-workbench/ResumeWorkbenchProvider";
 import type { AiPreviewView } from "@/routes/_dashboard/resumes/$resumeId/-components/resume-workbench/resume-workbench-store";
-import { useEventSourcedResumeDetail } from "@/routes/_dashboard/resumes/$resumeId/-hooks/use-event-sourced-resume-detail";
+import { useResumeDetail } from "@/components/resume/workbench/use-resume-detail";
 import {
   Eye,
   FileDown,
@@ -39,7 +39,7 @@ import { ResumeAiAnswersPreview } from "./ResumeAiAnswersPreview";
 import { ResumeAiCoverLetterPreview } from "./ResumeAiCoverLetterPreview";
 import { ResumeAiEventsPreview } from "./ResumeAiEventsPreview";
 
-type ResumeDetail = NonNullable<ReturnType<typeof useEventSourcedResumeDetail>["detail"]>;
+type ResumeDetail = NonNullable<ReturnType<typeof useResumeDetail>["detail"]>;
 
 export type LivePreviewLayout = "panel" | "maximized" | "rail" | "sheet";
 
@@ -76,7 +76,7 @@ export function ResumeAiLivePreview({
   const answersJobId = useResumeWorkbench((state) => state.ai.answersJobId);
   const { setPreviewView } = useResumeWorkbenchActions();
   const pageTemplate = useWorkbenchTemplate();
-  const { detail, isLoading } = useEventSourcedResumeDetail(resumeId);
+  const { detail, isLoading } = useResumeDetail({ resumeId });
   const templateId = isPageResume ? pageTemplate.templateId : detail?.templateId;
 
   if (layout === "rail") {
