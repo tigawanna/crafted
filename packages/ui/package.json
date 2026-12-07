@@ -16,10 +16,12 @@
   "dependencies": {
     "@base-ui/react": "catalog:",
     "@lucasmarkes/hairline": "catalog:",
+    "@repo/app-db": "workspace:*",
     "@repo/isomorphic": "workspace:*",
     "@repo/libs": "workspace:*",
     "@repo/utils": "workspace:*",
     "@tanem/react-nprogress": "catalog:",
+    "@tanstack/db": "catalog:",
     "@tanstack/react-db": "catalog:",
     "@tanstack/react-form": "catalog:",
     "@tanstack/react-pacer": "catalog:",

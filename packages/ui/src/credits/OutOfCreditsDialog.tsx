@@ -7,13 +7,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../ui/dialog";
-import { CREDIT_POLICY } from "@/web/config/credits";
+import { CREDIT_POLICY } from "@repo/isomorphic/credits-policy";
 import {
   CreditAction,
   CreditDenial,
   OUT_OF_CREDITS_EVENT,
   PREMIUM_REQUIRED_EVENT,
-} from "@/web/data-access-layer/event-sourced/resume/resume-credit-guard";
+} from "@repo/app-db/resume/credit-gate";
 import { PROFILE_WAITLIST_HASH } from "@/web/modules/waitlist/claim";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";

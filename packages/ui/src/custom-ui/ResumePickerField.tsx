@@ -1,6 +1,6 @@
 import { Label } from "../ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
-import { useEventSourcedDb } from "@/web/data-access-layer/event-sourced/provider";
+import { useAppDb } from "@repo/app-db/react";
 import { useLiveSuspenseQuery } from "@tanstack/react-db";
 
 interface ResumePickerFieldProps {
@@ -16,7 +16,7 @@ export function ResumePickerField({
   label = "Resume",
   error,
 }: ResumePickerFieldProps) {
-  const db = useEventSourcedDb();
+  const db = useAppDb();
   const { data: resumes } = useLiveSuspenseQuery(
     (q) => q.from({ resume: db.collections.resume }),
     [],

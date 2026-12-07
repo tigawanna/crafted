@@ -1,2 +1,2 @@
 /** Default page size for client- or server-paginated admin/dashboard lists. */
-export const ADMIN_LIST_PER_PAGE = 20;
+export { ADMIN_LIST_PER_PAGE } from "@repo/app-db/query/list-query";

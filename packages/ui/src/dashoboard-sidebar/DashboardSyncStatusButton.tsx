@@ -15,7 +15,7 @@ import {
   APP_SETTINGS_ID,
   readAppSettings,
 } from "@/web/data-access-layer/event-sourced/app-settings";
-import { useEventSourcedDb } from "@/web/data-access-layer/event-sourced/provider";
+import { useAppDb } from "@repo/app-db/react";
 import { useMediaQuery } from "@/web/hooks/use-media-query";
 import { useOnlineStatus } from "@/web/hooks/use-online-status";
 import { cn } from "@/lib/utils";
@@ -82,7 +82,7 @@ function useManagedSyncUiState(): {
   lastError: string | null;
   isOnline: boolean;
 } {
-  const db = useEventSourcedDb();
+  const db = useAppDb();
   const { viewer } = useViewer();
   const isOnline = useOnlineStatus();
   const isAuthenticated = Boolean(viewer.user?.id);
