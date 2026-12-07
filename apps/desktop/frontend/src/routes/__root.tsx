@@ -1,5 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/sonner";
+import { ThemeProvider } from "@repo/libs/tanstack/router/theme-provider";
 import { Outlet, createRootRouteWithContext } from "@tanstack/react-router";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
@@ -8,9 +9,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootComponent() {
   return (
-    <div className="min-h-screen w-full p-0 m-0">
-      <Outlet />
-      <Toaster />
-    </div>
+    <ThemeProvider defaultTheme="system" storageKey="cravfted-desktop-theme">
+      <div className="min-h-screen w-full p-0 m-0">
+        <Outlet />
+        <Toaster />
+      </div>
+    </ThemeProvider>
   );
 }

@@ -6,26 +6,26 @@ differ only in **which database they hand to the components** and in routing.
 
 Status:
 
-| Part                                                        | State                                                                                                    |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `@repo/app-db`: collection configs, `AppDb` type            | **Done** (`packages/app-db/src/collections/`)                                                            |
-| `AppDbProvider` / `useAppDb` context                        | **Done** (`packages/app-db/src/react/`)                                                                  |
-| Memory driver + sample seed                                 | **Done** (`packages/app-db/src/memory/`, 4 tests)                                                        |
-| Web provides the shared context                             | **Done**; `useEventSourcedDb` is an alias of `useAppDb`                                                  |
-| `packages/ui` off the web DB provider                       | **Done** (6 files now use `useAppDb`)                                                                    |
-| Dashboard home widgets hoisted                              | **Done** (`packages/ui/src/dashboard-home/`)                                                             |
-| Desktop `_dashboard` shell on a memory `AppDb`              | **Done** (`apps/desktop/frontend/src/data-access-layer/`)                                                |
-| Storybook memory-DB loader/decorator + stories              | **Done** (`.storybook/decorators/app-db.tsx`)                                                            |
-| Row helpers (`row-helpers`, `library-resolve`, layout rows) | **Done** (`packages/app-db/src/rows/`; web re-exports)                                                   |
-| List query/search helpers + `find-existing`                 | **Done** (`packages/app-db/src/query/`, tests moved)                                                     |
-| List scaffold + résumé filter                               | **Done** (`packages/ui/src/library/`)                                                                    |
-| Notes end to end (web, desktop, Storybook)                  | **Done** (`packages/ui/src/library/notes/`)                                                              |
-| All 13 library pages + experience detail                    | **Done**; desktop mounts the same routes                                                                 |
-| Jobs list + job detail                                      | **Done** (`packages/ui/src/library/jobs/`)                                                               |
-| Credit gate (host-registered check)                         | **Done** (`@repo/app-db/resume/credit-gate`)                                                             |
-| Résumé editor internals off `@/web`                         | **Done**: DTOs, converters, prompt, query keys in isomorphic; import planner and workspace in app-db     |
-| Résumé workbench (`/resumes/$resumeId`)                     | **Edit, JSON, Prompt shared** (`packages/ui/src/resume/workbench/`); web adds preview, AI, actions sheet |
-| Remaining `@/web` imports in `packages/ui/src`              | 20 files, none under `resume/` (viewer, sync, nav, consent)                                              |
+| Part                                                        | State                                                                                                           |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `@repo/app-db`: collection configs, `AppDb` type            | **Done** (`packages/app-db/src/collections/`)                                                                   |
+| `AppDbProvider` / `useAppDb` context                        | **Done** (`packages/app-db/src/react/`)                                                                         |
+| Memory driver + sample seed                                 | **Done** (`packages/app-db/src/memory/`, 4 tests)                                                               |
+| Web provides the shared context                             | **Done**; `useEventSourcedDb` is an alias of `useAppDb`                                                         |
+| `packages/ui` off the web DB provider                       | **Done** (6 files now use `useAppDb`)                                                                           |
+| Dashboard home widgets hoisted                              | **Done** (`packages/ui/src/dashboard-home/`)                                                                    |
+| Desktop `_dashboard` shell on a memory `AppDb`              | **Done** (`apps/desktop/frontend/src/data-access-layer/`)                                                       |
+| Storybook memory-DB loader/decorator + stories              | **Done** (`.storybook/decorators/app-db.tsx`)                                                                   |
+| Row helpers (`row-helpers`, `library-resolve`, layout rows) | **Done** (`packages/app-db/src/rows/`; web re-exports)                                                          |
+| List query/search helpers + `find-existing`                 | **Done** (`packages/app-db/src/query/`, tests moved)                                                            |
+| List scaffold + résumé filter                               | **Done** (`packages/ui/src/library/`)                                                                           |
+| Notes end to end (web, desktop, Storybook)                  | **Done** (`packages/ui/src/library/notes/`)                                                                     |
+| All 13 library pages + experience detail                    | **Done**; desktop mounts the same routes                                                                        |
+| Jobs list + job detail                                      | **Done** (`packages/ui/src/library/jobs/`)                                                                      |
+| Credit gate (host-registered check)                         | **Done** (`@repo/app-db/resume/credit-gate`)                                                                    |
+| Résumé editor internals off `@/web`                         | **Done**: DTOs, converters, prompt, query keys in isomorphic; import planner and workspace in app-db            |
+| Résumé workbench (`/resumes/$resumeId`)                     | **Edit, Preview, JSON, Prompt shared** (`packages/ui/src/resume/workbench/`); web adds AI and the actions sheet |
+| Remaining `@/web` imports in `packages/ui/src`              | 20 files, none under `resume/` (viewer, sync, nav, consent)                                                     |
 
 ## Model
 
@@ -105,13 +105,13 @@ Done: row helpers, list scaffold, and notes (steps 1–3 of the original list).
 
 Remaining:
 
-1. **Preview and actions sheet.** Edit, JSON and Prompt are shared
-   (`workbench/panels.tsx`). Next: Preview (PDF code lives in
-   `apps/web/src/features/resume/`) and `ResumeActionsSheet`, which mixes
-   shared actions (clone, export/import JSON, delete, history) with web-only
-   ones (publish needs sign-in; PDF save). Split it into a shared sheet with a
-   slot for host actions. AI stays web-only until phase 4; cover letters and
-   application answers come with it.
+1. **Actions sheet.** Edit, Preview, JSON and Prompt are shared
+   (`workbench/panels.tsx`); PDF and component rendering live in
+   `packages/ui/src/resume/render/`. `ResumeActionsSheet` still mixes shared
+   actions (clone, export/import JSON, save PDF, delete, history) with web-only
+   publish (needs sign-in). Split it into a shared sheet with a slot for host
+   actions. AI stays web-only until phase 4; cover letters and application
+   answers come with it.
 2. **Split oversized files.** Moved list pages are 270–340 lines, and three
    moved modules are over 200: `isomorphic/resume/converters/document-to-insert.ts`
    (one 300-line function), `app-db/resume-import/sections.ts`, and
