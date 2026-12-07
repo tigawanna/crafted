@@ -4,7 +4,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../ui/colla
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Textarea } from "../ui/textarea";
-import { buildTailorPrompt } from "@/web/features/resume/resume-prompt";
+import { buildTailorPrompt } from "@repo/isomorphic/resume/prompt";
 import { safeParseResumeJson, type ResumeDocumentV1 } from "@repo/isomorphic/resume/schema";
 import { extractJsonObject } from "@repo/utils/extract-json";
 import { Check, ChevronRight, ClipboardCopy, Plus, Trash2, X } from "lucide-react";

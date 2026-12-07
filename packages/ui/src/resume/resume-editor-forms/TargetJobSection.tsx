@@ -1,9 +1,9 @@
 import { JobPickerSheet } from "../../jobs/JobPickerSheet";
 import { JobPreviewCard } from "../../jobs/JobPreviewCard";
-import type { TargetJobDraft } from "../resume-workspace/resume-workspace-types";
+import type { TargetJobDraft } from "@repo/app-db/resume/workspace/types";
 import { useResumeWorkspace } from "../resume-workspace/ResumeWorkspaceContext";
 import { Button } from "../../ui/button";
-import type { ResumeJobDTO } from "@/web/data-access-layer/resume/resume.types";
+import type { ResumeJobDTO } from "@repo/isomorphic/resume/dto";
 import { useAppForm } from "@repo/libs/tanstack/form";
 import { unwrapUnknownError } from "@repo/utils/errors";
 import { formOptions } from "@tanstack/react-form";

@@ -19,7 +19,7 @@ import {
 
 import { X } from "lucide-react";
 import { Button } from "../ui/button";
-import { useMediaQuery } from "@/web/hooks/use-media-query";
+import { useMediaQuery } from "../hooks/common/use-media-query";
 interface DiaDrawerProps {
   title: string;
   description: string;

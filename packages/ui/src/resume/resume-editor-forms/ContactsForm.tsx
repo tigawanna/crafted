@@ -3,7 +3,7 @@ import { useResumeWorkspace } from "../resume-workspace/ResumeWorkspaceContext";
 import { Button } from "../../ui/button";
 import { Input } from "../../ui/input";
 import { Label } from "../../ui/label";
-import { queryKeyPrefixes } from "@/web/data-access-layer/query-keys";
+import { queryKeyPrefixes } from "@repo/isomorphic/query/query-keys";
 import { Library, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";

@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@repo/isomorphic": "workspace:*",
+    "@repo/utils": "workspace:*",
     "@tanstack/db": "catalog:",
     "@tanstack/db-sqlite-persistence-core": "^0.2.12",
     "event-sourced-collection": "catalog:",

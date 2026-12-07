@@ -1,10 +1,7 @@
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
-import {
-  JOB_STATUS_LABELS,
-  jobListLabel,
-} from "@/web/data-access-layer/event-sourced/rows/job-rows";
-import type { JobStatus } from "@/web/data-access-layer/event-sourced/schemas";
+import { JOB_STATUS_LABELS, jobListLabel } from "@repo/app-db/rows/jobs/job-rows";
+import type { JobStatus } from "@repo/app-db/schemas";
 import { cn } from "@/lib/utils";
 import { Briefcase, ExternalLink, MapPin } from "lucide-react";
 import { useState, type ReactNode } from "react";

@@ -8,7 +8,8 @@
     "declaration": false,
     "declarationMap": false,
     "paths": {
-      "@repo/isomorphic/*": ["../isomorphic/src/*"]
+      "@repo/isomorphic/*": ["../isomorphic/src/*"],
+      "@repo/utils/*": ["../utils/src/*"]
     }
   },
   "include": ["src"],

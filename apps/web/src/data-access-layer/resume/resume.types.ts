@@ -1,2 +1,1 @@
-export * from "./types/entities.js";
-export * from "./types/resume.js";
+export * from "@repo/isomorphic/resume/dto";

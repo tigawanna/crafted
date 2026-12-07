@@ -4,8 +4,8 @@ import {
   JOB_STATUS_LABELS,
   jobDescriptionPreview,
   jobListLabel,
-} from "@/web/data-access-layer/event-sourced/rows/job-rows";
-import { queryKeyPrefixes } from "@/web/data-access-layer/query-keys";
+} from "@repo/app-db/rows/jobs/job-rows";
+import { queryKeyPrefixes } from "@repo/isomorphic/query/query-keys";
 
 interface JobPickerSheetProps<T extends JobSummary> {
   open: boolean;

@@ -16,8 +16,8 @@ import {
   summarizeImport,
   type ImportChoices,
   type ResumeImportPlan,
-} from "@/web/modules/resume-import/plan-resume-import";
-import type { FieldKind, ImportAction, ImportEntry } from "@/web/modules/resume-import/reconcile";
+} from "@repo/app-db/resume-import/plan-resume-import";
+import type { FieldKind, ImportAction, ImportEntry } from "@repo/app-db/resume-import/reconcile";
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { twMerge } from "tailwind-merge";

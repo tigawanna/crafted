@@ -1,5 +1,5 @@
-import type { JobStatus } from "@/data-access-layer/event-sourced/schemas";
-import type { TemplateId } from "@repo/isomorphic/resume/schema";
+import type { JobStatus } from "../rows/index.ts";
+import type { TemplateId } from "../schema.ts";
 import type {
   ResumeCertificationRow,
   ResumeContactRow,
@@ -17,7 +17,7 @@ import type {
   ResumeSummaryRow,
   ResumeTalkRow,
   ResumeVolunteerRow,
-} from "./entities.js";
+} from "./entities.ts";
 
 export interface ResumeRow {
   id: string;

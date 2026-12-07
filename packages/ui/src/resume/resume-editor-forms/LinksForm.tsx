@@ -1,10 +1,10 @@
 import { EntityPickerSheet } from "../../entity-picker/EntityPickerSheet";
 import { useResumeWorkspace } from "../resume-workspace/ResumeWorkspaceContext";
-import type { LinkDraft } from "../resume-workspace/resume-workspace-types";
+import type { LinkDraft } from "@repo/app-db/resume/workspace/types";
 import { Button } from "../../ui/button";
 import { Input } from "../../ui/input";
 import { Label } from "../../ui/label";
-import { queryKeyPrefixes } from "@/web/data-access-layer/query-keys";
+import { queryKeyPrefixes } from "@repo/isomorphic/query/query-keys";
 import {
   LINK_ICON_HINT,
   LINK_ICON_PLACEHOLDER,
@@ -13,7 +13,7 @@ import {
   defaultLinkIconForUrl,
   normalizeLinkIcon,
   normalizeLinkUrl,
-} from "@/web/modules/links/link-form";
+} from "@repo/isomorphic/links/link-form";
 import { Library, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";

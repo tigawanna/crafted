@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { ResumeWorkspaceAdapter } from "./resume-workspace-types";
+import type { ResumeWorkspaceAdapter } from "@repo/app-db/resume/workspace/types";
 
 const ResumeWorkspaceContext = createContext<ResumeWorkspaceAdapter | null>(null);
 

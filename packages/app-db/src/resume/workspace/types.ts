@@ -1,9 +1,6 @@
-import type { ResumeDetailDTO, ResumeJobDTO } from "@/web/data-access-layer/resume/resume.types";
+import type { ResumeDetailDTO, ResumeJobDTO } from "@repo/isomorphic/resume/dto";
 import type { ResumeDocumentV1, TemplateId } from "@repo/isomorphic/resume/schema";
-import type {
-  ImportChoices,
-  ResumeImportPlan,
-} from "@/web/modules/resume-import/plan-resume-import";
+import type { ImportChoices, ResumeImportPlan } from "../../resume-import/plan-resume-import";
 
 export interface ContactDraft {
   type: string;
