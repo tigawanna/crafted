@@ -22,6 +22,15 @@ export class FirebaseAdminService {
     return getAuth(this.app()).verifyIdToken(token, checkRevoked);
   }
 
+  /**
+   * Sign a custom token for an existing Firebase user (desktop handoff).
+   * On Cloud Run, ADC signs via IAM `signBlob`, so the runtime service account
+   * needs `iam.serviceAccounts.signBlob` on itself. The emulator needs nothing.
+   */
+  createCustomToken({ uid }: { uid: string }): Promise<string> {
+    return getAuth(this.app()).createCustomToken(uid);
+  }
+
   /** Merge app-owned claims so unrelated Firebase claims are not destroyed. */
   async setCustomClaims({ uid, claims }: { uid: string; claims: AppClaims }) {
     const auth = getAuth(this.app());

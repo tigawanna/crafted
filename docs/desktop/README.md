@@ -33,6 +33,8 @@ Principles:
 4. A Storybook/in-memory adapter lands with phase 2, not after.
 5. OPFS in the WebView is a tolerated interim, not the final store.
 6. AI is last, behind a flag, with the Nest endpoint as fallback.
+7. API Gateway is optional. It is injected per deployment target; desktop and
+   Nest work the same against the Gateway URL or Nest directly.
 
 ## Exit gates
 
@@ -50,16 +52,16 @@ Principles:
 
 These block or shape a phase. Defaults are the recommendation in each doc.
 
-| #   | Question                                                        | Default                                                    | Blocks  |
-| --- | --------------------------------------------------------------- | ---------------------------------------------------------- | ------- |
-| D1  | Deep-link scheme                                                | `cravfted://` (prod), `cravfted-dev://` (dev builds)       | Phase 1 |
-| D2  | Desktop session model                                           | Nest-minted Firebase custom token via PKCE handoff         | Phase 1 |
-| D3  | OK for Nest's runtime SA to get `iam.serviceAccounts.signBlob`? | Yes, on itself only (needed for `createCustomToken`)       | Phase 1 |
-| D4  | Is desktop a premium-only surface, or free like local web?      | Free locally; sync/AI keep the existing entitlement checks | Phase 1 |
-| D5  | Go SQLite library                                               | `modernc.org/sqlite` (pure Go, no cgo)                     | Phase 3 |
-| D6  | Should desktop import an existing browser (OPFS) DB?            | Not needed: pull from managed sync instead                 | Phase 3 |
-| D7  | Local AI runtime                                                | Talk to a user-run OpenAI-compatible server (Ollama etc.)  | Phase 4 |
-| D8  | Is server fallback allowed when the local model is unavailable? | Yes, with the usual credit checks                          | Phase 4 |
+| #   | Question                                                        | Default                                                                                                   | Blocks  |
+| --- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------- |
+| D1  | Desktop callback                                                | **Decided:** `cravfted://` (+ `cravfted-dev://` outside prod); RFC 8252 loopback in every env as fallback | Phase 1 |
+| D2  | Desktop session model                                           | Nest-minted Firebase custom token via PKCE handoff                                                        | Phase 1 |
+| D3  | OK for Nest's runtime SA to get `iam.serviceAccounts.signBlob`? | Yes, on itself only (needed for `createCustomToken`)                                                      | Phase 1 |
+| D4  | Is desktop a premium-only surface, or free like local web?      | Free locally; sync/AI keep the existing entitlement checks                                                | Phase 1 |
+| D5  | Go SQLite library                                               | `modernc.org/sqlite` (pure Go, no cgo)                                                                    | Phase 3 |
+| D6  | Should desktop import an existing browser (OPFS) DB?            | Not needed: pull from managed sync instead                                                                | Phase 3 |
+| D7  | Local AI runtime                                                | Talk to a user-run OpenAI-compatible server (Ollama etc.)                                                 | Phase 4 |
+| D8  | Is server fallback allowed when the local model is unavailable? | Yes, with the usual credit checks                                                                         | Phase 4 |
 
 Terminology: the brief that started this plan said "Cred" (the product, here
 CraVfted), "TinyBase/transact-style" (here `event-sourced-collection` on

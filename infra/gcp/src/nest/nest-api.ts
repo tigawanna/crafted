@@ -36,6 +36,15 @@ export default class NestApi extends GCP.Run.Service<NestApi>()(
       displayName: "cravfted API Gateway → Nest",
     }).pipe(adopt(true));
 
+    // Firebase Admin `createCustomToken` (desktop sign-in) signs via IAM `signBlob`
+    // under ADC. Scoped to the runtime SA itself; it cannot mint for any other SA.
+    yield* GCP.IAM.Member("NestSignsCustomTokens", {
+      kind: "iam.serviceAccount",
+      name: runtime.name,
+      role: "roles/iam.serviceAccountTokenCreator",
+      member: Output.interpolate`serviceAccount:${runtime.email}`,
+    });
+
     const { postgresUrl } = yield* nestSecrets;
 
     yield* grantPostgresAccessor({

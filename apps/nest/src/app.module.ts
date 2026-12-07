@@ -8,6 +8,7 @@ import { AiModule } from "./ai/ai.module.js";
 import { AppController } from "./app.controller.js";
 import { AppService } from "./app.service.js";
 import { AuthenticationModule } from "./auth/authentication.module.js";
+import { DesktopHandoffModule } from "./auth/desktop-handoff/desktop-handoff.module.js";
 import { AppConfigModule } from "./config/app-config.module.js";
 import type { AppEnv } from "./config/env.schema.js";
 import { CreditsModule } from "./credits/credits.module.js";
@@ -33,6 +34,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     PublicResumeModule,
     LegacyImportModule,
     AuthenticationModule,
+    DesktopHandoffModule,
     RateLimitModule,
     CreditsModule,
     WaitlistModule,

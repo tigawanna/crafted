@@ -4,6 +4,7 @@ import * as authSchema from "./auth-schema.ts";
 import * as authAccessSchema from "./auth-access-schema.ts";
 import * as coverLetterSchema from "./cover-letter-schema.ts";
 import * as creditSchema from "./credits-schema.ts";
+import * as desktopAuthSchema from "./desktop-auth-schema.ts";
 import * as jobSchema from "./job-schema.ts";
 import * as rateLimitSchema from "./rate-limit-schema.ts";
 import * as resumeSchema from "./resume/index.ts";
@@ -17,6 +18,7 @@ export const schema = {
   ...authAccessSchema,
   ...coverLetterSchema,
   ...creditSchema,
+  ...desktopAuthSchema,
   ...jobSchema,
   ...rateLimitSchema,
   ...resumeSchema,

@@ -8,6 +8,8 @@ export const PUBLIC_OPERATIONS = new Set([
   "get /api/docs-json",
   "post /api/waitlist",
   "get /api/public-resumes/{id}",
+  // Desktop redeems its PKCE code before it has a Firebase token.
+  "post /api/auth/desktop/token",
 ]);
 
 export const REQUIRED_PUBLIC_OPERATIONS = [
