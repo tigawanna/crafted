@@ -9,50 +9,445 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as DashboardRouteRouteImport } from './routes/_dashboard/route'
 import { Route as DashboardIndexRouteImport } from './routes/_dashboard/index'
+import { Route as DashboardCertificationsIndexRouteImport } from './routes/_dashboard/certifications/index'
+import { Route as DashboardContactsIndexRouteImport } from './routes/_dashboard/contacts/index'
+import { Route as DashboardEducationIndexRouteImport } from './routes/_dashboard/education/index'
+import { Route as DashboardExperiencesIndexRouteImport } from './routes/_dashboard/experiences/index'
+import { Route as DashboardJobsIndexRouteImport } from './routes/_dashboard/jobs/index'
+import { Route as DashboardLanguagesIndexRouteImport } from './routes/_dashboard/languages/index'
+import { Route as DashboardLinksIndexRouteImport } from './routes/_dashboard/links/index'
+import { Route as DashboardNotesIndexRouteImport } from './routes/_dashboard/notes/index'
+import { Route as DashboardResumeProjectsIndexRouteImport } from './routes/_dashboard/resume-projects/index'
+import { Route as DashboardResumesIndexRouteImport } from './routes/_dashboard/resumes/index'
+import { Route as DashboardSkillGroupsIndexRouteImport } from './routes/_dashboard/skill-groups/index'
+import { Route as DashboardSummariesIndexRouteImport } from './routes/_dashboard/summaries/index'
+import { Route as DashboardTalksIndexRouteImport } from './routes/_dashboard/talks/index'
+import { Route as DashboardVolunteersIndexRouteImport } from './routes/_dashboard/volunteers/index'
+import { Route as DashboardExperiencesExperienceIdIndexRouteImport } from './routes/_dashboard/experiences/$experienceId/index'
+import { Route as DashboardJobsJobIdIndexRouteImport } from './routes/_dashboard/jobs/$jobId/index'
+import { Route as DashboardResumesResumeIdIndexRouteImport } from './routes/_dashboard/resumes/$resumeId/index'
 
-const DashboardIndexRoute = DashboardIndexRouteImport.update({
-  id: '/_dashboard/',
-  path: '/',
+const DashboardRouteRoute = DashboardRouteRouteImport.update({
+  id: '/_dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardIndexRoute = DashboardIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardCertificationsIndexRoute =
+  DashboardCertificationsIndexRouteImport.update({
+    id: '/certifications/',
+    path: '/certifications/',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
+const DashboardContactsIndexRoute = DashboardContactsIndexRouteImport.update({
+  id: '/contacts/',
+  path: '/contacts/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardEducationIndexRoute = DashboardEducationIndexRouteImport.update({
+  id: '/education/',
+  path: '/education/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardExperiencesIndexRoute =
+  DashboardExperiencesIndexRouteImport.update({
+    id: '/experiences/',
+    path: '/experiences/',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
+const DashboardJobsIndexRoute = DashboardJobsIndexRouteImport.update({
+  id: '/jobs/',
+  path: '/jobs/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardLanguagesIndexRoute = DashboardLanguagesIndexRouteImport.update({
+  id: '/languages/',
+  path: '/languages/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardLinksIndexRoute = DashboardLinksIndexRouteImport.update({
+  id: '/links/',
+  path: '/links/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardNotesIndexRoute = DashboardNotesIndexRouteImport.update({
+  id: '/notes/',
+  path: '/notes/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardResumeProjectsIndexRoute =
+  DashboardResumeProjectsIndexRouteImport.update({
+    id: '/resume-projects/',
+    path: '/resume-projects/',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
+const DashboardResumesIndexRoute = DashboardResumesIndexRouteImport.update({
+  id: '/resumes/',
+  path: '/resumes/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardSkillGroupsIndexRoute =
+  DashboardSkillGroupsIndexRouteImport.update({
+    id: '/skill-groups/',
+    path: '/skill-groups/',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
+const DashboardSummariesIndexRoute = DashboardSummariesIndexRouteImport.update({
+  id: '/summaries/',
+  path: '/summaries/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardTalksIndexRoute = DashboardTalksIndexRouteImport.update({
+  id: '/talks/',
+  path: '/talks/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardVolunteersIndexRoute =
+  DashboardVolunteersIndexRouteImport.update({
+    id: '/volunteers/',
+    path: '/volunteers/',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
+const DashboardExperiencesExperienceIdIndexRoute =
+  DashboardExperiencesExperienceIdIndexRouteImport.update({
+    id: '/experiences/$experienceId/',
+    path: '/experiences/$experienceId/',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
+const DashboardJobsJobIdIndexRoute = DashboardJobsJobIdIndexRouteImport.update({
+  id: '/jobs/$jobId/',
+  path: '/jobs/$jobId/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardResumesResumeIdIndexRoute =
+  DashboardResumesResumeIdIndexRouteImport.update({
+    id: '/resumes/$resumeId/',
+    path: '/resumes/$resumeId/',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof DashboardIndexRoute
+  '/certifications/': typeof DashboardCertificationsIndexRoute
+  '/contacts/': typeof DashboardContactsIndexRoute
+  '/education/': typeof DashboardEducationIndexRoute
+  '/experiences/': typeof DashboardExperiencesIndexRoute
+  '/jobs/': typeof DashboardJobsIndexRoute
+  '/languages/': typeof DashboardLanguagesIndexRoute
+  '/links/': typeof DashboardLinksIndexRoute
+  '/notes/': typeof DashboardNotesIndexRoute
+  '/resume-projects/': typeof DashboardResumeProjectsIndexRoute
+  '/resumes/': typeof DashboardResumesIndexRoute
+  '/skill-groups/': typeof DashboardSkillGroupsIndexRoute
+  '/summaries/': typeof DashboardSummariesIndexRoute
+  '/talks/': typeof DashboardTalksIndexRoute
+  '/volunteers/': typeof DashboardVolunteersIndexRoute
+  '/experiences/$experienceId/': typeof DashboardExperiencesExperienceIdIndexRoute
+  '/jobs/$jobId/': typeof DashboardJobsJobIdIndexRoute
+  '/resumes/$resumeId/': typeof DashboardResumesResumeIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof DashboardIndexRoute
+  '/certifications': typeof DashboardCertificationsIndexRoute
+  '/contacts': typeof DashboardContactsIndexRoute
+  '/education': typeof DashboardEducationIndexRoute
+  '/experiences': typeof DashboardExperiencesIndexRoute
+  '/jobs': typeof DashboardJobsIndexRoute
+  '/languages': typeof DashboardLanguagesIndexRoute
+  '/links': typeof DashboardLinksIndexRoute
+  '/notes': typeof DashboardNotesIndexRoute
+  '/resume-projects': typeof DashboardResumeProjectsIndexRoute
+  '/resumes': typeof DashboardResumesIndexRoute
+  '/skill-groups': typeof DashboardSkillGroupsIndexRoute
+  '/summaries': typeof DashboardSummariesIndexRoute
+  '/talks': typeof DashboardTalksIndexRoute
+  '/volunteers': typeof DashboardVolunteersIndexRoute
+  '/experiences/$experienceId': typeof DashboardExperiencesExperienceIdIndexRoute
+  '/jobs/$jobId': typeof DashboardJobsJobIdIndexRoute
+  '/resumes/$resumeId': typeof DashboardResumesResumeIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/_dashboard': typeof DashboardRouteRouteWithChildren
   '/_dashboard/': typeof DashboardIndexRoute
+  '/_dashboard/certifications/': typeof DashboardCertificationsIndexRoute
+  '/_dashboard/contacts/': typeof DashboardContactsIndexRoute
+  '/_dashboard/education/': typeof DashboardEducationIndexRoute
+  '/_dashboard/experiences/': typeof DashboardExperiencesIndexRoute
+  '/_dashboard/jobs/': typeof DashboardJobsIndexRoute
+  '/_dashboard/languages/': typeof DashboardLanguagesIndexRoute
+  '/_dashboard/links/': typeof DashboardLinksIndexRoute
+  '/_dashboard/notes/': typeof DashboardNotesIndexRoute
+  '/_dashboard/resume-projects/': typeof DashboardResumeProjectsIndexRoute
+  '/_dashboard/resumes/': typeof DashboardResumesIndexRoute
+  '/_dashboard/skill-groups/': typeof DashboardSkillGroupsIndexRoute
+  '/_dashboard/summaries/': typeof DashboardSummariesIndexRoute
+  '/_dashboard/talks/': typeof DashboardTalksIndexRoute
+  '/_dashboard/volunteers/': typeof DashboardVolunteersIndexRoute
+  '/_dashboard/experiences/$experienceId/': typeof DashboardExperiencesExperienceIdIndexRoute
+  '/_dashboard/jobs/$jobId/': typeof DashboardJobsJobIdIndexRoute
+  '/_dashboard/resumes/$resumeId/': typeof DashboardResumesResumeIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/certifications/'
+    | '/contacts/'
+    | '/education/'
+    | '/experiences/'
+    | '/jobs/'
+    | '/languages/'
+    | '/links/'
+    | '/notes/'
+    | '/resume-projects/'
+    | '/resumes/'
+    | '/skill-groups/'
+    | '/summaries/'
+    | '/talks/'
+    | '/volunteers/'
+    | '/experiences/$experienceId/'
+    | '/jobs/$jobId/'
+    | '/resumes/$resumeId/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/_dashboard/'
+  to:
+    | '/'
+    | '/certifications'
+    | '/contacts'
+    | '/education'
+    | '/experiences'
+    | '/jobs'
+    | '/languages'
+    | '/links'
+    | '/notes'
+    | '/resume-projects'
+    | '/resumes'
+    | '/skill-groups'
+    | '/summaries'
+    | '/talks'
+    | '/volunteers'
+    | '/experiences/$experienceId'
+    | '/jobs/$jobId'
+    | '/resumes/$resumeId'
+  id:
+    | '__root__'
+    | '/_dashboard'
+    | '/_dashboard/'
+    | '/_dashboard/certifications/'
+    | '/_dashboard/contacts/'
+    | '/_dashboard/education/'
+    | '/_dashboard/experiences/'
+    | '/_dashboard/jobs/'
+    | '/_dashboard/languages/'
+    | '/_dashboard/links/'
+    | '/_dashboard/notes/'
+    | '/_dashboard/resume-projects/'
+    | '/_dashboard/resumes/'
+    | '/_dashboard/skill-groups/'
+    | '/_dashboard/summaries/'
+    | '/_dashboard/talks/'
+    | '/_dashboard/volunteers/'
+    | '/_dashboard/experiences/$experienceId/'
+    | '/_dashboard/jobs/$jobId/'
+    | '/_dashboard/resumes/$resumeId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  DashboardIndexRoute: typeof DashboardIndexRoute
+  DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/_dashboard': {
+      id: '/_dashboard'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof DashboardRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_dashboard/': {
       id: '/_dashboard/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof DashboardIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/certifications/': {
+      id: '/_dashboard/certifications/'
+      path: '/certifications'
+      fullPath: '/certifications/'
+      preLoaderRoute: typeof DashboardCertificationsIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/contacts/': {
+      id: '/_dashboard/contacts/'
+      path: '/contacts'
+      fullPath: '/contacts/'
+      preLoaderRoute: typeof DashboardContactsIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/education/': {
+      id: '/_dashboard/education/'
+      path: '/education'
+      fullPath: '/education/'
+      preLoaderRoute: typeof DashboardEducationIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/experiences/': {
+      id: '/_dashboard/experiences/'
+      path: '/experiences'
+      fullPath: '/experiences/'
+      preLoaderRoute: typeof DashboardExperiencesIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/jobs/': {
+      id: '/_dashboard/jobs/'
+      path: '/jobs'
+      fullPath: '/jobs/'
+      preLoaderRoute: typeof DashboardJobsIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/languages/': {
+      id: '/_dashboard/languages/'
+      path: '/languages'
+      fullPath: '/languages/'
+      preLoaderRoute: typeof DashboardLanguagesIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/links/': {
+      id: '/_dashboard/links/'
+      path: '/links'
+      fullPath: '/links/'
+      preLoaderRoute: typeof DashboardLinksIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/notes/': {
+      id: '/_dashboard/notes/'
+      path: '/notes'
+      fullPath: '/notes/'
+      preLoaderRoute: typeof DashboardNotesIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/resume-projects/': {
+      id: '/_dashboard/resume-projects/'
+      path: '/resume-projects'
+      fullPath: '/resume-projects/'
+      preLoaderRoute: typeof DashboardResumeProjectsIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/resumes/': {
+      id: '/_dashboard/resumes/'
+      path: '/resumes'
+      fullPath: '/resumes/'
+      preLoaderRoute: typeof DashboardResumesIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/skill-groups/': {
+      id: '/_dashboard/skill-groups/'
+      path: '/skill-groups'
+      fullPath: '/skill-groups/'
+      preLoaderRoute: typeof DashboardSkillGroupsIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/summaries/': {
+      id: '/_dashboard/summaries/'
+      path: '/summaries'
+      fullPath: '/summaries/'
+      preLoaderRoute: typeof DashboardSummariesIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/talks/': {
+      id: '/_dashboard/talks/'
+      path: '/talks'
+      fullPath: '/talks/'
+      preLoaderRoute: typeof DashboardTalksIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/volunteers/': {
+      id: '/_dashboard/volunteers/'
+      path: '/volunteers'
+      fullPath: '/volunteers/'
+      preLoaderRoute: typeof DashboardVolunteersIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/experiences/$experienceId/': {
+      id: '/_dashboard/experiences/$experienceId/'
+      path: '/experiences/$experienceId'
+      fullPath: '/experiences/$experienceId/'
+      preLoaderRoute: typeof DashboardExperiencesExperienceIdIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/jobs/$jobId/': {
+      id: '/_dashboard/jobs/$jobId/'
+      path: '/jobs/$jobId'
+      fullPath: '/jobs/$jobId/'
+      preLoaderRoute: typeof DashboardJobsJobIdIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/resumes/$resumeId/': {
+      id: '/_dashboard/resumes/$resumeId/'
+      path: '/resumes/$resumeId'
+      fullPath: '/resumes/$resumeId/'
+      preLoaderRoute: typeof DashboardResumesResumeIdIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
     }
   }
 }
 
-const rootRouteChildren: RootRouteChildren = {
+interface DashboardRouteRouteChildren {
+  DashboardIndexRoute: typeof DashboardIndexRoute
+  DashboardCertificationsIndexRoute: typeof DashboardCertificationsIndexRoute
+  DashboardContactsIndexRoute: typeof DashboardContactsIndexRoute
+  DashboardEducationIndexRoute: typeof DashboardEducationIndexRoute
+  DashboardExperiencesIndexRoute: typeof DashboardExperiencesIndexRoute
+  DashboardJobsIndexRoute: typeof DashboardJobsIndexRoute
+  DashboardLanguagesIndexRoute: typeof DashboardLanguagesIndexRoute
+  DashboardLinksIndexRoute: typeof DashboardLinksIndexRoute
+  DashboardNotesIndexRoute: typeof DashboardNotesIndexRoute
+  DashboardResumeProjectsIndexRoute: typeof DashboardResumeProjectsIndexRoute
+  DashboardResumesIndexRoute: typeof DashboardResumesIndexRoute
+  DashboardSkillGroupsIndexRoute: typeof DashboardSkillGroupsIndexRoute
+  DashboardSummariesIndexRoute: typeof DashboardSummariesIndexRoute
+  DashboardTalksIndexRoute: typeof DashboardTalksIndexRoute
+  DashboardVolunteersIndexRoute: typeof DashboardVolunteersIndexRoute
+  DashboardExperiencesExperienceIdIndexRoute: typeof DashboardExperiencesExperienceIdIndexRoute
+  DashboardJobsJobIdIndexRoute: typeof DashboardJobsJobIdIndexRoute
+  DashboardResumesResumeIdIndexRoute: typeof DashboardResumesResumeIdIndexRoute
+}
+
+const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardIndexRoute: DashboardIndexRoute,
+  DashboardCertificationsIndexRoute: DashboardCertificationsIndexRoute,
+  DashboardContactsIndexRoute: DashboardContactsIndexRoute,
+  DashboardEducationIndexRoute: DashboardEducationIndexRoute,
+  DashboardExperiencesIndexRoute: DashboardExperiencesIndexRoute,
+  DashboardJobsIndexRoute: DashboardJobsIndexRoute,
+  DashboardLanguagesIndexRoute: DashboardLanguagesIndexRoute,
+  DashboardLinksIndexRoute: DashboardLinksIndexRoute,
+  DashboardNotesIndexRoute: DashboardNotesIndexRoute,
+  DashboardResumeProjectsIndexRoute: DashboardResumeProjectsIndexRoute,
+  DashboardResumesIndexRoute: DashboardResumesIndexRoute,
+  DashboardSkillGroupsIndexRoute: DashboardSkillGroupsIndexRoute,
+  DashboardSummariesIndexRoute: DashboardSummariesIndexRoute,
+  DashboardTalksIndexRoute: DashboardTalksIndexRoute,
+  DashboardVolunteersIndexRoute: DashboardVolunteersIndexRoute,
+  DashboardExperiencesExperienceIdIndexRoute:
+    DashboardExperiencesExperienceIdIndexRoute,
+  DashboardJobsJobIdIndexRoute: DashboardJobsJobIdIndexRoute,
+  DashboardResumesResumeIdIndexRoute: DashboardResumesResumeIdIndexRoute,
+}
+
+const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
+  DashboardRouteRouteChildren,
+)
+
+const rootRouteChildren: RootRouteChildren = {
+  DashboardRouteRoute: DashboardRouteRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

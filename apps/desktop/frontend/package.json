@@ -14,6 +14,8 @@
     "@base-ui/react": "catalog:",
     "@hookform/resolvers": "catalog:",
     "@lucasmarkes/hairline": "catalog:",
+    "@repo/app-db": "workspace:*",
+    "@repo/isomorphic": "workspace:*",
     "@repo/libs": "workspace:*",
     "@repo/ui": "workspace:*",
     "@repo/utils": "workspace:*",

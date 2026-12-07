@@ -6,6 +6,7 @@ import { RouterProvider, createRouter } from "@tanstack/react-router";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { routeTree } from "./routeTree.gen";
+import "./lib/tanstack/register-route-ids";
 import "./styles.css";
 
 export const queryClient = new QueryClient({
