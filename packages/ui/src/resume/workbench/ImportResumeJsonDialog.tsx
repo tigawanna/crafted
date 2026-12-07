@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { Button } from "../../ui/button";
 import {
   Dialog,
   DialogClose,
@@ -7,14 +7,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from "../../ui/dialog";
 import { safeParseResumeJson } from "@repo/isomorphic/resume/schema";
 import { extractJsonObject } from "@repo/utils/extract-json";
 import { useState } from "react";
-import {
-  useResumeWorkbench,
-  useResumeWorkbenchActions,
-} from "./resume-workbench/ResumeWorkbenchProvider";
+import { useResumeWorkbench, useResumeWorkbenchActions } from "./workbench-context";
 
 export function ImportResumeJsonDialog() {
   const open = useResumeWorkbench((state) => state.dialog === "import-json");

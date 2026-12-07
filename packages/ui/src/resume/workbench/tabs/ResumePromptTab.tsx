@@ -1,13 +1,13 @@
-import { PromptCopySection } from "@/components/resume/PromptCopySection";
-import { useResumeWorkspace } from "@/components/resume/resume-workspace/ResumeWorkspaceContext";
-import { Button } from "@/components/ui/button";
-import { useSessionStorage } from "@/hooks/use-storage";
+import { PromptCopySection } from "../../PromptCopySection";
+import { useResumeWorkspace } from "../../resume-workspace/ResumeWorkspaceContext";
+import { Button } from "../../../ui/button";
+import { useSessionStorage } from "../../../hooks/common/use-storage";
 import { ArrowRight, TriangleAlert, X } from "lucide-react";
 import {
   useResumeImportPending,
   useResumeWorkbenchActions,
   useWorkbenchDocument,
-} from "./resume-workbench/ResumeWorkbenchProvider";
+} from "../workbench-context";
 
 /** Copy a tailoring prompt for any external LLM, then paste its JSON back to reconcile it. */
 export function ResumePromptTab() {

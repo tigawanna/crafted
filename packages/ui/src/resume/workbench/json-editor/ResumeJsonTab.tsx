@@ -1,13 +1,12 @@
-import { useResumeWorkspace } from "@/components/resume/resume-workspace/ResumeWorkspaceContext";
+/* Résumé JSON tab: tree/raw/diff editing, paste or drop a file, save through the import review. */
+import { useResumeWorkspace } from "../../resume-workspace/ResumeWorkspaceContext";
 import {
   resumeDocumentV1Schema,
   safeParseResumeJson,
   type ResumeDocumentV1,
 } from "@repo/isomorphic/resume/schema";
-import { useDebouncedValue } from "@/hooks/use-debouncer";
-import { buildSchemaPrompt } from "@/features/resume/resume-prompt";
+import { useDebouncedValue } from "../../../hooks/common/use-debounced-value";
 import type { JsonValue } from "@visual-json/core";
-import { DiffView, JsonEditor } from "@visual-json/react";
 import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -16,10 +15,13 @@ import {
   useResumeWorkbench,
   useResumeWorkbenchActions,
   useWorkbenchDocument,
-} from "../resume-workbench/ResumeWorkbenchProvider";
+} from "../workbench-context";
 import { PasteDialog, SettingsDialog } from "./dialogs";
 import { JsonToolbar } from "./json-toolbar";
-import { VJ_THEME_VARS } from "./theme-vars";
+import { copyJson, copySchemaPrompt, downloadJson } from "./json-actions";
+import { JsonEditorBody } from "./JsonEditorBody";
+import { useJsonEditorDisplay } from "./use-json-editor-display";
+import { useJsonFileDrop } from "./use-json-file-drop";
 import type { ViewMode } from "./types";
 
 function asJsonValue(doc: ResumeDocumentV1) {
@@ -35,26 +37,21 @@ export function ResumeJsonTab() {
 
   const [jsonValue, setJsonValue] = useState<JsonValue>(() => asJsonValue(doc));
   const [viewMode, setViewMode] = useState<ViewMode>("tree");
-  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [rawText, setRawText] = useState("");
   const [rawError, setRawError] = useState<string | null>(null);
   const [parseError, setParseError] = useState<string | null>(null);
-  const [isDragOver, setIsDragOver] = useState(false);
 
   // Tracks the validated pending doc ready for save
   const [pendingDoc, setPendingDoc] = useState<ResumeDocumentV1 | null>(null);
 
-  // Settings state
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [treeShowValues, setTreeShowValues] = useState(false);
-  const [treeShowCounts, setTreeShowCounts] = useState(false);
-  const [editorShowDescriptions, setEditorShowDescriptions] = useState(false);
-  const [editorShowCounts, setEditorShowCounts] = useState(false);
+  const { display, setSidebarOpen, settings } = useJsonEditorDisplay();
 
   // Paste dialog
   const [pasteDialogOpen, setPasteDialogOpen] = useState(false);
 
   const dropRef = useRef<HTMLDivElement>(null);
+  const isDragOver = useJsonFileDrop({ ref: dropRef, onText: loadAndValidateJson });
 
   // Debounce jsonValue changes so we don't validate on every keystroke
   const { debouncedValue: debouncedJson } = useDebouncedValue(jsonValue, 500);
@@ -116,35 +113,6 @@ export function ResumeJsonTab() {
     }
   }
 
-  function handleDownload() {
-    const text = JSON.stringify(jsonValue, null, 2);
-    const blob = new Blob([text], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${(resume.name || "resume").replace(/\s+/g, "_").toLowerCase()}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(jsonValue, null, 2));
-      toast.success("Copied to clipboard");
-    } catch {
-      toast.error("Failed to copy JSON to clipboard");
-    }
-  }
-
-  async function handleCopySchema() {
-    try {
-      await navigator.clipboard.writeText(buildSchemaPrompt());
-      toast.success("Schema copied to clipboard");
-    } catch {
-      toast.error("Failed to copy schema to clipboard");
-    }
-  }
-
   function handleRawChange(newText: string) {
     setRawText(newText);
     try {
@@ -154,84 +122,6 @@ export function ResumeJsonTab() {
     } catch (e: unknown) {
       setRawError(e instanceof Error ? e.message : "Invalid JSON");
     }
-  }
-
-  /* ---- drag-drop ---- */
-
-  useEffect(() => {
-    const el = dropRef.current;
-    if (!el) return;
-    function handleDragOver(e: DragEvent) {
-      if (!e.dataTransfer?.types.includes("Files")) return;
-      e.preventDefault();
-      setIsDragOver(true);
-    }
-    function handleDragLeave(e: DragEvent) {
-      if (!e.dataTransfer?.types.includes("Files")) return;
-      e.preventDefault();
-      if (e.relatedTarget === null || !el!.contains(e.relatedTarget as Node)) setIsDragOver(false);
-    }
-    function handleDrop(e: DragEvent) {
-      if (!e.dataTransfer?.types.includes("Files")) return;
-      e.preventDefault();
-      setIsDragOver(false);
-      const file = e.dataTransfer?.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = () => {
-          if (typeof reader.result === "string") loadAndValidateJson(reader.result);
-        };
-        reader.readAsText(file);
-      }
-    }
-    el.addEventListener("dragover", handleDragOver);
-    el.addEventListener("dragleave", handleDragLeave);
-    el.addEventListener("drop", handleDrop);
-    return () => {
-      el.removeEventListener("dragover", handleDragOver);
-      el.removeEventListener("dragleave", handleDragLeave);
-      el.removeEventListener("drop", handleDrop);
-    };
-  });
-
-  function jsonEditorBody() {
-    if (viewMode === "raw") {
-      return (
-        <div className="bg-base-300 flex h-full min-h-[50vh] flex-col">
-          {rawError ? (
-            <div className="border-border shrink-0 border-b bg-red-100 px-3 py-1.5 text-xs text-red-700 dark:bg-red-950 dark:text-red-400">
-              {rawError}
-            </div>
-          ) : null}
-          <textarea
-            value={rawText}
-            onChange={(event) => handleRawChange(event.target.value)}
-            spellCheck={false}
-            className="text-foreground w-full flex-1 resize-none border-none bg-transparent p-4 font-mono text-sm leading-relaxed outline-none"
-          />
-        </div>
-      );
-    }
-    if (viewMode === "diff") {
-      return <DiffView originalJson={openedJson} currentJson={jsonValue} />;
-    }
-    return (
-      <div className="flex h-full p-5" style={VJ_THEME_VARS}>
-        <JsonEditor
-          value={jsonValue}
-          onChange={(value) => {
-            setJsonValue(value);
-            setRawText(JSON.stringify(value, null, 2));
-          }}
-          treeShowValues={treeShowValues}
-          treeShowCounts={treeShowCounts}
-          editorShowDescriptions={editorShowDescriptions}
-          editorShowCounts={editorShowCounts}
-          sidebarOpen={sidebarOpen}
-          style={VJ_THEME_VARS}
-        />
-      </div>
-    );
   }
 
   return (
@@ -263,12 +153,12 @@ export function ResumeJsonTab() {
       <JsonToolbar
         viewMode={viewMode}
         setViewMode={setViewMode}
-        sidebarOpen={sidebarOpen}
+        sidebarOpen={display.sidebarOpen}
         setSidebarOpen={setSidebarOpen}
         onPaste={handlePaste}
-        onDownload={handleDownload}
-        onCopy={handleCopy}
-        onCopySchema={handleCopySchema}
+        onDownload={() => downloadJson({ value: jsonValue, name: resume.name })}
+        onCopy={() => copyJson({ value: jsonValue })}
+        onCopySchema={copySchemaPrompt}
         onOpenSettings={() => setSettingsOpen(true)}
         onSave={handleSave}
         isSaving={isImporting}
@@ -276,21 +166,24 @@ export function ResumeJsonTab() {
       />
 
       {/* Editor area */}
-      <div className="min-h-140 flex-1 overflow-hidden rounded-lg border">{jsonEditorBody()}</div>
+      <div className="min-h-140 flex-1 overflow-hidden rounded-lg border">
+        <JsonEditorBody
+          viewMode={viewMode}
+          jsonValue={jsonValue}
+          openedJson={openedJson}
+          rawText={rawText}
+          rawError={rawError}
+          display={display}
+          onRawChange={handleRawChange}
+          onTreeChange={(value) => {
+            setJsonValue(value);
+            setRawText(JSON.stringify(value, null, 2));
+          }}
+        />
+      </div>
 
       {/* Dialogs */}
-      <SettingsDialog
-        open={settingsOpen}
-        onOpenChange={setSettingsOpen}
-        treeShowValues={treeShowValues}
-        setTreeShowValues={setTreeShowValues}
-        treeShowCounts={treeShowCounts}
-        setTreeShowCounts={setTreeShowCounts}
-        editorShowDescriptions={editorShowDescriptions}
-        setEditorShowDescriptions={setEditorShowDescriptions}
-        editorShowCounts={editorShowCounts}
-        setEditorShowCounts={setEditorShowCounts}
-      />
+      <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} {...settings} />
       <PasteDialog
         open={pasteDialogOpen}
         onOpenChange={setPasteDialogOpen}

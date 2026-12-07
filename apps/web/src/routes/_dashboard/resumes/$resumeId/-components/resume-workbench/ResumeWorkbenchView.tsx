@@ -1,4 +1,4 @@
-/* Web workbench: the shared shell plus preview, JSON, prompt, AI, and the actions sheet. */
+/* Web workbench: the shared shell and tabs plus preview, AI, and the actions sheet. */
 import { ResumeWorkbenchView as SharedWorkbenchView } from "@/components/resume/workbench/ResumeWorkbenchView";
 import { TemplatePicker } from "@/components/resume/TemplatePicker";
 import {
@@ -11,11 +11,10 @@ import type { WorkbenchTab } from "@/features/agentic-tools/resume-tool-schemas"
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 import { EventSourcedResumeAiTab } from "../../../../-ai/-components/EventSourcedResumeAiTab";
-import { ImportResumeJsonDialog } from "../ImportResumeJsonDialog";
-import { ResumeJsonTab } from "../resume-json-editor";
+import { ImportResumeJsonDialog } from "@/components/resume/workbench/ImportResumeJsonDialog";
+import { jsonWorkbenchPanel, promptWorkbenchPanel } from "@/components/resume/workbench/panels";
 import { ResumeActionsSheet } from "../ResumeActionsSheet";
 import { ResumePreviewView } from "../ResumePreviewTab";
-import { ResumePromptTab } from "../ResumePromptTab";
 
 const WORKBENCH_TABS: Array<{ value: WorkbenchTab; label: string }> = [
   { value: "edit", label: "Edit" },
@@ -98,19 +97,8 @@ export function ResumeWorkbenchView({
             </>
           ),
         },
-        {
-          value: "json",
-          label: "JSON",
-          content: <ResumeJsonTab />,
-          forceMount: true,
-          className: "max-w-[98%]",
-        },
-        {
-          value: "prompt",
-          label: "Prompt",
-          content: <ResumePromptTab />,
-          triggerDataTest: "resume-prompt-tab-trigger",
-        },
+        jsonWorkbenchPanel(),
+        promptWorkbenchPanel(),
         { value: "ai", label: "AI", content: <EventSourcedResumeAiTab lab={lab} /> },
       ]}
     />

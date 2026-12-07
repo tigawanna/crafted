@@ -1277,6 +1277,12 @@ importers:
       '@tanstack/react-store':
         specifier: ^0.11.2
         version: 0.11.2(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
+      '@visual-json/core':
+        specifier: ^0.4.0
+        version: 0.4.0
+      '@visual-json/react':
+        specifier: ^0.4.0
+        version: 0.4.0(react@19.2.5)
       class-variance-authority:
         specifier: 'catalog:'
         version: 0.7.1

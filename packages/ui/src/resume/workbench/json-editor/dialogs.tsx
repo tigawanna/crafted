@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { Button } from "../../../ui/button";
 import {
   Dialog,
   DialogClose,
@@ -7,9 +7,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
+} from "../../../ui/dialog";
+import { Label } from "../../../ui/label";
+import { Switch } from "../../../ui/switch";
 import { useState } from "react";
 
 /* ------------------------------------------------------------------ */
