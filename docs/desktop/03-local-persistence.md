@@ -3,7 +3,16 @@
 Goal: desktop data lives in a SQLite file that Go owns, in the OS app-data
 directory, with no change to the event log or sync logic.
 
-## Approach: swap the driver, not the data layer
+## Decision (2026-12-08): dogfood `event-sourced-go`
+
+The owner chose to run desktop sync in Go with
+[`event-sourced-go`](../../../npm/locally-first/packages/event-sourced-go)
+(`locally-first` repo, branch `feat/event-sourced-go`) instead of the driver
+swap below, so the engine matures into a reusable package. Status and the
+bridge plan are in [backlog](backlog.md#phase-3-go-owned-sqlite-with-event-sourced-go).
+The driver-swap design is kept below as the fallback.
+
+## Fallback approach: swap the driver, not the data layer
 
 The web stack is three layers:
 
