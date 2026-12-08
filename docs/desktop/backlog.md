@@ -108,26 +108,26 @@ reusable package. See [03-local-persistence](03-local-persistence.md).
   - [x] `Query(spec)` and `Count(spec)` over the builder; `Get(collection,
         key)` for applying one changed row.
   - [x] Go tests for them, and that `store:changed` fires for local writes.
-- [ ] **JS bridge** (`apps/desktop/frontend/src/data-access-layer/app-db/`)
-  - [ ] Typed client: `query("resume", spec)` returns `Resume[]`, typed from
+- [x] **JS bridge** (committed; `apps/desktop/frontend/src/data-access-layer/app-db/go/`)
+  - [x] Typed client: `query("resume", spec)` returns `Resume[]`, typed from
         the `@repo/app-db` Zod schemas and validated with them. No Go structs
         to keep in sync.
-  - [ ] Translate TanStack DB `loadSubset` options (`where` / `orderBy` /
+  - [x] Translate TanStack DB `loadSubset` options (`where` / `orderBy` /
         `limit`) into a Go query spec with `parseWhereExpression`;
         untranslatable filters fall back to loading all rows (TanStack still
         filters in JS).
-  - [ ] Collection factory: TanStack DB collections that hydrate through the
+  - [x] Collection factory: TanStack DB collections that hydrate through the
         query builder, apply `store:changed`, and send insert/update/delete as
         one `Apply` batch per transaction. Eager by default because shared code
         reads `.toArray` / `.get()` synchronously; on-demand (`loadSubset` per
         live query) as an option for large isolated collections.
-  - [ ] Rows validated with the same Zod schemas as web.
-  - [ ] `outbox` / `inbox` read-only collections fed by `History()`,
+  - [x] Rows validated with the same Zod schemas as web.
+  - [x] `outbox` / `inbox` read-only collections fed by `History()`,
         refreshed on change.
-  - [ ] `openDesktopDb()`: Go store inside Wails; seeded memory DB in a plain
+  - [x] `openDesktopDb()`: Go store inside Wails; seeded memory DB in a plain
         browser (Storybook-style dev) so the UI still runs without Go.
-  - [ ] Drop the "data is in memory" banner when the Go store is used.
-  - [ ] Unit tests: spec translation, and the bridge against a fake store.
+  - [x] Drop the "data is in memory" banner when the Go store is used.
+  - [x] Unit tests: spec translation, and the bridge against a fake store.
 - [ ] **Exit gate**
   - [ ] In the real Wails app: create, edit, reorder and delete résumé rows;
         quit, relaunch; everything is still there.
