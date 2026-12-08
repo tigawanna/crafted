@@ -1,7 +1,7 @@
-import { QueryActivityNprogress } from "../navigation/nprogress/QueryActivityNprogress";
-import { SidebarLinks } from "../sidebar/SidebarLinks";
-import { SidebarItem } from "../sidebar/types";
-import { Separator } from "../ui/separator";
+import { QueryActivityNprogress } from "@/components/navigation/nprogress/QueryActivityNprogress";
+import { SidebarLinks } from "@/components/sidebar/SidebarLinks";
+import { SidebarItem } from "@/components/sidebar/types";
+import { Separator } from "@/components/ui/separator";
 import {
   Sidebar,
   SidebarContent,
@@ -13,8 +13,8 @@ import {
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
-} from "../ui/sidebar";
-import { useViewer } from "@/web/data-access-layer/auth/viewer";
+} from "@/components/ui/sidebar";
+import { useViewer } from "@/data-access-layer/auth/viewer";
 import { TSRBreadCrumbs } from "@repo/libs/tanstack/router/TSRBreadCrumbs";
 import { cn } from "@/lib/utils";
 import { Link, Outlet, useLocation } from "@tanstack/react-router";

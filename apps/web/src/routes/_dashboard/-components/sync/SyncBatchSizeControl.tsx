@@ -1,6 +1,6 @@
-import { Button } from "../ui/button";
-import { Label } from "../ui/label";
-import { Slider } from "../ui/slider";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
 import { useAppDb } from "@repo/app-db/react";
 import {
   eventsThatFit,
@@ -8,7 +8,7 @@ import {
   resetSyncPushTuning,
   setSyncPushBatchSize,
   useSyncPushTuning,
-} from "@/web/modules/sync/client/sync-push-tuning";
+} from "@/modules/sync/client/sync-push-tuning";
 import { useId, useState } from "react";
 
 function formatBytes(bytes: number) {

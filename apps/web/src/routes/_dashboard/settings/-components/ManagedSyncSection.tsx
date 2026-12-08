@@ -1,4 +1,4 @@
-import { ManagedSyncControls } from "@/components/sync/ManagedSyncControls";
+import { ManagedSyncControls } from "@/routes/_dashboard/-components/sync/ManagedSyncControls";
 import { EventSourcedDbProvider } from "@/data-access-layer/event-sourced/provider";
 import { RefreshCw } from "lucide-react";
 import { SettingsSection } from "./SettingsSection";

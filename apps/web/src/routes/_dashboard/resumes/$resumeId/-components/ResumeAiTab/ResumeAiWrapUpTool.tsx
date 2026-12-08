@@ -1,4 +1,4 @@
-import { CreatedResumeCard } from "@/components/agentic-tools/CreatedResumeCard";
+import { CreatedResumeCard } from "@/routes/_dashboard/resumes/$resumeId/-components/ResumeAiTab/CreatedResumeCard";
 import {
   wrapUpToolInputSchema,
   type WrapUpResumeRole,

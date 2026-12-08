@@ -1,6 +1,6 @@
-import { clientEnv } from "@/web/lib/env/client-env";
-import { openConsentSettings } from "@/web/modules/analytics/consent";
-import { AppConfig } from "@/web/utils/system";
+import { clientEnv } from "@/lib/env/client-env";
+import { openConsentSettings } from "@/modules/analytics/consent";
+import { AppConfig } from "@/utils/system";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 

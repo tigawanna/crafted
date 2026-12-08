@@ -1,5 +1,5 @@
 import { Button } from "../ui/button";
-import { useFrameStats, type FrameStats } from "@/web/hooks/use-frame-stats";
+import { useFrameStats, type FrameStats } from "../hooks/common/use-frame-stats";
 import { cn } from "@/lib/utils";
 import {
   addScriptTimes,

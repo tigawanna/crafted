@@ -1,8 +1,8 @@
 import { DashboardSidebarUser } from "./DashboardSidebarUser";
-import { DashboardTheme } from "./DashboardTheme";
-import { useSidebar } from "../ui/sidebar";
-import { clientEnv } from "@/web/lib/env/client-env";
-import { openConsentSettings } from "@/web/modules/analytics/consent";
+import { DashboardTheme } from "@/components/dashoboard-sidebar/DashboardTheme";
+import { useSidebar } from "@/components/ui/sidebar";
+import { clientEnv } from "@/lib/env/client-env";
+import { openConsentSettings } from "@/modules/analytics/consent";
 import { Link } from "@tanstack/react-router";
 
 export function DashboardSidebarFooter() {

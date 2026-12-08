@@ -1,4 +1,4 @@
-import { CreatedResumeCard } from "@/components/agentic-tools/CreatedResumeCard";
+import { CreatedResumeCard } from "@/routes/_dashboard/resumes/$resumeId/-components/ResumeAiTab/CreatedResumeCard";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";

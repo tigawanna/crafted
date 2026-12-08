@@ -1,4 +1,4 @@
-import { LegalDocumentLayout } from "@/components/legal/LegalDocumentLayout";
+import { LegalDocumentLayout } from "@/routes/(legal)/-components/LegalDocumentLayout";
 import { privacyPolicy } from "@/data/legal/privacy";
 import { AppConfig } from "@/utils/system";
 import { createFileRoute } from "@tanstack/react-router";

@@ -1,4 +1,4 @@
-import { ResponsiveGenericToolbar } from "@/components/navigation/ResponsiveGenericToolbar";
+import { ResponsiveGenericToolbar } from "@/routes/auth/-components/ResponsiveGenericToolbar";
 import { githubAuthMutationOptions } from "@/data-access-layer/github/auth";
 import { queryKeyPrefixes } from "@/data-access-layer/query-keys";
 import { sanitizeReturnTo } from "@/services/auth/return-to";

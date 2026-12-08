@@ -3,7 +3,7 @@ import { HeadContent, Scripts, createRootRouteWithContext } from "@tanstack/reac
 
 import appCss from "../styles.css?url";
 
-import { AnalyticsConsentBanner } from "@/components/consent/AnalyticsConsentBanner";
+import { AnalyticsConsentBanner } from "@/routes/-components/consent/AnalyticsConsentBanner";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SentryErrorBoundary, SentryRouterErrorComponent } from "@/lib/sentry/error-boundary";

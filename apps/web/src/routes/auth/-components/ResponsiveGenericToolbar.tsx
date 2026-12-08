@@ -1,5 +1,5 @@
-import { ThemeToggle } from "./ThemeToggle";
-import { AppConfig } from "@/web/utils/system";
+import { ThemeToggle } from "@/components/navigation/ThemeToggle";
+import { AppConfig } from "@/utils/system";
 import { Link } from "@tanstack/react-router";
 import { Home, LayoutDashboard, ShoppingBag } from "lucide-react";
 

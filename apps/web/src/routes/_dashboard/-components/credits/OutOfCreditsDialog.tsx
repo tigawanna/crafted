@@ -1,4 +1,4 @@
-import { Button } from "../ui/button";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -6,7 +6,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "../ui/dialog";
+} from "@/components/ui/dialog";
 import { CREDIT_POLICY } from "@repo/isomorphic/credits-policy";
 import {
   CreditAction,
@@ -14,7 +14,7 @@ import {
   OUT_OF_CREDITS_EVENT,
   PREMIUM_REQUIRED_EVENT,
 } from "@repo/app-db/resume/credit-gate";
-import { PROFILE_WAITLIST_HASH } from "@/web/modules/waitlist/claim";
+import { PROFILE_WAITLIST_HASH } from "@/modules/waitlist/claim";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 

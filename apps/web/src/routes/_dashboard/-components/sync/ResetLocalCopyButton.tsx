@@ -8,9 +8,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "../ui/alert-dialog";
-import { Button } from "../ui/button";
-import { resetLocalCopy } from "@/web/data-access-layer/event-sourced/app-settings";
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { resetLocalCopy } from "@/data-access-layer/event-sourced/app-settings";
 import { useAppDb } from "@repo/app-db/react";
 import { unwrapUnknownError } from "@repo/utils/errors";
 import { DatabaseBackup } from "lucide-react";

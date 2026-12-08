@@ -1,6 +1,6 @@
 import { ManagedSyncControls } from "../sync/ManagedSyncControls";
-import { SyncActivityPanel } from "../sync/SyncActivityPanel";
-import { buttonVariants } from "../ui/button";
+import { SyncActivityPanel } from "@/components/sync/SyncActivityPanel";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Drawer,
   DrawerContent,
@@ -8,19 +8,16 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from "../ui/drawer";
-import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
-import { useViewer } from "@/web/data-access-layer/auth/viewer";
-import {
-  APP_SETTINGS_ID,
-  readAppSettings,
-} from "@/web/data-access-layer/event-sourced/app-settings";
+} from "@/components/ui/drawer";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useViewer } from "@/data-access-layer/auth/viewer";
+import { APP_SETTINGS_ID, readAppSettings } from "@/data-access-layer/event-sourced/app-settings";
 import { useAppDb } from "@repo/app-db/react";
-import { useMediaQuery } from "@/web/hooks/use-media-query";
-import { useOnlineStatus } from "@/web/hooks/use-online-status";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { useOnlineStatus } from "@/hooks/use-online-status";
 import { cn } from "@/lib/utils";
-import { useSyncTransferProgress } from "@/web/modules/sync/client/sync-progress";
-import { useEventSourcedSyncStatus } from "@/web/modules/sync/client/use-sync-status";
+import { useSyncTransferProgress } from "@/modules/sync/client/sync-progress";
+import { useEventSourcedSyncStatus } from "@/modules/sync/client/use-sync-status";
 import { eq, useLiveQuery } from "@tanstack/react-db";
 import { useLocation } from "@tanstack/react-router";
 import {

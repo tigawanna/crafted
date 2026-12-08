@@ -1,5 +1,5 @@
-import { OutOfCreditsDialog } from "@/components/credits/OutOfCreditsDialog";
-import { DashboardLayout } from "@/components/dashoboard-sidebar/DashboardLayout";
+import { OutOfCreditsDialog } from "@/routes/_dashboard/-components/credits/OutOfCreditsDialog";
+import { DashboardLayout } from "@/routes/_dashboard/-components/sidebar/DashboardLayout";
 import { FpsCounter } from "@/components/fps-counter/FpsCounter";
 import { useViewer } from "@/data-access-layer/auth/viewer";
 import { EventSourcedDbProvider } from "@/data-access-layer/event-sourced/provider";

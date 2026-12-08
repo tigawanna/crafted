@@ -1,4 +1,5 @@
 import { WhiskersIcon } from "@/components/icon/WhiskersIcon";
+import { APP_NAME, APP_WORDMARK } from "@repo/isomorphic/brand";
 
 const contactEmail = "denniskinuthiawaweru@gmail.com";
 
@@ -10,8 +11,8 @@ const siteUrl =
     : "https://crafted.tigawanna.vip";
 
 export const AppConfig = {
-  name: "CraVfted",
-  wordmark: "CraVfted",
+  name: APP_NAME,
+  wordmark: APP_WORDMARK,
   url: siteUrl,
   brief:
     "Turn your résumé into JSON, tailor it with any LLM using a job description, and export a clean PDF—without pasting prose back into a doc.",
