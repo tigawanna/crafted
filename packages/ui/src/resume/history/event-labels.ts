@@ -1,4 +1,4 @@
-import type { HistoryEvent } from "@/data-access-layer/event-sourced/resume/event-history";
+import type { HistoryEvent } from "@repo/app-db/resume/history/history-log";
 import type { MutationType } from "event-sourced-collection";
 
 const LABEL_FIELDS = [

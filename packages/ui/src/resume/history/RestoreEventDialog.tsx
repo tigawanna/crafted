@@ -7,17 +7,15 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import type { AppDb } from "@/data-access-layer/event-sourced/collection";
-import {
-  restoreToEvent,
-  type HistoryEvent,
-} from "@/data-access-layer/event-sourced/resume/event-history";
-import { planRestore } from "@/modules/sync/shared/squash-plan";
+} from "../../ui/alert-dialog";
+import type { AppDb } from "@repo/app-db/collections/types";
+import type { HistoryEvent } from "@repo/app-db/resume/history/history-log";
+import { restoreToEvent } from "@repo/app-db/resume/history/restore";
+import { planRestore } from "@repo/isomorphic/sync/squash-plan";
 import { formatLocaleDateTime } from "@repo/utils/date-helpers";
 import { unwrapUnknownError } from "@repo/utils/errors";
 import { toast } from "sonner";
-import { collectionLabel } from "../../-components/event-labels";
+import { collectionLabel } from "./event-labels";
 
 interface RestoreEventDialogProps {
   db: AppDb;

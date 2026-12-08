@@ -1,5 +1,5 @@
+import { ResumeEventsView } from "@/components/resume/history/ResumeEventsView";
 import { createFileRoute } from "@tanstack/react-router";
-import { ResumeEventsView } from "./-components/ResumeEventsView";
 
 export const Route = createFileRoute("/_dashboard/resumes/$resumeId/events/")({
   component: RouteComponent,

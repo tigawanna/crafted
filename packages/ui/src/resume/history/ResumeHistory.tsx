@@ -1,9 +1,6 @@
-import { Badge } from "@/components/ui/badge";
-import type { AppDb } from "@/data-access-layer/event-sourced/collection";
-import {
-  mergeEventHistory,
-  resumeEventHistory,
-} from "@/data-access-layer/event-sourced/resume/event-history";
+import { Badge } from "../../ui/badge";
+import type { AppDb } from "@repo/app-db/collections/types";
+import { mergeEventHistory, resumeEventHistory } from "@repo/app-db/resume/history/history-log";
 import { formatLocaleDateTime } from "@repo/utils/date-helpers";
 import { useLiveQuery } from "@tanstack/react-db";
 import { Link } from "@tanstack/react-router";

@@ -1,5 +1,5 @@
-import { Badge } from "@/components/ui/badge";
-import type { HistoryEvent } from "@/data-access-layer/event-sourced/resume/event-history";
+import { Badge } from "../../ui/badge";
+import type { HistoryEvent } from "@repo/app-db/resume/history/history-log";
 import { formatLocaleDateTime } from "@repo/utils/date-helpers";
 import { History } from "lucide-react";
 import { useState } from "react";
@@ -10,7 +10,7 @@ import {
   eventStatus,
   summaryOf,
   TYPE_STYLES,
-} from "../../-components/event-labels";
+} from "./event-labels";
 
 interface ResumeEventRowProps {
   event: HistoryEvent;

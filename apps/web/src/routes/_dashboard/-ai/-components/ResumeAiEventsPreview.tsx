@@ -13,8 +13,8 @@ import {
   eventStatus,
   summaryOf,
   TYPE_STYLES,
-} from "@/routes/_dashboard/resumes/$resumeId/-components/event-labels";
-import { RestoreEventDialog } from "@/routes/_dashboard/resumes/$resumeId/events/-components/RestoreEventDialog";
+} from "@/components/resume/history/event-labels";
+import { RestoreEventDialog } from "@/components/resume/history/RestoreEventDialog";
 import { formatLocaleDateTime } from "@repo/utils/date-helpers";
 import { useLiveQuery } from "@tanstack/react-db";
 import { History, Loader2 } from "lucide-react";

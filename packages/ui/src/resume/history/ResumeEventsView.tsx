@@ -1,14 +1,14 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../ui/card";
+import { Label } from "../../ui/label";
+import { RadioGroup, RadioGroupItem } from "../../ui/radio-group";
 import {
   mergeEventHistory,
   resumeEventHistory,
-  squashLocalEvents,
   type HistoryEvent,
-} from "@/data-access-layer/event-sourced/resume/event-history";
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
-import { planSquash } from "@/modules/sync/shared/squash-plan";
+} from "@repo/app-db/resume/history/history-log";
+import { squashLocalEvents } from "@repo/app-db/resume/history/squash";
+import { useAppDb } from "@repo/app-db/react";
+import { planSquash } from "@repo/isomorphic/sync/squash-plan";
 import { unwrapUnknownError } from "@repo/utils/errors";
 import { useMutation } from "@tanstack/react-query";
 import { eq, useLiveQuery } from "@tanstack/react-db";
@@ -35,7 +35,7 @@ function isRetention(value: string): value is Retention {
 }
 
 export function ResumeEventsView({ resumeId }: { resumeId: string }) {
-  const db = useEventSourcedDb();
+  const db = useAppDb();
   const [now] = useState(() => Date.now());
   const [retention, setRetention] = useState<Retention>("day");
   const [shown, setShown] = useState(PAGE);
