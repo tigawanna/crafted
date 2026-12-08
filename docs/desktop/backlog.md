@@ -128,6 +128,10 @@ reusable package. See [03-local-persistence](03-local-persistence.md).
         browser (Storybook-style dev) so the UI still runs without Go.
   - [x] Drop the "data is in memory" banner when the Go store is used.
   - [x] Unit tests: spec translation, and the bridge against a fake store.
+- [x] **Local JSON backup on desktop** (committed) — Settings → Local backup:
+      download the library as JSON or restore a backup; same file format as
+      web, so backups move between web and desktop. Logic in
+      `@repo/app-db/backup`, controls in `packages/ui/src/backup`.
 - [ ] **Exit gate**
   - [ ] In the real Wails app: create, edit, reorder and delete résumé rows;
         quit, relaunch; everything is still there.
