@@ -8,11 +8,15 @@ import type { Events } from "@wailsio/runtime";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import type * as auth$0 from "../../../../tigawanna/crafted/apps/desktop/auth/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import type * as eventsourced$0 from "../../../../tigawanna/locally-first/packages/event-sourced-go/models.js";
 
 declare module "@wailsio/runtime" {
     namespace Events {
         interface CustomEvents {
             "auth:changed": auth$0.SessionInfo;
+            "store:changed": eventsourced$0.Change;
             "time": string;
         }
     }

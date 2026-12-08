@@ -14,6 +14,11 @@ import "../github.com/wailsapp/wails/v3/internal/eventcreate.js";
 export const AuthChanged = "auth:changed";
 
 /**
+ * Name of the custom event "store:changed".
+ */
+export const StoreChanged = "store:changed";
+
+/**
  * Name of the custom event "time".
  */
 export const Time = "time";

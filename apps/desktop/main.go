@@ -2,13 +2,17 @@ package main
 
 import (
 	"embed"
+	"path/filepath"
 	"strings"
 
 	"log"
 	"time"
 
+	"github.com/adrg/xdg"
 	"github.com/tigawanna/crafted/apps/desktop/applog"
 	"github.com/tigawanna/crafted/apps/desktop/auth"
+	"github.com/tigawanna/crafted/apps/desktop/store"
+	es "github.com/tigawanna/locally-first/packages/event-sourced-go"
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
 )
@@ -27,6 +31,7 @@ func init() {
 	// and provide a strongly typed JS/TS API for them.
 	application.RegisterEvent[string]("time")
 	application.RegisterEvent[auth.SessionInfo](auth.ChangedEvent)
+	application.RegisterEvent[es.Change](store.ChangedEvent)
 }
 
 // main function serves as the application's entry point. It initializes the application, creates a window,
@@ -38,9 +43,20 @@ func main() {
 	logger, _, logFile := applog.Open("CraVfted")
 	defer logFile.Close()
 
-	authService := auth.NewService(auth.LoadConfig(), logger)
+	authConfig := auth.LoadConfig()
+	authService := auth.NewService(authConfig, logger)
 	// Loopback sign-ins finish without an OS event; bring the window forward.
 	auth.OnSignedIn(authService, focusMainWindow)
+
+	// Local data: event-sourced-go on $XDG_DATA_HOME/CraVfted/local.db
+	// (~/.local/share/... on Linux), synced with Nest using the desktop session.
+	storeService := store.NewService(
+		filepath.Join(xdg.DataHome, "CraVfted", "local.db"),
+		store.NewHTTPTransport(authConfig.APIBaseURL, func() (string, error) {
+			return authService.GetIdToken(false)
+		}),
+		logger,
+	)
 
 	// Create a new Wails application by providing the necessary options.
 	// Variables 'Name' and 'Description' are for application metadata.
@@ -54,6 +70,7 @@ func main() {
 		Services: []application.Service{
 			application.NewService(&GreetService{}),
 			application.NewService(authService),
+			application.NewService(storeService),
 		},
 		// Linux and Windows start a new process per deep-link open; forward its
 		// URL to the running instance instead of opening a second window.
