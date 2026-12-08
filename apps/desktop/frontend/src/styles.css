@@ -10,3 +10,33 @@ body,
 body {
   --wails-draggable: drag;
 }
+
+/* Pitch black: the dark DaisyUI theme with true-black surfaces. ThemeProvider
+   keeps data-theme="dark"; src/lib/appearance sets data-appearance="black". */
+:root[data-appearance="black"] {
+  --color-base-100: #000000;
+  --color-base-200: #0a0a0a;
+  --color-base-300: #141414;
+  --color-base-content: #fafafa;
+  --color-neutral: #111111;
+  --color-secondary: #111111;
+}
+
+/* Custom colours and scale values are written to <style id="desktop-appearance">. */
+
+/* Appearance scales (src/lib/appearance). UI scale grows every rem-based size;
+   text scale only grows Tailwind's font-size tokens. */
+html {
+  font-size: calc(100% * var(--ui-scale, 1));
+}
+
+:root {
+  --text-xs: calc(0.75rem * var(--text-scale, 1));
+  --text-sm: calc(0.875rem * var(--text-scale, 1));
+  --text-base: calc(1rem * var(--text-scale, 1));
+  --text-lg: calc(1.125rem * var(--text-scale, 1));
+  --text-xl: calc(1.25rem * var(--text-scale, 1));
+  --text-2xl: calc(1.5rem * var(--text-scale, 1));
+  --text-3xl: calc(1.875rem * var(--text-scale, 1));
+  --text-4xl: calc(2.25rem * var(--text-scale, 1));
+}

@@ -8,6 +8,8 @@ import ReactDOM from "react-dom/client";
 import { routeTree } from "./routeTree.gen";
 import "./lib/tanstack/register-route-ids";
 import "./styles.css";
+// Applies saved appearance before the first render.
+import "./lib/appearance/store";
 
 export const queryClient = new QueryClient({
   mutationCache: new MutationCache({

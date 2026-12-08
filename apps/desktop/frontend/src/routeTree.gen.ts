@@ -21,6 +21,7 @@ import { Route as DashboardLinksIndexRouteImport } from './routes/_dashboard/lin
 import { Route as DashboardNotesIndexRouteImport } from './routes/_dashboard/notes/index'
 import { Route as DashboardResumeProjectsIndexRouteImport } from './routes/_dashboard/resume-projects/index'
 import { Route as DashboardResumesIndexRouteImport } from './routes/_dashboard/resumes/index'
+import { Route as DashboardSettingsIndexRouteImport } from './routes/_dashboard/settings/index'
 import { Route as DashboardSkillGroupsIndexRouteImport } from './routes/_dashboard/skill-groups/index'
 import { Route as DashboardSummariesIndexRouteImport } from './routes/_dashboard/summaries/index'
 import { Route as DashboardTalksIndexRouteImport } from './routes/_dashboard/talks/index'
@@ -92,6 +93,11 @@ const DashboardResumesIndexRoute = DashboardResumesIndexRouteImport.update({
   path: '/resumes/',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
+const DashboardSettingsIndexRoute = DashboardSettingsIndexRouteImport.update({
+  id: '/settings/',
+  path: '/settings/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
 const DashboardSkillGroupsIndexRoute =
   DashboardSkillGroupsIndexRouteImport.update({
     id: '/skill-groups/',
@@ -150,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/notes/': typeof DashboardNotesIndexRoute
   '/resume-projects/': typeof DashboardResumeProjectsIndexRoute
   '/resumes/': typeof DashboardResumesIndexRoute
+  '/settings/': typeof DashboardSettingsIndexRoute
   '/skill-groups/': typeof DashboardSkillGroupsIndexRoute
   '/summaries/': typeof DashboardSummariesIndexRoute
   '/talks/': typeof DashboardTalksIndexRoute
@@ -171,6 +178,7 @@ export interface FileRoutesByTo {
   '/notes': typeof DashboardNotesIndexRoute
   '/resume-projects': typeof DashboardResumeProjectsIndexRoute
   '/resumes': typeof DashboardResumesIndexRoute
+  '/settings': typeof DashboardSettingsIndexRoute
   '/skill-groups': typeof DashboardSkillGroupsIndexRoute
   '/summaries': typeof DashboardSummariesIndexRoute
   '/talks': typeof DashboardTalksIndexRoute
@@ -194,6 +202,7 @@ export interface FileRoutesById {
   '/_dashboard/notes/': typeof DashboardNotesIndexRoute
   '/_dashboard/resume-projects/': typeof DashboardResumeProjectsIndexRoute
   '/_dashboard/resumes/': typeof DashboardResumesIndexRoute
+  '/_dashboard/settings/': typeof DashboardSettingsIndexRoute
   '/_dashboard/skill-groups/': typeof DashboardSkillGroupsIndexRoute
   '/_dashboard/summaries/': typeof DashboardSummariesIndexRoute
   '/_dashboard/talks/': typeof DashboardTalksIndexRoute
@@ -217,6 +226,7 @@ export interface FileRouteTypes {
     | '/notes/'
     | '/resume-projects/'
     | '/resumes/'
+    | '/settings/'
     | '/skill-groups/'
     | '/summaries/'
     | '/talks/'
@@ -238,6 +248,7 @@ export interface FileRouteTypes {
     | '/notes'
     | '/resume-projects'
     | '/resumes'
+    | '/settings'
     | '/skill-groups'
     | '/summaries'
     | '/talks'
@@ -260,6 +271,7 @@ export interface FileRouteTypes {
     | '/_dashboard/notes/'
     | '/_dashboard/resume-projects/'
     | '/_dashboard/resumes/'
+    | '/_dashboard/settings/'
     | '/_dashboard/skill-groups/'
     | '/_dashboard/summaries/'
     | '/_dashboard/talks/'
@@ -360,6 +372,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardResumesIndexRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/_dashboard/settings/': {
+      id: '/_dashboard/settings/'
+      path: '/settings'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof DashboardSettingsIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
     '/_dashboard/skill-groups/': {
       id: '/_dashboard/skill-groups/'
       path: '/skill-groups'
@@ -431,6 +450,7 @@ interface DashboardRouteRouteChildren {
   DashboardNotesIndexRoute: typeof DashboardNotesIndexRoute
   DashboardResumeProjectsIndexRoute: typeof DashboardResumeProjectsIndexRoute
   DashboardResumesIndexRoute: typeof DashboardResumesIndexRoute
+  DashboardSettingsIndexRoute: typeof DashboardSettingsIndexRoute
   DashboardSkillGroupsIndexRoute: typeof DashboardSkillGroupsIndexRoute
   DashboardSummariesIndexRoute: typeof DashboardSummariesIndexRoute
   DashboardTalksIndexRoute: typeof DashboardTalksIndexRoute
@@ -453,6 +473,7 @@ const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardNotesIndexRoute: DashboardNotesIndexRoute,
   DashboardResumeProjectsIndexRoute: DashboardResumeProjectsIndexRoute,
   DashboardResumesIndexRoute: DashboardResumesIndexRoute,
+  DashboardSettingsIndexRoute: DashboardSettingsIndexRoute,
   DashboardSkillGroupsIndexRoute: DashboardSkillGroupsIndexRoute,
   DashboardSummariesIndexRoute: DashboardSummariesIndexRoute,
   DashboardTalksIndexRoute: DashboardTalksIndexRoute,
