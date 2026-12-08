@@ -416,6 +416,9 @@ distroless image). The TypeScript `infra/gcp/runtime` stays only for the
 Pulumi experiment. Image is `Images` / `spend-guard:latest`. Ingress `INTERNAL_ONLY`, audience
 `https://cravfted-spend-guard`, **512Mi**, no `PORT` in the spec.
 
+Cost health check, how to read the budget's net spend, and the Dec 2026
+idle-CPU incident: [spend-guard-costs.md](spend-guard-costs.md).
+
 | Resource              | Alchemy id                     | GCP                                                        |
 | --------------------- | ------------------------------ | ---------------------------------------------------------- |
 | Guard service account | `SpendGuardRuntime`            | `cravfted-spend-guard`                                     |

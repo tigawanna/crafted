@@ -4,6 +4,7 @@
   "scripts": {
     "build": "turbo run build --filter=!desktop --filter=!@repo/desktop --filter=!go-workspace",
     "dev": "turbo run dev --filter=!desktop --filter=!@repo/desktop --filter=!go-workspace",
+    "dev:all": "turbo run dev",
     "dev:core": "turbo run dev --filter=!@repo/experimental-aws-cdk --filter=!desktop --filter=!@repo/desktop --filter=!go-workspace",
     "desktop:dev": "turbo run dev --filter=desktop",
     "desktop:ui": "pnpm --filter @repo/desktop dev",
