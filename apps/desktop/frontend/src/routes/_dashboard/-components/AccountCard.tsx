@@ -3,11 +3,11 @@ import { desktopAuth, Status } from "@/services/auth/desktop-auth";
 import { useDesktopAuth } from "@/services/auth/use-desktop-auth";
 import { unwrapUnknownError } from "@repo/utils/errors";
 import { useMutation } from "@tanstack/react-query";
-import { KeyRound, LogOut } from "lucide-react";
+import { KeyRound } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 
-/** Sign-in state for the desktop shell: start, wait for the browser, or sign out. */
+/** Sign-in prompt on the desktop home: start, or wait for the browser. */
 export function AccountCard() {
   const session = useDesktopAuth();
   const signIn = useMutation({
@@ -17,7 +17,6 @@ export function AccountCard() {
       toast.error("Could not open the browser", { description: unwrapUnknownError(err).message });
     },
   });
-  const signOut = useMutation({ mutationFn: () => desktopAuth.signOut() });
 
   // Announce a completed browser sign-in (pending → authenticated), not a restore.
   const wasPending = useRef(false);
@@ -32,29 +31,8 @@ export function AccountCard() {
     return <section className="rounded-box border border-border/60 p-4">Checking sign-in…</section>;
   }
 
-  if (session.status === Status.StatusAuthenticated) {
-    return (
-      <section className="flex items-center gap-3 rounded-box border border-border/60 p-4">
-        <div className="min-w-0 flex-1 text-sm">
-          <p className="text-muted-foreground">Signed in as</p>
-          <p className="truncate font-medium">{session.user?.email ?? "your account"}</p>
-          {session.persistent ? null : (
-            <p className="text-warning text-xs">
-              No system keychain found: you will be signed out when the app closes.
-            </p>
-          )}
-        </div>
-        <Button
-          variant="ghost"
-          data-test="desktop-sign-out"
-          disabled={signOut.isPending}
-          onClick={() => signOut.mutate()}
-        >
-          <LogOut className="size-4" /> Sign out
-        </Button>
-      </section>
-    );
-  }
+  // Signed-in identity and sign out live in the sidebar footer.
+  if (session.status === Status.StatusAuthenticated) return null;
 
   return (
     <section className="flex flex-col gap-3 rounded-box border border-border/60 p-4">

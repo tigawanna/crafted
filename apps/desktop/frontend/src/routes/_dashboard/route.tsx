@@ -1,7 +1,11 @@
+import { Separator } from "@/components/ui/separator";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { DesktopDbProvider } from "@/data-access-layer/app-db/DesktopDbProvider";
-import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
-import { House, Settings } from "lucide-react";
+import { TSRBreadCrumbs } from "@repo/libs/tanstack/router/TSRBreadCrumbs";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { DesktopSidebar } from "./-components/sidebar/DesktopSidebar";
+import { readSidebarOpen } from "./-components/sidebar/sidebar-state";
 
 export const Route = createFileRoute("/_dashboard")({
   component: DashboardShell,
@@ -12,28 +16,19 @@ function DashboardShell() {
   return (
     <DesktopDbProvider>
       <TooltipProvider>
-        <nav className="flex items-center gap-2 border-b border-border/60 px-6 py-2 text-sm">
-          <Link
-            to="/"
-            className="flex items-center gap-1.5 rounded-md px-2 py-1 hover:bg-base-200"
-            activeOptions={{ exact: true }}
-            activeProps={{ className: "font-semibold" }}
-            data-test="desktop-nav-home"
-          >
-            <House className="size-4" aria-hidden /> Dashboard
-          </Link>
-          <Link
-            to="/settings"
-            className="ml-auto flex items-center gap-1.5 rounded-md px-2 py-1 hover:bg-base-200"
-            activeProps={{ className: "font-semibold" }}
-            data-test="desktop-nav-settings"
-          >
-            <Settings className="size-4" aria-hidden /> Settings
-          </Link>
-        </nav>
-        <main className="p-6">
-          <Outlet />
-        </main>
+        <SidebarProvider defaultOpen={readSidebarOpen()} className="h-svh overflow-hidden">
+          <DesktopSidebar />
+          <SidebarInset className="min-h-0">
+            <header className="sticky top-0 z-30 flex h-12 shrink-0 items-center gap-2 bg-base-100 px-4">
+              <SidebarTrigger className="-ml-1" data-test="desktop-sidebar-trigger" />
+              <Separator orientation="vertical" className="mr-2 h-4" />
+              <TSRBreadCrumbs />
+            </header>
+            <main className="@container/main flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-auto p-6">
+              <Outlet />
+            </main>
+          </SidebarInset>
+        </SidebarProvider>
       </TooltipProvider>
     </DesktopDbProvider>
   );

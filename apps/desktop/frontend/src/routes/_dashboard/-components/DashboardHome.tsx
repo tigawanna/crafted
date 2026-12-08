@@ -7,12 +7,8 @@ import { AccountCard } from "./AccountCard";
 export function DashboardHome() {
   return (
     <div className="flex w-full flex-col gap-8" data-test="desktop-dashboard">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <h1 className="text-3xl text-muted-foreground">Let's get crafting</h1>
-        <div className="w-full max-w-sm">
-          <AccountCard />
-        </div>
-      </header>
+      <h1 className="text-3xl text-muted-foreground">Let's get crafting</h1>
+      <AccountCard />
       {desktopDbPersists() ? null : (
         <p className="rounded-box border border-warning/40 bg-warning/10 px-4 py-2 text-sm">
           Desktop data lives in memory for now and is cleared when you quit.
