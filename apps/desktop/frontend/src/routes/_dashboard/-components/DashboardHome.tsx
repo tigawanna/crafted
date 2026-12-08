@@ -13,7 +13,7 @@ export function DashboardHome() {
           <AccountCard />
         </div>
       </header>
-      {desktopDbPersists ? null : (
+      {desktopDbPersists() ? null : (
         <p className="rounded-box border border-warning/40 bg-warning/10 px-4 py-2 text-sm">
           Desktop data lives in memory for now and is cleared when you quit.
         </p>

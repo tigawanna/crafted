@@ -8,7 +8,8 @@
     "build:dev": "vp build --mode development",
     "build": "vp build --mode production",
     "preview": "vp preview --host 127.0.0.1",
-    "check-types": "tsc --noEmit"
+    "check-types": "tsc --noEmit",
+    "test": "vp test run"
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
