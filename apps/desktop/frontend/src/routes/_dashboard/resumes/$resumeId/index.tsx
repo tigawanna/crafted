@@ -1,3 +1,5 @@
+import { ResumeActionsSheet } from "@/components/resume/workbench/actions/ResumeActionsSheet";
+import { ImportResumeJsonDialog } from "@/components/resume/workbench/ImportResumeJsonDialog";
 import { ResumeWorkbench } from "@/components/resume/workbench/ResumeWorkbench";
 import {
   jsonWorkbenchPanel,
@@ -25,6 +27,8 @@ function RouteComponent() {
       <ResumeWorkbenchView
         tab={tab}
         panels={[previewWorkbenchPanel(), jsonWorkbenchPanel(), promptWorkbenchPanel()]}
+        headerActions={<ResumeActionsSheet />}
+        footer={<ImportResumeJsonDialog />}
       />
     </ResumeWorkbench>
   );

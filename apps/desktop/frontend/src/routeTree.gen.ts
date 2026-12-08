@@ -28,6 +28,7 @@ import { Route as DashboardVolunteersIndexRouteImport } from './routes/_dashboar
 import { Route as DashboardExperiencesExperienceIdIndexRouteImport } from './routes/_dashboard/experiences/$experienceId/index'
 import { Route as DashboardJobsJobIdIndexRouteImport } from './routes/_dashboard/jobs/$jobId/index'
 import { Route as DashboardResumesResumeIdIndexRouteImport } from './routes/_dashboard/resumes/$resumeId/index'
+import { Route as DashboardResumesResumeIdEventsIndexRouteImport } from './routes/_dashboard/resumes/$resumeId/events/index'
 
 const DashboardRouteRoute = DashboardRouteRouteImport.update({
   id: '/_dashboard',
@@ -130,6 +131,12 @@ const DashboardResumesResumeIdIndexRoute =
     path: '/resumes/$resumeId/',
     getParentRoute: () => DashboardRouteRoute,
   } as any)
+const DashboardResumesResumeIdEventsIndexRoute =
+  DashboardResumesResumeIdEventsIndexRouteImport.update({
+    id: '/resumes/$resumeId/events/',
+    path: '/resumes/$resumeId/events/',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof DashboardIndexRoute
@@ -150,6 +157,7 @@ export interface FileRoutesByFullPath {
   '/experiences/$experienceId/': typeof DashboardExperiencesExperienceIdIndexRoute
   '/jobs/$jobId/': typeof DashboardJobsJobIdIndexRoute
   '/resumes/$resumeId/': typeof DashboardResumesResumeIdIndexRoute
+  '/resumes/$resumeId/events/': typeof DashboardResumesResumeIdEventsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof DashboardIndexRoute
@@ -170,6 +178,7 @@ export interface FileRoutesByTo {
   '/experiences/$experienceId': typeof DashboardExperiencesExperienceIdIndexRoute
   '/jobs/$jobId': typeof DashboardJobsJobIdIndexRoute
   '/resumes/$resumeId': typeof DashboardResumesResumeIdIndexRoute
+  '/resumes/$resumeId/events': typeof DashboardResumesResumeIdEventsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -192,6 +201,7 @@ export interface FileRoutesById {
   '/_dashboard/experiences/$experienceId/': typeof DashboardExperiencesExperienceIdIndexRoute
   '/_dashboard/jobs/$jobId/': typeof DashboardJobsJobIdIndexRoute
   '/_dashboard/resumes/$resumeId/': typeof DashboardResumesResumeIdIndexRoute
+  '/_dashboard/resumes/$resumeId/events/': typeof DashboardResumesResumeIdEventsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -214,6 +224,7 @@ export interface FileRouteTypes {
     | '/experiences/$experienceId/'
     | '/jobs/$jobId/'
     | '/resumes/$resumeId/'
+    | '/resumes/$resumeId/events/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -234,6 +245,7 @@ export interface FileRouteTypes {
     | '/experiences/$experienceId'
     | '/jobs/$jobId'
     | '/resumes/$resumeId'
+    | '/resumes/$resumeId/events'
   id:
     | '__root__'
     | '/_dashboard'
@@ -255,6 +267,7 @@ export interface FileRouteTypes {
     | '/_dashboard/experiences/$experienceId/'
     | '/_dashboard/jobs/$jobId/'
     | '/_dashboard/resumes/$resumeId/'
+    | '/_dashboard/resumes/$resumeId/events/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -396,6 +409,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardResumesResumeIdIndexRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/_dashboard/resumes/$resumeId/events/': {
+      id: '/_dashboard/resumes/$resumeId/events/'
+      path: '/resumes/$resumeId/events'
+      fullPath: '/resumes/$resumeId/events/'
+      preLoaderRoute: typeof DashboardResumesResumeIdEventsIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
   }
 }
 
@@ -418,6 +438,7 @@ interface DashboardRouteRouteChildren {
   DashboardExperiencesExperienceIdIndexRoute: typeof DashboardExperiencesExperienceIdIndexRoute
   DashboardJobsJobIdIndexRoute: typeof DashboardJobsJobIdIndexRoute
   DashboardResumesResumeIdIndexRoute: typeof DashboardResumesResumeIdIndexRoute
+  DashboardResumesResumeIdEventsIndexRoute: typeof DashboardResumesResumeIdEventsIndexRoute
 }
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
@@ -440,6 +461,8 @@ const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
     DashboardExperiencesExperienceIdIndexRoute,
   DashboardJobsJobIdIndexRoute: DashboardJobsJobIdIndexRoute,
   DashboardResumesResumeIdIndexRoute: DashboardResumesResumeIdIndexRoute,
+  DashboardResumesResumeIdEventsIndexRoute:
+    DashboardResumesResumeIdEventsIndexRoute,
 }
 
 const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
