@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { emptyResumeLayout, type LayoutEntityKey } from "@repo/isomorphic/resume/layout";
 import {
   layoutFromLegacyLinks,

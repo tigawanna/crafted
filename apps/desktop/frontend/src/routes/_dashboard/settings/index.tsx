@@ -3,6 +3,7 @@ import { isAtDefaults, resetAppearance, useAppearance } from "@/lib/appearance/s
 import { createFileRoute } from "@tanstack/react-router";
 import { RotateCcw } from "lucide-react";
 import { ColorsCard } from "./-components/ColorsCard";
+import { LocalBackupCard } from "./-components/LocalBackupCard";
 import { ScaleCard } from "./-components/ScaleCard";
 import { ThemeModeCard } from "./-components/ThemeModeCard";
 
@@ -35,6 +36,7 @@ function SettingsPage() {
         <ScaleCard />
       </div>
       <ColorsCard />
+      <LocalBackupCard />
     </div>
   );
 }
