@@ -21,6 +21,53 @@ export interface Change {
 }
 
 /**
+ * Filter is one node of a where tree: either a combinator (And, Or, Not) or a
+ * comparison (Field, Op, Value). Field is a payload path such as "name" or
+ * "layout.sections.0.key".
+ */
+export interface Filter {
+    "and"?: Filter[] | null;
+    "or"?: Filter[] | null;
+    "not"?: Filter | null;
+    "field"?: string;
+    "op"?: FilterOp;
+    "value"?: any;
+}
+
+/**
+ * FilterOp is a comparison operator.
+ */
+export enum FilterOp {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    OpEq = "eq",
+    OpNeq = "neq",
+    OpGt = "gt",
+    OpGte = "gte",
+    OpLt = "lt",
+    OpLte = "lte",
+    OpIn = "in",
+
+    /**
+     * case-sensitive, % and _ wildcards
+     */
+    OpLike = "like",
+
+    /**
+     * case-insensitive
+     */
+    OpILike = "ilike",
+
+    /**
+     * Value true: IS NULL, false: IS NOT NULL
+     */
+    OpIsNull = "isNull",
+};
+
+/**
  * ForgetResult counts the events ForgetEvents removed.
  */
 export interface ForgetResult {
@@ -70,6 +117,16 @@ export enum MutationType {
 };
 
 /**
+ * OrderTerm sorts by one payload path. Nulls is "first", "last" or "" (SQLite
+ * default: first ascending, last descending).
+ */
+export interface OrderTerm {
+    "field": string;
+    "desc"?: boolean;
+    "nulls"?: string;
+}
+
+/**
  * OutboxEntry is one local mutation waiting to be pushed.
  */
 export interface OutboxEntry {
@@ -107,6 +164,22 @@ export interface OutboxEntry {
  * in the outbox and what travels on the wire.
  */
 export type Payload = { [_ in string]?: any } | null;
+
+/**
+ * Query selects rows from a JSONTable by fields of the stored payload. It is
+ * plain data, so a frontend can send it over a binding: hosts expose one
+ * generic query instead of a hand-written method per screen.
+ */
+export interface Query {
+    "where"?: Filter | null;
+    "orderBy"?: OrderTerm[] | null;
+
+    /**
+     * Limit 0 means no limit.
+     */
+    "limit"?: number;
+    "offset"?: number;
+}
 
 /**
  * SyncStatus is a snapshot of the durable sync state.

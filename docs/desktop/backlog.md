@@ -91,20 +91,20 @@ reusable package. See [03-local-persistence](03-local-persistence.md).
         as today; desktop: Go `Forget`).
   - [ ] Web, desktop, ui and app-db type-check; web unit tests and résumé E2E
         stay green.
-- [ ] **Generic query builder** (in `event-sourced-go`, reusable)
-  - [ ] `es.Query` spec: collection, `where` tree (`and` / `or` / `not`;
+- [x] **Generic query builder** (in `event-sourced-go`, reusable)
+  - [x] `es.Query` spec: collection, `where` tree (`and` / `or` / `not`;
         `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `in`, `like`, `ilike`,
         `isNull`), `orderBy`, `limit`, `offset`.
-  - [ ] `JSONTable.Query` builds parameterized SQL with `json_extract` over
+  - [x] `JSONTable.Query` builds parameterized SQL with `json_extract` over
         the payload; field paths are validated (no SQL injection), values are
         always bound.
-  - [ ] `JSONTable.Count` for list totals.
-  - [ ] Go tests on the real fixture: filters, nested fields, ordering,
+  - [x] `JSONTable.Count` for list totals.
+  - [x] Go tests on the real fixture: filters, nested fields, ordering,
         paging, counts, and rejected bad fields.
-- [ ] **Go service additions** (`apps/desktop/store/`)
-  - [ ] `Query(spec)` and `Count(spec)` over the builder; `Get(collection,
+- [x] **Go service additions** (`apps/desktop/store/`)
+  - [x] `Query(spec)` and `Count(spec)` over the builder; `Get(collection,
         key)` for applying one changed row.
-  - [ ] Go tests for them, and that `store:changed` fires for local writes.
+  - [x] Go tests for them, and that `store:changed` fires for local writes.
 - [ ] **JS bridge** (`apps/desktop/frontend/src/data-access-layer/app-db/`)
   - [ ] Typed client: `query("resume", spec)` returns `Resume[]`, typed from
         the `@repo/app-db` Zod schemas and validated with them. No Go structs

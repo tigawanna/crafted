@@ -97,15 +97,7 @@ func (s *Service) current() (*opened, error) {
 
 // List returns every row of a collection.
 func (s *Service) List(collection string) ([]es.Payload, error) {
-	db, err := s.current()
-	if err != nil {
-		return nil, err
-	}
-	table, ok := db.tables[collection]
-	if !ok {
-		return nil, fmt.Errorf("store: unknown collection %q", collection)
-	}
-	return table.List(context.Background(), db.pool)
+	return s.Query(collection, es.Query{})
 }
 
 // Apply runs every op in one transaction; each touched row nets to one event.

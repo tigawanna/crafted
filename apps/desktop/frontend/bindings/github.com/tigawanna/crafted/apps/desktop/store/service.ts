@@ -27,10 +27,24 @@ export function Apply(ops: $models.Op[] | null): $CancellablePromise<void> {
 }
 
 /**
+ * Count returns how many rows of a collection match where (nil: all rows).
+ */
+export function Count(collection: string, where: eventsourced$0.Filter | null): $CancellablePromise<number> {
+    return $Call.ByID(446780736, collection, where);
+}
+
+/**
  * Forget drops events a history view squashed away; rows never change.
  */
 export function Forget(eventIDs: string[] | null): $CancellablePromise<eventsourced$0.ForgetResult> {
     return $Call.ByID(3888261096, eventIDs);
+}
+
+/**
+ * Get returns one row, or nil when it does not exist.
+ */
+export function Get(collection: string, key: string): $CancellablePromise<eventsourced$0.Payload> {
+    return $Call.ByID(3342405627, collection, key);
 }
 
 /**
@@ -60,6 +74,14 @@ export function Open(specs: $models.CollectionSpec[] | null): $CancellablePromis
  */
 export function Path(): $CancellablePromise<string> {
     return $Call.ByID(1654641122);
+}
+
+/**
+ * Query runs a generic query against one collection: one binding serves every
+ * filtered, sorted or paged read the frontend needs.
+ */
+export function Query(collection: string, query: eventsourced$0.Query): $CancellablePromise<eventsourced$0.Payload[] | null> {
+    return $Call.ByID(242894191, collection, query);
 }
 
 /**
