@@ -91,24 +91,40 @@ reusable package. See [03-local-persistence](03-local-persistence.md).
         as today; desktop: Go `Forget`).
   - [ ] Web, desktop, ui and app-db type-check; web unit tests and résumé E2E
         stay green.
-- [ ] **Go service additions**
-  - [ ] `Get(collection, key)` so the frontend can apply one changed row
-        without re-listing the collection.
-  - [ ] Go test for `Get`, and that `store:changed` fires for local writes.
+- [ ] **Generic query builder** (in `event-sourced-go`, reusable)
+  - [ ] `es.Query` spec: collection, `where` tree (`and` / `or` / `not`;
+        `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `in`, `like`, `ilike`,
+        `isNull`), `orderBy`, `limit`, `offset`.
+  - [ ] `JSONTable.Query` builds parameterized SQL with `json_extract` over
+        the payload; field paths are validated (no SQL injection), values are
+        always bound.
+  - [ ] `JSONTable.Count` for list totals.
+  - [ ] Go tests on the real fixture: filters, nested fields, ordering,
+        paging, counts, and rejected bad fields.
+- [ ] **Go service additions** (`apps/desktop/store/`)
+  - [ ] `Query(spec)` and `Count(spec)` over the builder; `Get(collection,
+        key)` for applying one changed row.
+  - [ ] Go tests for them, and that `store:changed` fires for local writes.
 - [ ] **JS bridge** (`apps/desktop/frontend/src/data-access-layer/app-db/`)
-  - [ ] Typed client over the generated bindings: open with the collection
-        list from `appCollectionConfigs`, list, get, apply, history, forget,
-        `store:changed` subscription.
-  - [ ] Collection factory: TanStack DB collections whose sync loads rows from
-        Go and applies `store:changed`, and whose insert/update/delete
-        handlers send one `Apply` batch per transaction.
+  - [ ] Typed client: `query("resume", spec)` returns `Resume[]`, typed from
+        the `@repo/app-db` Zod schemas and validated with them. No Go structs
+        to keep in sync.
+  - [ ] Translate TanStack DB `loadSubset` options (`where` / `orderBy` /
+        `limit`) into a Go query spec with `parseWhereExpression`;
+        untranslatable filters fall back to loading all rows (TanStack still
+        filters in JS).
+  - [ ] Collection factory: TanStack DB collections that hydrate through the
+        query builder, apply `store:changed`, and send insert/update/delete as
+        one `Apply` batch per transaction. Eager by default because shared code
+        reads `.toArray` / `.get()` synchronously; on-demand (`loadSubset` per
+        live query) as an option for large isolated collections.
   - [ ] Rows validated with the same Zod schemas as web.
   - [ ] `outbox` / `inbox` read-only collections fed by `History()`,
         refreshed on change.
   - [ ] `openDesktopDb()`: Go store inside Wails; seeded memory DB in a plain
         browser (Storybook-style dev) so the UI still runs without Go.
   - [ ] Drop the "data is in memory" banner when the Go store is used.
-  - [ ] Unit tests for the bridge against a fake store client.
+  - [ ] Unit tests: spec translation, and the bridge against a fake store.
 - [ ] **Exit gate**
   - [ ] In the real Wails app: create, edit, reorder and delete résumé rows;
         quit, relaunch; everything is still there.
