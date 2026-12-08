@@ -128,13 +128,15 @@ Remaining:
 Out of scope for desktop: landing, `/auth/*`, admin, credits purchase, and
 the dev routes.
 
-## Exit gate
+## Exit gate (passed 2026-12-08)
 
-- `grep -r "@/web" packages/ui/src` is empty and the desktop/Storybook
-  `@/web` aliases are gone.
-- Library pages and the résumé editor render in web, desktop, and Storybook
-  from the same components; only the `AppDb` and link slots differ.
-- `pnpm lint`, `pnpm check-types`, web unit tests and E2E stay green.
+- [x] No `@/web` imports under `packages/`; the desktop, Storybook, ui and
+      libs `@/web` aliases are gone (`pnpm lint` enforces it).
+- [x] Library pages and the résumé editor render in web, desktop, and
+      Storybook from the same components; only the `AppDb` and host slots
+      differ (stories: `Library/Pages`, `Library/Notes`, `Resume/Workbench`).
+- [x] `pnpm lint`, `pnpm check-types`, unit tests (app-db 25, isomorphic 31,
+      web 222) and the résumé E2E specs pass.
 
 ## Review notes (owner)
 

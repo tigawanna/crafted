@@ -1,9 +1,10 @@
 # Desktop (Wails) plan
 
-Status: phase 1 done in code (manual device spike pending); **phase 2 in
-progress** — DB context, memory driver, dashboard home, all library pages, jobs,
-and the résumé editor (workbench Edit tab) are shared; the other workbench tabs
-and the last `@/web` imports are next. Branch `feat/desktop`.
+Status: phase 1 done in code (manual device spike pending); **phase 2 done**
+(exit gate passed 2026-12-08) — dashboard home, all library pages, jobs and the
+résumé workbench (every tab but AI) render in web, desktop and Storybook from
+`packages/ui` over an `AppDb` from context. **Phase 3 is next.** Branch
+`feat/desktop`.
 
 The desktop app is a Wails v3 shell (`apps/desktop`, Go module
 `github.com/tigawanna/crafted/apps/desktop`) around a React frontend

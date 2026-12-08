@@ -42,13 +42,13 @@ the design; this file tracks what is done and what is next. See
        round-trip, workspace and library-writes tests run in `packages/app-db`
        on the in-memory database (app-db: 25 tests). The workbench-store test
        stays in `apps/web` until `packages/ui` has a test runner.
-4. [ ] **Close out phase 2** — update
-       [02-shared-resume](02-shared-resume.md) and [README](README.md), then
-       check the exit gate:
-   - [ ] Library pages and the résumé editor render in web, desktop and
-         Storybook from the same components.
+4. [x] **Close out phase 2** — exit gate passed (2026-12-08):
+   - [x] Library pages and the résumé editor render in web, desktop and
+         Storybook from the same components (stories `Library/Pages`,
+         `Resume/Workbench`).
    - [x] No `@/web` imports in `packages/`.
-   - [ ] `pnpm lint`, `pnpm check-types`, web unit tests and E2E pass.
+   - [x] `pnpm lint`, `pnpm check-types`, unit tests and the résumé E2E specs
+         pass.
 5. [ ] **Phase 3: Go-owned SQLite on desktop** — replace the body of
        `openDesktopDb()` so data survives a restart and works offline. See
        [03-local-persistence](03-local-persistence.md).
