@@ -75,7 +75,7 @@ reusable package. See [03-local-persistence](03-local-persistence.md).
         (`SYNC_FIXTURE_OUT=...`): exact round-trip, TypeScript events replay
         to the same state in Go, two Go devices converge, history/forget.
         Also run under `-race` and on Turso.
-- [ ] **Desktop Go service** — `apps/desktop/store/`: open the engine on
+- [x] **Desktop Go service** (committed) — `apps/desktop/store/`: open the engine on
       `xdg.DataHome/CraVfted/` with one `JSONTable` per app collection; a Wails
       `DataService` with list-by-collection, a batch write in one
       `engine.Write`, sync, sync status, outbox/inbox reads, forget; emit
