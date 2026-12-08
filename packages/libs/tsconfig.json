@@ -16,8 +16,8 @@
     "noFallthroughCasesInSwitch": true,
     "paths": {
       "@/components/*": ["../ui/src/*"],
-      "@/web/*": ["../../apps/web/src/*"],
-      "@/*": ["../../apps/web/src/*"],
+      "@/lib/utils": ["../ui/src/lib/utils.ts"],
+      "@/hooks/use-mobile": ["../ui/src/hooks/use-mobile.ts"],
       "@repo/libs/*": ["./src/*"],
       "@repo/utils/*": ["../utils/src/*"],
       "@repo/isomorphic/*": ["../isomorphic/src/*"]

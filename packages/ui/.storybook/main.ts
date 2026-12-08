@@ -8,7 +8,6 @@ function packageDir({ name }: { name: string }) {
 }
 
 const uiSrc = fileURLToPath(new URL("../src", import.meta.url));
-const webSrc = fileURLToPath(new URL("../../../apps/web/src", import.meta.url));
 
 const config: StorybookConfig = {
   stories: ["../stories/**/*.stories.@(ts|tsx)"],
@@ -34,8 +33,6 @@ const config: StorybookConfig = {
           "@/hooks/use-mobile": fileURLToPath(
             new URL("../src/hooks/use-mobile.ts", import.meta.url),
           ),
-          "@/web": webSrc,
-          "@": webSrc,
           "@repo/libs": fileURLToPath(new URL("../../libs/src", import.meta.url)),
           "@repo/utils": fileURLToPath(new URL("../../utils/src", import.meta.url)),
         },

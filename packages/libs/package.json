@@ -10,6 +10,7 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
+    "@repo/isomorphic": "workspace:*",
     "@repo/utils": "workspace:*",
     "@tanstack/browser-db-sqlite-persistence": "^0.2.12",
     "@tanstack/db": "catalog:",

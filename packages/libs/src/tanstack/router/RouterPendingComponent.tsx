@@ -1,5 +1,6 @@
 import { MorphingShape } from "@/components/loaders/shadcn-loaders";
-import { AppConfig } from "@/web/utils/system";
+import { WhiskersIcon } from "@/components/icon/WhiskersIcon";
+import { APP_WORDMARK } from "@repo/isomorphic/brand";
 import { cn } from "@repo/utils/cn";
 import { Link } from "@tanstack/react-router";
 
@@ -18,8 +19,8 @@ export function RouterPendingComponent({
             to="/"
             className="flex w-fit items-center gap-2 text-lg font-medium hover:text-primary hover:underline"
           >
-            <AppConfig.icon className="size-10" />
-            {AppConfig.wordmark}
+            <WhiskersIcon className="size-10" />
+            {APP_WORDMARK}
           </Link>
         </div>
       ) : null}

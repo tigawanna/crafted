@@ -18,8 +18,6 @@
       "@/components/*": ["./src/*"],
       "@/lib/utils": ["./src/lib/utils.ts"],
       "@/hooks/use-mobile": ["./src/hooks/use-mobile.ts"],
-      "@/web/*": ["../../apps/web/src/*"],
-      "@/*": ["../../apps/web/src/*"],
       "@repo/libs/*": ["../libs/src/*"],
       "@repo/utils/*": ["../utils/src/*"],
       "@repo/isomorphic/*": ["../isomorphic/src/*"]

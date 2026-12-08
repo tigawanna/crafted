@@ -11,7 +11,7 @@
     "storybook": "pnpm --filter @repo/ui storybook",
     "ui:add": "pnpm --filter @repo/ui ui:add",
     "desktop:build": "turbo run build --filter=desktop",
-    "lint": "vp lint --deny-warnings .",
+    "lint": "vp lint --deny-warnings . && node scripts/check-package-boundaries.mjs",
     "lint:fix": "vp lint --fix .",
     "format": "vp fmt .",
     "format:fix": "vp fmt .",

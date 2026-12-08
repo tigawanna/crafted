@@ -1,4 +1,4 @@
-import { useDebouncedValue } from "@/web/hooks/use-debouncer";
+import { useDebouncedValue } from "@/components/hooks/common/use-debounced-value";
 import { type NavigateOptions } from "@tanstack/react-router";
 import { useCallback, useEffect, useState, useTransition } from "react";
 
