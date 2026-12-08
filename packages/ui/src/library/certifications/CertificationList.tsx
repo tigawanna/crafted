@@ -4,7 +4,6 @@ import { useAppDb } from "@repo/app-db/react";
 import { ADMIN_LIST_PER_PAGE } from "@repo/app-db/query/list-query";
 import { deleteWithReferences } from "@repo/app-db/rows/library-resolve";
 import { useResumeFilter } from "@/components/library/resume-filter/use-resume-filter";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -14,20 +13,16 @@ import {
 } from "@/components/ui/dialog";
 import type { ResumeCertification } from "@repo/app-db/schemas";
 import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
+import type { InitialQueryBuilder } from "@tanstack/db";
 import { count, inArray, useLiveQuery } from "@tanstack/react-db";
-import { Award, Plus } from "lucide-react";
+import { Award } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { createSortableColumns } from "@repo/libs/tanstack/db/sortable-columns";
-import { formatLocaleDate } from "@repo/utils/date-helpers";
 import { EntityViewToggle } from "@/components/library/EntityViewToggle";
 import { EventSourcedListScaffold } from "@/components/library/EventSourcedListScaffold";
 import { EventSourcedSortToolbar } from "@/components/library/EventSourcedSortToolbar";
 import { LibraryEmpty } from "@/components/library/LibraryEmpty";
-import { LibraryEntityCard, LibraryEntityCardGrid } from "@/components/library/LibraryEntityCard";
-import { ResponsiveEntityTable } from "@/components/library/ResponsiveEntityTable";
-import { RowActionButtons } from "@/components/library/RowActionButtons";
-import { TruncatedWithTooltip } from "@/components/library/TruncatedWithTooltip";
 import {
   listOffset,
   listOrderByRef,
@@ -36,8 +31,10 @@ import {
   totalPagesFromCount,
 } from "@repo/app-db/query/list-query";
 import { unwrapUnknownError } from "@repo/utils/errors";
-import { CertificationCreateForm, CertificationCreateFormDialog } from "./CertificationCreateForm";
+import { CertificationCreateForm } from "./CertificationCreateForm";
 import { CertificationEditForm } from "./CertificationEditForm";
+import { CertificationListItems } from "./CertificationListItems";
+import { LibraryListActions } from "../LibraryListActions";
 
 const ROUTE_ID = "/_dashboard/certifications/" as const;
 const routeApi = getRouteApi(ROUTE_ID);
@@ -71,16 +68,19 @@ export function CertificationList({ extraActions }: { extraActions?: ReactNode }
     </>
   );
 
+  function filteredRows(query: InitialQueryBuilder) {
+    const all = query.from({ row: db.collections.resumeCertification });
+    const base = libraryIds ? all.where(({ row }) => inArray(row.id, libraryIds)) : all;
+    return keyword
+      ? base.where(({ row }) =>
+          orIlike(keyword, row.name, row.issuer, row.date, row.url, row.searchableText),
+        )
+      : base;
+  }
+
   const { data: items, isLoading } = useLiveQuery(
     (query) => {
-      const all = query.from({ row: db.collections.resumeCertification });
-      const base = libraryIds ? all.where(({ row }) => inArray(row.id, libraryIds)) : all;
-      const filtered = keyword
-        ? base.where(({ row }) =>
-            orIlike(keyword, row.name, row.issuer, row.date, row.url, row.searchableText),
-          )
-        : base;
-      return filtered
+      return filteredRows(query)
         .orderBy(({ row }) => listOrderByRef(row, sortBy, "updatedAt"), sortDir)
         .limit(ADMIN_LIST_PER_PAGE)
         .offset(offset);
@@ -90,14 +90,7 @@ export function CertificationList({ extraActions }: { extraActions?: ReactNode }
 
   const { data: totals } = useLiveQuery(
     (query) => {
-      const all = query.from({ row: db.collections.resumeCertification });
-      const base = libraryIds ? all.where(({ row }) => inArray(row.id, libraryIds)) : all;
-      const filtered = keyword
-        ? base.where(({ row }) =>
-            orIlike(keyword, row.name, row.issuer, row.date, row.url, row.searchableText),
-          )
-        : base;
-      return filtered.select(({ row }) => ({ total: count(row.id) }));
+      return filteredRows(query).select(({ row }) => ({ total: count(row.id) }));
     },
     [keyword, libraryIds?.join(",")],
   );
@@ -116,61 +109,37 @@ export function CertificationList({ extraActions }: { extraActions?: ReactNode }
   }
 
   const actions = (
-    <>
-      {extraActions}
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => setCreateOpen(true)}
-        data-test="add-certifications-btn"
-      >
-        <Plus className="mr-1 size-4" /> Add
-      </Button>
-    </>
+    <LibraryListActions
+      extraActions={extraActions}
+      onAdd={() => setCreateOpen(true)}
+      dataTest="add-certifications-btn"
+    />
   );
 
+  let body: ReactNode;
   if (isLoading) {
-    return (
-      <EventSourcedListScaffold
-        routeID={ROUTE_ID}
-        resumeFilter
-        title="Certifications"
-        description="Certifications in your local library."
-        searchPlaceholder="Search certifications…"
-        actions={actions}
-        filters={filters}
-        dataTest="certifications-list-page"
-      >
-        <RouterPendingComponent />
-      </EventSourcedListScaffold>
+    body = <RouterPendingComponent />;
+  } else if (items.length === 0) {
+    body = (
+      <LibraryEmpty
+        icon={Award}
+        title="No Certifications Yet"
+        description="You haven't added any certifications yet. Create your first entry to get started."
+        actionLabel="Create Certification"
+        onAction={() => setCreateOpen(true)}
+        hasSearch={hasSearch}
+        onClearSearch={resumeFilter.clearAll}
+        dataTest="certifications-empty"
+      />
     );
-  }
-
-  if (items.length === 0) {
-    return (
-      <EventSourcedListScaffold
-        routeID={ROUTE_ID}
-        resumeFilter
-        title="Certifications"
-        description="Certifications in your local library."
-        searchPlaceholder="Search certifications…"
-        totalPages={0}
-        actions={actions}
-        filters={filters}
-        dataTest="certifications-list-page"
-      >
-        <LibraryEmpty
-          icon={Award}
-          title="No Certifications Yet"
-          description="You haven't added any certifications yet. Create your first entry to get started."
-          actionLabel="Create Certification"
-          onAction={() => setCreateOpen(true)}
-          hasSearch={hasSearch}
-          onClearSearch={resumeFilter.clearAll}
-          dataTest="certifications-empty"
-        />
-        <CertificationCreateFormDialog open={createOpen} setOpen={setCreateOpen} />
-      </EventSourcedListScaffold>
+  } else {
+    body = (
+      <CertificationListItems
+        items={items}
+        tableView={tableView}
+        onEdit={setEditing}
+        onDelete={handleDelete}
+      />
     );
   }
 
@@ -181,83 +150,12 @@ export function CertificationList({ extraActions }: { extraActions?: ReactNode }
       title="Certifications"
       description="Certifications in your local library."
       searchPlaceholder="Search certifications…"
-      totalPages={totalPages}
+      totalPages={isLoading ? undefined : totalPages}
       actions={actions}
       filters={filters}
       dataTest="certifications-list-page"
     >
-      {tableView ? (
-        <ResponsiveEntityTable
-          rows={items}
-          defaultSortBy="updatedAt"
-          tableClassName="table-fixed"
-          columns={[
-            {
-              id: "name",
-              header: "Name",
-              headClassName: "w-[30%]",
-              className: "max-w-0 w-[30%]",
-              cell: (row) => (
-                <span className="block truncate font-medium">
-                  {row.name || "Untitled certification"}
-                </span>
-              ),
-            },
-            {
-              id: "issuer",
-              header: "Issuer",
-              headClassName: "w-[24%]",
-              className: "max-w-0 w-[24%]",
-              cell: (row) =>
-                row.issuer ? (
-                  <TruncatedWithTooltip text={row.issuer} />
-                ) : (
-                  <span className="text-muted-foreground">—</span>
-                ),
-            },
-            {
-              id: "date",
-              header: "Date",
-              headClassName: "w-[14%]",
-              className: "w-[14%] whitespace-nowrap",
-              cell: (row) => (row.date ? formatLocaleDate(row.date) : "—"),
-            },
-            {
-              id: "updatedAt",
-              header: "Updated",
-              headClassName: "w-[14%]",
-              className: "w-[14%] whitespace-nowrap",
-              cell: (row) => formatLocaleDate(row.updatedAt),
-            },
-          ]}
-          mobileTitle={(row) => row.name || "Untitled certification"}
-          mobileSubtitle={(row) => row.issuer}
-          dataTest="certifications-table"
-          actions={(row) => (
-            <RowActionButtons
-              onEdit={() => setEditing(row)}
-              onDelete={() => handleDelete(row.id)}
-            />
-          )}
-        />
-      ) : (
-        <LibraryEntityCardGrid dataTest="certifications-table">
-          {items.map((row) => (
-            <LibraryEntityCard
-              key={row.id}
-              id={row.id}
-              icon={Award}
-              title={row.name}
-              subtitle={row.issuer}
-              dateRange={row.date}
-              sortOrder={row.sortOrder}
-              updatedAt={row.updatedAt}
-              onEdit={() => setEditing(row)}
-              onDelete={() => handleDelete(row.id)}
-            />
-          ))}
-        </LibraryEntityCardGrid>
-      )}
+      {body}
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="sm:max-w-lg">

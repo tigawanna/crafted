@@ -12,6 +12,8 @@ The goal is a local-first résumé app that signs in to the same CraVfted accoun
 as the web app, edits résumés without the network, and optionally syncs and
 talks to AI.
 
+Progress and the working list live in [backlog](backlog.md).
+
 ## Order of work
 
 Work is ordered by risk. Each phase has an exit gate; do not start the next

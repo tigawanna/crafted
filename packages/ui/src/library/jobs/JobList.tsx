@@ -1,7 +1,6 @@
 import { useAppDb } from "@repo/app-db/react";
 import { ADMIN_LIST_PER_PAGE } from "@repo/app-db/query/list-query";
 import { usePageSearchQuery } from "@/components/search/use-page-search-query";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,24 +9,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { deleteJob, JOB_STATUS_LABELS, jobListLabel } from "@repo/app-db/rows/jobs/job-rows";
+import { deleteJob } from "@repo/app-db/rows/jobs/job-rows";
 import type { Job } from "@repo/app-db/schemas";
 import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import { createSortableColumns } from "@repo/libs/tanstack/db/sortable-columns";
-import { formatLocaleDate } from "@repo/utils/date-helpers";
 import { unwrapUnknownError } from "@repo/utils/errors";
+import type { InitialQueryBuilder } from "@tanstack/db";
 import { count, useLiveQuery } from "@tanstack/react-db";
-import { Link, getRouteApi } from "@tanstack/react-router";
-import { Briefcase, Download, Plus } from "lucide-react";
-import { useState } from "react";
+import { getRouteApi } from "@tanstack/react-router";
+import { Briefcase, Download } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { EntityViewToggle } from "@/components/library/EntityViewToggle";
 import { EventSourcedListScaffold } from "@/components/library/EventSourcedListScaffold";
 import { EventSourcedSortToolbar } from "@/components/library/EventSourcedSortToolbar";
 import { LibraryEmpty } from "@/components/library/LibraryEmpty";
-import { ResponsiveEntityTable } from "@/components/library/ResponsiveEntityTable";
-import { RowActionButtons } from "@/components/library/RowActionButtons";
-import { TruncatedWithTooltip } from "@/components/library/TruncatedWithTooltip";
 import {
   listOffset,
   listOrderByRef,
@@ -36,10 +32,11 @@ import {
   totalPagesFromCount,
 } from "@repo/app-db/query/list-query";
 import { usePersistedListTablePrefs } from "@/components/library/use-persisted-list-table-prefs";
-import { JobCreateForm, JobCreateFormDialog } from "./JobCreateForm";
+import { JobCreateForm } from "./JobCreateForm";
 import { JobEditForm } from "./JobEditForm";
 import { JobImportFromResumesDialog } from "./JobImportFromResumesDialog";
-import { JobCard, jobPayDisplay } from "./JobCard";
+import { LibraryListActions } from "../LibraryListActions";
+import { JobListItems } from "./JobListItems";
 
 const ROUTE_ID = "/_dashboard/jobs/" as const;
 const routeApi = getRouteApi(ROUTE_ID);
@@ -77,24 +74,27 @@ export function JobList() {
     </>
   );
 
+  function filteredRows(query: InitialQueryBuilder) {
+    const base = query.from({ row: db.collections.job });
+    return keyword
+      ? base.where(({ row }) =>
+          orIlike(
+            keyword,
+            row.company,
+            row.title,
+            row.location,
+            row.payRate,
+            row.status,
+            row.description,
+            row.searchableText,
+          ),
+        )
+      : base;
+  }
+
   const { data: items, isLoading } = useLiveQuery(
     (query) => {
-      const base = query.from({ row: db.collections.job });
-      const filtered = keyword
-        ? base.where(({ row }) =>
-            orIlike(
-              keyword,
-              row.company,
-              row.title,
-              row.location,
-              row.payRate,
-              row.status,
-              row.description,
-              row.searchableText,
-            ),
-          )
-        : base;
-      return filtered
+      return filteredRows(query)
         .orderBy(({ row }) => listOrderByRef(row, sortBy, "updatedAt"), sortDir)
         .limit(ADMIN_LIST_PER_PAGE)
         .offset(offset);
@@ -104,22 +104,7 @@ export function JobList() {
 
   const { data: totals } = useLiveQuery(
     (query) => {
-      const base = query.from({ row: db.collections.job });
-      const filtered = keyword
-        ? base.where(({ row }) =>
-            orIlike(
-              keyword,
-              row.company,
-              row.title,
-              row.location,
-              row.payRate,
-              row.status,
-              row.description,
-              row.searchableText,
-            ),
-          )
-        : base;
-      return filtered.select(({ row }) => ({ total: count(row.id) }));
+      return filteredRows(query).select(({ row }) => ({ total: count(row.id) }));
     },
     [keyword],
   );
@@ -138,68 +123,40 @@ export function JobList() {
   }
 
   const actions = (
-    <div className="flex items-center gap-2">
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => setImportOpen(true)}
-        data-test="import-jobs-from-resumes-btn"
-      >
-        <Download className="mr-1 size-4" /> From résumés
-      </Button>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => setCreateOpen(true)}
-        data-test="add-jobs-btn"
-      >
-        <Plus className="mr-1 size-4" /> Add
-      </Button>
-    </div>
+    <LibraryListActions
+      extraActions={
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setImportOpen(true)}
+          data-test="import-jobs-from-resumes-btn"
+        >
+          <Download className="mr-1 size-4" /> From résumés
+        </Button>
+      }
+      onAdd={() => setCreateOpen(true)}
+      dataTest="add-jobs-btn"
+    />
   );
 
+  let body: ReactNode;
   if (isLoading) {
-    return (
-      <EventSourcedListScaffold
-        routeID={ROUTE_ID}
-        title="Jobs"
-        description="Track postings independently from résumés. Attach one when you tailor."
-        searchPlaceholder="Search jobs…"
-        actions={actions}
-        filters={filters}
-        dataTest="jobs-list-page"
-      >
-        <RouterPendingComponent />
-      </EventSourcedListScaffold>
+    body = <RouterPendingComponent />;
+  } else if (items.length === 0) {
+    body = (
+      <LibraryEmpty
+        icon={Briefcase}
+        title="No jobs yet"
+        description="Paste a job description to track a posting. Company, title and the rest are optional."
+        actionLabel="Add job"
+        onAction={() => setCreateOpen(true)}
+        hasSearch={hasSearch}
+        onClearSearch={clearSearch}
+        dataTest="jobs-empty"
+      />
     );
-  }
-
-  if (items.length === 0) {
-    return (
-      <EventSourcedListScaffold
-        routeID={ROUTE_ID}
-        title="Jobs"
-        description="Track postings independently from résumés. Attach one when you tailor."
-        searchPlaceholder="Search jobs…"
-        totalPages={0}
-        actions={actions}
-        filters={filters}
-        dataTest="jobs-list-page"
-      >
-        <LibraryEmpty
-          icon={Briefcase}
-          title="No jobs yet"
-          description="Paste a job description to track a posting. Company, title and the rest are optional."
-          actionLabel="Add job"
-          onAction={() => setCreateOpen(true)}
-          hasSearch={hasSearch}
-          onClearSearch={clearSearch}
-          dataTest="jobs-empty"
-        />
-        <JobCreateFormDialog open={createOpen} setOpen={setCreateOpen} />
-        <JobImportFromResumesDialog open={importOpen} onOpenChange={setImportOpen} />
-      </EventSourcedListScaffold>
-    );
+  } else {
+    body = <JobListItems items={items} view={view} onEdit={setEditing} onDelete={handleDelete} />;
   }
 
   return (
@@ -208,89 +165,12 @@ export function JobList() {
       title="Jobs"
       description="Track postings independently from résumés. Attach one when you tailor."
       searchPlaceholder="Search jobs…"
-      totalPages={totalPages}
+      totalPages={isLoading ? undefined : totalPages}
       actions={actions}
       filters={filters}
       dataTest="jobs-list-page"
     >
-      {view === "cards" ? (
-        <div data-test="jobs-table" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((row) => (
-            <JobCard
-              key={row.id}
-              job={row}
-              onEdit={() => setEditing(row)}
-              onDelete={() => handleDelete(row.id)}
-            />
-          ))}
-        </div>
-      ) : (
-        <ResponsiveEntityTable
-          rows={items}
-          tableClassName="table-fixed"
-          defaultSortBy="updatedAt"
-          columns={[
-            {
-              id: "title",
-              header: "Company / title",
-              headClassName: "w-[30%]",
-              className: "max-w-0 w-[30%]",
-              cell: (row) => (
-                <Link
-                  to="/jobs/$jobId"
-                  params={{ jobId: row.id }}
-                  className="block truncate font-medium hover:underline"
-                  data-test={`job-table-link-${row.id}`}
-                >
-                  {jobListLabel(row)}
-                </Link>
-              ),
-            },
-            {
-              id: "status",
-              header: "Status",
-              headClassName: "w-[12%]",
-              className: "w-[12%]",
-              cell: (row) => (
-                <Badge variant={row.status === "applied" ? "default" : "secondary"}>
-                  {JOB_STATUS_LABELS[row.status]}
-                </Badge>
-              ),
-            },
-            {
-              id: "pay",
-              header: "Pay",
-              sortable: false,
-              hideOnMobile: true,
-              className: "whitespace-nowrap",
-              cell: (row) => jobPayDisplay(row) ?? <span className="text-muted-foreground">—</span>,
-            },
-            {
-              id: "location",
-              header: "Location",
-              hideOnMobile: true,
-              className: "max-w-0",
-              cell: (row) => (row.location ? <TruncatedWithTooltip text={row.location} /> : null),
-            },
-            {
-              id: "updatedAt",
-              header: "Updated",
-              headClassName: "w-[14%]",
-              className: "w-[14%] whitespace-nowrap",
-              cell: (row) => formatLocaleDate(row.updatedAt),
-            },
-          ]}
-          mobileTitle={(row) => jobListLabel(row)}
-          mobileSubtitle={(row) => formatLocaleDate(row.updatedAt)}
-          dataTest="jobs-table"
-          actions={(row) => (
-            <RowActionButtons
-              onEdit={() => setEditing(row)}
-              onDelete={() => handleDelete(row.id)}
-            />
-          )}
-        />
-      )}
+      {body}
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">

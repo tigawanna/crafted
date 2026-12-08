@@ -3,7 +3,6 @@ import { getRouteApi } from "@tanstack/react-router";
 import { useAppDb } from "@repo/app-db/react";
 import { ADMIN_LIST_PER_PAGE } from "@repo/app-db/query/list-query";
 import { useResumeFilter } from "@/components/library/resume-filter/use-resume-filter";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -14,7 +13,7 @@ import {
 import type { ResumeExperience } from "@repo/app-db/schemas";
 import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import { inArray, useLiveQuery } from "@tanstack/react-db";
-import { Briefcase, Plus } from "lucide-react";
+import { Briefcase } from "lucide-react";
 import { useState } from "react";
 import { createSortableColumns } from "@repo/libs/tanstack/db/sortable-columns";
 import { EventSourcedListScaffold } from "@/components/library/EventSourcedListScaffold";
@@ -28,9 +27,10 @@ import {
   totalPagesFromCount,
 } from "@repo/app-db/query/list-query";
 import { companyGroupKey } from "./split-company";
-import { ExperienceCreateForm, ExperienceCreateFormDialog } from "./ExperienceCreateForm";
+import { ExperienceCreateForm } from "./ExperienceCreateForm";
 import { type ExperienceGroupData } from "./ExperienceGroup";
 import { ExperienceTimelineItem } from "./ExperienceTimelineItem";
+import { LibraryListActions } from "../LibraryListActions";
 
 const ROUTE_ID = "/_dashboard/experiences/" as const;
 const routeApi = getRouteApi(ROUTE_ID);
@@ -115,61 +115,36 @@ export function ExperienceList({ extraActions }: { extraActions?: ReactNode }) {
   const hasSearch = keyword.length > 0 || resumeFilter.active;
 
   const actions = (
-    <>
-      {extraActions}
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => setCreateOpen(true)}
-        data-test="add-experiences-btn"
-      >
-        <Plus className="mr-1 size-4" /> Add
-      </Button>
-    </>
+    <LibraryListActions
+      extraActions={extraActions}
+      onAdd={() => setCreateOpen(true)}
+      dataTest="add-experiences-btn"
+    />
   );
 
+  let body: ReactNode;
   if (isLoading) {
-    return (
-      <EventSourcedListScaffold
-        routeID={ROUTE_ID}
-        resumeFilter
-        title="Experiences"
-        description="Work experiences in your local library."
-        searchPlaceholder="Search experiences…"
-        actions={actions}
-        filters={filters}
-        dataTest="experiences-list-page"
-      >
-        <RouterPendingComponent />
-      </EventSourcedListScaffold>
+    body = <RouterPendingComponent />;
+  } else if (groups.length === 0) {
+    body = (
+      <LibraryEmpty
+        icon={Briefcase}
+        title="No Experiences Yet"
+        description="You haven't added any experiences yet. Create your first entry to get started."
+        actionLabel="Create Experience"
+        onAction={() => setCreateOpen(true)}
+        hasSearch={hasSearch}
+        onClearSearch={resumeFilter.clearAll}
+        dataTest="experiences-empty"
+      />
     );
-  }
-
-  if (groups.length === 0) {
-    return (
-      <EventSourcedListScaffold
-        routeID={ROUTE_ID}
-        resumeFilter
-        title="Experiences"
-        description="Work experiences in your local library."
-        searchPlaceholder="Search experiences…"
-        totalPages={0}
-        actions={actions}
-        filters={filters}
-        dataTest="experiences-list-page"
-      >
-        <LibraryEmpty
-          icon={Briefcase}
-          title="No Experiences Yet"
-          description="You haven't added any experiences yet. Create your first entry to get started."
-          actionLabel="Create Experience"
-          onAction={() => setCreateOpen(true)}
-          hasSearch={hasSearch}
-          onClearSearch={resumeFilter.clearAll}
-          dataTest="experiences-empty"
-        />
-        <ExperienceCreateFormDialog open={createOpen} setOpen={setCreateOpen} />
-      </EventSourcedListScaffold>
+  } else {
+    body = (
+      <ul className="relative grid gap-4" data-test="experiences-table">
+        {pagedGroups.map((group) => (
+          <ExperienceTimelineItem key={group.key} group={group} />
+        ))}
+      </ul>
     );
   }
 
@@ -180,16 +155,12 @@ export function ExperienceList({ extraActions }: { extraActions?: ReactNode }) {
       title="Experiences"
       description="Work experiences in your local library."
       searchPlaceholder="Search experiences…"
-      totalPages={totalPages}
+      totalPages={isLoading ? undefined : totalPages}
       actions={actions}
       filters={filters}
       dataTest="experiences-list-page"
     >
-      <ul className="relative grid gap-4" data-test="experiences-table">
-        {pagedGroups.map((group) => (
-          <ExperienceTimelineItem key={group.key} group={group} />
-        ))}
-      </ul>
+      {body}
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="sm:max-w-lg">

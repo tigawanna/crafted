@@ -3,7 +3,6 @@ import { getRouteApi } from "@tanstack/react-router";
 import { useAppDb } from "@repo/app-db/react";
 import { ADMIN_LIST_PER_PAGE } from "@repo/app-db/query/list-query";
 import { useResumeFilter } from "@/components/library/resume-filter/use-resume-filter";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -11,25 +10,19 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { ResumeSkill, ResumeSkillGroup } from "@repo/app-db/schemas";
 import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import { unwrapUnknownError } from "@repo/utils/errors";
 import { count, inArray, useLiveQuery } from "@tanstack/react-db";
 import { deleteWithReferences } from "@repo/app-db/rows/library-resolve";
 import { skillsUsedUnderGroup } from "./group-skills";
-import { Plus, Wrench } from "lucide-react";
+import { Wrench } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { createSortableColumns } from "@repo/libs/tanstack/db/sortable-columns";
-import { formatLocaleDate } from "@repo/utils/date-helpers";
 import { EntityViewToggle } from "@/components/library/EntityViewToggle";
 import { EventSourcedListScaffold } from "@/components/library/EventSourcedListScaffold";
 import { EventSourcedSortToolbar } from "@/components/library/EventSourcedSortToolbar";
 import { LibraryEmpty } from "@/components/library/LibraryEmpty";
-import { LibraryEntityCard, LibraryEntityCardGrid } from "@/components/library/LibraryEntityCard";
-import { ResponsiveEntityTable } from "@/components/library/ResponsiveEntityTable";
-import { RowActionButtons } from "@/components/library/RowActionButtons";
-import { TruncatedWithTooltip } from "@/components/library/TruncatedWithTooltip";
 import {
   listOffset,
   listOrderByRef,
@@ -37,13 +30,13 @@ import {
   orIlike,
   totalPagesFromCount,
 } from "@repo/app-db/query/list-query";
-import { SkillGroupCreateForm, SkillGroupCreateFormDialog } from "./SkillGroupCreateForm";
+import { SkillGroupCreateForm } from "./SkillGroupCreateForm";
 import { SkillGroupEditForm } from "./SkillGroupEditForm";
+import { SkillGroupListItems, type SkillGroupRow } from "./SkillGroupListItems";
+import { LibraryListActions } from "../LibraryListActions";
 
 const ROUTE_ID = "/_dashboard/skill-groups/" as const;
 const routeApi = getRouteApi(ROUTE_ID);
-
-type SkillGroupRow = ResumeSkillGroup & { skills: ResumeSkill[] };
 
 export function SkillGroupList({ extraActions }: { extraActions?: ReactNode }) {
   const db = useAppDb();
@@ -125,61 +118,37 @@ export function SkillGroupList({ extraActions }: { extraActions?: ReactNode }) {
   }
 
   const actions = (
-    <>
-      {extraActions}
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => setCreateOpen(true)}
-        data-test="add-skill-groups-btn"
-      >
-        <Plus className="mr-1 size-4" /> Add
-      </Button>
-    </>
+    <LibraryListActions
+      extraActions={extraActions}
+      onAdd={() => setCreateOpen(true)}
+      dataTest="add-skill-groups-btn"
+    />
   );
 
+  let body: ReactNode;
   if (isLoading) {
-    return (
-      <EventSourcedListScaffold
-        routeID={ROUTE_ID}
-        resumeFilter
-        title="Skills"
-        description="Skill groups in your local library."
-        searchPlaceholder="Search skill groups…"
-        actions={actions}
-        filters={filters}
-        dataTest="skill-groups-list-page"
-      >
-        <RouterPendingComponent />
-      </EventSourcedListScaffold>
+    body = <RouterPendingComponent />;
+  } else if (items.length === 0) {
+    body = (
+      <LibraryEmpty
+        icon={Wrench}
+        title="No Skill Groups Yet"
+        description="You haven't added any skill groups yet. Create your first group to get started."
+        actionLabel="Create Skill Group"
+        onAction={() => setCreateOpen(true)}
+        hasSearch={hasSearch}
+        onClearSearch={resumeFilter.clearAll}
+        dataTest="skill-groups-empty"
+      />
     );
-  }
-
-  if (items.length === 0) {
-    return (
-      <EventSourcedListScaffold
-        routeID={ROUTE_ID}
-        resumeFilter
-        title="Skills"
-        description="Skill groups in your local library."
-        searchPlaceholder="Search skill groups…"
-        totalPages={0}
-        actions={actions}
-        filters={filters}
-        dataTest="skill-groups-list-page"
-      >
-        <LibraryEmpty
-          icon={Wrench}
-          title="No Skill Groups Yet"
-          description="You haven't added any skill groups yet. Create your first group to get started."
-          actionLabel="Create Skill Group"
-          onAction={() => setCreateOpen(true)}
-          hasSearch={hasSearch}
-          onClearSearch={resumeFilter.clearAll}
-          dataTest="skill-groups-empty"
-        />
-        <SkillGroupCreateFormDialog open={createOpen} setOpen={setCreateOpen} />
-      </EventSourcedListScaffold>
+  } else {
+    body = (
+      <SkillGroupListItems
+        items={items}
+        tableView={tableView}
+        onEdit={setEditing}
+        onDelete={handleDelete}
+      />
     );
   }
 
@@ -190,91 +159,12 @@ export function SkillGroupList({ extraActions }: { extraActions?: ReactNode }) {
       title="Skills"
       description="Skill groups in your local library."
       searchPlaceholder="Search skill groups…"
-      totalPages={totalPages}
+      totalPages={isLoading ? undefined : totalPages}
       actions={actions}
       filters={filters}
       dataTest="skill-groups-list-page"
     >
-      {tableView ? (
-        <ResponsiveEntityTable
-          rows={items}
-          defaultSortBy="updatedAt"
-          tableClassName="table-fixed"
-          columns={[
-            {
-              id: "name",
-              header: "Name",
-              headClassName: "w-[30%]",
-              className: "max-w-0 w-[30%]",
-              cell: (row) => (
-                <span className="block truncate font-medium">{row.name || "Untitled group"}</span>
-              ),
-            },
-            {
-              id: "skills",
-              header: "Skills",
-              sortable: false,
-              hideOnMobile: true,
-              className: "max-w-0",
-              cell: (row) => {
-                const joined =
-                  row.skills.length > 0 ? row.skills.map((skill) => skill.name).join(", ") : "";
-                return joined ? (
-                  <TruncatedWithTooltip text={joined} />
-                ) : (
-                  <span className="text-muted-foreground">—</span>
-                );
-              },
-            },
-            {
-              id: "count",
-              header: "Skills",
-              sortable: false,
-              hideOnMobile: true,
-              headClassName: "w-[10%]",
-              className: "w-[10%] whitespace-nowrap",
-              cell: (row) => `${row.skills.length}`,
-            },
-            {
-              id: "updatedAt",
-              header: "Updated",
-              headClassName: "w-[14%]",
-              className: "w-[14%] whitespace-nowrap",
-              cell: (row) => formatLocaleDate(row.updatedAt),
-            },
-          ]}
-          mobileTitle={(row) => row.name || "Untitled group"}
-          mobileSubtitle={(row) =>
-            `${row.skills.length} skill${row.skills.length === 1 ? "" : "s"}`
-          }
-          dataTest="skill-groups-table"
-          actions={(row) => (
-            <RowActionButtons
-              onEdit={() => setEditing(row)}
-              onDelete={() => handleDelete(row.id)}
-            />
-          )}
-        />
-      ) : (
-        <LibraryEntityCardGrid dataTest="skill-groups-table">
-          {items.map((row) => (
-            <LibraryEntityCard
-              key={row.id}
-              id={row.id}
-              icon={Wrench}
-              title={row.name}
-              subtitle={
-                row.skills.length > 0 ? row.skills.map((skill) => skill.name).join(", ") : undefined
-              }
-              body={`${row.skills.length} skill${row.skills.length === 1 ? "" : "s"}`}
-              sortOrder={row.sortOrder}
-              updatedAt={row.updatedAt}
-              onEdit={() => setEditing(row)}
-              onDelete={() => handleDelete(row.id)}
-            />
-          ))}
-        </LibraryEntityCardGrid>
-      )}
+      {body}
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="sm:max-w-lg">

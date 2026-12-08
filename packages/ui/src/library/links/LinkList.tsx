@@ -4,7 +4,6 @@ import { useAppDb } from "@repo/app-db/react";
 import { ADMIN_LIST_PER_PAGE } from "@repo/app-db/query/list-query";
 import { deleteWithReferences } from "@repo/app-db/rows/library-resolve";
 import { useResumeFilter } from "@/components/library/resume-filter/use-resume-filter";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -14,20 +13,16 @@ import {
 } from "@/components/ui/dialog";
 import type { ResumeLink } from "@repo/app-db/schemas";
 import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
+import type { InitialQueryBuilder } from "@tanstack/db";
 import { count, inArray, useLiveQuery } from "@tanstack/react-db";
-import { Link, Plus } from "lucide-react";
+import { Link } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { createSortableColumns } from "@repo/libs/tanstack/db/sortable-columns";
-import { formatLocaleDate } from "@repo/utils/date-helpers";
 import { EntityViewToggle } from "@/components/library/EntityViewToggle";
 import { EventSourcedListScaffold } from "@/components/library/EventSourcedListScaffold";
 import { EventSourcedSortToolbar } from "@/components/library/EventSourcedSortToolbar";
 import { LibraryEmpty } from "@/components/library/LibraryEmpty";
-import { LibraryEntityCard, LibraryEntityCardGrid } from "@/components/library/LibraryEntityCard";
-import { ResponsiveEntityTable } from "@/components/library/ResponsiveEntityTable";
-import { RowActionButtons } from "@/components/library/RowActionButtons";
-import { TruncatedWithTooltip } from "@/components/library/TruncatedWithTooltip";
 import {
   listOffset,
   listOrderByRef,
@@ -36,8 +31,10 @@ import {
   totalPagesFromCount,
 } from "@repo/app-db/query/list-query";
 import { unwrapUnknownError } from "@repo/utils/errors";
-import { LinkCreateForm, LinkCreateFormDialog } from "./LinkCreateForm";
+import { LinkCreateForm } from "./LinkCreateForm";
 import { LinkEditForm } from "./LinkEditForm";
+import { LinkListItems } from "./LinkListItems";
+import { LibraryListActions } from "../LibraryListActions";
 
 const ROUTE_ID = "/_dashboard/links/" as const;
 const routeApi = getRouteApi(ROUTE_ID);
@@ -71,16 +68,17 @@ export function LinkList({ extraActions }: { extraActions?: ReactNode }) {
     </>
   );
 
+  function filteredRows(query: InitialQueryBuilder) {
+    const all = query.from({ row: db.collections.resumeLink });
+    const base = libraryIds ? all.where(({ row }) => inArray(row.id, libraryIds)) : all;
+    return keyword
+      ? base.where(({ row }) => orIlike(keyword, row.label, row.url, row.icon, row.searchableText))
+      : base;
+  }
+
   const { data: items, isLoading } = useLiveQuery(
     (query) => {
-      const all = query.from({ row: db.collections.resumeLink });
-      const base = libraryIds ? all.where(({ row }) => inArray(row.id, libraryIds)) : all;
-      const filtered = keyword
-        ? base.where(({ row }) =>
-            orIlike(keyword, row.label, row.url, row.icon, row.searchableText),
-          )
-        : base;
-      return filtered
+      return filteredRows(query)
         .orderBy(({ row }) => listOrderByRef(row, sortBy, "updatedAt"), sortDir)
         .limit(ADMIN_LIST_PER_PAGE)
         .offset(offset);
@@ -90,14 +88,7 @@ export function LinkList({ extraActions }: { extraActions?: ReactNode }) {
 
   const { data: totals } = useLiveQuery(
     (query) => {
-      const all = query.from({ row: db.collections.resumeLink });
-      const base = libraryIds ? all.where(({ row }) => inArray(row.id, libraryIds)) : all;
-      const filtered = keyword
-        ? base.where(({ row }) =>
-            orIlike(keyword, row.label, row.url, row.icon, row.searchableText),
-          )
-        : base;
-      return filtered.select(({ row }) => ({ total: count(row.id) }));
+      return filteredRows(query).select(({ row }) => ({ total: count(row.id) }));
     },
     [keyword, libraryIds?.join(",")],
   );
@@ -116,61 +107,37 @@ export function LinkList({ extraActions }: { extraActions?: ReactNode }) {
   }
 
   const actions = (
-    <>
-      {extraActions}
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => setCreateOpen(true)}
-        data-test="add-links-btn"
-      >
-        <Plus className="mr-1 size-4" /> Add
-      </Button>
-    </>
+    <LibraryListActions
+      extraActions={extraActions}
+      onAdd={() => setCreateOpen(true)}
+      dataTest="add-links-btn"
+    />
   );
 
+  let body: ReactNode;
   if (isLoading) {
-    return (
-      <EventSourcedListScaffold
-        routeID={ROUTE_ID}
-        resumeFilter
-        title="Links"
-        description="Profile and portfolio links in your local library."
-        searchPlaceholder="Search links…"
-        actions={actions}
-        filters={filters}
-        dataTest="links-list-page"
-      >
-        <RouterPendingComponent />
-      </EventSourcedListScaffold>
+    body = <RouterPendingComponent />;
+  } else if (items.length === 0) {
+    body = (
+      <LibraryEmpty
+        icon={Link}
+        title="No Links Yet"
+        description="You haven't added any links yet. Create your first entry to get started."
+        actionLabel="Create Link"
+        onAction={() => setCreateOpen(true)}
+        hasSearch={hasSearch}
+        onClearSearch={resumeFilter.clearAll}
+        dataTest="links-empty"
+      />
     );
-  }
-
-  if (items.length === 0) {
-    return (
-      <EventSourcedListScaffold
-        routeID={ROUTE_ID}
-        resumeFilter
-        title="Links"
-        description="Profile and portfolio links in your local library."
-        searchPlaceholder="Search links…"
-        totalPages={0}
-        actions={actions}
-        filters={filters}
-        dataTest="links-list-page"
-      >
-        <LibraryEmpty
-          icon={Link}
-          title="No Links Yet"
-          description="You haven't added any links yet. Create your first entry to get started."
-          actionLabel="Create Link"
-          onAction={() => setCreateOpen(true)}
-          hasSearch={hasSearch}
-          onClearSearch={resumeFilter.clearAll}
-          dataTest="links-empty"
-        />
-        <LinkCreateFormDialog open={createOpen} setOpen={setCreateOpen} />
-      </EventSourcedListScaffold>
+  } else {
+    body = (
+      <LinkListItems
+        items={items}
+        tableView={tableView}
+        onEdit={setEditing}
+        onDelete={handleDelete}
+      />
     );
   }
 
@@ -181,83 +148,12 @@ export function LinkList({ extraActions }: { extraActions?: ReactNode }) {
       title="Links"
       description="Profile and portfolio links in your local library."
       searchPlaceholder="Search links…"
-      totalPages={totalPages}
+      totalPages={isLoading ? undefined : totalPages}
       actions={actions}
       filters={filters}
       dataTest="links-list-page"
     >
-      {tableView ? (
-        <ResponsiveEntityTable
-          rows={items}
-          defaultSortBy="updatedAt"
-          tableClassName="table-fixed"
-          columns={[
-            {
-              id: "label",
-              header: "Label",
-              headClassName: "w-[30%]",
-              className: "max-w-0 w-[30%]",
-              cell: (row) => (
-                <span className="block truncate font-medium">{row.label || "Untitled link"}</span>
-              ),
-            },
-            {
-              id: "url",
-              header: "URL",
-              headClassName: "w-[30%]",
-              className: "max-w-0 w-[30%]",
-              cell: (row) =>
-                row.url ? (
-                  <TruncatedWithTooltip text={row.url} />
-                ) : (
-                  <span className="text-muted-foreground">—</span>
-                ),
-            },
-            {
-              id: "icon",
-              header: "Icon",
-              sortable: false,
-              hideOnMobile: true,
-              headClassName: "w-[12%]",
-              className: "w-[12%] whitespace-nowrap",
-              cell: (row) =>
-                row.icon ? row.icon : <span className="text-muted-foreground">—</span>,
-            },
-            {
-              id: "updatedAt",
-              header: "Updated",
-              headClassName: "w-[14%]",
-              className: "w-[14%] whitespace-nowrap",
-              cell: (row) => formatLocaleDate(row.updatedAt),
-            },
-          ]}
-          mobileTitle={(row) => row.label || "Untitled link"}
-          mobileSubtitle={(row) => row.url}
-          dataTest="links-table"
-          actions={(row) => (
-            <RowActionButtons
-              onEdit={() => setEditing(row)}
-              onDelete={() => handleDelete(row.id)}
-            />
-          )}
-        />
-      ) : (
-        <LibraryEntityCardGrid dataTest="links-table">
-          {items.map((row) => (
-            <LibraryEntityCard
-              key={row.id}
-              id={row.id}
-              icon={Link}
-              title={row.label}
-              subtitle={row.url}
-              sortOrder={row.sortOrder}
-              updatedAt={row.updatedAt}
-              onEdit={() => setEditing(row)}
-              onDelete={() => handleDelete(row.id)}
-            />
-          ))}
-        </LibraryEntityCardGrid>
-      )}
+      {body}
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="sm:max-w-lg">

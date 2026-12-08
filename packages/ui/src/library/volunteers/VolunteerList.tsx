@@ -4,7 +4,6 @@ import { useAppDb } from "@repo/app-db/react";
 import { ADMIN_LIST_PER_PAGE } from "@repo/app-db/query/list-query";
 import { deleteWithReferences } from "@repo/app-db/rows/library-resolve";
 import { useResumeFilter } from "@/components/library/resume-filter/use-resume-filter";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -14,21 +13,16 @@ import {
 } from "@/components/ui/dialog";
 import type { ResumeVolunteer } from "@repo/app-db/schemas";
 import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
+import type { InitialQueryBuilder } from "@tanstack/db";
 import { count, inArray, useLiveQuery } from "@tanstack/react-db";
-import { Heart, Plus } from "lucide-react";
+import { Heart } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { createSortableColumns } from "@repo/libs/tanstack/db/sortable-columns";
-import { formatLocaleDate } from "@repo/utils/date-helpers";
-import { formatLibraryDateRange } from "@/components/library/LibraryEntityCard";
 import { EntityViewToggle } from "@/components/library/EntityViewToggle";
 import { EventSourcedListScaffold } from "@/components/library/EventSourcedListScaffold";
 import { EventSourcedSortToolbar } from "@/components/library/EventSourcedSortToolbar";
 import { LibraryEmpty } from "@/components/library/LibraryEmpty";
-import { LibraryEntityCard, LibraryEntityCardGrid } from "@/components/library/LibraryEntityCard";
-import { ResponsiveEntityTable } from "@/components/library/ResponsiveEntityTable";
-import { RowActionButtons } from "@/components/library/RowActionButtons";
-import { TruncatedWithTooltip } from "@/components/library/TruncatedWithTooltip";
 import {
   listOffset,
   listOrderByRef,
@@ -37,8 +31,10 @@ import {
   totalPagesFromCount,
 } from "@repo/app-db/query/list-query";
 import { unwrapUnknownError } from "@repo/utils/errors";
-import { VolunteerCreateForm, VolunteerCreateFormDialog } from "./VolunteerCreateForm";
+import { VolunteerCreateForm } from "./VolunteerCreateForm";
 import { VolunteerEditForm } from "./VolunteerEditForm";
+import { VolunteerListItems } from "./VolunteerListItems";
+import { LibraryListActions } from "../LibraryListActions";
 
 const ROUTE_ID = "/_dashboard/volunteers/" as const;
 const routeApi = getRouteApi(ROUTE_ID);
@@ -73,24 +69,27 @@ export function VolunteerList({ extraActions }: { extraActions?: ReactNode }) {
     </>
   );
 
+  function filteredRows(query: InitialQueryBuilder) {
+    const all = query.from({ row: db.collections.resumeVolunteer });
+    const base = libraryIds ? all.where(({ row }) => inArray(row.id, libraryIds)) : all;
+    return keyword
+      ? base.where(({ row }) =>
+          orIlike(
+            keyword,
+            row.organization,
+            row.role,
+            row.startDate,
+            row.endDate,
+            row.description,
+            row.searchableText,
+          ),
+        )
+      : base;
+  }
+
   const { data: items, isLoading } = useLiveQuery(
     (query) => {
-      const all = query.from({ row: db.collections.resumeVolunteer });
-      const base = libraryIds ? all.where(({ row }) => inArray(row.id, libraryIds)) : all;
-      const filtered = keyword
-        ? base.where(({ row }) =>
-            orIlike(
-              keyword,
-              row.organization,
-              row.role,
-              row.startDate,
-              row.endDate,
-              row.description,
-              row.searchableText,
-            ),
-          )
-        : base;
-      return filtered
+      return filteredRows(query)
         .orderBy(({ row }) => listOrderByRef(row, sortBy, "updatedAt"), sortDir)
         .limit(ADMIN_LIST_PER_PAGE)
         .offset(offset);
@@ -100,22 +99,7 @@ export function VolunteerList({ extraActions }: { extraActions?: ReactNode }) {
 
   const { data: totals } = useLiveQuery(
     (query) => {
-      const all = query.from({ row: db.collections.resumeVolunteer });
-      const base = libraryIds ? all.where(({ row }) => inArray(row.id, libraryIds)) : all;
-      const filtered = keyword
-        ? base.where(({ row }) =>
-            orIlike(
-              keyword,
-              row.organization,
-              row.role,
-              row.startDate,
-              row.endDate,
-              row.description,
-              row.searchableText,
-            ),
-          )
-        : base;
-      return filtered.select(({ row }) => ({ total: count(row.id) }));
+      return filteredRows(query).select(({ row }) => ({ total: count(row.id) }));
     },
     [keyword, libraryIds?.join(",")],
   );
@@ -134,61 +118,37 @@ export function VolunteerList({ extraActions }: { extraActions?: ReactNode }) {
   }
 
   const actions = (
-    <>
-      {extraActions}
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => setCreateOpen(true)}
-        data-test="add-volunteers-btn"
-      >
-        <Plus className="mr-1 size-4" /> Add
-      </Button>
-    </>
+    <LibraryListActions
+      extraActions={extraActions}
+      onAdd={() => setCreateOpen(true)}
+      dataTest="add-volunteers-btn"
+    />
   );
 
+  let body: ReactNode;
   if (isLoading) {
-    return (
-      <EventSourcedListScaffold
-        routeID={ROUTE_ID}
-        resumeFilter
-        title="Volunteers"
-        description="Volunteer roles in your local library."
-        searchPlaceholder="Search volunteer roles…"
-        actions={actions}
-        filters={filters}
-        dataTest="volunteers-list-page"
-      >
-        <RouterPendingComponent />
-      </EventSourcedListScaffold>
+    body = <RouterPendingComponent />;
+  } else if (items.length === 0) {
+    body = (
+      <LibraryEmpty
+        icon={Heart}
+        title="No Volunteers Yet"
+        description="You haven't added any volunteers yet. Create your first entry to get started."
+        actionLabel="Create Volunteer"
+        onAction={() => setCreateOpen(true)}
+        hasSearch={hasSearch}
+        onClearSearch={resumeFilter.clearAll}
+        dataTest="volunteers-empty"
+      />
     );
-  }
-
-  if (items.length === 0) {
-    return (
-      <EventSourcedListScaffold
-        routeID={ROUTE_ID}
-        resumeFilter
-        title="Volunteers"
-        description="Volunteer roles in your local library."
-        searchPlaceholder="Search volunteer roles…"
-        totalPages={0}
-        actions={actions}
-        filters={filters}
-        dataTest="volunteers-list-page"
-      >
-        <LibraryEmpty
-          icon={Heart}
-          title="No Volunteers Yet"
-          description="You haven't added any volunteers yet. Create your first entry to get started."
-          actionLabel="Create Volunteer"
-          onAction={() => setCreateOpen(true)}
-          hasSearch={hasSearch}
-          onClearSearch={resumeFilter.clearAll}
-          dataTest="volunteers-empty"
-        />
-        <VolunteerCreateFormDialog open={createOpen} setOpen={setCreateOpen} />
-      </EventSourcedListScaffold>
+  } else {
+    body = (
+      <VolunteerListItems
+        items={items}
+        tableView={tableView}
+        onEdit={setEditing}
+        onDelete={handleDelete}
+      />
     );
   }
 
@@ -199,90 +159,12 @@ export function VolunteerList({ extraActions }: { extraActions?: ReactNode }) {
       title="Volunteers"
       description="Volunteer roles in your local library."
       searchPlaceholder="Search volunteer roles…"
-      totalPages={totalPages}
+      totalPages={isLoading ? undefined : totalPages}
       actions={actions}
       filters={filters}
       dataTest="volunteers-list-page"
     >
-      {tableView ? (
-        <ResponsiveEntityTable
-          rows={items}
-          defaultSortBy="updatedAt"
-          tableClassName="table-fixed"
-          columns={[
-            {
-              id: "role",
-              header: "Role",
-              headClassName: "w-[26%]",
-              className: "max-w-0 w-[26%]",
-              cell: (row) => (
-                <span className="block truncate font-medium">{row.role || "Untitled role"}</span>
-              ),
-            },
-            {
-              id: "organization",
-              header: "Organization",
-              headClassName: "w-[24%]",
-              className: "max-w-0 w-[24%]",
-              cell: (row) =>
-                row.organization ? (
-                  <TruncatedWithTooltip text={row.organization} />
-                ) : (
-                  <span className="text-muted-foreground">—</span>
-                ),
-            },
-            {
-              id: "startDate",
-              header: "Start",
-              hideOnMobile: true,
-              headClassName: "w-[12%]",
-              className: "w-[12%] whitespace-nowrap",
-              cell: (row) => (row.startDate ? formatLocaleDate(row.startDate) : "—"),
-            },
-            {
-              id: "endDate",
-              header: "End",
-              hideOnMobile: true,
-              headClassName: "w-[12%]",
-              className: "w-[12%] whitespace-nowrap",
-              cell: (row) => (row.endDate ? formatLocaleDate(row.endDate) : "—"),
-            },
-            {
-              id: "updatedAt",
-              header: "Updated",
-              headClassName: "w-[14%]",
-              className: "w-[14%] whitespace-nowrap",
-              cell: (row) => formatLocaleDate(row.updatedAt),
-            },
-          ]}
-          mobileTitle={(row) => row.role || "Untitled role"}
-          mobileSubtitle={(row) => row.organization}
-          dataTest="volunteers-table"
-          actions={(row) => (
-            <RowActionButtons
-              onEdit={() => setEditing(row)}
-              onDelete={() => handleDelete(row.id)}
-            />
-          )}
-        />
-      ) : (
-        <LibraryEntityCardGrid dataTest="volunteers-table">
-          {items.map((row) => (
-            <LibraryEntityCard
-              key={row.id}
-              id={row.id}
-              icon={Heart}
-              title={row.role}
-              subtitle={row.organization}
-              dateRange={formatLibraryDateRange(row.startDate, row.endDate)}
-              sortOrder={row.sortOrder}
-              updatedAt={row.updatedAt}
-              onEdit={() => setEditing(row)}
-              onDelete={() => handleDelete(row.id)}
-            />
-          ))}
-        </LibraryEntityCardGrid>
-      )}
+      {body}
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="sm:max-w-lg">

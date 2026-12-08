@@ -4,7 +4,6 @@ import { useAppDb } from "@repo/app-db/react";
 import { ADMIN_LIST_PER_PAGE } from "@repo/app-db/query/list-query";
 import { deleteWithReferences } from "@repo/app-db/rows/library-resolve";
 import { useResumeFilter } from "@/components/library/resume-filter/use-resume-filter";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -14,20 +13,16 @@ import {
 } from "@/components/ui/dialog";
 import type { ResumeTalk } from "@repo/app-db/schemas";
 import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
+import type { InitialQueryBuilder } from "@tanstack/db";
 import { count, inArray, useLiveQuery } from "@tanstack/react-db";
-import { Mic, Plus } from "lucide-react";
+import { Mic } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { createSortableColumns } from "@repo/libs/tanstack/db/sortable-columns";
-import { formatLocaleDate } from "@repo/utils/date-helpers";
 import { EventSourcedListScaffold } from "@/components/library/EventSourcedListScaffold";
 import { EntityViewToggle } from "@/components/library/EntityViewToggle";
 import { EventSourcedSortToolbar } from "@/components/library/EventSourcedSortToolbar";
 import { LibraryEmpty } from "@/components/library/LibraryEmpty";
-import { LibraryEntityCard, LibraryEntityCardGrid } from "@/components/library/LibraryEntityCard";
-import { ResponsiveEntityTable } from "@/components/library/ResponsiveEntityTable";
-import { RowActionButtons } from "@/components/library/RowActionButtons";
-import { TruncatedWithTooltip } from "@/components/library/TruncatedWithTooltip";
 import {
   listOffset,
   listOrderByRef,
@@ -36,9 +31,10 @@ import {
   totalPagesFromCount,
 } from "@repo/app-db/query/list-query";
 import { unwrapUnknownError } from "@repo/utils/errors";
-import { parseTalkLinks } from "./talk-links";
-import { TalkCreateForm, TalkCreateFormDialog } from "./TalkCreateForm";
+import { TalkCreateForm } from "./TalkCreateForm";
 import { TalkEditForm } from "./TalkEditForm";
+import { TalkListItems } from "./TalkListItems";
+import { LibraryListActions } from "../LibraryListActions";
 
 const ROUTE_ID = "/_dashboard/talks/" as const;
 const routeApi = getRouteApi(ROUTE_ID);
@@ -72,16 +68,19 @@ export function TalkList({ extraActions }: { extraActions?: ReactNode }) {
     </>
   );
 
+  function filteredRows(query: InitialQueryBuilder) {
+    const all = query.from({ row: db.collections.resumeTalk });
+    const base = libraryIds ? all.where(({ row }) => inArray(row.id, libraryIds)) : all;
+    return keyword
+      ? base.where(({ row }) =>
+          orIlike(keyword, row.title, row.event, row.date, row.description, row.searchableText),
+        )
+      : base;
+  }
+
   const { data: items, isLoading } = useLiveQuery(
     (query) => {
-      const all = query.from({ row: db.collections.resumeTalk });
-      const base = libraryIds ? all.where(({ row }) => inArray(row.id, libraryIds)) : all;
-      const filtered = keyword
-        ? base.where(({ row }) =>
-            orIlike(keyword, row.title, row.event, row.date, row.description, row.searchableText),
-          )
-        : base;
-      return filtered
+      return filteredRows(query)
         .orderBy(({ row }) => listOrderByRef(row, sortBy, "updatedAt"), sortDir)
         .limit(ADMIN_LIST_PER_PAGE)
         .offset(offset);
@@ -91,14 +90,7 @@ export function TalkList({ extraActions }: { extraActions?: ReactNode }) {
 
   const { data: totals } = useLiveQuery(
     (query) => {
-      const all = query.from({ row: db.collections.resumeTalk });
-      const base = libraryIds ? all.where(({ row }) => inArray(row.id, libraryIds)) : all;
-      const filtered = keyword
-        ? base.where(({ row }) =>
-            orIlike(keyword, row.title, row.event, row.date, row.description, row.searchableText),
-          )
-        : base;
-      return filtered.select(({ row }) => ({ total: count(row.id) }));
+      return filteredRows(query).select(({ row }) => ({ total: count(row.id) }));
     },
     [keyword, libraryIds?.join(",")],
   );
@@ -117,61 +109,37 @@ export function TalkList({ extraActions }: { extraActions?: ReactNode }) {
   }
 
   const actions = (
-    <>
-      {extraActions}
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => setCreateOpen(true)}
-        data-test="add-talks-btn"
-      >
-        <Plus className="mr-1 size-4" /> Add
-      </Button>
-    </>
+    <LibraryListActions
+      extraActions={extraActions}
+      onAdd={() => setCreateOpen(true)}
+      dataTest="add-talks-btn"
+    />
   );
 
+  let body: ReactNode;
   if (isLoading) {
-    return (
-      <EventSourcedListScaffold
-        routeID={ROUTE_ID}
-        resumeFilter
-        title="Talks"
-        description="Talks and presentations in your local library."
-        searchPlaceholder="Search talks…"
-        actions={actions}
-        filters={filters}
-        dataTest="talks-list-page"
-      >
-        <RouterPendingComponent />
-      </EventSourcedListScaffold>
+    body = <RouterPendingComponent />;
+  } else if (items.length === 0) {
+    body = (
+      <LibraryEmpty
+        icon={Mic}
+        title="No Talks Yet"
+        description="You haven't added any talks yet. Create your first entry to get started."
+        actionLabel="Create Talk"
+        onAction={() => setCreateOpen(true)}
+        hasSearch={hasSearch}
+        onClearSearch={resumeFilter.clearAll}
+        dataTest="talks-empty"
+      />
     );
-  }
-
-  if (items.length === 0) {
-    return (
-      <EventSourcedListScaffold
-        routeID={ROUTE_ID}
-        resumeFilter
-        title="Talks"
-        description="Talks and presentations in your local library."
-        searchPlaceholder="Search talks…"
-        totalPages={0}
-        actions={actions}
-        filters={filters}
-        dataTest="talks-list-page"
-      >
-        <LibraryEmpty
-          icon={Mic}
-          title="No Talks Yet"
-          description="You haven't added any talks yet. Create your first entry to get started."
-          actionLabel="Create Talk"
-          onAction={() => setCreateOpen(true)}
-          hasSearch={hasSearch}
-          onClearSearch={resumeFilter.clearAll}
-          dataTest="talks-empty"
-        />
-        <TalkCreateFormDialog open={createOpen} setOpen={setCreateOpen} />
-      </EventSourcedListScaffold>
+  } else {
+    body = (
+      <TalkListItems
+        items={items}
+        tableView={tableView}
+        onEdit={setEditing}
+        onDelete={handleDelete}
+      />
     );
   }
 
@@ -182,113 +150,12 @@ export function TalkList({ extraActions }: { extraActions?: ReactNode }) {
       title="Talks"
       description="Talks and presentations in your local library."
       searchPlaceholder="Search talks…"
-      totalPages={totalPages}
+      totalPages={isLoading ? undefined : totalPages}
       actions={actions}
       filters={filters}
       dataTest="talks-list-page"
     >
-      {tableView ? (
-        <ResponsiveEntityTable
-          rows={items}
-          defaultSortBy="updatedAt"
-          tableClassName="table-fixed"
-          columns={[
-            {
-              id: "title",
-              header: "Title",
-              headClassName: "w-[26%]",
-              className: "max-w-0 w-[26%]",
-              cell: (row) => (
-                <span className="block truncate font-medium">{row.title || "Untitled talk"}</span>
-              ),
-            },
-            {
-              id: "event",
-              header: "Event",
-              headClassName: "w-[20%]",
-              className: "max-w-0 w-[20%]",
-              cell: (row) =>
-                row.event ? (
-                  <TruncatedWithTooltip text={row.event} />
-                ) : (
-                  <span className="text-muted-foreground">—</span>
-                ),
-            },
-            {
-              id: "date",
-              header: "Date",
-              hideOnMobile: true,
-              headClassName: "w-[12%]",
-              className: "w-[12%] whitespace-nowrap",
-              cell: (row) => (row.date ? formatLocaleDate(row.date) : "—"),
-            },
-            {
-              id: "description",
-              header: "Description",
-              sortable: false,
-              hideOnMobile: true,
-              className: "max-w-0",
-              cell: (row) => {
-                const links = parseTalkLinks(row.links);
-                const text = row.description || links.map((link) => link.label).join(" · ");
-                return text ? (
-                  <TruncatedWithTooltip text={text} />
-                ) : (
-                  <span className="text-muted-foreground">—</span>
-                );
-              },
-            },
-            {
-              id: "updatedAt",
-              header: "Updated",
-              headClassName: "w-[14%]",
-              className: "w-[14%] whitespace-nowrap",
-              cell: (row) => formatLocaleDate(row.updatedAt),
-            },
-          ]}
-          mobileTitle={(row) => row.title || "Untitled talk"}
-          mobileSubtitle={(row) => row.event}
-          dataTest="talks-table"
-          actions={(row) => (
-            <RowActionButtons
-              onEdit={() => setEditing(row)}
-              onDelete={() => handleDelete(row.id)}
-            />
-          )}
-        />
-      ) : (
-        <LibraryEntityCardGrid dataTest="talks-table">
-          {items.map((row) => {
-            const links = parseTalkLinks(row.links);
-            return (
-              <LibraryEntityCard
-                key={row.id}
-                id={row.id}
-                icon={Mic}
-                title={row.title}
-                subtitle={row.event}
-                dateRange={row.date}
-                body={
-                  row.description || links.length > 0 ? (
-                    <>
-                      {row.description ? <p className="line-clamp-2">{row.description}</p> : null}
-                      {links.length > 0 ? (
-                        <p className="mt-1 truncate">
-                          {links.map((link) => link.label).join(" · ")}
-                        </p>
-                      ) : null}
-                    </>
-                  ) : undefined
-                }
-                sortOrder={row.sortOrder}
-                updatedAt={row.updatedAt}
-                onEdit={() => setEditing(row)}
-                onDelete={() => handleDelete(row.id)}
-              />
-            );
-          })}
-        </LibraryEntityCardGrid>
-      )}
+      {body}
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">

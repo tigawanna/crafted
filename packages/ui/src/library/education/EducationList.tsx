@@ -4,7 +4,6 @@ import { useAppDb } from "@repo/app-db/react";
 import { ADMIN_LIST_PER_PAGE } from "@repo/app-db/query/list-query";
 import { deleteWithReferences } from "@repo/app-db/rows/library-resolve";
 import { useResumeFilter } from "@/components/library/resume-filter/use-resume-filter";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -14,24 +13,16 @@ import {
 } from "@/components/ui/dialog";
 import type { ResumeEducation } from "@repo/app-db/schemas";
 import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
+import type { InitialQueryBuilder } from "@tanstack/db";
 import { count, inArray, useLiveQuery } from "@tanstack/react-db";
-import { GraduationCap, Plus } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { createSortableColumns } from "@repo/libs/tanstack/db/sortable-columns";
-import { formatLocaleDate } from "@repo/utils/date-helpers";
 import { EntityViewToggle } from "@/components/library/EntityViewToggle";
 import { EventSourcedListScaffold } from "@/components/library/EventSourcedListScaffold";
 import { EventSourcedSortToolbar } from "@/components/library/EventSourcedSortToolbar";
 import { LibraryEmpty } from "@/components/library/LibraryEmpty";
-import { ResponsiveEntityTable } from "@/components/library/ResponsiveEntityTable";
-import { RowActionButtons } from "@/components/library/RowActionButtons";
-import { TruncatedWithTooltip } from "@/components/library/TruncatedWithTooltip";
-import {
-  formatLibraryDateRange,
-  LibraryEntityCard,
-  LibraryEntityCardGrid,
-} from "@/components/library/LibraryEntityCard";
 import {
   listOffset,
   listOrderByRef,
@@ -40,8 +31,10 @@ import {
   totalPagesFromCount,
 } from "@repo/app-db/query/list-query";
 import { unwrapUnknownError } from "@repo/utils/errors";
-import { EducationCreateForm, EducationCreateFormDialog } from "./EducationCreateForm";
+import { EducationCreateForm } from "./EducationCreateForm";
 import { EducationEditForm } from "./EducationEditForm";
+import { EducationListItems } from "./EducationListItems";
+import { LibraryListActions } from "../LibraryListActions";
 
 const ROUTE_ID = "/_dashboard/education/" as const;
 const routeApi = getRouteApi(ROUTE_ID);
@@ -77,25 +70,28 @@ export function EducationList({ extraActions }: { extraActions?: ReactNode }) {
     </>
   );
 
+  function filteredRows(query: InitialQueryBuilder) {
+    const all = query.from({ row: db.collections.resumeEducation });
+    const base = libraryIds ? all.where(({ row }) => inArray(row.id, libraryIds)) : all;
+    return keyword
+      ? base.where(({ row }) =>
+          orIlike(
+            keyword,
+            row.school,
+            row.degree,
+            row.field,
+            row.startDate,
+            row.endDate,
+            row.description,
+            row.searchableText,
+          ),
+        )
+      : base;
+  }
+
   const { data: items, isLoading } = useLiveQuery(
     (query) => {
-      const all = query.from({ row: db.collections.resumeEducation });
-      const base = libraryIds ? all.where(({ row }) => inArray(row.id, libraryIds)) : all;
-      const filtered = keyword
-        ? base.where(({ row }) =>
-            orIlike(
-              keyword,
-              row.school,
-              row.degree,
-              row.field,
-              row.startDate,
-              row.endDate,
-              row.description,
-              row.searchableText,
-            ),
-          )
-        : base;
-      return filtered
+      return filteredRows(query)
         .orderBy(({ row }) => listOrderByRef(row, sortBy, "updatedAt"), sortDir)
         .limit(ADMIN_LIST_PER_PAGE)
         .offset(offset);
@@ -105,23 +101,7 @@ export function EducationList({ extraActions }: { extraActions?: ReactNode }) {
 
   const { data: totals } = useLiveQuery(
     (query) => {
-      const all = query.from({ row: db.collections.resumeEducation });
-      const base = libraryIds ? all.where(({ row }) => inArray(row.id, libraryIds)) : all;
-      const filtered = keyword
-        ? base.where(({ row }) =>
-            orIlike(
-              keyword,
-              row.school,
-              row.degree,
-              row.field,
-              row.startDate,
-              row.endDate,
-              row.description,
-              row.searchableText,
-            ),
-          )
-        : base;
-      return filtered.select(({ row }) => ({ total: count(row.id) }));
+      return filteredRows(query).select(({ row }) => ({ total: count(row.id) }));
     },
     [keyword, libraryIds?.join(",")],
   );
@@ -140,61 +120,37 @@ export function EducationList({ extraActions }: { extraActions?: ReactNode }) {
   }
 
   const actions = (
-    <>
-      {extraActions}
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => setCreateOpen(true)}
-        data-test="add-education-btn"
-      >
-        <Plus className="mr-1 size-4" /> Add
-      </Button>
-    </>
+    <LibraryListActions
+      extraActions={extraActions}
+      onAdd={() => setCreateOpen(true)}
+      dataTest="add-education-btn"
+    />
   );
 
+  let body: ReactNode;
   if (isLoading) {
-    return (
-      <EventSourcedListScaffold
-        routeID={ROUTE_ID}
-        resumeFilter
-        title="Education"
-        description="Education entries in your local library."
-        searchPlaceholder="Search education…"
-        actions={actions}
-        filters={filters}
-        dataTest="education-list-page"
-      >
-        <RouterPendingComponent />
-      </EventSourcedListScaffold>
+    body = <RouterPendingComponent />;
+  } else if (items.length === 0) {
+    body = (
+      <LibraryEmpty
+        icon={GraduationCap}
+        title="No Education Yet"
+        description="You haven't added any education yet. Create your first entry to get started."
+        actionLabel="Create Education"
+        onAction={() => setCreateOpen(true)}
+        hasSearch={hasSearch}
+        onClearSearch={resumeFilter.clearAll}
+        dataTest="education-empty"
+      />
     );
-  }
-
-  if (items.length === 0) {
-    return (
-      <EventSourcedListScaffold
-        routeID={ROUTE_ID}
-        resumeFilter
-        title="Education"
-        description="Education entries in your local library."
-        searchPlaceholder="Search education…"
-        totalPages={0}
-        actions={actions}
-        filters={filters}
-        dataTest="education-list-page"
-      >
-        <LibraryEmpty
-          icon={GraduationCap}
-          title="No Education Yet"
-          description="You haven't added any education yet. Create your first entry to get started."
-          actionLabel="Create Education"
-          onAction={() => setCreateOpen(true)}
-          hasSearch={hasSearch}
-          onClearSearch={resumeFilter.clearAll}
-          dataTest="education-empty"
-        />
-        <EducationCreateFormDialog open={createOpen} setOpen={setCreateOpen} />
-      </EventSourcedListScaffold>
+  } else {
+    body = (
+      <EducationListItems
+        items={items}
+        tableView={tableView}
+        onEdit={setEditing}
+        onDelete={handleDelete}
+      />
     );
   }
 
@@ -205,92 +161,12 @@ export function EducationList({ extraActions }: { extraActions?: ReactNode }) {
       title="Education"
       description="Education entries in your local library."
       searchPlaceholder="Search education…"
-      totalPages={totalPages}
+      totalPages={isLoading ? undefined : totalPages}
       actions={actions}
       filters={filters}
       dataTest="education-list-page"
     >
-      {tableView ? (
-        <ResponsiveEntityTable
-          rows={items}
-          defaultSortBy="updatedAt"
-          tableClassName="table-fixed"
-          columns={[
-            {
-              id: "school",
-              header: "School",
-              headClassName: "w-[30%]",
-              className: "max-w-0 w-[30%]",
-              cell: (row) => (
-                <span className="block truncate font-medium">{row.school || "Untitled entry"}</span>
-              ),
-            },
-            {
-              id: "degree",
-              header: "Qualification",
-              hideOnMobile: true,
-              className: "max-w-0",
-              cell: (row) => {
-                const qualification = [row.degree, row.field].filter(Boolean).join(" in ");
-                return qualification ? (
-                  <TruncatedWithTooltip text={qualification} />
-                ) : (
-                  <span className="text-muted-foreground">—</span>
-                );
-              },
-            },
-            {
-              id: "startDate",
-              header: "Start",
-              hideOnMobile: true,
-              headClassName: "w-[12%]",
-              className: "w-[12%] whitespace-nowrap",
-              cell: (row) => (row.startDate ? formatLocaleDate(row.startDate) : "—"),
-            },
-            {
-              id: "endDate",
-              header: "End",
-              hideOnMobile: true,
-              headClassName: "w-[12%]",
-              className: "w-[12%] whitespace-nowrap",
-              cell: (row) => (row.endDate ? formatLocaleDate(row.endDate) : "—"),
-            },
-            {
-              id: "updatedAt",
-              header: "Updated",
-              headClassName: "w-[14%]",
-              className: "w-[14%] whitespace-nowrap",
-              cell: (row) => formatLocaleDate(row.updatedAt),
-            },
-          ]}
-          mobileTitle={(row) => row.school || "Untitled entry"}
-          mobileSubtitle={(row) => formatLibraryDateRange(row.startDate, row.endDate)}
-          dataTest="education-table"
-          actions={(row) => (
-            <RowActionButtons
-              onEdit={() => setEditing(row)}
-              onDelete={() => handleDelete(row.id)}
-            />
-          )}
-        />
-      ) : (
-        <LibraryEntityCardGrid dataTest="education-table">
-          {items.map((row) => (
-            <LibraryEntityCard
-              key={row.id}
-              id={row.id}
-              icon={GraduationCap}
-              title={row.school}
-              subtitle={[row.degree, row.field].filter(Boolean).join(" in ")}
-              dateRange={formatLibraryDateRange(row.startDate, row.endDate)}
-              sortOrder={row.sortOrder}
-              updatedAt={row.updatedAt}
-              onEdit={() => setEditing(row)}
-              onDelete={() => handleDelete(row.id)}
-            />
-          ))}
-        </LibraryEntityCardGrid>
-      )}
+      {body}
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="sm:max-w-lg">
