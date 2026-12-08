@@ -23,6 +23,12 @@ tasks:
     summary: Builds the application
     cmds:
       - task: "{{.GOOS}}:build"
+        vars:
+          # Linux uses GTK3 (WebKitGTK 4.1), as in assets-toolbox: its native
+          # title bar follows GNOME's button-layout and shows minimise,
+          # maximise and close. The GTK4 default shows only close here.
+          # Wails supports gtk3 through v3.0.x. Override with EXTRA_TAGS=...
+          EXTRA_TAGS: '{{.EXTRA_TAGS | default (eq .GOOS "linux" | ternary "gtk3" "")}}'
 
   package:
     summary: Packages a production build of the application

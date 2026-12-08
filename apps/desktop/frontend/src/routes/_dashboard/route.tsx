@@ -1,5 +1,4 @@
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { WindowControls } from "./-components/WindowControls";
 import { DesktopDbProvider } from "@/data-access-layer/app-db/DesktopDbProvider";
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { House, Settings } from "lucide-react";
@@ -31,7 +30,6 @@ function DashboardShell() {
           >
             <Settings className="size-4" aria-hidden /> Settings
           </Link>
-          <WindowControls className="ml-2 border-l border-border/60 pl-2" />
         </nav>
         <main className="p-6">
           <Outlet />
