@@ -1,5 +1,5 @@
-import { Tabs, TabsList, TabsTrigger } from "../ui/tabs";
-import { useAppDb } from "@repo/app-db/react";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import { cn } from "@/lib/utils";
 import type { EventQueueTab } from "@repo/app-db/query/list-search";
 import { count, eq, useLiveQuery } from "@tanstack/react-db";
@@ -89,7 +89,7 @@ export function SyncActivityPanel({ preferredTab, active, onOpenEvents }: SyncAc
 }
 
 function useOutboxCount() {
-  const db = useAppDb();
+  const db = useEventSourcedDb();
   const { data } = useLiveQuery(
     (query) =>
       query
@@ -102,7 +102,7 @@ function useOutboxCount() {
 }
 
 function useInboxCount() {
-  const db = useAppDb();
+  const db = useEventSourcedDb();
   const { data } = useLiveQuery(
     (query) =>
       query
@@ -114,7 +114,7 @@ function useInboxCount() {
 }
 
 function useDeadLetterCount() {
-  const db = useAppDb();
+  const db = useEventSourcedDb();
   const { data } = useLiveQuery(
     (query) =>
       query
@@ -126,7 +126,7 @@ function useDeadLetterCount() {
 }
 
 function OutboxPreview() {
-  const db = useAppDb();
+  const db = useEventSourcedDb();
   const { data, isLoading } = useLiveQuery(
     (query) =>
       query
@@ -155,7 +155,7 @@ function OutboxPreview() {
 }
 
 function InboxPreview() {
-  const db = useAppDb();
+  const db = useEventSourcedDb();
   const { data, isLoading } = useLiveQuery(
     (query) =>
       query
@@ -183,7 +183,7 @@ function InboxPreview() {
 }
 
 function DeadLetterPreview() {
-  const db = useAppDb();
+  const db = useEventSourcedDb();
   const { data, isLoading } = useLiveQuery(
     (query) =>
       query

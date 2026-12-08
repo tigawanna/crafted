@@ -1,5 +1,5 @@
 import { ManagedSyncControls } from "../sync/ManagedSyncControls";
-import { SyncActivityPanel } from "@/components/sync/SyncActivityPanel";
+import { SyncActivityPanel } from "../sync/SyncActivityPanel";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Drawer,
@@ -12,7 +12,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useViewer } from "@/data-access-layer/auth/viewer";
 import { APP_SETTINGS_ID, readAppSettings } from "@/data-access-layer/event-sourced/app-settings";
-import { useAppDb } from "@repo/app-db/react";
+import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { cn } from "@/lib/utils";
@@ -79,7 +79,7 @@ function useManagedSyncUiState(): {
   lastError: string | null;
   isOnline: boolean;
 } {
-  const db = useAppDb();
+  const db = useEventSourcedDb();
   const { viewer } = useViewer();
   const isOnline = useOnlineStatus();
   const isAuthenticated = Boolean(viewer.user?.id);

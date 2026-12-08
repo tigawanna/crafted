@@ -9,7 +9,7 @@ import {
   readAppSettings,
   setManagedSyncEnabled,
 } from "@/data-access-layer/event-sourced/app-settings";
-import { useAppDb } from "@repo/app-db/react";
+import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import { useEventSourcedSyncStatus } from "@/modules/sync/client/use-sync-status";
 import { unwrapUnknownError } from "@repo/utils/errors";
 import { Link } from "@tanstack/react-router";
@@ -29,7 +29,7 @@ export function ManagedSyncControls({
   presentation?: "card" | "plain";
   signIn?: "button" | "link";
 }) {
-  const db = useAppDb();
+  const db = useEventSourcedDb();
   const { isSyncing } = useEventSourcedSyncStatus();
   const { viewer } = useViewer();
   const isAuthenticated = Boolean(viewer.user?.id);

@@ -11,14 +11,14 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { resetLocalCopy } from "@/data-access-layer/event-sourced/app-settings";
-import { useAppDb } from "@repo/app-db/react";
+import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import { unwrapUnknownError } from "@repo/utils/errors";
 import { DatabaseBackup } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 export function ResetLocalCopyButton({ disabled }: { disabled: boolean }) {
-  const db = useAppDb();
+  const db = useEventSourcedDb();
   const [isResetting, setIsResetting] = useState(false);
 
   async function handleReset() {

@@ -107,8 +107,11 @@ export function EventSourcedDbProvider({
 }
 
 /**
- * Resolved DB for the nearest {@link EventSourcedDbProvider}. Alias of the
- * shared `useAppDb`, kept so web call sites need not change; new shared
- * components import `useAppDb` from `@repo/app-db/react` directly.
+ * Web's full event-sourced DB (sync, settings, dead letters) for web-only code.
+ * Requires an {@link EventSourcedDbProvider} above it. Shared components use
+ * the narrower `useAppDb` from `@repo/app-db/react` instead.
  */
-export const useEventSourcedDb: () => AppDb = useAppDb;
+export function useEventSourcedDb(): AppDb {
+  useAppDb();
+  return dbProxy;
+}

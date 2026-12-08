@@ -7,7 +7,7 @@ import {
   type InferState,
 } from "event-sourced-collection";
 import { appCollectionConfigs } from "../collections/configs";
-import type { AppCollectionDefs, AppCollectionName, AppDb } from "../collections/types";
+import type { AppCollectionDefs, AppCollectionName, EventSourcedAppDb } from "../collections/types";
 import { createMemoryPersistence } from "./memory-persistence";
 
 /** Rows per collection to load before the DB is handed out. */
@@ -23,7 +23,7 @@ export type MemorySeed = {
 export async function createMemoryAppDb({
   seed,
   clientId = "memory",
-}: { seed?: MemorySeed; clientId?: string } = {}): Promise<AppDb> {
+}: { seed?: MemorySeed; clientId?: string } = {}): Promise<EventSourcedAppDb> {
   const backend = createMockSyncBackend({ backendId: `memory-${clientId}` });
   for (const [collectionId, rows] of Object.entries(seed ?? {})) {
     for (const row of rows ?? []) {

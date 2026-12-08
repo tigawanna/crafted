@@ -2,7 +2,7 @@
 import { BasicIndex, type Collection } from "@tanstack/db";
 import { createBrowserEventSourcedDB } from "event-sourced-collection/browser";
 import { appCollectionConfigs } from "@repo/app-db/collections/configs";
-import type { AppCollectionDefs, AppDb } from "@repo/app-db/collections/types";
+import type { AppCollectionDefs, EventSourcedAppDb as AppDb } from "@repo/app-db/collections/types";
 import type {
   BrowserWASQLitePersistenceOptions,
   OpenBrowserWASQLiteOPFSDatabaseOptions,
@@ -13,7 +13,9 @@ import { installSyncPushTuning } from "@/modules/sync/client/sync-push-tuning";
 import { createCookieSyncTransport } from "@/modules/sync/client/sync-transport";
 
 export { appCollectionConfigs };
-export type { AppCollectionDefs, AppDb };
+export type { AppCollectionDefs };
+/** Web's database is the full engine; it also satisfies the shared `AppDb` contract. */
+export type { AppDb };
 
 const {
   ensureDb: ensureDbInner,

@@ -80,16 +80,19 @@ reusable package. See [03-local-persistence](03-local-persistence.md).
       `DataService` with list-by-collection, a batch write in one
       `engine.Write`, sync, sync status, outbox/inbox reads, forget; emit
       `es:change`. Consume the package via a `replace` for local development.
-- [ ] **AppDb contract** — one small interface both engines satisfy
+- [x] **AppDb contract** — one small interface both engines satisfy
   - [x] Inventory what shared code uses: the app collections, `outbox` /
         `inbox` (history reads, squash deletes), `settings` rows, and
         `pruneSyncedEvents` (squash). `sync` / `setSyncEnabled` are only used
         by the memory DB and the fixture generator.
-  - [ ] Define `AppDb` in `@repo/app-db` as that interface instead of the
-        full `event-sourced-collection` type.
-  - [ ] Squash goes through one `forgetEvents(ids)` call (web: prune + delete
-        as today; desktop: Go `Forget`).
-  - [ ] Web, desktop, ui and app-db type-check; web unit tests and résumé E2E
+  - [x] `AppDb` in `@repo/app-db` is that interface; the full engine type is
+        `EventSourcedAppDb` (web's sync code and the memory DB use it). Web's
+        `useEventSourcedDb` returns the full DB; shared code uses `useAppDb`.
+        `SyncActivityPanel` (dead letters) moved to web with the other sync UI.
+  - [x] Squash needs no new API: it deletes from the `outbox` / `inbox`
+        collections, and on desktop those collections' delete handlers call Go
+        `Forget` (built with the JS bridge).
+  - [x] Web, desktop, ui and app-db type-check; web unit tests and résumé E2E
         stay green.
 - [x] **Generic query builder** (in `event-sourced-go`, reusable)
   - [x] `es.Query` spec: collection, `where` tree (`and` / `or` / `not`;

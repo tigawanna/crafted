@@ -1,5 +1,12 @@
 /* Collection registry shape and the `AppDb` type every host's data layer must produce. */
-import type { CollectionDef, EventSourcedDB } from "event-sourced-collection";
+import type { Collection } from "@tanstack/db";
+import type {
+  CollectionDef,
+  EventSourcedDB,
+  InboxEntry,
+  InferState,
+  OutboxEntry,
+} from "event-sourced-collection";
 import type {
   AppSettings,
   ApplicationAnswer,
@@ -66,12 +73,26 @@ export type AppCollectionDefs = {
   settings: CollectionDef<AppSettings, string>;
 };
 
-/**
- * The database shared components read and write: `db.collections.<table>`
- * plus sync APIs. Web backs it with OPFS SQLite, desktop with Go-owned SQLite
- * (phase 3), Storybook and tests with memory. Components never know which.
- */
-export type AppDb = EventSourcedDB<AppCollectionDefs>;
-
 /** User collections a component may query (excludes the reserved sync tables). */
 export type AppCollectionName = keyof AppCollectionDefs;
+
+/** One app collection's row type. */
+export type AppRow<K extends AppCollectionName> = InferState<AppCollectionDefs[K]>;
+
+/** The full `event-sourced-collection` database (web, memory). Host sync code uses it. */
+export type EventSourcedAppDb = EventSourcedDB<AppCollectionDefs>;
+
+/**
+ * The database shared components read and write, and the only contract a host
+ * must meet: every app collection, the `outbox` / `inbox` history collections
+ * (squash deletes from them), and `pruneSyncedEvents`. Web and memory pass an
+ * `EventSourcedAppDb`; desktop passes collections backed by Go-owned SQLite.
+ * Components never know which.
+ */
+export type AppDb = {
+  collections: { [K in AppCollectionName]: Collection<AppRow<K>, string> } & {
+    outbox: Collection<OutboxEntry, string>;
+    inbox: Collection<InboxEntry, string>;
+  };
+  pruneSyncedEvents: EventSourcedAppDb["pruneSyncedEvents"];
+};

@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
-import { useAppDb } from "@repo/app-db/react";
+import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import {
   eventsThatFit,
   getPresetPushLimits,
@@ -18,7 +18,7 @@ function formatBytes(bytes: number) {
 }
 
 export function SyncBatchSizeControl({ disabled = false }: { disabled?: boolean }) {
-  const db = useAppDb();
+  const db = useEventSourcedDb();
   const sliderId = useId();
   const tuning = useSyncPushTuning();
   const limits = db.getPushLimits();
