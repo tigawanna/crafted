@@ -80,19 +80,49 @@ reusable package. See [03-local-persistence](03-local-persistence.md).
       `DataService` with list-by-collection, a batch write in one
       `engine.Write`, sync, sync status, outbox/inbox reads, forget; emit
       `es:change`. Consume the package via a `replace` for local development.
-- [ ] **AppDb contract** — narrow `AppDb` in `@repo/app-db` from the full
-      `event-sourced-collection` type to what shared UI uses (collections,
-      outbox/inbox reads, the history calls), so web's engine and the Go
-      bridge both satisfy it.
-- [ ] **JS bridge** — desktop `openDesktopDb()` builds TanStack DB collections
-      over `DataService`: load rows from Go, apply `es:change`, send
-      insert/update/delete back. Shared UI and live queries stay unchanged.
-- [ ] **Exit gate** — offline create/edit/delete, restart, data is there; the
-      file lives under app-data and deleting it resets cleanly; managed sync
-      round-trips with web.
-- [ ] **Package follow-ups** — server-coordinated compaction
-      (`POST /sync/compact`), `es_rowversions` retention, a tagged release so
-      desktop can drop the `replace`.
+- [ ] **AppDb contract** — one small interface both engines satisfy
+  - [x] Inventory what shared code uses: the app collections, `outbox` /
+        `inbox` (history reads, squash deletes), `settings` rows, and
+        `pruneSyncedEvents` (squash). `sync` / `setSyncEnabled` are only used
+        by the memory DB and the fixture generator.
+  - [ ] Define `AppDb` in `@repo/app-db` as that interface instead of the
+        full `event-sourced-collection` type.
+  - [ ] Squash goes through one `forgetEvents(ids)` call (web: prune + delete
+        as today; desktop: Go `Forget`).
+  - [ ] Web, desktop, ui and app-db type-check; web unit tests and résumé E2E
+        stay green.
+- [ ] **Go service additions**
+  - [ ] `Get(collection, key)` so the frontend can apply one changed row
+        without re-listing the collection.
+  - [ ] Go test for `Get`, and that `store:changed` fires for local writes.
+- [ ] **JS bridge** (`apps/desktop/frontend/src/data-access-layer/app-db/`)
+  - [ ] Typed client over the generated bindings: open with the collection
+        list from `appCollectionConfigs`, list, get, apply, history, forget,
+        `store:changed` subscription.
+  - [ ] Collection factory: TanStack DB collections whose sync loads rows from
+        Go and applies `store:changed`, and whose insert/update/delete
+        handlers send one `Apply` batch per transaction.
+  - [ ] Rows validated with the same Zod schemas as web.
+  - [ ] `outbox` / `inbox` read-only collections fed by `History()`,
+        refreshed on change.
+  - [ ] `openDesktopDb()`: Go store inside Wails; seeded memory DB in a plain
+        browser (Storybook-style dev) so the UI still runs without Go.
+  - [ ] Drop the "data is in memory" banner when the Go store is used.
+  - [ ] Unit tests for the bridge against a fake store client.
+- [ ] **Exit gate**
+  - [ ] In the real Wails app: create, edit, reorder and delete résumé rows;
+        quit, relaunch; everything is still there.
+  - [ ] Works with the network off.
+  - [ ] The file is `$XDG_DATA_HOME/CraVfted/local.db`; deleting it gives a
+        clean empty app.
+  - [ ] Signed in with managed sync on: an edit on desktop appears on web
+        after pull, and the reverse (needs Nest + Postgres running).
+  - [ ] Hydrate time on a large library is acceptable (target: within 2× of
+        web).
+- [ ] **Package follow-ups** (`event-sourced-go`)
+  - [ ] Server-coordinated compaction (`POST /sync/compact`).
+  - [ ] `es_rowversions` retention.
+  - [ ] Tagged release so desktop can drop the `go.mod` `replace`.
 
 ## Known issues
 
