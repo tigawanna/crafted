@@ -38,10 +38,10 @@ the design; this file tracks what is done and what is next. See
 2. **Oversized existing files: deprioritized.** The 200-line ceiling applies
    to new files only; existing files are split only when a change already
    touches them for another reason.
-3. [ ] **Move tests next to the moved code** — the workspace, import-planner,
-       history and workbench-store tests still live in `apps/web`. Move them
-       into `packages/app-db` / `packages/ui` and run them on the in-memory
-       database.
+3. [x] **Move tests next to the moved code** — the import-planner,
+       round-trip, workspace and library-writes tests run in `packages/app-db`
+       on the in-memory database (app-db: 25 tests). The workbench-store test
+       stays in `apps/web` until `packages/ui` has a test runner.
 4. [ ] **Close out phase 2** — update
        [02-shared-resume](02-shared-resume.md) and [README](README.md), then
        check the exit gate:

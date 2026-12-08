@@ -1,7 +1,7 @@
 // @vitest-environment node
-import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
-import { openTestAppDb } from "@/data-access-layer/event-sourced/testing/app-test-db";
-import type { AppDb } from "@/data-access-layer/event-sourced/collection";
+import { beforeEach, describe, expect, it } from "vitest";
+import { createMemoryAppDb } from "../memory/create-memory-app-db";
+import type { AppDb } from "../collections/types";
 import { emptyResumeLayout, type ResumeLayout } from "@repo/isomorphic/resume/layout";
 import { SECTION_KEYS, type ResumeDocumentV1 } from "@repo/isomorphic/resume/schema";
 import { applyResumeImport, planResumeImport, type ResumeImportPlan } from "./plan-resume-import";
@@ -10,15 +10,12 @@ import type { ImportAction, ImportEntry } from "./reconcile";
 const ts = { createdAt: 1, updatedAt: 1 };
 const lib = { userId: "u1", searchableText: "", embedding: null, embeddingModel: null, ...ts };
 
-let handle: ReturnType<typeof openTestAppDb>;
 let db: AppDb;
 
 beforeEach(async () => {
-  handle = openTestAppDb();
-  db = await handle.ensureDb();
+  db = await createMemoryAppDb({ clientId: "test" });
 });
 
-afterEach(() => handle.close());
 
 function insertResume(id: string, layout?: Partial<ResumeLayout>) {
   db.collections.resume.insert({
