@@ -25,6 +25,11 @@ function colorDeclarations({ state }: { state: AppearanceState }): string[] {
     const raised = `color-mix(in oklch, ${state.background} 94%, ${text})`;
     lines.push(`--color-base-100: ${state.background};`);
     lines.push(`--color-base-200: ${raised};`, `--color-base-300: ${raised};`);
+    // shadcn's muted/secondary map to these; the stock themes hard-code a green tint.
+    const surface = `color-mix(in oklch, ${state.background} 90%, ${text})`;
+    const subdued = `color-mix(in oklch, ${text} 65%, ${state.background})`;
+    lines.push(`--color-neutral: ${surface};`, `--color-neutral-content: ${subdued};`);
+    lines.push(`--color-secondary: ${surface};`, `--color-secondary-content: ${text};`);
   }
   if (state.text) lines.push(`--color-base-content: ${state.text};`);
   if (state.primary) {
