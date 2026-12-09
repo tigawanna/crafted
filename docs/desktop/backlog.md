@@ -147,7 +147,12 @@ reusable package. See [03-local-persistence](03-local-persistence.md).
         failures. Wails IPC transfer is the only part not measured (only
         visible in the app); no web baseline was taken.
 - [ ] **Package follow-ups** (`event-sourced-go`)
-  - [ ] Server-coordinated compaction (`POST /sync/compact`).
+  - [x] Server-coordinated compaction: Go devices already replay accepted
+        compaction ops and skip the `__compaction__` /
+        `__compaction_request__` markers (tested). Proposing compactions from a
+        device (`POST /sync/compact`) is not needed yet: web's `compactOnClient`
+        is still an empty stub, so no device proposes today. Port it when web
+        does.
   - [x] `es_rowversions` retention: `PruneRowVersions` drops watermarks of
         deleted rows no pull can reach again; desktop runs it (and prunes
         synced events older than 7 days) after each clean sync.
