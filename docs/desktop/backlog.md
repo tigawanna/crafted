@@ -132,17 +132,20 @@ reusable package. See [03-local-persistence](03-local-persistence.md).
       download the library as JSON or restore a backup; same file format as
       web, so backups move between web and desktop. Logic in
       `@repo/app-db/backup`, controls in `packages/ui/src/backup`.
-- [ ] **Desktop managed sync** (needed for the sync exit-gate item)
-  - [ ] Go: auto-sync while signed in (engine `StartAutoSync`, periodic tick),
+- [x] **Desktop managed sync** (committed)
+  - [x] Go: auto-sync while signed in (engine `StartAutoSync`, periodic tick),
         history maintenance after each clean background sync, bound
         `SyncNow`, stopped before shutdown.
-  - [ ] Preference in the shared `settings` row (`syncEnabled`, off by
+  - [x] Preference in the shared `settings` row (`syncEnabled`, off by
         default as on web), pushed into the engine gate on open and on toggle.
-  - [ ] Signing in kicks a sync.
-  - [ ] Desktop Settings → Sync card: toggle, pending/last-sync status,
+  - [x] Signing in kicks a sync.
+  - [x] Desktop Settings → Sync card: toggle, pending/last-sync status,
         "Sync now" (disabled while signed out).
-  - [ ] Tests: Go auto-sync gate (signed out: no network; signed in +
+  - [x] Tests: Go auto-sync gate (signed out: no network; signed in +
         enabled: pushes); frontend gate wiring.
+  - [x] Bug found on the way: `AutoSyncOptions.IsOnline` was never checked in
+        the package, so background sync ignored the signed-in gate. Fixed and
+        tested in `event-sourced-go`.
 - [ ] **Exit gate**
   - [ ] In the real Wails app: create, edit, reorder and delete résumé rows;
         quit, relaunch; everything is still there.
