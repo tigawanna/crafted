@@ -148,7 +148,12 @@ reusable package. See [03-local-persistence](03-local-persistence.md).
         visible in the app); no web baseline was taken.
 - [ ] **Package follow-ups** (`event-sourced-go`)
   - [ ] Server-coordinated compaction (`POST /sync/compact`).
-  - [ ] `es_rowversions` retention.
+  - [x] `es_rowversions` retention: `PruneRowVersions` drops watermarks of
+        deleted rows no pull can reach again; desktop runs it (and prunes
+        synced events older than 7 days) after each clean sync.
+  - [x] Bug found while testing it: a device's own echoed events stayed
+        unresolved in the inbox forever. Now recorded resolved, as in the
+        TypeScript engine; `ForgetEvents` counts fixed to match.
   - [ ] Tagged release so desktop can drop the `go.mod` `replace`.
 
 ## Known issues
