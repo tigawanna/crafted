@@ -13,26 +13,44 @@ import (
 
 // Service is the bound Wails service. The engine opens on the frontend's first
 // Open call, with the collection list from its configs.
+//
+// Wails binds every exported method (capitalized name) of a registered service
+// and generates a TypeScript function for it. That is why helpers that must
+// not reach the frontend are lowercase (current, table) or plain package
+// functions (SetSyncGate).
 type Service struct {
+	// Set once in NewService / ServiceStartup, then only read.
 	path      string
-	transport es.Transport
+	transport es.Transport // an interface: nil means "no sync configured"
 	log       *slog.Logger
-	emit      func(es.Change)
+	emit      func(es.Change) // function-typed field: a callback
 
+	// mu guards every field below it. Wails calls methods from many goroutines
+	// at once, so shared state needs a lock. A sync.Mutex works from its zero
+	// value: no constructor needed.
 	mu      sync.Mutex
-	db      *opened
+	db      *opened // nil until Open, and again after shutdown
 	unsub   func()
 	closed  bool
 	canSync func() bool
+
+	// background counts maintenance goroutines so shutdown can wait for
+	// them (see onSyncComplete). It is not guarded by mu: a WaitGroup is
+	// safe to use from many goroutines on its own.
+	background sync.WaitGroup
 }
 
 // NewService stores the database at path. transport may be nil (no sync).
+// Go has no constructors; a New... function returning a pointer is the idiom.
 func NewService(path string, transport es.Transport, log *slog.Logger) *Service {
 	return &Service{path: path, transport: transport, log: log}
 }
 
+// ServiceStartup is a Wails lifecycle hook, called once when the app starts.
+// The `_` names mean "this parameter is required by the interface but unused".
 func (s *Service) ServiceStartup(_ context.Context, _ application.ServiceOptions) error {
 	s.emit = func(change es.Change) {
+		// `if x := ...; cond` scopes x to the if block only.
 		if app := application.Get(); app != nil {
 			app.Event.Emit(ChangedEvent, change)
 		}
@@ -40,22 +58,31 @@ func (s *Service) ServiceStartup(_ context.Context, _ application.ServiceOptions
 	return nil
 }
 
+// ServiceShutdown is the Wails hook for app exit.
+//
+// Only the state swap happens under the lock. After it, nothing can start new
+// work: current() and onSyncComplete both see s.db == nil. Stopping auto-sync waits for its
+// goroutine to finish, and that goroutine calls back into the service
+// (gateOpen, onSyncComplete → current), which both take s.mu. Waiting while
+// holding the lock would deadlock: we wait for it, it waits for the lock.
 func (s *Service) ServiceShutdown() error {
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	s.closed = true
-	if s.db == nil {
+	db, unsub := s.db, s.unsub // take local copies...
+	s.db, s.unsub = nil, nil   // ...so later calls see "not open"
+	s.mu.Unlock()
+
+	if db == nil {
 		return nil
 	}
-	if s.unsub != nil {
-		s.unsub()
+	if unsub != nil {
+		unsub()
 	}
-	if s.db.auto != nil {
-		s.db.auto.Stop()
+	if db.auto != nil {
+		db.auto.Stop() // waits for the auto-sync goroutine to exit
 	}
-	err := s.db.close()
-	s.db = nil
-	return err
+	s.background.Wait() // waits for any maintain goroutine to finish
+	return db.close()
 }
 
 // Path is where the database file lives.
@@ -65,6 +92,8 @@ func (s *Service) Path() string { return s.path }
 // app is a no-op.
 func (s *Service) Open(specs []CollectionSpec) error {
 	s.mu.Lock()
+	// defer runs when the function returns, on every return path. It is the
+	// usual way to pair Lock/Unlock or Open/Close so you cannot forget one.
 	defer s.mu.Unlock()
 	if s.closed {
 		return es.ErrClosed
@@ -77,12 +106,15 @@ func (s *Service) Open(specs []CollectionSpec) error {
 	if s.log != nil {
 		cfg.Logger = s.log
 	}
+	// A method value: s.onSyncComplete is a func that remembers s.
 	cfg.Hooks.OnSyncComplete = s.onSyncComplete
 	db, err := openEngine(context.Background(), s.path, specs, cfg)
 	if err != nil {
 		return err
 	}
 	s.db = db
+	// The func literal is a closure: it captures s and reads s.emit when it
+	// runs, not when it is created.
 	s.unsub = db.engine.SubscribeChanges(func(change es.Change) {
 		if s.emit != nil {
 			s.emit(change)
@@ -92,6 +124,8 @@ func (s *Service) Open(specs []CollectionSpec) error {
 	return nil
 }
 
+// current returns the open database, or an error before Open / after shutdown.
+// Callers keep the returned pointer and work without holding the lock.
 func (s *Service) current() (*opened, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -103,10 +137,11 @@ func (s *Service) current() (*opened, error) {
 
 // List returns every row of a collection.
 func (s *Service) List(collection string) ([]es.Payload, error) {
-	return s.Query(collection, es.Query{})
+	return s.Query(collection, es.Query{}) // es.Query{} is the zero value: no filter
 }
 
 // Apply runs every op in one transaction; each touched row nets to one event.
+// If the callback returns an error the engine rolls the whole batch back.
 func (s *Service) Apply(ops []Op) error {
 	db, err := s.current()
 	if err != nil {
@@ -114,8 +149,9 @@ func (s *Service) Apply(ops []Op) error {
 	}
 	ctx := context.Background()
 	return db.engine.Write(ctx, func(w *es.Writer) error {
-		for _, op := range ops {
-			var err error
+		for _, op := range ops { // range gives (index, value); _ drops the index
+			var err error // shadows the outer err on purpose: one per op
+			// Go's switch does not fall through, so no `break` is needed.
 			switch op.Type {
 			case OpInsert:
 				err = w.Insert(ctx, op.Collection, op.Row)
@@ -127,6 +163,7 @@ func (s *Service) Apply(ops []Op) error {
 				err = fmt.Errorf("store: unknown op %q", op.Type)
 			}
 			if err != nil {
+				// %w wraps err, so callers can still match it with errors.Is.
 				return fmt.Errorf("%s %s/%s: %w", op.Type, op.Collection, op.Key, err)
 			}
 		}

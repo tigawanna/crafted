@@ -1,34 +1,23 @@
 # Desktop backlog
 
-Working list for the desktop plan on branch `feat/desktop`. Phase docs hold
-the design; this file tracks what is done and what is next. See
-[README](README.md) for the phases and exit gates.
+Record of finished work on the desktop plan (branch `feat/desktop`). Open work
+lives in the phase docs, so a session starts from the phase it is working on.
 
-## Status (updated 2026-12-09)
+## ▶ Start here next session (updated 2026-12-09)
 
-**Where we are:** phase 2 is done. Phase 3 is done in code: the desktop app
-stores everything in Go-owned SQLite (`event-sourced-go`), the shared UI runs
-on it unchanged, and managed sync is wired (auto-sync while signed in, Settings
-→ Sync). What is left is checking it in the real app and against a running
-server.
+Pick one track; both are ready.
 
-**Next steps, in order:**
+| Track                      | First step                                                                                       | Where                                                                              |
+| -------------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| Close phase 3's gaps       | Real-app exit gate on Turso; then pull from remote (push already verified by the owner)          | [03 → Remaining work](03-local-persistence.md#remaining-work-start-here)           |
+| Clock-aligned sync         | Add `align` to `event-sourced-collection` and `event-sourced-go` auto-sync, then publish         | [03 → Clock-aligned sync](03-local-persistence.md#clock-aligned-sync-package-work) |
+| Start phase 4 (desktop AI) | Spike `tanstack-ai-go`: does its stream drive the web chat client? OpenAI-only today, no release | [04 → Spike](04-local-ai.md#1-spike-tanstack-ai-go)                                |
 
-1. **Exit gate in the real app** (owner): create, edit, reorder and delete
-   résumé rows; quit and relaunch; data stays. Repeat with the network off.
-   Delete `~/.local/share/CraVfted/local.db*` and confirm a clean empty app.
-   A restored backup (1,562 rows) has already survived one restart.
-2. **Sync round-trip** (needs Nest + Postgres running, signed in on both):
-   turn on Settings → Sync on desktop; an edit on desktop appears on web after
-   a pull, and the reverse. Fix whatever this turns up.
-3. **Tagged `event-sourced-go` release** (needs the owner's go-ahead to push a
-   tag to the `locally-first` remote), then drop the local `replace` in
-   `apps/desktop/go.mod` so CI and other machines can build desktop.
-4. **Then phase 4** (local AI endpoints, [04-local-ai](04-local-ai.md)).
+Embeddings: groundwork only in phase 4 (an `Embedder` interface, model id per
+vector, indexer). The dashboard search bar comes later.
 
-**Open, not blocking:** desktop compaction proposals (wait until web's
-`compactOnClient` stops being a stub); Wails IPC cost of the startup load
-(only measurable inside the app).
+Owner decisions waiting: D9–D11 in [README](README.md#decisions-needed-from-the-owner)
+(Go AI library, embedding model, sync jitter and slot length).
 
 ## Done (committed)
 
@@ -75,7 +64,7 @@ server.
    - [x] No `@/web` imports in `packages/`.
    - [x] `pnpm lint`, `pnpm check-types`, unit tests and the résumé E2E specs
          pass.
-5. [ ] **Phase 3** — see below; current next steps are under Status at the top.
+5. [x] **Phase 3** — done in code; see below.
 
 ## Phase 3: Go-owned SQLite with event-sourced-go
 
@@ -172,21 +161,30 @@ reusable package. See [03-local-persistence](03-local-persistence.md).
   - [x] Bug found on the way: `AutoSyncOptions.IsOnline` was never checked in
         the package, so background sync ignored the signed-in gate. Fixed and
         tested in `event-sourced-go`.
-- [ ] **Exit gate**
-  - [ ] In the real Wails app: create, edit, reorder and delete résumé rows;
-        quit, relaunch; everything is still there.
-  - [ ] Works with the network off.
-  - [ ] The file is `$XDG_DATA_HOME/CraVfted/local.db`; deleting it gives a
-        clean empty app.
-  - [ ] Signed in with managed sync on: an edit on desktop appears on web
-        after pull, and the reverse (needs Nest + Postgres running).
+- [x] **Turso engine and vectors** (2026-12-09)
+  - [x] Driver switched to `turso.tech/database/tursogo` (no cgo);
+        `modernc.org/sqlite` removed. An existing `local.db` opens unchanged.
+  - [x] `store/vectors.go`: `PutEmbedding`, `Similar` (cosine distance, one
+        JOIN query, skips deleted rows and mismatched dimensions), orphan
+        pruning in post-sync maintenance. Embeddings are local-only, outside
+        the event log. Bindings regenerated; not used by the UI yet.
+  - [x] Fixed a shutdown deadlock: `ServiceShutdown` held `s.mu` while
+        waiting for auto-sync, which needs `s.mu`. Covered by
+        `shutdown_test.go`.
+  - [x] Shutdown now waits for maintenance goroutines (`sync.WaitGroup`)
+        before closing the database.
+  - [x] `store/README.md`: data-flow diagrams; teaching comments across the
+        package (see "Teaching comments in Go" in `AGENTS.md`).
+- [x] **Exit gate measurements** (the rest of the gate is open in
+      [03 → Remaining work](03-local-persistence.md#remaining-work-start-here))
   - [x] Hydrate time on a large library: measured on a copy of a real
         desktop DB (1,562 rows, 25 collections, ~1.4 MiB JSON). Go opens in
         2 ms and loads everything in 58 ms (`STORE_HYDRATE_DB=... go test
         -run Hydrate ./store`); Zod validates every row in 57 ms with no
         failures. Wails IPC transfer is the only part not measured (only
-        visible in the app); no web baseline was taken.
-- [ ] **Package follow-ups** (`event-sourced-go`)
+        visible in the app); no web baseline was taken. On Turso
+        (2026-12-09): opens in 70 ms, loads everything in 41 ms.
+- [x] **Package follow-ups** (`event-sourced-go`; the tagged release is open in phase 3)
   - [x] Server-coordinated compaction: Go devices already replay accepted
         compaction ops and skip the `__compaction__` /
         `__compaction_request__` markers (tested). Proposing compactions from a
@@ -199,7 +197,6 @@ reusable package. See [03-local-persistence](03-local-persistence.md).
   - [x] Bug found while testing it: a device's own echoed events stayed
         unresolved in the inbox forever. Now recorded resolved, as in the
         TypeScript engine; `ForgetEvents` counts fixed to match.
-  - [ ] Tagged release so desktop can drop the `go.mod` `replace`.
 
 ## Known issues
 

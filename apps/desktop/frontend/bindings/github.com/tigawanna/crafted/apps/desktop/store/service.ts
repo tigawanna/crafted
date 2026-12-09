@@ -4,6 +4,11 @@
 /**
  * Service is the bound Wails service. The engine opens on the frontend's first
  * Open call, with the collection list from its configs.
+ * 
+ * Wails binds every exported method (capitalized name) of a registered service
+ * and generates a TypeScript function for it. That is why helpers that must
+ * not reach the frontend are lowercase (current, table) or plain package
+ * functions (SetSyncGate).
  * @module
  */
 
@@ -21,6 +26,7 @@ import * as $models from "./models.js";
 
 /**
  * Apply runs every op in one transaction; each touched row nets to one event.
+ * If the callback returns an error the engine rolls the whole batch back.
  */
 export function Apply(ops: $models.Op[] | null): $CancellablePromise<void> {
     return $Call.ByID(2629295631, ops);
@@ -28,6 +34,7 @@ export function Apply(ops: $models.Op[] | null): $CancellablePromise<void> {
 
 /**
  * Count returns how many rows of a collection match where (nil: all rows).
+ * where is a pointer so that "no filter" can be expressed as nil.
  */
 export function Count(collection: string, where: eventsourced$0.Filter | null): $CancellablePromise<number> {
     return $Call.ByID(446780736, collection, where);
@@ -35,6 +42,7 @@ export function Count(collection: string, where: eventsourced$0.Filter | null): 
 
 /**
  * Forget drops events a history view squashed away; rows never change.
+ * Events not yet pushed are kept (counted in ForgetResult.Skipped).
  */
 export function Forget(eventIDs: string[] | null): $CancellablePromise<eventsourced$0.ForgetResult> {
     return $Call.ByID(3888261096, eventIDs);
@@ -77,6 +85,15 @@ export function Path(): $CancellablePromise<string> {
 }
 
 /**
+ * PutEmbedding stores (or replaces) the vector for one row. The row itself is
+ * not checked: an embedding can arrive before or after its row, and Similar
+ * only returns embeddings whose row exists.
+ */
+export function PutEmbedding(collection: string, key: string, vector: number[] | null): $CancellablePromise<void> {
+    return $Call.ByID(1230340151, collection, key, vector);
+}
+
+/**
  * Query runs a generic query against one collection: one binding serves every
  * filtered, sorted or paged read the frontend needs.
  */
@@ -92,6 +109,16 @@ export function SetSyncEnabled(enabled: boolean): $CancellablePromise<void> {
 }
 
 /**
+ * Similar returns the rows closest to vector, nearest first, in one query:
+ * the JOIN fetches each row's payload and drops embeddings of deleted rows.
+ * It scans every embedding of the collection (no vector index), which is
+ * fine for the few thousand rows a desktop holds.
+ */
+export function Similar(collection: string, vector: number[] | null, limit: number): $CancellablePromise<$models.Match[] | null> {
+    return $Call.ByID(1108364162, collection, vector, limit);
+}
+
+/**
  * Status is the durable sync state.
  */
 export function Status(): $CancellablePromise<eventsourced$0.SyncStatus> {
@@ -100,6 +127,7 @@ export function Status(): $CancellablePromise<eventsourced$0.SyncStatus> {
 
 /**
  * Sync pushes then pulls. With no transport it returns an error.
+ * manual also replays inbox events left unresolved, even with sync disabled.
  */
 export function Sync(manual: boolean): $CancellablePromise<$models.SyncSummary> {
     return $Call.ByID(2966929302, manual);
@@ -107,6 +135,8 @@ export function Sync(manual: boolean): $CancellablePromise<$models.SyncSummary> 
 
 /**
  * SyncNow runs a sync immediately (for "Sync now" and after signing in).
+ * It goes through the auto-sync loop when it can, so it merges with a run
+ * already queued instead of racing it.
  */
 export function SyncNow(): $CancellablePromise<$models.SyncSummary> {
     return $Call.ByID(2656366614);

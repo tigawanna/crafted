@@ -8,11 +8,135 @@ directory, with no change to the event log or sync logic.
 The owner chose to run desktop sync in Go with
 [`event-sourced-go`](../../../npm/locally-first/packages/event-sourced-go)
 (`locally-first` repo, branch `feat/event-sourced-go`) instead of the driver
-swap below, so the engine matures into a reusable package. Status and the
-bridge plan are in [backlog](backlog.md#phase-3-go-owned-sqlite-with-event-sourced-go).
-The driver-swap design is kept below as the fallback.
+swap below, so the engine matures into a reusable package. What was built is
+in [backlog](backlog.md#phase-3-go-owned-sqlite-with-event-sourced-go) and the
+data flow in [`apps/desktop/store/README.md`](../../apps/desktop/store/README.md).
 
-## Fallback approach: swap the driver, not the data layer
+- Database: `turso.tech/database/tursogo` (driver `"turso"`; Turso's Rust
+engine through purego, so still no cgo) — decision D5. Chosen over
+`modernc.org/sqlite` for built-in vector functions (`vector32`,
+`vector_distance_cos`), used by `store/vectors.go`. Same file format: an
+existing `local.db` opens unchanged. `WITHOUT ROWID` tables are
+experimental in Turso; `event-sourced-go` already avoids them.
+- File: `$XDG_DATA_HOME/CraVfted/local.db`.
+
+## Remaining work (start here)
+
+Phase 3 is done in code. These gaps are left, in order. They can wait if
+phase 4 is the better use of a session; none of them blocks phase 4 code.  
+  
+/home/dennis/Desktop/code/fullstack/cravfted/apps/desktop/store/open.go :   
+Quick detour before you do anything else, I need you to look into this because I'm saying that you the way you've implemented the Json collections thing, it's kind of goofy, I don't like it. Here's the thing. We could have just used the existing SQ tables. I do have a schema for like an escalate that database, just use that. And then when the data is being saved just gets saved into those databases. I mean. It's not that big of a deal. but again, using Json Ts is going to make all the other issues was like how do we know such, it becomes a bit trickier. And I don't think I like it. But anyway, even if that's the direction or going even if you assess it and it turns out that trying to cram those collections into regular tables is going to be too tricky. Then we could do something else like those insert semi insert create statements around they are the kind of annoying to look at. You need to hoist them out into like aQ a SQL file and then maybe import those SQL files and then run them so that we at least have one central place where we can look at the entire schema of the tables and then be able to modify if we so wish to. But let's not have this thing where it's just random scripts that are creating and updatingating tables. That's kind of it's too messy, too mess to follow, too mess to read, too messy to maintain in the long term. That's just not what we want. Yeah, So my initial suggestion would be like. instead of shoving everything into random Json tables. Just use the exact same tables that we we we've always used. Those tables, we could also have like maybe a random Json table for when we can't find the actual table that we're trying to insert into or insert fails. In that case, just move it the in that case, you just move it to the dead queue and I also understand that because now we need a way to index on these things because when turnsact D does query into this into this. places sure it doesn't require. it doesn't require like, it doesn't require like proper, like row structure, it can just query from everything. And as long as it returns a list of stuff. But this is going to complicate things. Let's just stick with the regular tabular format until that can't work anymore..  
+  
+loo at the previous sqlite implemention we used efore:  /home/dennis/Desktop/code/fullstack/cravfted/packages/db/src/sqlite , we can also use drizzle the pescript library to own the schema and e will run drizzle gerate to output the sql that our desktop app will bundle nd run on startup with go specific tooling , maybe we can eve just import the sql files fiom the db pacakeg uts the sql files since idt yo can just import typecsri[t files an node workflows into go butteir outputs we can  
+  
+  
+  
+
+
+1. **Exit gate in the real app** (owner; `pnpm desktop:dev`). First real-app
+
+   run on Turso.
+   - [ ] Create, edit, reorder and delete résumé rows; quit, relaunch; data stays.
+   - [ ] Same with the network off.
+   - [ ] Quit while a sync is running: the app exits promptly (the shutdown
+     ```
+     deadlock fixed on 2026-12-09 hung exactly here).
+     ```
+   - [ ] Delete `~/.local/share/CraVfted/local.db*`: clean empty app.
+   - [x] Desktop → server: the owner's test syncs arrived correctly (2026-12-09).
+   - [ ] Server → desktop: an edit on web appears on desktop after a pull.
+2. **Cross-platform build check.** `tursogo` loads a prebuilt native library
+
+   per OS (`turso-go-platform-libs`). Only Linux has been built and run;
+     build and launch macOS and Windows.
+3. **Clock-aligned sync** in both sync packages — see the next section.
+4. **Publish the packages** (owner's go-ahead; pushes to npm and the
+
+   `locally-first` remote):
+   - `event-sourced-collection`: new npm version with the aligned schedule;
+    bump the `catalog:` entry in `pnpm-workspace.yaml` (now `^0.0.16`).
+   - `event-sourced-go`: tagged release. Desktop keeps the local `replace` in
+    `apps/desktop/go.mod` while we dogfood; drop it once the tag is
+    comfortable, so CI and other machines can build desktop.
+
+Not blocking: desktop compaction proposals (wait until web's
+`compactOnClient` stops being a stub); Wails IPC cost of the startup load
+(only measurable inside the app); Turso CDC (Beta), which duplicates the
+event log, so no use for it yet.
+
+## Clock-aligned sync (package work)
+
+**Why:** Nest runs on a serverless platform billed while an instance is
+awake. Devices that sync whenever they like keep waking it for single
+requests. If every device syncs in the same short windows, an instance wakes,
+serves the burst, and sleeps until the next window.
+
+**Goal:** an optional schedule that syncs on fixed UTC wall-clock slots:
+every 15 minutes at :00, :15, :30, :45 (12:00, 12:15, 12:30, 12:45, 13:00…).
+
+**How it works today:**
+
+| Client  | When it syncs                                                                                                                                                            |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Web     | Once on dashboard mount (`kickManagedSync` in `apps/web/src/data-access-layer/event-sourced/app-settings.ts`), on enabling sync, and "Sync now". No timer, no auto-sync. |
+| Desktop | `event-sourced-go` `StartAutoSync`: 250 ms after each local edit, every 2 minutes (`autoSyncInterval`), 5 s retry after errors, and "Sync now".                          |
+
+Both packages have an auto-sync controller with a plain repeating interval:
+`AutoSyncOptions.intervalMs` / `debounceMs` / `retryDelayMs` in
+`event-sourced-collection` (`src/core/auto-sync.ts`) and
+`AutoSyncOptions.Interval` / `Debounce` / `RetryDelay` in `event-sourced-go`
+(`autosync.go`).
+
+**Plan (same design in both packages):**
+
+1. New option, off by default so current users see no change. Sketch:
+   - TS: `align?: { everyMs: number; offsetMs?: number; jitterMs?: number }`
+   - Go: `Align time.Duration`, `AlignOffset time.Duration`, `AlignJitter time.Duration`
+
+     Next run = the next multiple of `everyMs` since the Unix epoch, plus
+     offset, plus a random 0..jitter. Epoch multiples are UTC slots, so every
+     device lands on the same :00/:15/:30/:45 with no time-zone handling.
+2. With `align` set, every automatic trigger waits for the next slot:
+   - local edits (today: 250 ms debounce) → next slot;
+   - error retries (today: 5 s) → next slot;
+   - the server's `batchHold` delay is still honored: run at the later of the
+    two.
+   - Explicit "Sync now" (`syncNow` / `SyncNow`) stays immediate.
+3. Recompute the next slot from the wall clock after every run and on wake.
+
+   A fixed `setInterval` / `time.Ticker` drifts and misses slots after laptop
+     sleep.
+4. Testable time: inject a clock (`now()` and a timer factory) so tests can
+
+   jump to 12:14:59 and assert one run at 12:15:00.
+5. Tests in both packages: next-slot math (exact slot boundary, offset,
+
+   jitter range), edits batching into one run, retry snapping, `syncNow`
+     bypass, `batchHold` interaction.
+6. Adopt it:
+   - Desktop: `startAutoSync` in `apps/desktop/store/autosync.go` passes
+   `Align: 15 * time.Minute` instead of the 2-minute interval.
+   - Web: move from the one-shot `kickManagedSync` to the package's
+    `startAutoSync` with the same `align`, keeping the mount and enable
+    kicks.
+
+**Decisions for the owner:**
+
+- Default jitter. All devices hitting second 0 exactly is the point, but a
+few seconds of spread (e.g. `jitterMs: 30_000`) avoids a thundering herd.
+Proposed: 0–30 s.
+- Should a sign-in or app start sync at once (as now) or wait for the next
+slot? Proposed: at once; it's a one-off, not a straggler loop.
+- Is 15 minutes right for both web and desktop, or a server-side setting
+clients read?
+
+## Fallback design (not built)
+
+Everything from here down is the driver-swap design kept in case the Go engine
+is abandoned. It does not describe the code.
+
+### Swap the driver, not the data layer
 
 The web stack is three layers:
 
@@ -32,70 +156,70 @@ Rejected for now: reimplementing the event log in Go. It doubles the domain
 logic (event shapes, outbox, replay) in a second language. Revisit only if the
 binding round trip proves too slow after batching.
 
-## Go side (`apps/desktop/store/`)
+### Go side (`apps/desktop/store/`)
 
-- Library: `modernc.org/sqlite` (pure Go, no cgo, cross-compiles) — decision
-  D5. Alternative `ncruces/go-sqlite3` (wasm, also cgo-free).
 - File: `xdg.DataHome/CraVfted/cravfted.sqlite` via `github.com/adrg/xdg`
-  (already an indirect dependency). One file per signed-in Firebase UID, plus
-  one for signed-out use, so accounts never mix.
+(already an indirect dependency). One file per signed-in Firebase UID, plus
+one for signed-out use, so accounts never mix.
 - Pragmas: `journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout=5000`.
 - Bound service `StoreService`:
   - `Exec(sql string) error`
   - `Query(sql string, params []any) ([]map[string]any, error)`
   - `Run(sql string, params []any) error`
   - `Begin() (txID string, error)`, `Commit(txID)`, `Rollback(txID)` — the JS
-    driver's `transaction(fn)` maps to these; Go pins a `*sql.Conn` per tx.
+  driver's `transaction(fn)` maps to these; Go pins a `*sql.Conn` per tx.
   - `Batch(stmts []Stmt) ([]Result, error)` — one round trip for hydrate.
 - Statement allowlist is not practical (TanStack generates SQL), so the
-  service only binds to the app's own WebView. Do not expose it over HTTP.
+service only binds to the app's own WebView. Do not expose it over HTTP.
 - Errors: map `SQLITE_BUSY`, `SQLITE_CORRUPT`, `SQLITE_FULL` to typed error
-  codes the JS side can act on.
+codes the JS side can act on.
 
-## JS side (`apps/desktop/frontend/src/data/`)
+### JS side (`apps/desktop/frontend/src/data/`)
 
 - `go-sqlite-driver.ts`: implements `SQLiteDriver` over the generated bindings.
 - Build the DB with the `event-sourced-collection` entry that accepts a custom
-  persistence (check whether `.` or `./node` takes a driver; if neither, add an
-  option upstream — the package is ours).
+persistence (check whether `.` or `./node` takes a driver; if neither, add an
+option upstream — the package is ours).
 - Reuse the web collection definitions. Move `AppCollectionDefs` and schemas
-  out of `apps/web/src/data-access-layer/event-sourced/` into a shared package
-  so desktop does not import web.
+out of `apps/web/src/data-access-layer/event-sourced/` into a shared package
+so desktop does not import web.
 - Sync transport: same push/pull as web with the bearer from the desktop
-  `AuthService` (phase 1). Rename `createCookieSyncTransport` — it has not used
-  cookies since the Firebase move.
+`AuthService` (phase 1). Rename `createCookieSyncTransport` — it has not used
+cookies since the Firebase move.
 
-## Interim: OPFS in the WebView
+### ~~Interim: OPFS in the WebView~~ (Dont do this, lets put all o our effort in making the GO owned db piece work)
 
 Until the driver lands, desktop may run the browser stack unchanged. Before
 relying on it, check that OPFS + wa-sqlite works in WebKitGTK (Linux), WKWebView
 (macOS), and WebView2 (Windows). Data written there will **not** migrate
 automatically; treat it as disposable dev data.
 
-## Migration and recovery
+### Migration and recovery
 
 - Schema: TanStack persistence creates its own tables. App-level migrations
-  (if any) run in Go at open, tracked with `PRAGMA user_version`.
+(if any) run in Go at open, tracked with `PRAGMA user_version`.
 - Moving from OPFS or another device: turn on Managed sync and pull (decision
-  D6). No file-level import in v1.
+D6). No file-level import in v1.
 - Backup: `StoreService.Export(path)` uses `VACUUM INTO`; expose as
-  "Export local data" in Settings.
+"Export local data" in Settings.
 - Corruption: on `SQLITE_CORRUPT` at open, rename the file to
-  `*.corrupt-<timestamp>`, start empty, offer re-pull from sync. Mirrors
-  `event-sourced/recovery/local-reset.ts` on web.
+`*.corrupt-<timestamp>`, start empty, offer re-pull from sync. Mirrors
+`event-sourced/recovery/local-reset.ts` on web.
 
-## Risks to measure first
+### Risks to measure first
 
 - Hydrate time on a seeded 16k-event DB through bindings vs. OPFS in Chrome.
-  Target: within 2× of web. If not, add `Batch` use or move hydrate queries
-  into one Go call.
+Target: within 2× of web. If not, add `Batch` use or move hydrate queries
+into one Go call.
 - Wails binding payload size for large `query` results.
 
 ## Exit gate
 
+Tracked as checkboxes under [Remaining work](#remaining-work-start-here).
+
 - Network off: create, edit, reorder, and delete résumé rows; restart; data
-  is there.
+is there.
 - File lives under the app-data dir; deleting it resets the app cleanly.
 - Managed sync on: an edit on desktop appears on web after pull, and back.
 - Tests: Go unit tests for `StoreService` (tx, errors); a driver contract test
-  that runs the same suite against wa-sqlite and the Go driver.
+that runs the same suite against wa-sqlite and the Go driver.

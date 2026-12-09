@@ -8,16 +8,21 @@ import (
 )
 
 // Sync pushes then pulls. With no transport it returns an error.
+// manual also replays inbox events left unresolved, even with sync disabled.
 func (s *Service) Sync(manual bool) (SyncSummary, error) {
 	db, err := s.current()
 	if err != nil {
 		return SyncSummary{}, err
 	}
 	ctx := context.Background()
-	var result es.SyncResult
+	var result es.SyncResult // declared without a value: starts as the zero value
 	if manual {
 		var manualResult es.ManualSyncResult
+		// `=` (not `:=`) assigns to the existing err instead of declaring a
+		// new one inside this block, so the error reaches the return below.
 		manualResult, err = db.engine.ManualSync(ctx)
+		// ManualSyncResult embeds SyncResult (a field with no name), so the
+		// embedded value is reached through its type name.
 		result = manualResult.SyncResult
 	} else {
 		result, err = db.engine.Sync(ctx)
@@ -27,7 +32,8 @@ func (s *Service) Sync(manual bool) (SyncSummary, error) {
 }
 
 // localEventHorizon matches web: synced events older than this leave the
-// device; the server keeps its own copy.
+// device; the server keeps its own copy. time.Duration is an int64 count of
+// nanoseconds, so constants multiply like numbers.
 const localEventHorizon = 7 * 24 * time.Hour
 
 // maintain trims history after a clean sync. Failures are logged, never
@@ -38,6 +44,9 @@ func (s *Service) maintain(ctx context.Context, db *opened) {
 	}
 	if _, err := db.engine.PruneRowVersions(ctx); err != nil && s.log != nil {
 		s.log.Warn("store: prune row versions", "error", err)
+	}
+	if err := pruneEmbeddings(ctx, db); err != nil && s.log != nil {
+		s.log.Warn("store: prune embeddings", "error", err)
 	}
 }
 
@@ -78,6 +87,7 @@ func (s *Service) History() (History, error) {
 }
 
 // Forget drops events a history view squashed away; rows never change.
+// Events not yet pushed are kept (counted in ForgetResult.Skipped).
 func (s *Service) Forget(eventIDs []string) (es.ForgetResult, error) {
 	db, err := s.current()
 	if err != nil {

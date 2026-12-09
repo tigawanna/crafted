@@ -13,6 +13,7 @@ export {
 export type {
     CollectionSpec,
     History,
+    Match,
     Op,
     SyncSummary
 } from "./models.js";

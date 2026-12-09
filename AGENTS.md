@@ -59,12 +59,34 @@ in the `docs/` root. Code-local READMEs remain implementation maps.
 
 React 19 (compiler; no `useMemo` / `useCallback`), Tailwind CSS v4, TanStack Router / Query / Form, NestJS in `apps/nest` for product/auth, legacy Hono RPC in `apps/api`, Firebase Authentication for product identity, DaisyUI themes, shadcn/ui, Zod v4 (`z.email()`, `z.url()`), Sonner, Lucide. Urgentry is the local Sentry-compatible store via `VITE_SENTRY_DSN`; do not read `~/.urgentry` SQLite. Vite+: `vp dev` / `vp build` for web and libraries, `vp pack` for the legacy Hono Node bundle, and `nest build` for `apps/nest`. Production GCP is Alchemy in `infra/gcp`. Pulumi (`infra/experimental-gcp-pulumi`) and AWS CDK (`infra/experimental-aws-cdk`) are experiments, not active deploy targets.
 
+## Desktop (`apps/desktop`)
+
+Go + Wails v3. Plans and decisions live in `docs/desktop/`; the store's data flow is in `apps/desktop/store/README.md`.
+
+- The local database is Turso: `turso.tech/database/tursogo`, driver `"turso"`, under `event-sourced-go` (decision D5). Do not switch back to `modernc.org/sqlite` or add a second SQLite driver. Turso features are why it was chosen: vector columns are in use (`store/vectors.go`); CDC is available (Beta) but the event log already records every write, so reach for it only with a reason the outbox can't cover.
+- Turso refuses `WITHOUT ROWID` tables (experimental flag). Don't create them.
+- Derived data such as embeddings stays in local tables outside the event log and never syncs.
+- After changing an exported method on a bound service, regenerate bindings (`task generate:bindings` in `apps/desktop`) and commit `frontend/bindings`.
+- Verify with `go vet ./...` and `go test -race ./store` (and other touched packages) from `apps/desktop`.
+
+### Teaching comments in Go
+
+The user is learning Go. In Go code, add comments that teach as well as describe:
+
+- Name the Go feature the first time it appears in a file: `defer`, closures, method values, the "comma ok" lookup, `%w` wrapping, struct tags, blank imports, embedding, implicit interfaces, zero values.
+- Concurrency gets the most care, since it is the hardest part to picture the first time:
+  - **Mutexes:** which fields a `sync.Mutex` guards, why each lock is held only briefly, and why nothing waits (on a goroutine, a callback, or engine work) while holding it. Spell out the deadlock that would happen otherwise.
+  - **WaitGroups:** what is counted, where the count goes up (`Go` / `Add`) and down (`Done`), who calls `Wait` and why, and why `Add` must happen before `Wait` can start.
+  - **Goroutines, channels, `select`, `context`:** who starts each goroutine, what stops it, and who waits for it to stop.
+- Point out where the code relies on a Wails primitive: exported methods on a registered service become generated TypeScript functions; `ServiceStartup` / `ServiceShutdown` are lifecycle hooks; `application.RegisterEvent` plus `app.Event.Emit` push typed events to the frontend; package-level functions stay unbound on purpose.
+- Explain _why_, not just _what_. Skip comments that only restate the line below them.
+
 ## Always
 
 - One named object parameter for functions and components. Positional args only to match a required third-party signature.
 - One ternary for a yes/no choice. More than three outcomes, or any nested ternary, uses `if` / `else if` or `switch`.
 - Group related files in a named folder. Do not keep adding loose files to `utils/`, `hooks/`, `lib/`, or `modules/`.
-- Keep files under ~150 lines, with 200 as the hard ceiling. When a file outgrows that, split it by responsibility into a named folder (for example `route.ts`, `list.ts`, `schema.ts`, `helpers.ts`, `*.test.ts`) instead of growing one file or adding loose siblings.
+- Aim for files under ~150 lines, with 200 as the ceiling, when you write new code or when the task is an explicit refactor. Then split by responsibility into a named folder (for example `route.ts`, `list.ts`, `schema.ts`, `helpers.ts`, `*.test.ts`) instead of growing one file or adding loose siblings. The ceiling does not apply when porting, migrating, or adding comments to existing code: keep the existing file shape and don't split as a side task.
 - New product/auth backend code goes in `apps/nest`; use `apps/api` only for an explicitly requested legacy Hono migration (`hono-api`). Do not add `createServerFn`, `src/routes/api/*`, or `*.server.ts` data access.
 - `import type` only for `@api/*`. No `any` and no casts that hide type errors. `catch` and `onError` use `unknown`.
 - Schema changes go through Drizzle. Do not hand-edit SQL migrations unless explicitly allowed. Do not edit `auth.schema`; `auth:migrate` generates it.

@@ -9,14 +9,22 @@ import * as eventsourced$0 from "../../../../locally-first/packages/event-source
  * CollectionSpec is one app collection, as the frontend's collection configs
  * define it. The frontend passes the list to Open so the configs stay the single
  * source of truth.
+ * 
+ * The `json:"..."` text after each field is a struct tag. encoding/json (and
+ * so the Wails bridge) reads it to pick the JSON key, so Go's ID becomes "id".
  */
 export interface CollectionSpec {
     "id": string;
+
+    /**
+     * true: stays on this device, never synced
+     */
     "localOnly": boolean;
 }
 
 /**
- * History is this device's event log.
+ * History is this device's event log: Outbox holds events written here,
+ * Inbox holds events pulled from the server.
  */
 export interface History {
     "outbox": eventsourced$0.OutboxEntry[] | null;
@@ -24,7 +32,21 @@ export interface History {
 }
 
 /**
+ * Match is one Similar result. Distance is cosine distance: 0 means the same
+ * direction, 1 unrelated, 2 opposite.
+ */
+export interface Match {
+    "key": string;
+    "distance": number;
+    "row": eventsourced$0.Payload;
+}
+
+/**
  * Op is one row write. Update merges Row into the stored row; Delete only needs Key.
+ * 
+ * map[string]any is Go's "any JSON object": keys are strings, values can be
+ * anything (any is an alias for interface{}). `omitempty` leaves "row" out of
+ * the JSON when the map is nil or empty.
  */
 export interface Op {
     "type": OpType;
@@ -34,7 +56,9 @@ export interface Op {
 }
 
 /**
- * OpType is the kind of write in an Apply batch.
+ * OpType is the kind of write in an Apply batch. A named type over string
+ * keeps the plain-string API while letting functions say "an OpType" rather
+ * than "any string".
  */
 export enum OpType {
     /**
@@ -48,11 +72,16 @@ export enum OpType {
 };
 
 /**
- * SyncSummary is the frontend's view of one sync run.
+ * SyncSummary is the frontend's view of one sync run. Errors are strings, not
+ * error values, because the error interface does not serialize to JSON.
  */
 export interface SyncSummary {
     "pushed": number;
     "pulled": number;
+
+    /**
+     * the server asked us to hold the batch
+     */
     "deferred": boolean;
     "errors": string[] | null;
 }

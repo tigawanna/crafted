@@ -58,12 +58,18 @@ func watermarkKeys(t *testing.T, db *opened) []string {
 	}
 	defer rows.Close()
 	var keys []string
+	// rows.Next() returns false both at the end of the results AND when
+	// reading the next row fails, so a bare loop can't tell "done" from
+	// "broke halfway". rows.Err() after the loop says which one happened.
 	for rows.Next() {
 		var key string
 		if err := rows.Scan(&key); err != nil {
 			t.Fatal(err)
 		}
 		keys = append(keys, key)
+	}
+	if err := rows.Err(); err != nil {
+		t.Fatal(err)
 	}
 	return keys
 }

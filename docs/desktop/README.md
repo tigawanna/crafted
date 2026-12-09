@@ -1,10 +1,12 @@
 # Desktop (Wails) plan
 
-Status: phase 1 done in code (manual device spike pending); **phase 2 done**
-(exit gate passed 2026-12-08) — dashboard home, all library pages, jobs and the
-résumé workbench (every tab but AI) render in web, desktop and Storybook from
-`packages/ui` over an `AppDb` from context. **Phase 3 is next.** Branch
-`feat/desktop`.
+Status: phase 1 done in code (manual device spike pending); phase 2 done
+(exit gate passed 2026-12-08); **phase 3 done in code** — Go-owned Turso
+database with managed sync — with real-app checks and package work left.
+**Next session:** either close phase 3's gaps
+([Remaining work](03-local-persistence.md#remaining-work-start-here)) or start
+phase 4 with the `tanstack-ai-go` spike
+([04-local-ai](04-local-ai.md#1-spike-tanstack-ai-go)). Branch `feat/desktop`.
 
 The desktop app is a Wails v3 shell (`apps/desktop`, Go module
 `github.com/tigawanna/crafted/apps/desktop`) around a React frontend
@@ -13,7 +15,8 @@ The goal is a local-first résumé app that signs in to the same CraVfted accoun
 as the web app, edits résumés without the network, and optionally syncs and
 talks to AI.
 
-Progress and the working list live in [backlog](backlog.md).
+Open work lives in each phase doc, at the top of the phase's remaining
+section. [backlog](backlog.md) is the record of what is done.
 
 ## Order of work
 
@@ -26,7 +29,7 @@ phase's implementation until the gate passes (design reading ahead is fine).
 | 1     | Desktop sign-in via deep link | No auth → no sync, no AI, no shared account → no product       | [01-auth](01-auth.md)                           |
 | **2** | Shared dashboard components   | One dashboard UI for web, desktop, Storybook; DB via context   | [02-shared-resume](02-shared-resume.md)         |
 | 3     | Go-owned local persistence    | Local-first foundation; replaces WebView OPFS with a real file | [03-local-persistence](03-local-persistence.md) |
-| 4     | Local AI endpoints            | Differentiator, but needs auth, data, and UI reuse first       | [04-local-ai](04-local-ai.md)                   |
+| 4     | Desktop AI                    | Differentiator, but needs auth, data, and UI reuse first       | [04-local-ai](04-local-ai.md)                   |
 
 Principles:
 
@@ -51,8 +54,9 @@ Principles:
   `AppDb` handed to `AppDbProvider` (and host link slots) differ.
 - **Phase 3:** desktop reads and writes résumés with the network off. The DB
   file lives in the OS app-data dir. Managed sync still works when on.
-- **Phase 4:** with the flag on and a local model available, résumé chat
-  streams through Go with the same SSE chunks the Nest endpoint emits.
+- **Phase 4:** résumé chat streams through Go with each connection type
+  (OpenRouter, Claude, OpenAI-compatible/Ollama), switchable in Settings → AI;
+  no connection falls back to Nest. Embedding groundwork in place.
 
 ## Decisions needed from the owner
 
@@ -64,10 +68,13 @@ These block or shape a phase. Defaults are the recommendation in each doc.
 | D2  | Desktop session model                                           | Nest-minted Firebase custom token via PKCE handoff                                                        | Phase 1 |
 | D3  | OK for Nest's runtime SA to get `iam.serviceAccounts.signBlob`? | Yes, on itself only (needed for `createCustomToken`)                                                      | Phase 1 |
 | D4  | Is desktop a premium-only surface, or free like local web?      | Free locally; sync/AI keep the existing entitlement checks                                                | Phase 1 |
-| D5  | Go SQLite library                                               | `modernc.org/sqlite` (pure Go, no cgo)                                                                    | Phase 3 |
+| D5  | Go SQLite library                                               | **Decided:** `turso.tech/database/tursogo` (no cgo; vector functions). Was `modernc.org/sqlite`           | Phase 3 |
 | D6  | Should desktop import an existing browser (OPFS) DB?            | Not needed: pull from managed sync instead                                                                | Phase 3 |
-| D7  | Local AI runtime                                                | Talk to a user-run OpenAI-compatible server (Ollama etc.)                                                 | Phase 4 |
+| D7  | Desktop AI connections                                          | **Decided:** OpenRouter, Claude, OpenAI-compatible (covers Ollama etc.); user switches in Settings → AI   | Phase 4 |
 | D8  | Is server fallback allowed when the local model is unavailable? | Yes, with the usual credit checks                                                                         | Phase 4 |
+| D9  | Go AI library                                                   | `tanstack-ai-go` if the spike passes; otherwise our own SSE encoder                                       | Phase 4 |
+| D10 | Local embedding model                                           | ONNX Runtime + a Gemma embedding model (confirm: "Gemma 2" or EmbeddingGemma)                             | Phase 4 |
+| D11 | Sync schedule                                                   | Clock-aligned UTC slots every 15 min, 0–30 s jitter, "Sync now" immediate                                 | Phase 3 |
 
 Terminology: the brief that started this plan said "Cred" (the product, here
 CraVfted), "TinyBase/transact-style" (here `event-sourced-collection` on
