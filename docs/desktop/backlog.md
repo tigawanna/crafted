@@ -58,7 +58,7 @@ server.
 - [x] All 13 library list pages at or under 200 lines (`<Entity>ListItems.tsx`,
       one page wrapper, one shared filter, `LibraryListActions`).
 
-## Next
+## Phase 2 wrap-up (done)
 
 1. [x] **Finish the split slice** — committed.
 2. **Oversized existing files: deprioritized.** The 200-line ceiling applies
@@ -75,7 +75,7 @@ server.
    - [x] No `@/web` imports in `packages/`.
    - [x] `pnpm lint`, `pnpm check-types`, unit tests and the résumé E2E specs
          pass.
-5. [ ] **Phase 3** — see below.
+5. [ ] **Phase 3** — see below; current next steps are under Status at the top.
 
 ## Phase 3: Go-owned SQLite with event-sourced-go
 
