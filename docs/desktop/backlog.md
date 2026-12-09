@@ -4,6 +4,32 @@ Working list for the desktop plan on branch `feat/desktop`. Phase docs hold
 the design; this file tracks what is done and what is next. See
 [README](README.md) for the phases and exit gates.
 
+## Status (updated 2026-12-09)
+
+**Where we are:** phase 2 is done. Phase 3 is done in code: the desktop app
+stores everything in Go-owned SQLite (`event-sourced-go`), the shared UI runs
+on it unchanged, and managed sync is wired (auto-sync while signed in, Settings
+→ Sync). What is left is checking it in the real app and against a running
+server.
+
+**Next steps, in order:**
+
+1. **Exit gate in the real app** (owner): create, edit, reorder and delete
+   résumé rows; quit and relaunch; data stays. Repeat with the network off.
+   Delete `~/.local/share/CraVfted/local.db*` and confirm a clean empty app.
+   A restored backup (1,562 rows) has already survived one restart.
+2. **Sync round-trip** (needs Nest + Postgres running, signed in on both):
+   turn on Settings → Sync on desktop; an edit on desktop appears on web after
+   a pull, and the reverse. Fix whatever this turns up.
+3. **Tagged `event-sourced-go` release** (needs the owner's go-ahead to push a
+   tag to the `locally-first` remote), then drop the local `replace` in
+   `apps/desktop/go.mod` so CI and other machines can build desktop.
+4. **Then phase 4** (local AI endpoints, [04-local-ai](04-local-ai.md)).
+
+**Open, not blocking:** desktop compaction proposals (wait until web's
+`compactOnClient` stops being a stub); Wails IPC cost of the startup load
+(only measurable inside the app).
+
 ## Done (committed)
 
 - [x] **Shared database** — `@repo/app-db`: collection configs,
