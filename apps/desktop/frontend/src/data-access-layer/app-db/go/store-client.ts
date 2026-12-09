@@ -11,11 +11,13 @@ import type {
   Filter,
   ForgetResult,
   Query,
+  SyncStatus,
 } from "../../../../bindings/github.com/tigawanna/locally-first/packages/event-sourced-go/models";
 import type {
   CollectionSpec,
   History,
   Op,
+  SyncSummary,
 } from "../../../../bindings/github.com/tigawanna/crafted/apps/desktop/store/models";
 import * as Store from "../../../../bindings/github.com/tigawanna/crafted/apps/desktop/store/service";
 
@@ -23,6 +25,8 @@ export type StoreQuery = Query;
 export type StoreFilter = Filter;
 export type StoreChange = Change;
 export type StoreOp = Op;
+export type StoreSyncStatus = SyncStatus;
+export type StoreSyncSummary = SyncSummary;
 
 /** What the bridge needs from the Go store; tests pass a fake. */
 export type StoreClient = {
@@ -33,6 +37,9 @@ export type StoreClient = {
   apply: (ops: StoreOp[]) => Promise<void>;
   history: () => Promise<History>;
   forget: (eventIds: string[]) => Promise<ForgetResult>;
+  setSyncEnabled: (enabled: boolean) => Promise<void>;
+  syncNow: () => Promise<SyncSummary>;
+  status: () => Promise<SyncStatus>;
   onChange: (listener: (change: StoreChange) => void) => () => void;
 };
 
@@ -59,6 +66,9 @@ export const goStoreClient: StoreClient = {
   apply: (ops) => Store.Apply(ops),
   history: () => Store.History(),
   forget: (eventIds) => Store.Forget(eventIds),
+  setSyncEnabled: (enabled) => Store.SetSyncEnabled(enabled),
+  syncNow: () => Store.SyncNow(),
+  status: () => Store.Status(),
   onChange(listener) {
     return Events.On(StoreChanged, (event: { data: Change }) => listener(event.data));
   },

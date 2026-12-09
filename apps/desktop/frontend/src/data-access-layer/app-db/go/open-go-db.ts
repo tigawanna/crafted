@@ -4,6 +4,7 @@ import { appCollectionConfigs } from "@repo/app-db/collections/configs";
 import type { AppDb } from "@repo/app-db/collections/types";
 import { createGoCollection } from "./go-collection";
 import { createHistoryCollections } from "./history-collections";
+import { applySyncPreference, syncOnSignIn } from "./sync-preference";
 import { goStoreClient, type StoreClient } from "./store-client";
 
 export async function openGoAppDb({
@@ -46,10 +47,13 @@ export async function openGoAppDb({
   };
   // Shared code reads `.toArray` / `.get()` synchronously, so eager collections load first.
   await Promise.all(Object.values(collections).map((collection) => collection.preload()));
-  return {
+  const db: AppDb = {
     collections,
     // Go keeps its pull cursor in es_syncmeta and forgets events through the
     // history collections, so there is nothing to prune before a squash.
     pruneSyncedEvents: async () => ({ outbox: 0, inbox: 0 }),
   };
+  await applySyncPreference({ db, client });
+  syncOnSignIn({ client });
+  return db;
 }

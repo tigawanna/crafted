@@ -19,10 +19,11 @@ type Service struct {
 	log       *slog.Logger
 	emit      func(es.Change)
 
-	mu     sync.Mutex
-	db     *opened
-	unsub  func()
-	closed bool
+	mu      sync.Mutex
+	db      *opened
+	unsub   func()
+	closed  bool
+	canSync func() bool
 }
 
 // NewService stores the database at path. transport may be nil (no sync).
@@ -49,6 +50,9 @@ func (s *Service) ServiceShutdown() error {
 	if s.unsub != nil {
 		s.unsub()
 	}
+	if s.db.auto != nil {
+		s.db.auto.Stop()
+	}
 	err := s.db.close()
 	s.db = nil
 	return err
@@ -73,6 +77,7 @@ func (s *Service) Open(specs []CollectionSpec) error {
 	if s.log != nil {
 		cfg.Logger = s.log
 	}
+	cfg.Hooks.OnSyncComplete = s.onSyncComplete
 	db, err := openEngine(context.Background(), s.path, specs, cfg)
 	if err != nil {
 		return err
@@ -83,6 +88,7 @@ func (s *Service) Open(specs []CollectionSpec) error {
 			s.emit(change)
 		}
 	})
+	s.startAutoSync(db)
 	return nil
 }
 

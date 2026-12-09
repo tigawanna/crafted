@@ -1,0 +1,112 @@
+/* Managed sync on desktop: the same opt-in as web, plus status and "Sync now". */
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { desktopDbPersists } from "@/data-access-layer/app-db/open-desktop-db";
+import { goStoreClient } from "@/data-access-layer/app-db/go/store-client";
+import { setManagedSync } from "@/data-access-layer/app-db/go/sync-preference";
+import { Status } from "@/services/auth/desktop-auth";
+import { useDesktopAuth } from "@/services/auth/use-desktop-auth";
+import { useAppDb } from "@repo/app-db/react";
+import { APP_SETTINGS_ID } from "@repo/app-db/settings/app-settings-rows";
+import { formatLocaleDateTime } from "@repo/utils/date-helpers";
+import { unwrapUnknownError } from "@repo/utils/errors";
+import { useLiveQuery } from "@tanstack/react-db";
+import { eq } from "@tanstack/db";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { RefreshCw } from "lucide-react";
+import { toast } from "sonner";
+import { SettingsCard } from "./SettingsCard";
+
+const STATUS_KEY = ["desktop-store-status"];
+
+function SyncControls() {
+  const db = useAppDb();
+  const session = useDesktopAuth();
+  const signedIn = session.status === Status.StatusAuthenticated;
+  const { data: settingsRows } = useLiveQuery(
+    (q) => q.from({ row: db.collections.settings }).where(({ row }) => eq(row.id, APP_SETTINGS_ID)),
+    [],
+  );
+  const enabled = settingsRows?.[0]?.syncEnabled ?? false;
+  const status = useQuery({
+    queryKey: STATUS_KEY,
+    queryFn: () => goStoreClient.status(),
+    refetchInterval: 5000,
+  });
+  const toggle = useMutation({
+    mutationFn: (next: boolean) => setManagedSync({ db, client: goStoreClient, enabled: next }),
+    onError(err: unknown) {
+      toast.error("Could not change sync", { description: unwrapUnknownError(err).message });
+    },
+    meta: { invalidates: [STATUS_KEY] },
+  });
+  const syncNow = useMutation({
+    mutationFn: () => goStoreClient.syncNow(),
+    onSuccess(summary) {
+      if (summary.errors?.length) {
+        toast.error("Sync finished with errors", { description: summary.errors[0] });
+        return;
+      }
+      toast.success("Synced", {
+        description: `${summary.pushed} sent, ${summary.pulled} received`,
+      });
+    },
+    onError(err: unknown) {
+      toast.error("Sync failed", { description: unwrapUnknownError(err).message });
+    },
+    meta: { invalidates: [STATUS_KEY] },
+  });
+
+  const lastSync = status.data?.lastSyncAt ? formatLocaleDateTime(status.data.lastSyncAt) : "never";
+  return (
+    <div className="flex flex-col gap-3" data-test="desktop-sync-card">
+      <div className="flex items-center justify-between gap-3">
+        <Label htmlFor="desktop-managed-sync">Managed sync</Label>
+        <Switch
+          id="desktop-managed-sync"
+          checked={enabled}
+          disabled={toggle.isPending}
+          onCheckedChange={(next) => toggle.mutate(next)}
+          data-test="desktop-sync-toggle"
+        />
+      </div>
+      <p className="text-sm text-base-content/70" data-test="desktop-sync-status">
+        {signedIn ? null : "Sign in to sync. "}
+        {status.data
+          ? `${status.data.pendingCount} change(s) waiting · last sync ${lastSync}`
+          : null}
+        {status.data?.lastError ? ` · ${status.data.lastError}` : null}
+      </p>
+      <div>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={!signedIn || !enabled || syncNow.isPending}
+          onClick={() => syncNow.mutate()}
+          data-test="desktop-sync-now"
+        >
+          <RefreshCw className="size-3.5" aria-hidden />
+          {syncNow.isPending ? "Syncing…" : "Sync now"}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+export function SyncCard() {
+  return (
+    <SettingsCard
+      eyebrow="Data"
+      title="Sync"
+      description="Keep this device and the web app in step through your account. Off by default."
+      id="sync"
+    >
+      {desktopDbPersists() ? (
+        <SyncControls />
+      ) : (
+        <p className="text-sm text-base-content/70">Sync needs the desktop app.</p>
+      )}
+    </SettingsCard>
+  );
+}

@@ -22,14 +22,8 @@ func (s *Service) Sync(manual bool) (SyncSummary, error) {
 	} else {
 		result, err = db.engine.Sync(ctx)
 	}
-	summary := SyncSummary{Pushed: result.Pushed, Pulled: result.Pulled, Deferred: result.BatchHold != nil}
-	for _, failure := range result.Errors {
-		summary.Errors = append(summary.Errors, failure.Error())
-	}
-	if err == nil && len(result.Errors) == 0 && result.BatchHold == nil {
-		s.maintain(ctx, db)
-	}
-	return summary, err
+	// Maintenance runs from the OnSyncComplete hook (see autosync.go).
+	return summarize(result), err
 }
 
 // localEventHorizon matches web: synced events older than this leave the

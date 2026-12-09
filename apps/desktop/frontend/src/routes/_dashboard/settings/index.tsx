@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { RotateCcw } from "lucide-react";
 import { ColorsCard } from "./-components/ColorsCard";
 import { LocalBackupCard } from "./-components/LocalBackupCard";
+import { SyncCard } from "./-components/SyncCard";
 import { ScaleCard } from "./-components/ScaleCard";
 import { ThemeModeCard } from "./-components/ThemeModeCard";
 
@@ -36,6 +37,7 @@ function SettingsPage() {
         <ScaleCard />
       </div>
       <ColorsCard />
+      <SyncCard />
       <LocalBackupCard />
     </div>
   );

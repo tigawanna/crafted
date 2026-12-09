@@ -3,6 +3,7 @@ package store
 import (
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/tigawanna/locally-first/packages/event-sourced-go/mocksync"
 )
@@ -35,12 +36,28 @@ func TestSyncTrimsWatermarksOfDeletedRows(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Maintenance runs in the background after the sync completes.
 	var keys []string
+	for attempt := 0; attempt < 100; attempt++ {
+		keys = watermarkKeys(t, db)
+		if len(keys) == 1 {
+			break
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	if len(keys) != 1 || keys[0] != "keep" {
+		t.Fatalf("watermarks after sync = %v, want only the live row", keys)
+	}
+}
+
+func watermarkKeys(t *testing.T, db *opened) []string {
+	t.Helper()
 	rows, err := db.pool.Query("SELECT key FROM es_rowversions WHERE collection_id = 'resumeSkill' ORDER BY key")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer rows.Close()
+	var keys []string
 	for rows.Next() {
 		var key string
 		if err := rows.Scan(&key); err != nil {
@@ -48,7 +65,5 @@ func TestSyncTrimsWatermarksOfDeletedRows(t *testing.T) {
 		}
 		keys = append(keys, key)
 	}
-	if len(keys) != 1 || keys[0] != "keep" {
-		t.Fatalf("watermarks after sync = %v, want only the live row", keys)
-	}
+	return keys
 }

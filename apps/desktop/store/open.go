@@ -15,6 +15,7 @@ type opened struct {
 	engine *es.Engine
 	pool   *sql.DB
 	tables map[string]*es.JSONTable
+	auto   *es.AutoSync
 }
 
 // openEngine creates the file and schema if needed and opens the engine with

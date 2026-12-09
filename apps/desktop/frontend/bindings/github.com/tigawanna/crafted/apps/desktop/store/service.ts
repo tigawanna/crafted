@@ -104,3 +104,10 @@ export function Status(): $CancellablePromise<eventsourced$0.SyncStatus> {
 export function Sync(manual: boolean): $CancellablePromise<$models.SyncSummary> {
     return $Call.ByID(2966929302, manual);
 }
+
+/**
+ * SyncNow runs a sync immediately (for "Sync now" and after signing in).
+ */
+export function SyncNow(): $CancellablePromise<$models.SyncSummary> {
+    return $Call.ByID(2656366614);
+}

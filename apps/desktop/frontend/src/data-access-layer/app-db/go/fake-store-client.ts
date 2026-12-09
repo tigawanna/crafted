@@ -33,6 +33,8 @@ export function createFakeStoreClient({ seed = {} }: { seed?: Record<string, Row
     queries: [] as Array<{ collection: string; query: StoreQuery }>,
     applied: [] as StoreOp[][],
     forgotten: [] as string[][],
+    syncEnabled: [] as boolean[],
+    syncs: 0,
   };
   const table = (name: string) =>
     tables.get(name) ?? tables.set(name, new Map()).get(name) ?? new Map<string, Row>();
@@ -65,6 +67,23 @@ export function createFakeStoreClient({ seed = {} }: { seed?: Record<string, Row
       calls.forgotten.push(eventIds);
       return { outbox: eventIds.length, inbox: 0, skipped: 0 };
     },
+    setSyncEnabled: async (enabled) => {
+      calls.syncEnabled.push(enabled);
+    },
+    syncNow: async () => {
+      calls.syncs += 1;
+      return { pushed: 0, pulled: 0, deferred: false, errors: [] };
+    },
+    status: async () =>
+      ({
+        isSyncing: false,
+        isSynced: true,
+        pendingCount: 0,
+        failedCount: 0,
+        deadLetterCount: 0,
+        lastSyncAt: null,
+        lastError: null,
+      }) as never,
     onChange: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);

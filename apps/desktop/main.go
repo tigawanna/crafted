@@ -45,8 +45,6 @@ func main() {
 
 	authConfig := auth.LoadConfig()
 	authService := auth.NewService(authConfig, logger)
-	// Loopback sign-ins finish without an OS event; bring the window forward.
-	auth.OnSignedIn(authService, focusMainWindow)
 
 	// Local data: event-sourced-go on $XDG_DATA_HOME/CraVfted/local.db
 	// (~/.local/share/... on Linux), synced with Nest using the desktop session.
@@ -57,6 +55,16 @@ func main() {
 		}),
 		logger,
 	)
+	// Background sync only while signed in; managed sync must also be on.
+	store.SetSyncGate(storeService, func() bool {
+		return authService.Session().Status == auth.StatusAuthenticated
+	})
+	// Loopback sign-ins finish without an OS event; bring the window forward,
+	// then sync what changed while signed out.
+	auth.OnSignedIn(authService, func() {
+		focusMainWindow()
+		go func() { _, _ = storeService.SyncNow() }()
+	})
 
 	// Create a new Wails application by providing the necessary options.
 	// Variables 'Name' and 'Description' are for application metadata.
