@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"time"
 
 	es "github.com/tigawanna/locally-first/packages/event-sourced-go"
 )
@@ -25,7 +26,25 @@ func (s *Service) Sync(manual bool) (SyncSummary, error) {
 	for _, failure := range result.Errors {
 		summary.Errors = append(summary.Errors, failure.Error())
 	}
+	if err == nil && len(result.Errors) == 0 && result.BatchHold == nil {
+		s.maintain(ctx, db)
+	}
 	return summary, err
+}
+
+// localEventHorizon matches web: synced events older than this leave the
+// device; the server keeps its own copy.
+const localEventHorizon = 7 * 24 * time.Hour
+
+// maintain trims history after a clean sync. Failures are logged, never
+// surfaced: they only mean the local log stays a little longer.
+func (s *Service) maintain(ctx context.Context, db *opened) {
+	if _, err := db.engine.PruneSyncedEvents(ctx, es.PruneOptions{OlderThan: localEventHorizon}); err != nil && s.log != nil {
+		s.log.Warn("store: prune synced events", "error", err)
+	}
+	if _, err := db.engine.PruneRowVersions(ctx); err != nil && s.log != nil {
+		s.log.Warn("store: prune row versions", "error", err)
+	}
 }
 
 // Status is the durable sync state.
