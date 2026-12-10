@@ -1,0 +1,94 @@
+# 04-02 AI tools: fewer, smarter tools and clearer approvals
+
+Status: **active focus (owner, 2026-12-10).** Before adding providers or new
+surfaces, serve current users better: send the model less noise, lean on the
+generic collection tools, and show users exactly what they approve.
+Related: [04-01](04-01-local-ai-in-browser.md) (chat runs in the page),
+[05-mcp](05-mcp.md) (the same tools over MCP).
+
+## Done (2026-12-10)
+
+- **Approval cards show a diff.** `mutate_collection` approvals in the
+  dashboard assistant name the row ("Update application answer" + the
+  question) instead of a UUID, and list each changed field with the old value
+  in red and the new value in green, changed words highlighted
+  (`diffWords`). Unchanged fields are listed on one line; a row missing from
+  this device is flagged. Code:
+  `apps/web/src/routes/_dashboard/-ai/-components/dashboard-assistant/mutation-preview/`.
+- **No sync metadata in tool results.** `publicFields` drops `$`-prefixed
+  keys (`$key`, `$synced`, `$origin`, `$collectionId`), which were sent on
+  every row of every `query_collection` result.
+
+## What the model gets today
+
+- **Dashboard assistant:** packs per page (`packages/isomorphic/src/agentic/page-assistant-packs.ts`).
+  `resume-list` stacks `jobPack` (which stacks `libraryPack`) plus five more:
+  about 20 tools, most of them read tools that `query_collection` already
+  covers (`list_jobs`, `get_job`, `list_resumes`, `get_resume`,
+  `list_cover_letters`, `get_cover_letter`, `search_library`,
+  `search_application_answers`).
+- **Résumé chat:** 41 tools (`chatToolDefinitions`), several lazy.
+- **Lazy discovery costs a round trip when the model guesses.** In a real
+  run the model called `query_collection` before discovering it, got an
+  error, discovered it, then called it again: two extra model calls.
+
+## Plan
+
+### 1. Measure first
+
+- Log per run: tool count sent, tool-schema bytes, prompt tokens, and how
+  many calls were discovery or errors. The usage log middleware in
+  `@repo/ai-chat` already logs tokens; add the tool numbers there.
+- Record a baseline for each pack and the résumé chat before changing tools.
+
+### 2. Make the collection tools the default way to read and write
+
+The pattern that works: one `query_collection` and one `mutate_collection`
+take a collection name and a query, so the model composes the read instead of
+picking from a dozen near-identical tools.
+
+- **Richer queries, still declarative.** Extend `query_collection` with
+  `fields` (pick columns), `where` (equality and `contains` on named fields),
+  `orderBy`, and `limit`/`offset`. The model writes a JSON query; we never run
+  model-written code. Validation stays per collection.
+- **Joined views as virtual collections.** Reads that need a join today
+  (a résumé with its sections, a job with its attached résumés) become
+  read-only views queried the same way, such as `resumeView` and `jobView`,
+  built from the existing assemblers.
+- **Retire overlapping read tools** once the views exist: `list_*`, `get_*`,
+  `search_library`, `search_application_answers` in the dashboard packs.
+  Keep tools that do domain work the model can't compose: ranking,
+  `start_resume_for_job`, `quote_pay_rate`, stats, résumé editing ops.
+- **Make the core pair eager.** `query_collection` is the first call on
+  almost every page; send it eagerly and keep `mutate_collection` lazy. That
+  removes the discovery round trip seen above.
+
+### 3. Trim packs per page
+
+- Stop stacking packs (`resume-list` ⊃ `job` ⊃ `library`). Each page gets the
+  collection pair plus only its domain tools.
+- Target: no dashboard pack over 8 tools.
+
+### 4. Résumé chat
+
+- Apply the same idea to section edits: one `edit_resume_section` taking the
+  section and an op, in place of per-section setters (`set_contacts`,
+  `set_links`, `set_notes`, …), if the baseline shows those schemas are a
+  large share of the prompt.
+- Give `replace_resume_document` approval the same diff view: compare the
+  current résumé JSON (`snapshotResumeJson`) with the proposed document,
+  normalized to the same key order so the diff shows real changes only.
+
+### 5. Results the model can use
+
+- Cap long text fields in list results (first ~400 characters plus a
+  `truncated` flag); full text comes from a read by `id`.
+- Return `total` and `nextOffset` everywhere (already true for
+  `query_collection`).
+
+## Exit gate
+
+- Baseline and after numbers recorded for every pack and the résumé chat.
+- No dashboard pack over 8 tools; no discovery-error round trips in the
+  e2e playbooks.
+- Every approval card shows what changes, not an id.

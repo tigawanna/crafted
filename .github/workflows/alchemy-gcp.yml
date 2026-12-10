@@ -5,10 +5,16 @@ name: Alchemy GCP
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    # feat/desktop: owner-only production use while on this branch; remove on merge.
+    branches: [main, feat/desktop]
     paths:
       - apps/nest/**
       - infra/gcp/**
+      # Workspace packages the Nest image copies (apps/nest/Dockerfile).
+      - packages/ai-chat/**
+      - packages/db/**
+      - packages/event-log/**
+      - packages/isomorphic/**
       - .github/workflows/alchemy-gcp.yml
       - pnpm-lock.yaml
       - pnpm-workspace.yaml

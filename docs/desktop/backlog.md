@@ -3,21 +3,18 @@
 Record of finished work on the desktop plan (branch `feat/desktop`). Open work
 lives in the phase docs, so a session starts from the phase it is working on.
 
-## ▶ Start here next session (updated 2026-12-09)
+## ▶ Start here
 
-Pick one track; both are ready.
+Open [start-from-here](start-from-here.md): it lists what to pick up next and
+the decisions waiting on the owner.
 
-| Track                      | First step                                                                                       | Where                                                                              |
-| -------------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| Close phase 3's gaps       | Real-app exit gate on Turso; then pull from remote (push already verified by the owner)          | [03 → Remaining work](03-local-persistence.md#remaining-work-start-here)           |
-| Clock-aligned sync         | Add `align` to `event-sourced-collection` and `event-sourced-go` auto-sync, then publish         | [03 → Clock-aligned sync](03-local-persistence.md#clock-aligned-sync-package-work) |
-| Start phase 4 (desktop AI) | Spike `tanstack-ai-go`: does its stream drive the web chat client? OpenAI-only today, no release | [04 → Spike](04-local-ai.md#1-spike-tanstack-ai-go)                                |
+## Deploying from this branch
 
-Embeddings: groundwork only in phase 4 (an `Embedder` interface, model id per
-vector, indexer). The dashboard search bar comes later.
-
-Owner decisions waiting: D9–D11 in [README](README.md#decisions-needed-from-the-owner)
-(Go AI library, embedding model, sync jitter and slot length).
+While the owner is the only user, `feat/desktop` deploys like `main`: a push
+to this branch runs Firebase Hosting (web) and Alchemy GCP (Nest), the same
+workflows `main` uses. Remove `feat/desktop` from both workflows'
+`branches` when the branch merges. Postgres migrations still run by hand
+with an explicit go-ahead (`docs/deployment.md`).
 
 ## Done (committed)
 

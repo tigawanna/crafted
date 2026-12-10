@@ -3,10 +3,10 @@
 Status: phase 1 done in code (manual device spike pending); phase 2 done
 (exit gate passed 2026-12-08); **phase 3 done in code** — Go-owned Turso
 database with managed sync — with real-app checks and package work left.
-**Next session:** either close phase 3's gaps
-([Remaining work](03-local-persistence.md#remaining-work-start-here)) or start
-phase 4 with the `tanstack-ai-go` spike
-([04-local-ai](04-local-ai.md#1-spike-tanstack-ai-go)). Branch `feat/desktop`.
+**Phase 4 started:** AI runs in the page on web and desktop (2026-12-10);
+plan in [04-01-local-ai-in-browser](04-01-local-ai-in-browser.md). The Go
+chat plan is archived under `docs/do-not-reference/desktop/`. Phase 3's real-app checks
+remain ([Remaining work](03-local-persistence.md#remaining-work-start-here)). Branch `feat/desktop`.
 
 The desktop app is a Wails v3 shell (`apps/desktop`, Go module
 `github.com/tigawanna/crafted/apps/desktop`) around a React frontend
@@ -15,21 +15,24 @@ The goal is a local-first résumé app that signs in to the same CraVfted accoun
 as the web app, edits résumés without the network, and optionally syncs and
 talks to AI.
 
-Open work lives in each phase doc, at the top of the phase's remaining
-section. [backlog](backlog.md) is the record of what is done.
+Start with [start-from-here](start-from-here.md) for what to pick up next.
+Open work lives in each phase doc; [backlog](backlog.md) is the record of what
+is done.
 
 ## Order of work
 
 Work is ordered by risk. Each phase has an exit gate; do not start the next
 phase's implementation until the gate passes (design reading ahead is fine).
 
-| Phase | Workstream                    | Why this order                                                 | Doc                                             |
-| ----- | ----------------------------- | -------------------------------------------------------------- | ----------------------------------------------- |
-| 0     | Discovery                     | Ground every later decision in the actual repo                 | [00-discovery](00-discovery.md)                 |
-| 1     | Desktop sign-in via deep link | No auth → no sync, no AI, no shared account → no product       | [01-auth](01-auth.md)                           |
-| **2** | Shared dashboard components   | One dashboard UI for web, desktop, Storybook; DB via context   | [02-shared-resume](02-shared-resume.md)         |
-| 3     | Go-owned local persistence    | Local-first foundation; replaces WebView OPFS with a real file | [03-local-persistence](03-local-persistence.md) |
-| 4     | Desktop AI                    | Differentiator, but needs auth, data, and UI reuse first       | [04-local-ai](04-local-ai.md)                   |
+| Phase | Workstream                    | Why this order                                                 | Doc                                                       |
+| ----- | ----------------------------- | -------------------------------------------------------------- | --------------------------------------------------------- |
+| 0     | Discovery                     | Ground every later decision in the actual repo                 | [00-discovery](00-discovery.md)                           |
+| 1     | Desktop sign-in via deep link | No auth → no sync, no AI, no shared account → no product       | [01-auth](01-auth.md)                                     |
+| **2** | Shared dashboard components   | One dashboard UI for web, desktop, Storybook; DB via context   | [02-shared-resume](02-shared-resume.md)                   |
+| 3     | Go-owned local persistence    | Local-first foundation; replaces WebView OPFS with a real file | [03-local-persistence](03-local-persistence.md)           |
+| 4     | Desktop AI                    | Differentiator, but needs auth, data, and UI reuse first       | [04-01-local-ai-in-browser](04-01-local-ai-in-browser.md) |
+| 4b    | AI tools clean-up             | Serve current users: fewer tools, clear approvals              | [04-02-ai-tools](04-02-ai-tools.md)                       |
+| 5     | MCP on desktop                | Outside agents use the same tools; after 04-02                 | [05-mcp](05-mcp.md)                                       |
 
 Principles:
 
@@ -72,7 +75,7 @@ These block or shape a phase. Defaults are the recommendation in each doc.
 | D6  | Should desktop import an existing browser (OPFS) DB?            | Not needed: pull from managed sync instead                                                                | Phase 3 |
 | D7  | Desktop AI connections                                          | **Decided:** OpenRouter, Claude, OpenAI-compatible (covers Ollama etc.); user switches in Settings → AI   | Phase 4 |
 | D8  | Is server fallback allowed when the local model is unavailable? | Yes, with the usual credit checks                                                                         | Phase 4 |
-| D9  | Go AI library                                                   | `tanstack-ai-go` if the spike passes; otherwise our own SSE encoder                                       | Phase 4 |
+| D9  | Go AI library                                                   | **Decided 2026-12-10:** no Go AI library; chat runs in the page ([04-01](04-01-local-ai-in-browser.md))   | Phase 4 |
 | D10 | Local embedding model                                           | ONNX Runtime + a Gemma embedding model (confirm: "Gemma 2" or EmbeddingGemma)                             | Phase 4 |
 | D11 | Sync schedule                                                   | Clock-aligned UTC slots every 15 min, 0–30 s jitter, "Sync now" immediate                                 | Phase 3 |
 
