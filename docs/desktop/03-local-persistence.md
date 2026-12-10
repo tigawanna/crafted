@@ -82,8 +82,14 @@ phase 4 is the better use of a session; none of them blocks phase 4 code.
      names so a dropped column breaks the build.
    - **Verified:** `store/concrete_test.go` runs dbx's SQLite dialect on
      Turso (nullable, boolean, JSON, `GROUP BY`).
-   - Not done: Zod from Go (`Hypersequent/zen`). Drizzle already owns the
-     TypeScript side; add it only if a gap appears.
+   - **Zod stays on the TypeScript side.** The Go structs are for Go only;
+     no Zod is generated from Go (`Hypersequent/zen` dropped). The frontend
+     row contracts in `@repo/isomorphic` stay hand-written (enums, the layout
+     shape, defaults older rows need, no drizzle-orm in frontend bundles) and
+     `packages/db/src/sqlite/contracts/app-row-contracts.ts` ties them to the
+     desktop Drizzle tables at compile time: `pnpm --filter @repo/db
+     check-types` fails on a missing or extra field, a type the column can't
+     store, or a nullable column the contract won't accept.
 
 1. **Exit gate in the real app** (owner; `pnpm desktop:dev`). First real-app
    run on the typed tables. Delete `~/.local/share/CraVfted/local.db*` first
