@@ -41,14 +41,14 @@ registry, service accounts, and **adopted** resources this stack owns
 **IAM on** — curl `nestUrl` without a Gateway token is 403. Probe
 `GET /health` on 8080 (no DB).
 
-| Resource                | Alchemy id             | GCP                                              |
-| ----------------------- | ---------------------- | ------------------------------------------------ |
-| Artifact Registry       | `Images`               | `nest` (Docker)                                  |
-| Image build/push        | `NestImage`            | laptop Docker, repo-root context                 |
-| Runtime service account | `NestRuntime`          | Cloud Run identity                               |
-| Secret                  | `PostgresUrl`          | adopt `cravfted-postgres-url`                    |
-| Accessor                | `NestReadsPostgresUrl` | `secretAccessor` for the runtime service account |
-| Cloud Run               | `NestApi`              | `cravfted-nest`                                  |
+| Resource                | Alchemy id             | GCP                                                                                       |
+| ----------------------- | ---------------------- | ----------------------------------------------------------------------------------------- |
+| Artifact Registry       | `Images`               | `nest` (Docker); cleanup keeps 9 newest versions per image, deletes the rest after 7 days |
+| Image build/push        | `NestImage`            | laptop Docker, repo-root context                                                          |
+| Runtime service account | `NestRuntime`          | Cloud Run identity                                                                        |
+| Secret                  | `PostgresUrl`          | adopt `cravfted-postgres-url`                                                             |
+| Accessor                | `NestReadsPostgresUrl` | `secretAccessor` for the runtime service account                                          |
+| Cloud Run               | `NestApi`              | `cravfted-nest`                                                                           |
 
 See **Adopting existing GCP resources** below. Empty `latest` still
 refuses Cloud Run. Production env rejects localhost Postgres URLs.

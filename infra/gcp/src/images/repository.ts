@@ -7,11 +7,34 @@ import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
 
-/** One Artifact Registry repo for every image (Nest API, compactor, spend guard). */
+/**
+ * One Artifact Registry repo for every image (Nest API, compactor, spend guard).
+ *
+ * Cleanup keeps storage under the 0.5 GB free tier: every deploy pushes a new
+ * `api` image (~105 MB). A version matching a KEEP rule is never deleted, so the
+ * newest versions of each image survive however old they are. Each push writes
+ * three versions (the index, the linux/amd64 image and its attestation), so 9
+ * versions is the last three deploys of each image — enough for the running
+ * revision (always the latest push) plus two to roll back to. GCP applies
+ * cleanup about once a day.
+ */
 export const imagesRepository = GCP.ArtifactRegistry.Repository("Images", {
   repositoryId: "nest",
   format: "DOCKER",
   description: "Product Nest API images",
+  cleanupPolicyDryRun: false,
+  cleanupPolicies: {
+    "keep-recent": {
+      id: "keep-recent",
+      action: "KEEP",
+      mostRecentVersions: { packageNamePrefixes: ["api", "spend-guard"], keepCount: 9 },
+    },
+    "delete-older-than-7d": {
+      id: "delete-older-than-7d",
+      action: "DELETE",
+      condition: { tagState: "ANY", olderThan: "604800s" },
+    },
+  },
 });
 
 let pushToken: Promise<Redacted.Redacted<string>> | undefined;
