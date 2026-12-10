@@ -87,7 +87,7 @@ const SEARCH_FIELDS: Record<QueryCollection, readonly string[]> = {
   assistantSkill: ["name", "body"],
 };
 
-function collectionRows(db: AppDb, name: string): ReadonlyArray<object> {
+export function collectionRows(db: AppDb, name: string): ReadonlyArray<object> {
   switch (name) {
     case "resumeExperience":
       return db.collections.resumeExperience.toArray;
@@ -144,15 +144,16 @@ function updatedAtOf(row: object) {
   return row.updatedAt;
 }
 
-function idOf(row: object) {
+export function idOf(row: object) {
   if (!("id" in row) || typeof row.id !== "string") return "";
   return row.id;
 }
 
-function publicFields(row: object) {
+/** Fields the model and the approval card may see: no sync metadata (`$key`, `$synced`…), ids of other users, or vectors. */
+export function publicFields(row: object) {
   const out: Record<string, string | number | boolean | null> = {};
   for (const [key, value] of Object.entries(row)) {
-    if (HIDDEN.has(key)) continue;
+    if (HIDDEN.has(key) || key.startsWith("$")) continue;
     if (
       typeof value === "string" ||
       typeof value === "number" ||
@@ -165,6 +166,16 @@ function publicFields(row: object) {
     }
   }
   return out;
+}
+
+/** A short human name for a row: its first non-empty search field, such as a question or a company. */
+export function rowLabel({ row, collection }: { row: object; collection: string }) {
+  const fields = Object.entries(SEARCH_FIELDS).find(([name]) => name === collection)?.[1] ?? [];
+  for (const field of fields) {
+    const text = fieldText(row, field).trim();
+    if (text) return text;
+  }
+  return idOf(row);
 }
 
 function fieldText(row: object, field: string) {

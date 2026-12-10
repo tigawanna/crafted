@@ -1,0 +1,49 @@
+/** The dashboard page assistant (route `dashboard-assistant`). */
+import type { PageToolPack } from "@repo/isomorphic/agentic/definitions/page-tool-pack";
+import { toolsForPack } from "@repo/isomorphic/agentic/page-assistant-packs";
+import {
+  buildDashboardSystemPrompt,
+  type DashboardPagePrompt,
+} from "@repo/isomorphic/agentic/prompts/dashboard-system-prompt";
+import type { StreamChunk } from "@tanstack/ai";
+import { clearToolResults, composeStrategies, evictOldest } from "@tanstack/ai-compaction";
+import { runAgentChat, type AgentChatInput } from "../agent/run-agent-chat.ts";
+import type { AgentModelSettings, ChatRunHost, ChatRunParams } from "../agent/types.ts";
+
+const MAX_AGENT_ITERATIONS = 18;
+const CONTEXT_BUDGET_TOKENS = 100_000;
+
+export type DashboardChatInput = ChatRunParams &
+  AgentModelSettings &
+  ChatRunHost & {
+    slopGuard?: boolean;
+    today: string;
+    skillInstructions?: string;
+    page: DashboardPagePrompt & { toolPack: PageToolPack };
+  };
+
+/** The agent settings for this route; Nest's tests inspect this seam. */
+export function dashboardAgentInput<Input extends DashboardChatInput>(input: Input) {
+  return {
+    ...input,
+    agent: "dashboard",
+    systemPrompt: buildDashboardSystemPrompt({
+      slopGuard: input.slopGuard,
+      today: input.today,
+      skillInstructions: input.skillInstructions,
+      page: input.page,
+    }),
+    tools: toolsForPack(input.page.toolPack),
+    maxIterations: MAX_AGENT_ITERATIONS,
+    compaction: {
+      maxTokens: CONTEXT_BUDGET_TOKENS,
+      strategy: composeStrategies(clearToolResults(), evictOldest()),
+    },
+  } satisfies Omit<AgentChatInput, "logger">;
+}
+
+export function runDashboardChat(
+  input: DashboardChatInput & Pick<AgentChatInput, "logger">,
+): AsyncIterable<StreamChunk> {
+  return runAgentChat(dashboardAgentInput(input));
+}

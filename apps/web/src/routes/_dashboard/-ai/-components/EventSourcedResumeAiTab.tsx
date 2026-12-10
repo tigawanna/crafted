@@ -9,7 +9,6 @@ import { usePanelRef } from "react-resizable-panels";
 import { useEventSourcedResumeAiChat } from "../-hooks/use-event-sourced-resume-ai";
 import { useResumeAiPreviewPanel } from "../-hooks/use-resume-ai-preview-panel";
 import { isApiKeyErrorMessage } from "@/lib/openrouter/is-api-key-error";
-import { HostedAiSignIn, useHostedAiSignedIn } from "./HostedAiSignIn";
 import { EventSourcedAiChrome } from "./EventSourcedAiChrome";
 import { ResumeAiLivePreview } from "./ResumeAiLivePreview";
 
@@ -17,7 +16,6 @@ export function EventSourcedResumeAiTab(props?: {
   /** Dev chat lab: scripted endpoint and the preset the next send should play. */
   lab?: { connection: string; preset: string };
 }) {
-  const signedIn = useHostedAiSignedIn();
   const chat = useEventSourcedResumeAiChat(
     props?.lab ? { connection: props.lab.connection, labPreset: props.lab.preset } : undefined,
   );
@@ -75,10 +73,7 @@ export function EventSourcedResumeAiTab(props?: {
           onResize={() => setChatCollapsed(chatPanelRef.current?.isCollapsed() ?? false)}
         >
           <div className={cn("relative h-full", split && "px-3")}>
-            <div
-              className={cn("h-full", !signedIn && "pointer-events-none select-none")}
-              aria-hidden={!signedIn}
-            >
+            <div className="h-full">
               <ResumeAiConversationCard
                 chat={chat.chat}
                 activeModelLabel={chat.activeModelLabel}
@@ -94,21 +89,14 @@ export function EventSourcedResumeAiTab(props?: {
                 errorMessage={labError}
                 historyPending={false}
                 isBusy={chat.isLoading}
-                isReady={signedIn && chat.isReady}
+                isReady={chat.isReady}
                 onEditPastPrompt={chat.editPastPrompt}
                 onResendPastPrompt={(message) => void chat.resendPastPrompt(message)}
-                onSend={(message) => {
-                  if (signedIn) void chat.sendText(message);
-                }}
+                onSend={(message) => void chat.sendText(message)}
                 onRetry={chat.retryLastRun}
                 onStop={chat.stop}
               />
             </div>
-            {!signedIn ? (
-              <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/55 px-5 backdrop-blur-[1px]">
-                <HostedAiSignIn className="flex max-w-sm flex-col items-center gap-3 rounded-xl border border-border/70 bg-background/85 px-5 py-6 text-center shadow-lg" />
-              </div>
-            ) : null}
           </div>
         </ResizablePanel>
         {split ? (

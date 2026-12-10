@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildOpenRouterModelOptions, buildProviderPreferences } from "./openrouter-adapter.js";
+import { buildOpenRouterModelOptions, buildProviderPreferences } from "./adapter.ts";
 
 describe("OpenRouter adapter", () => {
   it("requires parameters and only pins providers outside auto mode", () => {

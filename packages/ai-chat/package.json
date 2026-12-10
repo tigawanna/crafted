@@ -1,0 +1,27 @@
+{
+  "name": "@repo/ai-chat",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@repo/isomorphic": "workspace:*",
+    "@tanstack/ai": "1.0.0",
+    "@tanstack/ai-client": "1.0.0",
+    "@tanstack/ai-compaction": "1.0.0",
+    "@tanstack/ai-openrouter": "1.0.0"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "^25.2.0",
+    "esbuild": "0.28.2",
+    "typescript": "catalog:",
+    "vitest": "5.1.0"
+  }
+}

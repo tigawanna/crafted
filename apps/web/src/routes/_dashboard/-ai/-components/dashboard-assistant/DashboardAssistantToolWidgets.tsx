@@ -10,6 +10,8 @@ import {
 import type { PartProps, ToolProps } from "@tanstack/ai-react/ui";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Copy, FileText, MessageSquareQuote } from "lucide-react";
+import { MutationDiff } from "./mutation-preview/MutationDiff";
+import { mutationPreview } from "./mutation-preview/mutation-preview";
 import type {
   DashboardAssistantChatOptions,
   DashboardAssistantToolName,
@@ -62,16 +64,24 @@ export function DashboardToolCall<TName extends DashboardAssistantToolName>({
   );
 }
 
-/** Asks before a library row changes, and names the collection, the operation, and the row. */
+const OP_LABEL = { insert: "Add", update: "Update", delete: "Delete" } as const;
+
+/** "applicationAnswer" → "application answer". */
+function collectionLabel(collection: string) {
+  return collection.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
+}
+
+/** Asks before a library row changes, and shows the change as a field-by-field diff. */
 export function DashboardMutateTool({
   part,
   result,
   interrupt,
 }: ToolProps<DashboardAssistantChatOptions, "mutate_collection">) {
+  const db = useEventSourcedDb();
   if (!interrupt) return <DashboardToolCall part={part} result={result} />;
   const args = interrupt.originalArgs;
   const busy = interrupt.status !== "pending" && interrupt.status !== "error";
-  const fields = args.values ? Object.keys(args.values).join(", ") : "";
+  const preview = mutationPreview({ db, args });
   return (
     <div
       className="flex flex-col gap-3 rounded-xl p-3 ring-1 ring-primary/40"
@@ -79,11 +89,15 @@ export function DashboardMutateTool({
     >
       <div className="flex flex-col gap-1">
         <p className="text-sm font-semibold">
-          {args.op} {args.collection}
-          {args.id ? ` · ${args.id}` : ""}
+          {OP_LABEL[args.op]} {collectionLabel(args.collection)}
         </p>
-        {fields ? <p className="text-xs text-muted-foreground">{fields}</p> : null}
+        {preview.label ? (
+          <p className="line-clamp-2 text-xs text-muted-foreground" title={args.id}>
+            {preview.label}
+          </p>
+        ) : null}
       </div>
+      <MutationDiff preview={preview} />
       {interrupt.errors[0] ? (
         <p className="text-xs text-destructive">{interrupt.errors[0].message}</p>
       ) : null}

@@ -10,6 +10,7 @@ COPY apps/nest/package.json ./apps/nest/
 COPY packages/db/package.json ./packages/db/
 COPY packages/event-log/package.json ./packages/event-log/
 COPY packages/isomorphic/package.json ./packages/isomorphic/
+COPY packages/ai-chat/package.json ./packages/ai-chat/
 COPY packages/typescript-config/package.json ./packages/typescript-config/
 
 FROM manifests AS deps
@@ -46,6 +47,10 @@ COPY --from=build /app/packages/event-log/dist ./packages/event-log/dist
 COPY --from=build /app/packages/isomorphic/package.json ./packages/isomorphic/package.json
 COPY --from=prod-deps /app/packages/isomorphic/node_modules ./packages/isomorphic/node_modules
 COPY --from=build /app/packages/isomorphic/src ./packages/isomorphic/src
+# Shared AI chat runner: like isomorphic, Node loads its .ts sources directly.
+COPY --from=build /app/packages/ai-chat/package.json ./packages/ai-chat/package.json
+COPY --from=prod-deps /app/packages/ai-chat/node_modules ./packages/ai-chat/node_modules
+COPY --from=build /app/packages/ai-chat/src ./packages/ai-chat/src
 USER node
 EXPOSE 8080
 CMD ["node", "apps/nest/dist/main.js"]

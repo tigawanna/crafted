@@ -1,3 +1,7 @@
+/**
+ * OpenRouter text adapter and model options shared by every chat runner.
+ * Runs in Node (Nest) and in the browser / WebView: no Node built-ins.
+ */
 import {
   createOpenRouterText,
   type OpenRouterConfig,

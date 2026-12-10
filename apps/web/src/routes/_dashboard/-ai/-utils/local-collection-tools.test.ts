@@ -67,6 +67,7 @@ describe("query_collection and mutate_collection", () => {
     expect(page.total).toBe(1);
     expect(page.items[0]?.id).toBe("n1");
     expect(page.items[0]).not.toHaveProperty("userId");
+    expect(Object.keys(page.items[0] ?? {}).filter((key) => key.startsWith("$"))).toEqual([]);
 
     const one = queryCollection(context("library"), { collection: "resumeNote", id: "n2" });
     expect(one.items[0]?.label).toBe("Other");

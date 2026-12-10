@@ -31,7 +31,6 @@ import {
 import { formatConversationAge } from "../../-utils/assistant-conversations";
 import { assistantHidden } from "../../-utils/page-context";
 import { EventSourcedAiSettingsSheet } from "../EventSourcedAiSettingsSheet";
-import { HostedAiSignIn, useHostedAiSignedIn } from "../HostedAiSignIn";
 import { DashboardAssistantConversation } from "./DashboardAssistantConversation";
 
 const PANEL_ID = "dashboard-assistant-panel";
@@ -46,7 +45,6 @@ export function DashboardAssistant() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const pathname = useLocation({ select: (location) => location.pathname });
-  const signedIn = useHostedAiSignedIn();
   const assistant = useDashboardAssistantChat({ onHandedOff: () => setOpen(false) });
   const hidden = assistantHidden(pathname);
   const isWorking = assistant.isLoading || assistant.sessionGenerating;
@@ -265,8 +263,7 @@ export function DashboardAssistant() {
             </div>
           ) : null}
 
-          {!historyOpen && !signedIn ? <HostedAiSignIn /> : null}
-          {!historyOpen && signedIn ? (
+          {!historyOpen ? (
             <DashboardAssistantConversation
               activeModelLabel={assistant.activeModelLabel}
               activeRoutingLabel={assistant.activeRoutingLabel}

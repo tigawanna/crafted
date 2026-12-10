@@ -4,7 +4,6 @@ import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import { jobListLabel } from "@/data-access-layer/event-sourced/rows/job-rows";
 import type { AiChange, LocalToolContext } from "@/features/agentic-tools/definitions/tool-context";
 import type { WorkbenchTab } from "@/features/agentic-tools/resume-tool-schemas";
-import { NEST_API_ORIGIN } from "@/lib/env/client-env";
 import {
   CONTINUE_AFTER_ERROR_PROMPT,
   STALLED_INTERRUPT_MESSAGE,
@@ -19,8 +18,7 @@ import {
   useResumeWorkbench,
   useResumeWorkbenchActions,
 } from "@/routes/_dashboard/resumes/$resumeId/-components/resume-workbench/ResumeWorkbenchProvider";
-import { nestAiSseOptions } from "@/services/nest/ai-sse";
-import { aiEventSourcedResumeTailorPath } from "@repo/isomorphic/agentic/routes";
+import { resumeChatConnection } from "@/services/ai/chat-connections";
 import { fetchServerSentEvents, useChat, type UIMessage } from "@tanstack/ai-react";
 import { eq, useLiveQuery } from "@tanstack/react-db";
 import { useRouter } from "@tanstack/react-router";
@@ -121,10 +119,7 @@ export function useEventSourcedResumeAiChat(options?: {
     threadId: options?.connection ? `chat-lab:${resumeId}` : `event-sourced-resume-ai:${resumeId}`,
     connection: options?.connection
       ? fetchServerSentEvents(options.connection)
-      : fetchServerSentEvents(
-          `${NEST_API_ORIGIN}${aiEventSourcedResumeTailorPath}`,
-          nestAiSseOptions,
-        ),
+      : resumeChatConnection({ getUserId: () => userIdRef.current }),
     persistence,
     tools: eventSourcedResumeAiClientTools,
     context,
