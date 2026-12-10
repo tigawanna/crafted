@@ -25,6 +25,10 @@ export const nestImage = Effect.gen(function* () {
       context: repoRoot,
       dockerfile: "apps/nest/Dockerfile",
       platform: "linux/amd64",
+      // No provenance/SBOM attestations: the push is one image manifest instead
+      // of an index plus an attestation, so each deploy is one registry
+      // version and the cleanup policy's keepCount counts deploys.
+      options: ["--provenance=false", "--sbom=false"],
     },
     registry: {
       server: Output.interpolate`${images.location}-docker.pkg.dev`,

@@ -10,12 +10,12 @@ const execFileAsync = promisify(execFile);
 /**
  * One Artifact Registry repo for every image (Nest API, compactor, spend guard).
  *
- * Cleanup keeps only two deploys of each image: the running one and the one
- * before it (to roll back to). Each push writes three versions (the index, the
- * linux/amd64 image and its attestation), so that is 6 versions per image.
+ * Cleanup keeps at most two versions of each image: the running one and the
+ * one before it (to roll back to). Images build without attestations
+ * (`nest-image.ts`, `spend-guard-image.ts`), so each deploy is one version.
  * A version matching a KEEP rule is never deleted; every other version is
  * deleted regardless of age. GCP applies cleanup about once a day, so a third
- * deploy can sit in the repo until the next run.
+ * version can sit in the repo until the next run.
  */
 export const imagesRepository = GCP.ArtifactRegistry.Repository("Images", {
   repositoryId: "nest",
@@ -26,7 +26,7 @@ export const imagesRepository = GCP.ArtifactRegistry.Repository("Images", {
     "keep-recent": {
       id: "keep-recent",
       action: "KEEP",
-      mostRecentVersions: { packageNamePrefixes: ["api", "spend-guard"], keepCount: 6 },
+      mostRecentVersions: { packageNamePrefixes: ["api", "spend-guard"], keepCount: 2 },
     },
     "delete-the-rest": {
       id: "delete-the-rest",
