@@ -16,7 +16,10 @@ export const nestImage = Effect.gen(function* () {
   const password = yield* registryPushToken;
 
   const image = yield* Docker.Image("NestImage", {
-    name: Output.interpolate`${images.registryUri}/api`,
+    // Built from parts, not `images.registryUri`: Alchemy's repository update
+    // returns the patch response, which has no registryUri, so after any
+    // repository change the name came out as "/api" and the build failed.
+    name: Output.interpolate`${images.location}-docker.pkg.dev/${images.project}/${images.repositoryId}/api`,
     tag: "latest",
     build: {
       context: repoRoot,

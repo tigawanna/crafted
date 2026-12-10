@@ -12,7 +12,10 @@ export const spendGuardImage = Effect.gen(function* () {
   const password = yield* registryPushToken;
 
   const image = yield* Docker.Image("SpendGuardImage", {
-    name: Output.interpolate`${images.registryUri}/spend-guard`,
+    // Built from parts, not `images.registryUri`: Alchemy's repository update
+    // returns the patch response, which has no registryUri, so after any
+    // repository change the name came out as "/spend-guard" and the build failed.
+    name: Output.interpolate`${images.location}-docker.pkg.dev/${images.project}/${images.repositoryId}/spend-guard`,
     tag: "latest",
     build: {
       context: spendGuardRoot,
