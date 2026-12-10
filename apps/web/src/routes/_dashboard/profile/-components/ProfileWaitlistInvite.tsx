@@ -1,13 +1,14 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { hasPremium } from "@/modules/credits/access";
 import { PROFILE_WAITLIST_HASH } from "@/modules/waitlist/claim";
-import { logWaitlistAuthSession } from "@/modules/waitlist/debug-session";
 import { ClaimWaitlistButton } from "@/routes/-components/waitlist/ClaimWaitlistButton";
 import { WaitlistJoinDialog } from "@/routes/-components/waitlist/WaitlistJoinDialog";
 import { useAuth } from "@/services/auth/use-auth";
 import { useLocation } from "@tanstack/react-router";
-import { Mailbox } from "lucide-react";
+import { MailPlus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { WaitlistStep } from "./WaitlistStep";
 
 export function ProfileWaitlistInvite({ emailVerified }: { emailVerified: boolean }) {
   const [joinOpen, setJoinOpen] = useState(false);
@@ -17,10 +18,8 @@ export function ProfileWaitlistInvite({ emailVerified }: { emailVerified: boolea
     select: (location) => location.hash.replace(/^#/, ""),
   });
   const highlighted = hash === PROFILE_WAITLIST_HASH;
-
-  useEffect(() => {
-    logWaitlistAuthSession({ label: "profile waitlist", snapshot: auth });
-  }, [auth]);
+  const joined = auth.claims.waitlist || hasPremium({ snapshot: auth });
+  const claimed = hasPremium({ snapshot: auth });
 
   useEffect(() => {
     if (!highlighted) return;
@@ -38,99 +37,65 @@ export function ProfileWaitlistInvite({ emailVerified }: { emailVerified: boolea
           highlighted
             ? "bg-primary/12 ring-primary/45 shadow-[0_0_0_4px] shadow-primary/15"
             : "bg-primary/[0.07] ring-primary/20",
-        )}
-      >
+        )}>
         <div
           aria-hidden
           className="pointer-events-none absolute -right-8 -top-10 size-36 rounded-full bg-primary/10 blur-2xl"
         />
-        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-start">
-          <div className="bg-primary/15 text-primary flex size-11 shrink-0 items-center justify-center rounded-2xl">
-            <Mailbox className="size-5" aria-hidden />
+        <div className="relative space-y-3">
+          <div className="space-y-1">
+            <p className="text-primary text-xs font-medium tracking-[0.16em] uppercase">
+              Promotional Pro
+            </p>
+            <h3 className="text-base font-semibold tracking-tight">
+              {highlighted
+                ? "No waitlist seat for this email yet"
+                : "Activate Pro credits from the waitlist"}
+            </h3>
+            <p className="text-muted-foreground max-w-lg text-sm leading-relaxed">
+              {highlighted
+                ? "Join with this account email first. After you are on the list, activate credits here so hosted AI can see the Postgres wallet."
+                : "Firebase badges can look Premium while the server wallet is missing. Join with this email, then activate credits after the address is verified."}
+            </p>
           </div>
-          <div className="min-w-0 flex-1 space-y-3">
-            <div className="space-y-1">
-              <p className="text-primary text-xs font-medium tracking-[0.16em] uppercase">
-                Promotional Pro
-              </p>
-              <h3 className="text-base font-semibold tracking-tight">
-                {highlighted
-                  ? "No waitlist seat for this email yet"
-                  : "Unlock Pro credits from the waitlist"}
-              </h3>
-              <p className="text-muted-foreground max-w-lg text-sm leading-relaxed">
-                {highlighted
-                  ? "Join with this account email first. After you are on the list, claim the seat here to activate promotional Pro access."
-                  : "Join with this account email, then claim the seat once it is on the list. Claim only after the email is verified."}
-              </p>
-            </div>
-            <ol className="grid gap-2 sm:grid-cols-2">
-              <WaitlistStep
-                step="1"
-                title="Join"
-                detail="Add this email to the waitlist."
-                active={highlighted}
-              />
-              <WaitlistStep
-                step="2"
-                title="Claim"
-                detail={
-                  emailVerified
-                    ? "Link the seat to this account."
-                    : "Verify email, then claim the seat."
-                }
-                active={false}
-              />
-            </ol>
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => setJoinOpen(true)}
-                data-test="profile-waitlist-join"
-              >
-                Join the waitlist
-              </Button>
-              <ClaimWaitlistButton className="btn btn-sm btn-ghost ring-1 ring-base-content/10" />
-            </div>
-          </div>
+          <ol className="grid gap-2 sm:grid-cols-2">
+            <WaitlistStep
+              step={1}
+              title="Join"
+              detail="Add this email to the waitlist."
+              done={joined}
+              active={highlighted && !joined}
+              action={
+                joined ? null : (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    className="text-primary hover:bg-primary/10"
+                    aria-label="Join the waitlist"
+                    data-test="profile-waitlist-join"
+                    onClick={() => setJoinOpen(true)}>
+                    <MailPlus className="size-3.5" aria-hidden />
+                  </Button>
+                )
+              }
+            />
+            <WaitlistStep
+              step={2}
+              title="Claim"
+              detail={
+                emailVerified
+                  ? "Link the seat to this account."
+                  : "Verify email, then claim the seat."
+              }
+              done={claimed}
+              active={joined && !claimed}
+              action={claimed ? null : <ClaimWaitlistButton always appearance="icon" />}
+            />
+          </ol>
         </div>
       </section>
       <WaitlistJoinDialog open={joinOpen} onOpenChange={setJoinOpen} source="dashboard" />
     </>
-  );
-}
-
-function WaitlistStep({
-  step,
-  title,
-  detail,
-  active,
-}: {
-  step: string;
-  title: string;
-  detail: string;
-  active: boolean;
-}) {
-  return (
-    <li
-      className={cn(
-        "flex items-start gap-3 rounded-xl px-3 py-2.5 ring-1",
-        active ? "bg-base-100/80 ring-primary/30" : "bg-base-100/50 ring-base-content/10",
-      )}
-    >
-      <span
-        className={cn(
-          "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
-          active ? "bg-primary text-primary-content" : "bg-base-200 text-muted-foreground",
-        )}
-      >
-        {step}
-      </span>
-      <span className="min-w-0">
-        <span className="block text-sm font-medium">{title}</span>
-        <span className="text-muted-foreground block text-xs leading-snug">{detail}</span>
-      </span>
-    </li>
   );
 }

@@ -66,10 +66,10 @@ export function sendAiJsonError({
   frontendOrigin: string;
   message: string;
   status: number;
-  code?: string;
+  code: string;
 }) {
   setAiCors({ response, frontendOrigin });
   response.statusCode = status;
   response.setHeader("Content-Type", "application/json");
-  response.end(JSON.stringify(code ? { error: message, code } : { error: message }));
+  response.end(JSON.stringify({ error: message, code }));
 }

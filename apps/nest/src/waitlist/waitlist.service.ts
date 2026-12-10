@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { waitlistEntry } from "@repo/db/postgres/schema/credits-schema";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { ClaimsService } from "../auth/claims/claims.service.js";
 import { EntitlementsService } from "../auth/entitlements/entitlements.service.js";
 import type { UserWithRole } from "../auth/helpers/utils.js";
@@ -37,7 +37,7 @@ export class WaitlistService {
     const [existing] = await this.db
       .select()
       .from(waitlistEntry)
-      .where(eq(waitlistEntry.email, body.email))
+      .where(sql`lower(${waitlistEntry.email}) = ${body.email}`)
       .limit(1);
 
     if (existing) {
@@ -81,39 +81,30 @@ export class WaitlistService {
     const [existing] = await this.db
       .select()
       .from(waitlistEntry)
-      .where(and(eq(waitlistEntry.email, email), eq(waitlistEntry.status, "joined")))
+      .where(and(sql`lower(${waitlistEntry.email}) = ${email}`, eq(waitlistEntry.status, "joined")))
       .limit(1);
     if (!existing || (existing.userId && existing.userId !== current.id)) {
       return { claimed: false };
     }
 
-    const result = await this.db.transaction(async (tx) => {
-      const linked = existing.userId
-        ? false
-        : Boolean(
-            (
-              await tx
-                .update(waitlistEntry)
-                .set({ userId: current.id, claimedAt: new Date() })
-                .where(
-                  and(
-                    eq(waitlistEntry.id, existing.id),
-                    eq(waitlistEntry.status, "joined"),
-                    isNull(waitlistEntry.userId),
-                  ),
-                )
-                .returning({ id: waitlistEntry.id })
-            )[0],
+    await this.db.transaction(async (tx) => {
+      if (!existing.userId) {
+        await tx
+          .update(waitlistEntry)
+          .set({ userId: current.id, claimedAt: new Date() })
+          .where(
+            and(
+              eq(waitlistEntry.id, existing.id),
+              eq(waitlistEntry.status, "joined"),
+              isNull(waitlistEntry.userId),
+            ),
           );
-      const { granted } = await this.entitlements.grantWaitlistPremium({
-        tx,
-        userId: current.id,
-      });
-      if (linked || granted) await this.claims.enqueueInTransaction({ tx, userId: current.id });
-      return { linked, activated: linked || granted };
+      }
+      await this.entitlements.grantWaitlistPremium({ tx, userId: current.id });
+      await this.claims.enqueueInTransaction({ tx, userId: current.id });
     });
-    if (result.activated) await this.activateCreditsAndClaims({ userId: current.id });
-    return { claimed: result.linked };
+    await this.activateCreditsAndClaims({ userId: current.id });
+    return { claimed: true };
   }
 
   private async linkExisting({ entry, current }: { entry: WaitlistEntry; current: UserWithRole }) {

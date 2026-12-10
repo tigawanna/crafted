@@ -153,9 +153,11 @@ pnpm gcp:github
 
 That is `alchemy deploy --config stacks/github.ts --stage ci --profile admin --yes`.
 
-> **`Invalid value for argument <config>: "--profile"` / Path does not
-> exist `infra/gcp/--profile`**: you appended `-- --profile admin`. Do
-> not. `pnpm gcp:github` already pins `--profile admin`.
+> **`Invalid value for argument <config>: "--profile"` / `"--stage"` /
+> Path does not exist `infra/gcp/--profile` or `…/--stage`**: pnpm
+> forwarded a literal `--`. Do not pass `-- --stage` or `-- --profile`.
+> `pnpm gcp:github` already pins `--profile admin`. Product CI sets
+> `ALCHEMY_STAGE` in the job env.
 >
 > **GitHub 401 / 403 on `GitHub.Variable`**: `gh auth login -h github.com`
 > (step 2), then `pnpm gcp:github` again. GCP resources may already be
@@ -199,7 +201,10 @@ Workflow: `.github/workflows/alchemy-gcp.yml`. It checks out, installs
 pnpm, exports Nest OpenAPI, federates to `cravfted-gh-actions`, logs
 Docker into `europe-west3-docker.pkg.dev`, then:
 
-`pnpm --filter @repo/gcp alchemy:deploy -- --stage live_dennis --yes --no-input`
+`ALCHEMY_STAGE=live_dennis pnpm --filter @repo/gcp alchemy:deploy --yes --no-input`
+
+Do **not** pass `-- --stage …` through pnpm. Extra `--` becomes Alchemy’s
+`<config>` path (`infra/gcp/--stage`). Pin the stage with `$ALCHEMY_STAGE`.
 
 That **is** a production GCP apply (images, Cloud Run, Gateway). Land
 the workflow on `main` first. Then either **Actions → Alchemy GCP →
@@ -219,18 +224,45 @@ Run workflow**, or a push to `main` that touches `apps/nest/**`,
 > **Alchemy `live_runner` / OwnedBySomeoneElse on `cravfted-nest`**:
 > stage was not pinned. The workflow must use `vars.ALCHEMY_STAGE`.
 > Stop. Do not destroy. Fix the variable and re-run.
+>
+> **`Cannot find module '@repo/event-log'` during Export Nest OpenAPI**:
+> install used `--ignore-scripts`, so `packages/event-log/dist` was never
+> built. The workflow must `pnpm --filter @repo/event-log... build` before
+> `alchemy:gateway-spec`. `nest.openapi.json` is gitignored.
+>
+> **`gcloud auth print-access-token` / `USER_PROJECT_DENIED` /
+> `roles/serviceusage.serviceUsageConsumer`**: Alchemy still shells out to
+> gcloud. The deployer SA must consume APIs on `cravfted`. From the laptop
+> (`admin` profile), apply the GitHub stack again, then re-run Actions:
+>
+> ```bash
+> pnpm gcp:github
+> ```
+>
+> Fast path (same binding, no Alchemy):
+>
+> ```bash
+> gcloud projects add-iam-policy-binding cravfted \
+>   --member='serviceAccount:cravfted-gh-actions@cravfted.iam.gserviceaccount.com' \
+>   --role='roles/serviceusage.serviceUsageConsumer'
+> ```
+>
+> **`Permission denied to enable service [apigateway.googleapis.com]`**:
+> `FirebaseApiConfig` used to `gcloud services enable` on every apply. CI
+> must not enable APIs (spend-guard may have disabled Gateway). The stack
+> now only describes/creates the Gateway API. Enable APIs from a laptop if
+> `apis describe` fails. Re-run Actions after that code is on `main`.
 
 Do not add a destroy job. Do not point this workflow at `stacks/github.ts`.
 
 ## Hosting (separate)
 
-`.github/workflows/firebase-hosting-merge.yml` and
-`firebase-hosting-pull-request.yml` build the web app with
-`pnpm --dir apps/web build` and deploy Firebase Hosting. They need
-secrets `VITE_NEST_API_URL`, optional `VITE_SENTRY_DSN`, and
-`FIREBASE_SERVICE_ACCOUNT_MKULIMA_MDOGO_92C1B`. Commands:
-[Deployment §6](deployment.md#6-github-actions-smoother-later-pushes).
-Those jobs do not run Alchemy.
+`.github/workflows/firebase-hosting-merge.yml` builds the web app with
+`pnpm --dir apps/web build` and deploys the live Firebase Hosting channel
+on `main` only. It needs secrets `VITE_NEST_API_URL`, optional
+`VITE_SENTRY_DSN`, and `FIREBASE_SERVICE_ACCOUNT_MKULIMA_MDOGO_92C1B`.
+Commands: [Deployment §6](deployment.md#6-github-actions-smoother-later-pushes).
+That job does not run Alchemy. There is no Hosting PR preview workflow.
 
 ## Files
 

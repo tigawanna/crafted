@@ -1,7 +1,6 @@
 import { useViewer } from "@/data-access-layer/auth/viewer";
 import { creditWalletQueryOptions } from "@/data-access-layer/credits/credits-query-options";
-import { clientEnv } from "@/lib/env/client-env";
-import { classifyCreditsAccess } from "@/modules/credits/access";
+import { canReadCredits, classifyCreditsAccess } from "@/modules/credits/access";
 import { PROFILE_WAITLIST_HASH } from "@/modules/waitlist/claim";
 import { useAuth } from "@/services/auth/use-auth";
 import { useQuery } from "@tanstack/react-query";
@@ -10,7 +9,6 @@ import { Coins } from "lucide-react";
 
 /** Compact dashboard summary. Wallet queries mount only for verified Premium. */
 export function CreditBalanceCard() {
-  if (clientEnv.VITE_CREDITS_ENABLED !== "true") return null;
   return (
     <div className="w-full max-w-[90%] md:max-w-[70%]" data-test="credit-balance-card">
       <CreditBalanceCardContent />
@@ -33,8 +31,7 @@ function CreditBalanceCardContent() {
     <Link
       to={openWaitlist ? "/profile" : "/credits"}
       hash={openWaitlist ? PROFILE_WAITLIST_HASH : undefined}
-      className="flex items-center gap-3 rounded-lg border border-border/60 bg-base-100 px-4 py-3 transition-colors hover:border-primary/40"
-    >
+      className="flex items-center gap-3 rounded-lg border border-border/60 bg-base-100 px-4 py-3 transition-colors hover:border-primary/40">
       <Coins className="size-5 shrink-0 text-primary" />
       <span className="text-sm text-muted-foreground">{message}</span>
       <span className="ml-auto text-xs text-primary">View →</span>
@@ -43,21 +40,22 @@ function CreditBalanceCardContent() {
 }
 
 function PremiumCreditBalance({ userId }: { userId: string }) {
+  const auth = useAuth();
+  const readable = canReadCredits({ snapshot: auth });
   const {
     data: wallet,
     isPending,
     error,
-  } = useQuery(creditWalletQueryOptions({ userId, enabled: true }));
+  } = useQuery(creditWalletQueryOptions({ userId, enabled: readable }));
 
   return (
     <Link
       to="/credits"
-      className="flex items-center gap-3 rounded-lg border border-border/60 bg-base-100 px-4 py-3 transition-colors hover:border-primary/40"
-    >
+      className="flex items-center gap-3 rounded-lg border border-border/60 bg-base-100 px-4 py-3 transition-colors hover:border-primary/40">
       <Coins className="size-5 shrink-0 text-primary" />
-      {isPending || !wallet ? (
+      {!readable || isPending || !wallet ? (
         <span className="text-sm text-muted-foreground">
-          {error ? "Could not load credits" : "Credits…"}
+          {error ? "Could not load credits" : "Loading wallet…"}
         </span>
       ) : (
         <span className="flex min-w-0 flex-wrap items-center gap-x-2 text-sm">

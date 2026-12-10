@@ -1,5 +1,3 @@
-import { WaitlistJoinForm } from "./WaitlistJoinForm";
-import type { WaitlistSource } from "@/data-access-layer/waitlist/waitlist-query-options";
 import {
   Dialog,
   DialogContent,
@@ -7,6 +5,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import type { WaitlistSource } from "@/data-access-layer/waitlist/waitlist-query-options";
+import { WaitlistJoinForm } from "./WaitlistJoinForm";
 
 /**
  * Modal wrapper around the shared join form. The parent owns the open state.
@@ -30,7 +30,7 @@ export function WaitlistJoinDialog({
             we&apos;ll also keep you posted about future plans.
           </DialogDescription>
         </DialogHeader>
-        <WaitlistJoinForm source={source} />
+        <WaitlistJoinForm source={source} onJoined={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
   );

@@ -2,6 +2,8 @@
 # No PR preview stages: physical GCP ids are shared (cravfted-nest, Gateway,
 # adopted Postgres secret). A second stage would collide or clone prod.
 name: Alchemy GCP
+# Trusted trigger only: merge to main (or dispatch from main). Write access
+# is required for workflow_dispatch; outsiders cannot start this job.
 on:
   workflow_dispatch:
   push:
@@ -23,8 +25,12 @@ concurrency:
   group: alchemy-gcp-${{ vars.ALCHEMY_STAGE }}
   cancel-in-progress: false
 
+permissions: {}
+
 jobs:
   deploy:
+    # Pushes need write access, so feat/desktop is as trusted as main.
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/desktop'
     runs-on: ubuntu-latest
     permissions:
       id-token: write
@@ -39,6 +45,9 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts
+      # --ignore-scripts skips prepare; @repo/event-log only exports dist/.
+      - name: Build event-log for Nest
+        run: pnpm --filter @repo/event-log... build
       - name: Export Nest OpenAPI
         run: pnpm --filter @repo/gcp alchemy:gateway-spec
       - id: auth
@@ -50,6 +59,8 @@ jobs:
       - uses: google-github-actions/setup-gcloud@v2
       - name: Docker Artifact Registry
         run: gcloud auth configure-docker europe-west3-docker.pkg.dev --quiet
+        env:
+          CLOUDSDK_AUTH_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
       - name: Require pinned product stage
         run: |
           if [ -z "${{ vars.ALCHEMY_STAGE }}" ]; then
@@ -64,12 +75,15 @@ jobs:
         run: pnpm --filter @repo/gcp exec alchemy provider check-env --provider GCP
         env:
           GOOGLE_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          CLOUDSDK_AUTH_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
           GOOGLE_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
           CI: "true"
       - name: Deploy
-        run: pnpm --filter @repo/gcp alchemy:deploy -- --stage ${{ vars.ALCHEMY_STAGE }} --yes --no-input
+        run: pnpm --filter @repo/gcp alchemy:deploy --yes --no-input
         env:
+          ALCHEMY_STAGE: ${{ vars.ALCHEMY_STAGE }}
           GOOGLE_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          CLOUDSDK_AUTH_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
           GOOGLE_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
           GOOGLE_CLOUD_QUOTA_PROJECT: ${{ vars.GCP_PROJECT_ID }}
           GOOGLE_CLOUD_PROJECT: ${{ vars.GCP_PROJECT_ID }}

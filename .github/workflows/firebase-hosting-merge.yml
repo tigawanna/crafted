@@ -1,13 +1,23 @@
 name: Deploy to Firebase Hosting on merge
+# Trusted trigger only: merge (or dispatch from main). No pull_request /
+# pull_request_target — those can run outsider-controlled code with secrets.
 on:
   push:
     branches:
       - main
       # Owner-only production use while on this branch; remove on merge.
       - feat/desktop
+  workflow_dispatch:
+
+permissions: {}
+
 jobs:
   build_and_deploy:
+    # Pushes need write access, so feat/desktop is as trusted as main.
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/desktop'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
