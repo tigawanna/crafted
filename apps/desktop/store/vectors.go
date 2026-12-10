@@ -2,7 +2,6 @@ package store
 
 import (
 	"context"
-	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -18,6 +17,7 @@ import (
 //
 // Embeddings are derived data, so they live in their own local table and never
 // enter the event log or sync. Each device rebuilds them from the rows it has.
+// tables/local.sql creates the table and explains its columns.
 const embeddingsTable = "store_embeddings"
 
 // maxSimilar caps one search so a bad limit can't load a whole collection.
@@ -29,23 +29,6 @@ type Match struct {
 	Key      string     `json:"key"`
 	Distance float64    `json:"distance"`
 	Row      es.Payload `json:"row"`
-}
-
-// ensureEmbeddingsTable creates the table on first open. dims is stored next
-// to each vector because comparing vectors of different lengths is an error
-// that fails the whole query, so searches only look at matching lengths.
-func ensureEmbeddingsTable(ctx context.Context, pool *sql.DB) error {
-	_, err := pool.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS `+embeddingsTable+` (
-  collection_id TEXT NOT NULL,
-  row_key       TEXT NOT NULL,
-  dims          INTEGER NOT NULL,
-  embedding     BLOB NOT NULL,
-  PRIMARY KEY (collection_id, row_key)
-)`)
-	if err != nil {
-		return fmt.Errorf("store: create %s: %w", embeddingsTable, err)
-	}
-	return nil
 }
 
 // vectorText turns []float32 into the '[0.1,0.2]' text vector32() reads.
@@ -82,40 +65,49 @@ func (s *Service) PutEmbedding(collection string, key string, vector []float32) 
 }
 
 // Similar returns the rows closest to vector, nearest first, in one query:
-// the JOIN fetches each row's payload and drops embeddings of deleted rows.
+// the JOIN fetches each row's columns and drops embeddings of deleted rows.
 // It scans every embedding of the collection (no vector index), which is
 // fine for the few thousand rows a desktop holds.
 func (s *Service) Similar(collection string, vector []float32, limit int) ([]Match, error) {
-	db, table, err := s.table(collection)
+	db, err := s.current()
 	if err != nil {
 		return nil, err
+	}
+	table, ok := db.typed[collection]
+	if !ok {
+		return nil, fmt.Errorf("store: collection %q has no typed table to search", collection)
 	}
 	text, err := vectorText(vector)
 	if err != nil {
 		return nil, err
 	}
 	limit = min(max(limit, 1), maxSimilar) // min/max are builtins since Go 1.21
-	rows, err := db.pool.QueryContext(context.Background(), `SELECT e.row_key, r.payload,
+	rows, err := db.pool.QueryContext(context.Background(), `SELECT e.row_key, `+table.SelectList("r")+`,
   vector_distance_cos(e.embedding, vector32(?)) AS distance
-FROM `+embeddingsTable+` e JOIN `+quoteIdent(table.Name)+` r ON r.row_key = e.row_key
+FROM `+embeddingsTable+` e JOIN `+quoteIdent(table.SQLName())+` r ON r.`+quoteIdent(table.KeySQL())+` = e.row_key
 WHERE e.collection_id = ? AND e.dims = ?
 ORDER BY distance LIMIT ?`, text, collection, len(vector), limit)
 	if err != nil {
 		return nil, fmt.Errorf("store: similar %s: %w", collection, err)
 	}
 	defer rows.Close()
+	// Scan writes into variables through their addresses (&). The row's
+	// columns land in raw, between the key and the distance.
+	raw := make([]any, table.NumColumns())
+	targets := make([]any, 0, len(raw)+2)
+	var match Match
+	targets = append(targets, &match.Key)
+	for index := range raw {
+		targets = append(targets, &raw[index])
+	}
+	targets = append(targets, &match.Distance)
 	matches := []Match{} // non-nil, so the frontend gets [] rather than null
 	for rows.Next() {
-		var match Match
-		var payload string
-		// Scan writes into the variables through their addresses (&).
-		if err := rows.Scan(&match.Key, &payload, &match.Distance); err != nil {
+		if err := rows.Scan(targets...); err != nil {
 			return nil, err
 		}
-		if match.Row, err = es.ParsePayload(payload); err != nil {
-			return nil, err
-		}
-		matches = append(matches, match)
+		match.Row = table.Decode(raw)
+		matches = append(matches, match) // appends a copy of the struct
 	}
 	return matches, rows.Err() // see sync_test.go for why rows.Err matters
 }
@@ -123,10 +115,10 @@ ORDER BY distance LIMIT ?`, text, collection, len(vector), limit)
 // pruneEmbeddings deletes embeddings whose row is gone. Similar already hides
 // them; this only reclaims space. Called from maintain.
 func pruneEmbeddings(ctx context.Context, db *opened) error {
-	for id, table := range db.tables { // map order is random in Go; fine here
+	for id, table := range db.typed { // map order is random in Go; fine here
 		_, err := db.pool.ExecContext(ctx, `DELETE FROM `+embeddingsTable+`
 WHERE collection_id = ? AND NOT EXISTS
-  (SELECT 1 FROM `+quoteIdent(table.Name)+` r WHERE r.row_key = `+embeddingsTable+`.row_key)`, id)
+  (SELECT 1 FROM `+quoteIdent(table.SQLName())+` r WHERE r.`+quoteIdent(table.KeySQL())+` = `+embeddingsTable+`.row_key)`, id)
 		if err != nil {
 			return fmt.Errorf("store: prune embeddings of %s: %w", id, err)
 		}

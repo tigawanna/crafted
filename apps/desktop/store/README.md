@@ -19,12 +19,36 @@ never creates them.
 | -------------- | ------------------------------------------------------------------------------------------ |
 | `types.go`     | Shapes that cross the Wails bridge as JSON (`CollectionSpec`, `Op`, `SyncSummary`).        |
 | `service.go`   | `Service` struct, Wails lifecycle (`ServiceStartup` / `ServiceShutdown`), `Open`, `Apply`. |
-| `open.go`      | Creates the SQLite file, schema and one JSON table per collection; starts the engine.      |
+| `open.go`      | Opens the file, runs `tables` migrations, picks a table per collection, starts the engine. |
 | `query.go`     | Reads: `Query`, `Count`, `Get`. These go straight to SQLite, never through the event log.  |
 | `sync.go`      | `Sync`, `Status`, `History`, `Forget`, and post-sync maintenance (pruning).                |
 | `autosync.go`  | Background sync loop, the sign-in gate, `SyncNow`.                                         |
 | `transport.go` | HTTP transport to Nest, adding the Firebase ID token to every request.                     |
 | `vectors.go`   | Embeddings: `PutEmbedding`, `Similar` (nearest rows), pruning of orphaned vectors.         |
+
+### `tables/`: the schema
+
+The SQL schema is generated, never written in Go. `packages/db/src/sqlite/desktop.ts`
+re-exports the synced Drizzle tables keyed by collection id; `task generate:schema`
+writes `tables/migrations/` (drizzle-kit) and `tables/manifest.json` (payload field
+→ column → kind). Go embeds both.
+
+| File            | What it does                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------- |
+| `local.sql`     | Desktop-only tables (migration ledger, `store_embeddings`). Runs on every start.            |
+| `migrations/`   | drizzle-kit output. Each journal entry runs once, in a transaction, recorded in the ledger. |
+| `manifest.json` | Field → column map and kinds (`json`, `boolean`, ...) that SQL types can't express.         |
+| `catalog.go`    | Embeds the files, parses the manifest, builds a `Table` per collection.                     |
+| `migrate.go`    | Runs `local.sql` and pending migrations; refuses a file from the old JSON layout.           |
+| `table.go`      | `Table`: one collection's typed table, its fixed SQL.                                       |
+| `rows.go`       | The `es.RowStore` methods (`Get`, `Put`, `Delete`) and `es.KeyLister`.                      |
+| `compile.go`    | Compiles an `es.Query` filter to SQL over real columns (dotted paths reach into JSON).      |
+| `query.go`      | `Query` / `Count`: ordering, paging, scanning.                                              |
+
+A collection without a Drizzle table (only `settings`) gets an `es.JSONTable`
+(one JSON document per row) instead. Foreign keys are off: the Drizzle tables
+reference a `user` table the desktop doesn't have, and cascades would delete
+rows without writing events. The event log is the integrity authority.
 
 ## Who calls what
 
@@ -69,14 +93,14 @@ sequenceDiagram
   M->>S: SetSyncGate(signed-in check)
   W->>S: ServiceStartup() (sets up the emit callback)
   F->>S: Open(collection specs)
-  S->>E: openEngine: mkdir, open pool, ensure schema + tables
+  S->>E: openEngine: mkdir, open pool, es schema, tables.Migrate
   S->>E: SubscribeChanges(emit)
   S->>E: StartAutoSync (only when a transport exists)
 ```
 
 The engine is not opened at app start. The frontend calls `Open` with the
-collection list from its own configs, so the TypeScript collection configs stay
-the single source of truth for which tables exist. A second `Open` does nothing.
+collection list from its own configs. Each id maps to its typed table from the
+manifest, or to a JSON table when the manifest has none. A second `Open` does nothing.
 
 ## 2. Writing data
 
@@ -103,8 +127,10 @@ sequenceDiagram
 
 ## 3. Reading data
 
-`Query`, `Count` and `Get` look up the collection's `es.JSONTable` and run
-SQL on the connection pool directly. Reads never touch the event log.
+`Query`, `Count` and `Get` look up the collection's table (`tables.Table`, or
+`es.JSONTable` for `settings`) and run SQL on the connection pool directly.
+Filters and sorts hit real columns, so the Drizzle indexes apply. Reads never
+touch the event log.
 SQLite runs in WAL mode, so reads don't wait for a write in progress.
 The frontend validates every returned row with the Zod schemas in
 `@repo/app-db`, so no Go struct per collection is needed.
@@ -113,8 +139,10 @@ The frontend validates every returned row with the Zod schemas in
 
 Embeddings are derived data: the vector for a row is computed from the row,
 so it stays on the device. It lives in its own table, `store_embeddings`
-(`collection_id`, `row_key`, `dims`, `embedding BLOB`), outside the event log,
-and never syncs. Each device builds its own vectors from the rows it has.
+(`collection_id`, `row_key`, `dims`, `embedding BLOB`; created by
+`tables/local.sql`), outside the event log, and never syncs. Each device builds
+its own vectors from the rows it has. The typed tables' own `embedding` column
+is unused: the manifest marks the field derived, so writes drop it.
 
 ```mermaid
 sequenceDiagram
@@ -127,7 +155,7 @@ sequenceDiagram
   S->>DB: upsert vector32('[...]') into store_embeddings
   F->>S: Similar(collection, queryVector, limit)
   S->>DB: JOIN collection table, ORDER BY vector_distance_cos
-  DB-->>S: key, payload, distance (nearest first)
+  DB-->>S: key, row columns, distance (nearest first)
   S-->>F: Match[] {key, distance, row}
 ```
 
@@ -135,6 +163,7 @@ sequenceDiagram
 - The JOIN drops vectors whose row was deleted. `maintain` removes them later.
 - `dims` keeps vectors of different lengths apart (after a model change, for
   example). Turso fails the whole query if lengths are mixed.
+- Only typed collections can be searched (not the `settings` JSON table).
 - Search is a full scan of one collection, with no vector index. That's
   milliseconds for the few thousand rows a desktop holds.
 

@@ -66,6 +66,7 @@ Go + Wails v3. Plans and decisions live in `docs/desktop/`; the store's data flo
 - The local database is Turso: `turso.tech/database/tursogo`, driver `"turso"`, under `event-sourced-go` (decision D5). Do not switch back to `modernc.org/sqlite` or add a second SQLite driver. Turso features are why it was chosen: vector columns are in use (`store/vectors.go`); CDC is available (Beta) but the event log already records every write, so reach for it only with a reason the outbox can't cover.
 - Turso refuses `WITHOUT ROWID` tables (experimental flag). Don't create them.
 - Derived data such as embeddings stays in local tables outside the event log and never syncs.
+- The local schema is generated, not written in Go: synced tables come from the Drizzle schema (`packages/db/src/sqlite/desktop.ts`) via `task generate:schema`, which writes `store/tables/migrations/` and `manifest.json`. Desktop-only tables go in `store/tables/local.sql`. Never hand-edit the generated files or add `CREATE TABLE` strings to Go.
 - After changing an exported method on a bound service, regenerate bindings (`task generate:bindings` in `apps/desktop`) and commit `frontend/bindings`.
 - Verify with `go vet ./...` and `go test -race ./store` (and other touched packages) from `apps/desktop`.
 

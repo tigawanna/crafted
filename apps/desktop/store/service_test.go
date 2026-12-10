@@ -23,7 +23,7 @@ func TestApplyListHistoryAndReopen(t *testing.T) {
 
 	layout := map[string]any{"contacts": []any{"c1", "c2"}, "sections": []any{map[string]any{"key": "header", "enabled": true}}}
 	err := service.Apply([]Op{
-		{Type: OpInsert, Collection: "resume", Key: "r1", Row: map[string]any{"id": "r1", "name": "Frontend", "layout": layout, "updatedAt": 1765195200000}},
+		{Type: OpInsert, Collection: "resume", Key: "r1", Row: map[string]any{"id": "r1", "userId": "u1", "name": "Frontend", "layout": layout, "updatedAt": 1765195200000}},
 		{Type: OpInsert, Collection: "resumeSkill", Key: "s1", Row: map[string]any{"id": "s1", "name": "Go"}},
 		{Type: OpInsert, Collection: "settings", Key: "app", Row: map[string]any{"id": "app", "syncEnabled": false}},
 	})

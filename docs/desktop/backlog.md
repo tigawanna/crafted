@@ -175,6 +175,23 @@ reusable package. See [03-local-persistence](03-local-persistence.md).
         before closing the database.
   - [x] `store/README.md`: data-flow diagrams; teaching comments across the
         package (see "Teaching comments in Go" in `AGENTS.md`).
+- [x] **Typed tables from the Drizzle schema** (2026-12-10; decision in
+      [03](03-local-persistence.md#decision-2026-12-10-typed-tables-from-the-drizzle-schema))
+  - [x] `packages/db`: `src/sqlite/desktop.ts` (24 synced tables by collection
+        id), `drizzle.desktop.config.ts`, manifest script; `db:generate:desktop`
+        / `task generate:schema`.
+  - [x] `store/tables`: embedded migrations + `local.sql`, ledger-tracked
+        runner, typed `RowStore`, column-based `es.Query` compiler. No DDL in
+        Go strings; `settings` stays a JSON table.
+  - [x] Foreign keys off on desktop; old JSON-layout files refused with
+        `ErrLegacyLayout`.
+  - [x] Tests: migrations on Turso (idempotent, legacy refusal), field/kind
+        mapping, queries incl. JSON paths; the store suite on typed tables;
+        manifest drift test in the desktop frontend. 1,561 real rows replayed
+        with every field round-tripping.
+  - [x] Bug found on the way (`event-sourced-go`): `ResetLocalReplica` and
+        the authoritative pull didn't clear `JSONTable` rows (selected the
+        payload key as a SQL column). Fixed with `es.KeyLister`, tested.
 - [x] **Exit gate measurements** (the rest of the gate is open in
       [03 → Remaining work](03-local-persistence.md#remaining-work-start-here))
   - [x] Hydrate time on a large library: measured on a copy of a real

@@ -13,30 +13,81 @@ in [backlog](backlog.md#phase-3-go-owned-sqlite-with-event-sourced-go) and the
 data flow in [`apps/desktop/store/README.md`](../../apps/desktop/store/README.md).
 
 - Database: `turso.tech/database/tursogo` (driver `"turso"`; Turso's Rust
-engine through purego, so still no cgo) — decision D5. Chosen over
-`modernc.org/sqlite` for built-in vector functions (`vector32`,
-`vector_distance_cos`), used by `store/vectors.go`. Same file format: an
-existing `local.db` opens unchanged. `WITHOUT ROWID` tables are
-experimental in Turso; `event-sourced-go` already avoids them.
+  engine through purego, so still no cgo) — decision D5. Chosen over
+  `modernc.org/sqlite` for built-in vector functions (`vector32`,
+  `vector_distance_cos`), used by `store/vectors.go`. Same file format: an
+  existing `local.db` opens unchanged. `WITHOUT ROWID` tables are
+  experimental in Turso; `event-sourced-go` already avoids them.
 - File: `$XDG_DATA_HOME/CraVfted/local.db`.
+
+## Decision (2026-12-10): typed tables from the Drizzle schema
+
+Collections live in real SQL tables, not one JSON document per row. The
+owner found the JSON tables hard to read and the inline `CREATE TABLE`
+strings hard to maintain.
+
+- **Schema source:** `packages/db/src/sqlite/desktop.ts` re-exports the 24
+  synced tables from the Drizzle SQLite schema, keyed by collection id.
+  `drizzle.desktop.config.ts` writes migrations straight into
+  `apps/desktop/store/tables/migrations/`. `scripts/desktop-schema/manifest.ts`
+  writes `manifest.json` (payload field → column → kind). Regenerate both with
+  `task generate:schema` in `apps/desktop` (= `pnpm --filter @repo/db
+  db:generate:desktop`).
+- **Startup:** Go embeds the SQL and runs `tables/local.sql` (desktop-only
+  tables: the migration ledger, `store_embeddings`), then every Drizzle
+  migration the ledger hasn't recorded. No DDL lives in Go strings.
+- **Fallback:** a collection with no Drizzle table (only `settings`) keeps a
+  JSON table. A pulled event that won't fit its table (unknown field, failed
+  constraint) is dead-lettered by the engine, as before.
+- **Foreign keys off.** The Drizzle tables reference `user` (absent on
+  desktop) and cascade parent deletes. Enforcing them would reject rows pulled
+  before their parent and delete children without events. The event log is
+  the integrity authority.
+- **Embeddings** stay in `store_embeddings` (derived, never synced). The
+  manifest lists `embedding` as derived: accepted in payloads, never written.
+  The per-table `embedding` column is unused for now.
+- **Old files:** a `local.db` from the JSON layout is refused with
+  `ErrLegacyLayout` (the typed tables share its names). Delete the
+  `local.db*` files; sync pulls the data back. 1,561 rows from the owner's
+  JSON-layout file replayed into the typed tables with every field
+  round-tripping.
+- **Engine fix** (`event-sourced-go`, unpublished): `ResetLocalReplica` and the
+  authoritative pull selected keys by `KeyColumn()` from a table named after
+  the collection. That fails for any store whose SQL differs, including
+  `JSONTable` (SQLite read `"id"` as a string literal, so rows survived the
+  reset). A store can now implement `es.KeyLister`; `JSONTable` and
+  `tables.Table` do.
+- **Guard:** `table-manifest.test.ts` (desktop frontend) fails when an app
+  collection or row field has no desktop column.
 
 ## Remaining work (start here)
 
 Phase 3 is done in code. These gaps are left, in order. They can wait if
-phase 4 is the better use of a session; none of them blocks phase 4 code.  
-  
-/home/dennis/Desktop/code/fullstack/cravfted/apps/desktop/store/open.go :   
-Quick detour before you do anything else, I need you to look into this because I'm saying that you the way you've implemented the Json collections thing, it's kind of goofy, I don't like it. Here's the thing. We could have just used the existing SQ tables. I do have a schema for like an escalate that database, just use that. And then when the data is being saved just gets saved into those databases. I mean. It's not that big of a deal. but again, using Json Ts is going to make all the other issues was like how do we know such, it becomes a bit trickier. And I don't think I like it. But anyway, even if that's the direction or going even if you assess it and it turns out that trying to cram those collections into regular tables is going to be too tricky. Then we could do something else like those insert semi insert create statements around they are the kind of annoying to look at. You need to hoist them out into like aQ a SQL file and then maybe import those SQL files and then run them so that we at least have one central place where we can look at the entire schema of the tables and then be able to modify if we so wish to. But let's not have this thing where it's just random scripts that are creating and updatingating tables. That's kind of it's too messy, too mess to follow, too mess to read, too messy to maintain in the long term. That's just not what we want. Yeah, So my initial suggestion would be like. instead of shoving everything into random Json tables. Just use the exact same tables that we we we've always used. Those tables, we could also have like maybe a random Json table for when we can't find the actual table that we're trying to insert into or insert fails. In that case, just move it the in that case, you just move it to the dead queue and I also understand that because now we need a way to index on these things because when turnsact D does query into this into this. places sure it doesn't require. it doesn't require like, it doesn't require like proper, like row structure, it can just query from everything. And as long as it returns a list of stuff. But this is going to complicate things. Let's just stick with the regular tabular format until that can't work anymore..  
-  
-loo at the previous sqlite implemention we used efore:  /home/dennis/Desktop/code/fullstack/cravfted/packages/db/src/sqlite , we can also use drizzle the pescript library to own the schema and e will run drizzle gerate to output the sql that our desktop app will bundle nd run on startup with go specific tooling , maybe we can eve just import the sql files fiom the db pacakeg uts the sql files since idt yo can just import typecsri[t files an node workflows into go butteir outputs we can  
-  
-  
-  
+phase 4 is the better use of a session; none of them blocks phase 4 code.
 
+0. **Typed query builders and struct generation** (future enhancement).
+   Currently, the Go store uses generic `es.Payload` (map[string]interface{})
+   for all queries. This gap explores safer, typed alternatives:
+   - **Struct generation:** A code generator that reads `manifest.json` and
+     emits Go structs for each table (e.g., `type Job struct { ID string; Company string; ... }`)
+     with column tags and validation. Tools like [`Hypersequent/zen`](https://github.com/Hypersequent/zen)
+     can then generate Zod schemas from structs for isomorphic validation.
+   - **Query builder:** Use [`pocketbase/dbx`](https://github.com/pocketbase/dbx)
+     (SQL query builder used by PocketBase) instead of raw SQL strings. It provides:
+     - Type-safe query construction (prevents SQL injection)
+     - Builder pattern for complex queries (joins, subqueries, aggregates)
+     - Automatic parameter binding
+     - Works with the existing `*sql.DB` pool without additional dependencies
+   - **Benefits:** Type safety in Go store code, IDE autocomplete, compile-time
+     field-name checking, shared validation logic (Zod) across frontend and
+     backend. Struct schema generation could emit both Go structs and Zod types
+     from the same source (manifest or Drizzle schema).
+   - **Non-blocking:** Current generic approach is flexible and works; this is
+     a quality-of-life improvement. Consider after phase 4 shipping.
 
 1. **Exit gate in the real app** (owner; `pnpm desktop:dev`). First real-app
-
-   run on Turso.
+   run on the typed tables. Delete `~/.local/share/CraVfted/local.db*` first
+   (old JSON layout); the first sync pulls everything back.
    - [ ] Create, edit, reorder and delete résumé rows; quit, relaunch; data stays.
    - [ ] Same with the network off.
    - [ ] Quit while a sync is running: the app exits promptly (the shutdown
@@ -49,16 +100,18 @@ loo at the previous sqlite implemention we used efore:  /home/dennis/Desktop/cod
 2. **Cross-platform build check.** `tursogo` loads a prebuilt native library
 
    per OS (`turso-go-platform-libs`). Only Linux has been built and run;
-     build and launch macOS and Windows.
+   build and launch macOS and Windows.
+
 3. **Clock-aligned sync** in both sync packages — see the next section.
 4. **Publish the packages** (owner's go-ahead; pushes to npm and the
 
    `locally-first` remote):
    - `event-sourced-collection`: new npm version with the aligned schedule;
-    bump the `catalog:` entry in `pnpm-workspace.yaml` (now `^0.0.16`).
-   - `event-sourced-go`: tagged release. Desktop keeps the local `replace` in
-    `apps/desktop/go.mod` while we dogfood; drop it once the tag is
-    comfortable, so CI and other machines can build desktop.
+     bump the `catalog:` entry in `pnpm-workspace.yaml` (now `^0.0.16`).
+   - `event-sourced-go`: tagged release (now also carries `es.KeyLister`,
+     which `store/tables` needs). Desktop keeps the local `replace` in
+     `apps/desktop/go.mod` while we dogfood; drop it once the tag is
+     comfortable, so CI and other machines can build desktop.
 
 Not blocking: desktop compaction proposals (wait until web's
 `compactOnClient` stops being a stub); Wails IPC cost of the startup load
@@ -101,35 +154,38 @@ Both packages have an auto-sync controller with a plain repeating interval:
    - local edits (today: 250 ms debounce) → next slot;
    - error retries (today: 5 s) → next slot;
    - the server's `batchHold` delay is still honored: run at the later of the
-    two.
+     two.
    - Explicit "Sync now" (`syncNow` / `SyncNow`) stays immediate.
 3. Recompute the next slot from the wall clock after every run and on wake.
 
    A fixed `setInterval` / `time.Ticker` drifts and misses slots after laptop
-     sleep.
+   sleep.
+
 4. Testable time: inject a clock (`now()` and a timer factory) so tests can
 
    jump to 12:14:59 and assert one run at 12:15:00.
+
 5. Tests in both packages: next-slot math (exact slot boundary, offset,
 
    jitter range), edits batching into one run, retry snapping, `syncNow`
-     bypass, `batchHold` interaction.
+   bypass, `batchHold` interaction.
+
 6. Adopt it:
    - Desktop: `startAutoSync` in `apps/desktop/store/autosync.go` passes
-   `Align: 15 * time.Minute` instead of the 2-minute interval.
+     `Align: 15 * time.Minute` instead of the 2-minute interval.
    - Web: move from the one-shot `kickManagedSync` to the package's
-    `startAutoSync` with the same `align`, keeping the mount and enable
-    kicks.
+     `startAutoSync` with the same `align`, keeping the mount and enable
+     kicks.
 
 **Decisions for the owner:**
 
 - Default jitter. All devices hitting second 0 exactly is the point, but a
-few seconds of spread (e.g. `jitterMs: 30_000`) avoids a thundering herd.
-Proposed: 0–30 s.
+  few seconds of spread (e.g. `jitterMs: 30_000`) avoids a thundering herd.
+  Proposed: 0–30 s.
 - Should a sign-in or app start sync at once (as now) or wait for the next
-slot? Proposed: at once; it's a one-off, not a straggler loop.
+  slot? Proposed: at once; it's a one-off, not a straggler loop.
 - Is 15 minutes right for both web and desktop, or a server-side setting
-clients read?
+  clients read?
 
 ## Fallback design (not built)
 
@@ -159,33 +215,33 @@ binding round trip proves too slow after batching.
 ### Go side (`apps/desktop/store/`)
 
 - File: `xdg.DataHome/CraVfted/cravfted.sqlite` via `github.com/adrg/xdg`
-(already an indirect dependency). One file per signed-in Firebase UID, plus
-one for signed-out use, so accounts never mix.
+  (already an indirect dependency). One file per signed-in Firebase UID, plus
+  one for signed-out use, so accounts never mix.
 - Pragmas: `journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout=5000`.
 - Bound service `StoreService`:
   - `Exec(sql string) error`
   - `Query(sql string, params []any) ([]map[string]any, error)`
   - `Run(sql string, params []any) error`
   - `Begin() (txID string, error)`, `Commit(txID)`, `Rollback(txID)` — the JS
-  driver's `transaction(fn)` maps to these; Go pins a `*sql.Conn` per tx.
+    driver's `transaction(fn)` maps to these; Go pins a `*sql.Conn` per tx.
   - `Batch(stmts []Stmt) ([]Result, error)` — one round trip for hydrate.
 - Statement allowlist is not practical (TanStack generates SQL), so the
-service only binds to the app's own WebView. Do not expose it over HTTP.
+  service only binds to the app's own WebView. Do not expose it over HTTP.
 - Errors: map `SQLITE_BUSY`, `SQLITE_CORRUPT`, `SQLITE_FULL` to typed error
-codes the JS side can act on.
+  codes the JS side can act on.
 
 ### JS side (`apps/desktop/frontend/src/data/`)
 
 - `go-sqlite-driver.ts`: implements `SQLiteDriver` over the generated bindings.
 - Build the DB with the `event-sourced-collection` entry that accepts a custom
-persistence (check whether `.` or `./node` takes a driver; if neither, add an
-option upstream — the package is ours).
+  persistence (check whether `.` or `./node` takes a driver; if neither, add an
+  option upstream — the package is ours).
 - Reuse the web collection definitions. Move `AppCollectionDefs` and schemas
-out of `apps/web/src/data-access-layer/event-sourced/` into a shared package
-so desktop does not import web.
+  out of `apps/web/src/data-access-layer/event-sourced/` into a shared package
+  so desktop does not import web.
 - Sync transport: same push/pull as web with the bearer from the desktop
-`AuthService` (phase 1). Rename `createCookieSyncTransport` — it has not used
-cookies since the Firebase move.
+  `AuthService` (phase 1). Rename `createCookieSyncTransport` — it has not used
+  cookies since the Firebase move.
 
 ### ~~Interim: OPFS in the WebView~~ (Dont do this, lets put all o our effort in making the GO owned db piece work)
 
@@ -197,20 +253,20 @@ automatically; treat it as disposable dev data.
 ### Migration and recovery
 
 - Schema: TanStack persistence creates its own tables. App-level migrations
-(if any) run in Go at open, tracked with `PRAGMA user_version`.
+  (if any) run in Go at open, tracked with `PRAGMA user_version`.
 - Moving from OPFS or another device: turn on Managed sync and pull (decision
-D6). No file-level import in v1.
+  D6). No file-level import in v1.
 - Backup: `StoreService.Export(path)` uses `VACUUM INTO`; expose as
-"Export local data" in Settings.
+  "Export local data" in Settings.
 - Corruption: on `SQLITE_CORRUPT` at open, rename the file to
-`*.corrupt-<timestamp>`, start empty, offer re-pull from sync. Mirrors
-`event-sourced/recovery/local-reset.ts` on web.
+  `*.corrupt-<timestamp>`, start empty, offer re-pull from sync. Mirrors
+  `event-sourced/recovery/local-reset.ts` on web.
 
 ### Risks to measure first
 
 - Hydrate time on a seeded 16k-event DB through bindings vs. OPFS in Chrome.
-Target: within 2× of web. If not, add `Batch` use or move hydrate queries
-into one Go call.
+  Target: within 2× of web. If not, add `Batch` use or move hydrate queries
+  into one Go call.
 - Wails binding payload size for large `query` results.
 
 ## Exit gate
@@ -218,8 +274,8 @@ into one Go call.
 Tracked as checkboxes under [Remaining work](#remaining-work-start-here).
 
 - Network off: create, edit, reorder, and delete résumé rows; restart; data
-is there.
+  is there.
 - File lives under the app-data dir; deleting it resets the app cleanly.
 - Managed sync on: an edit on desktop appears on web after pull, and back.
 - Tests: Go unit tests for `StoreService` (tx, errors); a driver contract test
-that runs the same suite against wa-sqlite and the Go driver.
+  that runs the same suite against wa-sqlite and the Go driver.

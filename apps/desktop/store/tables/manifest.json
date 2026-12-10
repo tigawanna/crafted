@@ -1,0 +1,1405 @@
+{
+  "applicationAnswer": {
+    "table": "application_answer",
+    "key": "id",
+    "columns": [
+      {
+        "field": "id",
+        "column": "id",
+        "kind": "text"
+      },
+      {
+        "field": "userId",
+        "column": "user_id",
+        "kind": "text"
+      },
+      {
+        "field": "question",
+        "column": "question",
+        "kind": "text"
+      },
+      {
+        "field": "answer",
+        "column": "answer",
+        "kind": "text"
+      },
+      {
+        "field": "resumeId",
+        "column": "resume_id",
+        "kind": "text"
+      },
+      {
+        "field": "jobId",
+        "column": "job_id",
+        "kind": "text"
+      },
+      {
+        "field": "sortOrder",
+        "column": "sort_order",
+        "kind": "integer"
+      },
+      {
+        "field": "searchableText",
+        "column": "searchable_text",
+        "kind": "text"
+      },
+      {
+        "field": "embeddingModel",
+        "column": "embedding_model",
+        "kind": "text"
+      },
+      {
+        "field": "createdAt",
+        "column": "created_at",
+        "kind": "integer"
+      },
+      {
+        "field": "updatedAt",
+        "column": "updated_at",
+        "kind": "integer"
+      }
+    ],
+    "derived": ["embedding"]
+  },
+  "assistantSkill": {
+    "table": "assistant_skill",
+    "key": "id",
+    "columns": [
+      {
+        "field": "id",
+        "column": "id",
+        "kind": "text"
+      },
+      {
+        "field": "userId",
+        "column": "user_id",
+        "kind": "text"
+      },
+      {
+        "field": "name",
+        "column": "name",
+        "kind": "text"
+      },
+      {
+        "field": "body",
+        "column": "body",
+        "kind": "text"
+      },
+      {
+        "field": "scopes",
+        "column": "scopes",
+        "kind": "json"
+      },
+      {
+        "field": "isDefault",
+        "column": "is_default",
+        "kind": "boolean"
+      },
+      {
+        "field": "builtinKey",
+        "column": "builtin_key",
+        "kind": "text"
+      },
+      {
+        "field": "searchableText",
+        "column": "searchable_text",
+        "kind": "text"
+      },
+      {
+        "field": "embeddingModel",
+        "column": "embedding_model",
+        "kind": "text"
+      },
+      {
+        "field": "createdAt",
+        "column": "created_at",
+        "kind": "integer"
+      },
+      {
+        "field": "updatedAt",
+        "column": "updated_at",
+        "kind": "integer"
+      }
+    ],
+    "derived": ["embedding"]
+  },
+  "coverLetter": {
+    "table": "cover_letter",
+    "key": "id",
+    "columns": [
+      {
+        "field": "id",
+        "column": "id",
+        "kind": "text"
+      },
+      {
+        "field": "userId",
+        "column": "user_id",
+        "kind": "text"
+      },
+      {
+        "field": "title",
+        "column": "title",
+        "kind": "text"
+      },
+      {
+        "field": "body",
+        "column": "body",
+        "kind": "text"
+      },
+      {
+        "field": "resumeId",
+        "column": "resume_id",
+        "kind": "text"
+      },
+      {
+        "field": "jobId",
+        "column": "job_id",
+        "kind": "text"
+      },
+      {
+        "field": "searchableText",
+        "column": "searchable_text",
+        "kind": "text"
+      },
+      {
+        "field": "embeddingModel",
+        "column": "embedding_model",
+        "kind": "text"
+      },
+      {
+        "field": "createdAt",
+        "column": "created_at",
+        "kind": "integer"
+      },
+      {
+        "field": "updatedAt",
+        "column": "updated_at",
+        "kind": "integer"
+      }
+    ],
+    "derived": ["embedding"]
+  },
+  "job": {
+    "table": "job",
+    "key": "id",
+    "columns": [
+      {
+        "field": "id",
+        "column": "id",
+        "kind": "text"
+      },
+      {
+        "field": "userId",
+        "column": "user_id",
+        "kind": "text"
+      },
+      {
+        "field": "company",
+        "column": "company",
+        "kind": "text"
+      },
+      {
+        "field": "title",
+        "column": "title",
+        "kind": "text"
+      },
+      {
+        "field": "description",
+        "column": "description",
+        "kind": "text"
+      },
+      {
+        "field": "url",
+        "column": "url",
+        "kind": "text"
+      },
+      {
+        "field": "location",
+        "column": "location",
+        "kind": "text"
+      },
+      {
+        "field": "payRate",
+        "column": "pay_rate",
+        "kind": "text"
+      },
+      {
+        "field": "hourlyMinCents",
+        "column": "hourly_min_cents",
+        "kind": "integer"
+      },
+      {
+        "field": "hourlyMaxCents",
+        "column": "hourly_max_cents",
+        "kind": "integer"
+      },
+      {
+        "field": "payBasis",
+        "column": "pay_basis",
+        "kind": "text"
+      },
+      {
+        "field": "status",
+        "column": "status",
+        "kind": "text"
+      },
+      {
+        "field": "notes",
+        "column": "notes",
+        "kind": "text"
+      },
+      {
+        "field": "appliedAt",
+        "column": "applied_at",
+        "kind": "integer"
+      },
+      {
+        "field": "searchableText",
+        "column": "searchable_text",
+        "kind": "text"
+      },
+      {
+        "field": "embeddingModel",
+        "column": "embedding_model",
+        "kind": "text"
+      },
+      {
+        "field": "createdAt",
+        "column": "created_at",
+        "kind": "integer"
+      },
+      {
+        "field": "updatedAt",
+        "column": "updated_at",
+        "kind": "integer"
+      }
+    ],
+    "derived": ["embedding"]
+  },
+  "resume": {
+    "table": "resume",
+    "key": "id",
+    "columns": [
+      {
+        "field": "id",
+        "column": "id",
+        "kind": "text"
+      },
+      {
+        "field": "userId",
+        "column": "user_id",
+        "kind": "text"
+      },
+      {
+        "field": "name",
+        "column": "name",
+        "kind": "text"
+      },
+      {
+        "field": "fullName",
+        "column": "full_name",
+        "kind": "text"
+      },
+      {
+        "field": "headline",
+        "column": "headline",
+        "kind": "text"
+      },
+      {
+        "field": "description",
+        "column": "description",
+        "kind": "text"
+      },
+      {
+        "field": "jobId",
+        "column": "job_id",
+        "kind": "text"
+      },
+      {
+        "field": "templateId",
+        "column": "template_id",
+        "kind": "text"
+      },
+      {
+        "field": "layout",
+        "column": "layout",
+        "kind": "json"
+      },
+      {
+        "field": "searchableText",
+        "column": "searchable_text",
+        "kind": "text"
+      },
+      {
+        "field": "embeddingModel",
+        "column": "embedding_model",
+        "kind": "text"
+      },
+      {
+        "field": "createdAt",
+        "column": "created_at",
+        "kind": "integer"
+      },
+      {
+        "field": "updatedAt",
+        "column": "updated_at",
+        "kind": "integer"
+      }
+    ],
+    "derived": ["embedding"]
+  },
+  "resumeAiChat": {
+    "table": "resume_ai_chat",
+    "key": "id",
+    "columns": [
+      {
+        "field": "id",
+        "column": "id",
+        "kind": "text"
+      },
+      {
+        "field": "userId",
+        "column": "user_id",
+        "kind": "text"
+      },
+      {
+        "field": "resumeId",
+        "column": "resume_id",
+        "kind": "text"
+      },
+      {
+        "field": "messages",
+        "column": "messages",
+        "kind": "text"
+      },
+      {
+        "field": "createdAt",
+        "column": "created_at",
+        "kind": "integer"
+      },
+      {
+        "field": "updatedAt",
+        "column": "updated_at",
+        "kind": "integer"
+      }
+    ],
+    "derived": []
+  },
+  "resumeAiConversation": {
+    "table": "resume_ai_conversation",
+    "key": "id",
+    "columns": [
+      {
+        "field": "id",
+        "column": "id",
+        "kind": "text"
+      },
+      {
+        "field": "userId",
+        "column": "user_id",
+        "kind": "text"
+      },
+      {
+        "field": "resumeId",
+        "column": "resume_id",
+        "kind": "text"
+      },
+      {
+        "field": "title",
+        "column": "title",
+        "kind": "text"
+      },
+      {
+        "field": "model",
+        "column": "model",
+        "kind": "text"
+      },
+      {
+        "field": "createdAt",
+        "column": "created_at",
+        "kind": "integer"
+      },
+      {
+        "field": "updatedAt",
+        "column": "updated_at",
+        "kind": "integer"
+      }
+    ],
+    "derived": []
+  },
+  "resumeAiMessage": {
+    "table": "resume_ai_message",
+    "key": "id",
+    "columns": [
+      {
+        "field": "id",
+        "column": "id",
+        "kind": "text"
+      },
+      {
+        "field": "messageId",
+        "column": "message_id",
+        "kind": "text"
+      },
+      {
+        "field": "conversationId",
+        "column": "conversation_id",
+        "kind": "text"
+      },
+      {
+        "field": "role",
+        "column": "role",
+        "kind": "text"
+      },
+      {
+        "field": "position",
+        "column": "position",
+        "kind": "integer"
+      },
+      {
+        "field": "textContent",
+        "column": "text_content",
+        "kind": "text"
+      },
+      {
+        "field": "parts",
+        "column": "parts",
+        "kind": "text"
+      },
+      {
+        "field": "createdAt",
+        "column": "created_at",
+        "kind": "integer"
+      },
+      {
+        "field": "updatedAt",
+        "column": "updated_at",
+        "kind": "integer"
+      }
+    ],
+    "derived": []
+  },
+  "resumeCertification": {
+    "table": "resume_certification",
+    "key": "id",
+    "columns": [
+      {
+        "field": "id",
+        "column": "id",
+        "kind": "text"
+      },
+      {
+        "field": "name",
+        "column": "name",
+        "kind": "text"
+      },
+      {
+        "field": "issuer",
+        "column": "issuer",
+        "kind": "text"
+      },
+      {
+        "field": "date",
+        "column": "date",
+        "kind": "text"
+      },
+      {
+        "field": "url",
+        "column": "url",
+        "kind": "text"
+      },
+      {
+        "field": "sortOrder",
+        "column": "sort_order",
+        "kind": "integer"
+      },
+      {
+        "field": "searchableText",
+        "column": "searchable_text",
+        "kind": "text"
+      },
+      {
+        "field": "embeddingModel",
+        "column": "embedding_model",
+        "kind": "text"
+      },
+      {
+        "field": "createdAt",
+        "column": "created_at",
+        "kind": "integer"
+      },
+      {
+        "field": "updatedAt",
+        "column": "updated_at",
+        "kind": "integer"
+      },
+      {
+        "field": "userId",
+        "column": "user_id",
+        "kind": "text"
+      }
+    ],
+    "derived": ["embedding"]
+  },
+  "resumeContact": {
+    "table": "resume_contact",
+    "key": "id",
+    "columns": [
+      {
+        "field": "id",
+        "column": "id",
+        "kind": "text"
+      },
+      {
+        "field": "type",
+        "column": "type",
+        "kind": "text"
+      },
+      {
+        "field": "value",
+        "column": "value",
+        "kind": "text"
+      },
+      {
+        "field": "label",
+        "column": "label",
+        "kind": "text"
+      },
+      {
+        "field": "sortOrder",
+        "column": "sort_order",
+        "kind": "integer"
+      },
+      {
+        "field": "searchableText",
+        "column": "searchable_text",
+        "kind": "text"
+      },
+      {
+        "field": "embeddingModel",
+        "column": "embedding_model",
+        "kind": "text"
+      },
+      {
+        "field": "createdAt",
+        "column": "created_at",
+        "kind": "integer"
+      },
+      {
+        "field": "updatedAt",
+        "column": "updated_at",
+        "kind": "integer"
+      },
+      {
+        "field": "userId",
+        "column": "user_id",
+        "kind": "text"
+      }
+    ],
+    "derived": ["embedding"]
+  },
+  "resumeEducation": {
+    "table": "resume_education",
+    "key": "id",
+    "columns": [
+      {
+        "field": "id",
+        "column": "id",
+        "kind": "text"
+      },
+      {
+        "field": "school",
+        "column": "school",
+        "kind": "text"
+      },
+      {
+        "field": "degree",
+        "column": "degree",
+        "kind": "text"
+      },
+      {
+        "field": "field",
+        "column": "field",
+        "kind": "text"
+      },
+      {
+        "field": "startDate",
+        "column": "start_date",
+        "kind": "text"
+      },
+      {
+        "field": "endDate",
+        "column": "end_date",
+        "kind": "text"
+      },
+      {
+        "field": "description",
+        "column": "description",
+        "kind": "text"
+      },
+      {
+        "field": "sortOrder",
+        "column": "sort_order",
+        "kind": "integer"
+      },
+      {
+        "field": "searchableText",
+        "column": "searchable_text",
+        "kind": "text"
+      },
+      {
+        "field": "embeddingModel",
+        "column": "embedding_model",
+        "kind": "text"
+      },
+      {
+        "field": "createdAt",
+        "column": "created_at",
+        "kind": "integer"
+      },
+      {
+        "field": "updatedAt",
+        "column": "updated_at",
+        "kind": "integer"
+      },
+      {
+        "field": "userId",
+        "column": "user_id",
+        "kind": "text"
+      }
+    ],
+    "derived": ["embedding"]
+  },
+  "resumeEducationBullet": {
+    "table": "resume_education_bullet",
+    "key": "id",
+    "columns": [
+      {
+        "field": "id",
+        "column": "id",
+        "kind": "text"
+      },
+      {
+        "field": "educationId",
+        "column": "education_id",
+        "kind": "text"
+      },
+      {
+        "field": "text",
+        "column": "text",
+        "kind": "text"
+      },
+      {
+        "field": "sortOrder",
+        "column": "sort_order",
+        "kind": "integer"
+      },
+      {
+        "field": "searchableText",
+        "column": "searchable_text",
+        "kind": "text"
+      },
+      {
+        "field": "embeddingModel",
+        "column": "embedding_model",
+        "kind": "text"
+      },
+      {
+        "field": "createdAt",
+        "column": "created_at",
+        "kind": "integer"
+      },
+      {
+        "field": "updatedAt",
+        "column": "updated_at",
+        "kind": "integer"
+      }
+    ],
+    "derived": ["embedding"]
+  },
+  "resumeExperience": {
+    "table": "resume_experience",
+    "key": "id",
+    "columns": [
+      {
+        "field": "id",
+        "column": "id",
+        "kind": "text"
+      },
+      {
+        "field": "company",
+        "column": "company",
+        "kind": "text"
+      },
+      {
+        "field": "role",
+        "column": "role",
+        "kind": "text"
+      },
+      {
+        "field": "startDate",
+        "column": "start_date",
+        "kind": "text"
+      },
+      {
+        "field": "endDate",
+        "column": "end_date",
+        "kind": "text"
+      },
+      {
+        "field": "location",
+        "column": "location",
+        "kind": "text"
+      },
+      {
+        "field": "sortOrder",
+        "column": "sort_order",
+        "kind": "integer"
+      },
+      {
+        "field": "searchableText",
+        "column": "searchable_text",
+        "kind": "text"
+      },
+      {
+        "field": "embeddingModel",
+        "column": "embedding_model",
+        "kind": "text"
+      },
+      {
+        "field": "createdAt",
+        "column": "created_at",
+        "kind": "integer"
+      },
+      {
+        "field": "updatedAt",
+        "column": "updated_at",
+        "kind": "integer"
+      },
+      {
+        "field": "userId",
+        "column": "user_id",
+        "kind": "text"
+      }
+    ],
+    "derived": ["embedding"]
+  },
+  "resumeExperienceBullet": {
+    "table": "resume_experience_bullet",
+    "key": "id",
+    "columns": [
+      {
+        "field": "id",
+        "column": "id",
+        "kind": "text"
+      },
+      {
+        "field": "experienceId",
+        "column": "experience_id",
+        "kind": "text"
+      },
+      {
+        "field": "text",
+        "column": "text",
+        "kind": "text"
+      },
+      {
+        "field": "sortOrder",
+        "column": "sort_order",
+        "kind": "integer"
+      },
+      {
+        "field": "searchableText",
+        "column": "searchable_text",
+        "kind": "text"
+      },
+      {
+        "field": "embeddingModel",
+        "column": "embedding_model",
+        "kind": "text"
+      },
+      {
+        "field": "createdAt",
+        "column": "created_at",
+        "kind": "integer"
+      },
+      {
+        "field": "updatedAt",
+        "column": "updated_at",
+        "kind": "integer"
+      }
+    ],
+    "derived": ["embedding"]
+  },
+  "resumeLanguage": {
+    "table": "resume_language",
+    "key": "id",
+    "columns": [
+      {
+        "field": "id",
+        "column": "id",
+        "kind": "text"
+      },
+      {
+        "field": "name",
+        "column": "name",
+        "kind": "text"
+      },
+      {
+        "field": "proficiency",
+        "column": "proficiency",
+        "kind": "text"
+      },
+      {
+        "field": "sortOrder",
+        "column": "sort_order",
+        "kind": "integer"
+      },
+      {
+        "field": "searchableText",
+        "column": "searchable_text",
+        "kind": "text"
+      },
+      {
+        "field": "embeddingModel",
+        "column": "embedding_model",
+        "kind": "text"
+      },
+      {
+        "field": "createdAt",
+        "column": "created_at",
+        "kind": "integer"
+      },
+      {
+        "field": "updatedAt",
+        "column": "updated_at",
+        "kind": "integer"
+      },
+      {
+        "field": "userId",
+        "column": "user_id",
+        "kind": "text"
+      }
+    ],
+    "derived": ["embedding"]
+  },
+  "resumeLink": {
+    "table": "resume_link",
+    "key": "id",
+    "columns": [
+      {
+        "field": "id",
+        "column": "id",
+        "kind": "text"
+      },
+      {
+        "field": "label",
+        "column": "label",
+        "kind": "text"
+      },
+      {
+        "field": "url",
+        "column": "url",
+        "kind": "text"
+      },
+      {
+        "field": "icon",
+        "column": "icon",
+        "kind": "text"
+      },
+      {
+        "field": "sortOrder",
+        "column": "sort_order",
+        "kind": "integer"
+      },
+      {
+        "field": "searchableText",
+        "column": "searchable_text",
+        "kind": "text"
+      },
+      {
+        "field": "embeddingModel",
+        "column": "embedding_model",
+        "kind": "text"
+      },
+      {
+        "field": "createdAt",
+        "column": "created_at",
+        "kind": "integer"
+      },
+      {
+        "field": "updatedAt",
+        "column": "updated_at",
+        "kind": "integer"
+      },
+      {
+        "field": "userId",
+        "column": "user_id",
+        "kind": "text"
+      }
+    ],
+    "derived": ["embedding"]
+  },
+  "resumeNote": {
+    "table": "resume_note",
+    "key": "id",
+    "columns": [
+      {
+        "field": "id",
+        "column": "id",
+        "kind": "text"
+      },
+      {
+        "field": "label",
+        "column": "label",
+        "kind": "text"
+      },
+      {
+        "field": "text",
+        "column": "text",
+        "kind": "text"
+      },
+      {
+        "field": "sortOrder",
+        "column": "sort_order",
+        "kind": "integer"
+      },
+      {
+        "field": "searchableText",
+        "column": "searchable_text",
+        "kind": "text"
+      },
+      {
+        "field": "embeddingModel",
+        "column": "embedding_model",
+        "kind": "text"
+      },
+      {
+        "field": "createdAt",
+        "column": "created_at",
+        "kind": "integer"
+      },
+      {
+        "field": "updatedAt",
+        "column": "updated_at",
+        "kind": "integer"
+      },
+      {
+        "field": "userId",
+        "column": "user_id",
+        "kind": "text"
+      }
+    ],
+    "derived": ["embedding"]
+  },
+  "resumeProject": {
+    "table": "resume_project",
+    "key": "id",
+    "columns": [
+      {
+        "field": "id",
+        "column": "id",
+        "kind": "text"
+      },
+      {
+        "field": "name",
+        "column": "name",
+        "kind": "text"
+      },
+      {
+        "field": "url",
+        "column": "url",
+        "kind": "text"
+      },
+      {
+        "field": "homepageUrl",
+        "column": "homepage_url",
+        "kind": "text"
+      },
+      {
+        "field": "description",
+        "column": "description",
+        "kind": "text"
+      },
+      {
+        "field": "tech",
+        "column": "tech",
+        "kind": "text"
+      },
+      {
+        "field": "sortOrder",
+        "column": "sort_order",
+        "kind": "integer"
+      },
+      {
+        "field": "searchableText",
+        "column": "searchable_text",
+        "kind": "text"
+      },
+      {
+        "field": "embeddingModel",
+        "column": "embedding_model",
+        "kind": "text"
+      },
+      {
+        "field": "createdAt",
+        "column": "created_at",
+        "kind": "integer"
+      },
+      {
+        "field": "updatedAt",
+        "column": "updated_at",
+        "kind": "integer"
+      },
+      {
+        "field": "userId",
+        "column": "user_id",
+        "kind": "text"
+      }
+    ],
+    "derived": ["embedding"]
+  },
+  "resumeSkill": {
+    "table": "resume_skill",
+    "key": "id",
+    "columns": [
+      {
+        "field": "id",
+        "column": "id",
+        "kind": "text"
+      },
+      {
+        "field": "userId",
+        "column": "user_id",
+        "kind": "text"
+      },
+      {
+        "field": "name",
+        "column": "name",
+        "kind": "text"
+      },
+      {
+        "field": "level",
+        "column": "level",
+        "kind": "text"
+      },
+      {
+        "field": "sortOrder",
+        "column": "sort_order",
+        "kind": "integer"
+      },
+      {
+        "field": "searchableText",
+        "column": "searchable_text",
+        "kind": "text"
+      },
+      {
+        "field": "embeddingModel",
+        "column": "embedding_model",
+        "kind": "text"
+      },
+      {
+        "field": "createdAt",
+        "column": "created_at",
+        "kind": "integer"
+      },
+      {
+        "field": "updatedAt",
+        "column": "updated_at",
+        "kind": "integer"
+      }
+    ],
+    "derived": ["embedding"]
+  },
+  "resumeSkillGroup": {
+    "table": "resume_skill_group",
+    "key": "id",
+    "columns": [
+      {
+        "field": "id",
+        "column": "id",
+        "kind": "text"
+      },
+      {
+        "field": "name",
+        "column": "name",
+        "kind": "text"
+      },
+      {
+        "field": "sortOrder",
+        "column": "sort_order",
+        "kind": "integer"
+      },
+      {
+        "field": "searchableText",
+        "column": "searchable_text",
+        "kind": "text"
+      },
+      {
+        "field": "embeddingModel",
+        "column": "embedding_model",
+        "kind": "text"
+      },
+      {
+        "field": "createdAt",
+        "column": "created_at",
+        "kind": "integer"
+      },
+      {
+        "field": "updatedAt",
+        "column": "updated_at",
+        "kind": "integer"
+      },
+      {
+        "field": "userId",
+        "column": "user_id",
+        "kind": "text"
+      }
+    ],
+    "derived": ["embedding"]
+  },
+  "resumeSummary": {
+    "table": "resume_summary",
+    "key": "id",
+    "columns": [
+      {
+        "field": "id",
+        "column": "id",
+        "kind": "text"
+      },
+      {
+        "field": "text",
+        "column": "text",
+        "kind": "text"
+      },
+      {
+        "field": "sortOrder",
+        "column": "sort_order",
+        "kind": "integer"
+      },
+      {
+        "field": "searchableText",
+        "column": "searchable_text",
+        "kind": "text"
+      },
+      {
+        "field": "embeddingModel",
+        "column": "embedding_model",
+        "kind": "text"
+      },
+      {
+        "field": "createdAt",
+        "column": "created_at",
+        "kind": "integer"
+      },
+      {
+        "field": "updatedAt",
+        "column": "updated_at",
+        "kind": "integer"
+      },
+      {
+        "field": "userId",
+        "column": "user_id",
+        "kind": "text"
+      }
+    ],
+    "derived": ["embedding"]
+  },
+  "resumeTalk": {
+    "table": "resume_talk",
+    "key": "id",
+    "columns": [
+      {
+        "field": "id",
+        "column": "id",
+        "kind": "text"
+      },
+      {
+        "field": "title",
+        "column": "title",
+        "kind": "text"
+      },
+      {
+        "field": "event",
+        "column": "event",
+        "kind": "text"
+      },
+      {
+        "field": "date",
+        "column": "date",
+        "kind": "text"
+      },
+      {
+        "field": "description",
+        "column": "description",
+        "kind": "text"
+      },
+      {
+        "field": "links",
+        "column": "links",
+        "kind": "text"
+      },
+      {
+        "field": "sortOrder",
+        "column": "sort_order",
+        "kind": "integer"
+      },
+      {
+        "field": "searchableText",
+        "column": "searchable_text",
+        "kind": "text"
+      },
+      {
+        "field": "embeddingModel",
+        "column": "embedding_model",
+        "kind": "text"
+      },
+      {
+        "field": "createdAt",
+        "column": "created_at",
+        "kind": "integer"
+      },
+      {
+        "field": "updatedAt",
+        "column": "updated_at",
+        "kind": "integer"
+      },
+      {
+        "field": "userId",
+        "column": "user_id",
+        "kind": "text"
+      }
+    ],
+    "derived": ["embedding"]
+  },
+  "resumeVolunteer": {
+    "table": "resume_volunteer",
+    "key": "id",
+    "columns": [
+      {
+        "field": "id",
+        "column": "id",
+        "kind": "text"
+      },
+      {
+        "field": "organization",
+        "column": "organization",
+        "kind": "text"
+      },
+      {
+        "field": "role",
+        "column": "role",
+        "kind": "text"
+      },
+      {
+        "field": "startDate",
+        "column": "start_date",
+        "kind": "text"
+      },
+      {
+        "field": "endDate",
+        "column": "end_date",
+        "kind": "text"
+      },
+      {
+        "field": "description",
+        "column": "description",
+        "kind": "text"
+      },
+      {
+        "field": "sortOrder",
+        "column": "sort_order",
+        "kind": "integer"
+      },
+      {
+        "field": "searchableText",
+        "column": "searchable_text",
+        "kind": "text"
+      },
+      {
+        "field": "embeddingModel",
+        "column": "embedding_model",
+        "kind": "text"
+      },
+      {
+        "field": "createdAt",
+        "column": "created_at",
+        "kind": "integer"
+      },
+      {
+        "field": "updatedAt",
+        "column": "updated_at",
+        "kind": "integer"
+      },
+      {
+        "field": "userId",
+        "column": "user_id",
+        "kind": "text"
+      }
+    ],
+    "derived": ["embedding"]
+  },
+  "savedProject": {
+    "table": "saved_project",
+    "key": "id",
+    "columns": [
+      {
+        "field": "id",
+        "column": "id",
+        "kind": "text"
+      },
+      {
+        "field": "userId",
+        "column": "user_id",
+        "kind": "text"
+      },
+      {
+        "field": "name",
+        "column": "name",
+        "kind": "text"
+      },
+      {
+        "field": "url",
+        "column": "url",
+        "kind": "text"
+      },
+      {
+        "field": "homepageUrl",
+        "column": "homepage_url",
+        "kind": "text"
+      },
+      {
+        "field": "description",
+        "column": "description",
+        "kind": "text"
+      },
+      {
+        "field": "tech",
+        "column": "tech",
+        "kind": "text"
+      },
+      {
+        "field": "searchableText",
+        "column": "searchable_text",
+        "kind": "text"
+      },
+      {
+        "field": "embeddingDimensions",
+        "column": "embedding_dimensions",
+        "kind": "integer"
+      },
+      {
+        "field": "createdAt",
+        "column": "created_at",
+        "kind": "integer"
+      },
+      {
+        "field": "updatedAt",
+        "column": "updated_at",
+        "kind": "integer"
+      }
+    ],
+    "derived": ["embedding"]
+  }
+}

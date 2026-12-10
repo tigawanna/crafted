@@ -10,14 +10,14 @@ import (
 // table looks up one collection's table. Go functions can return several
 // values; the last one being an error is the convention, and on error the
 // others are zero values (nil here) that the caller must not use.
-func (s *Service) table(collection string) (*opened, *es.JSONTable, error) {
+func (s *Service) table(collection string) (*opened, reader, error) {
 	db, err := s.current()
 	if err != nil {
 		return nil, nil, err
 	}
 	// The "comma ok" form: ok is false when the key is missing. A plain
-	// db.tables[collection] would silently return nil instead.
-	table, ok := db.tables[collection]
+	// db.readers[collection] would silently return nil instead.
+	table, ok := db.readers[collection]
 	if !ok {
 		return nil, nil, fmt.Errorf("store: unknown collection %q", collection)
 	}

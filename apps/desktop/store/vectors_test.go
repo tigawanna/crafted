@@ -58,7 +58,7 @@ func TestSimilarRanksJoinsAndSkipsStaleEmbeddings(t *testing.T) {
 
 func TestPruneEmbeddingsDropsOrphans(t *testing.T) {
 	service := openTestService(t, filepath.Join(t.TempDir(), "prune.db"))
-	if err := service.Apply([]Op{{Type: OpInsert, Collection: "resume", Key: "r1", Row: map[string]any{"id": "r1"}}}); err != nil {
+	if err := service.Apply([]Op{{Type: OpInsert, Collection: "resume", Key: "r1", Row: map[string]any{"id": "r1", "userId": "u1", "name": "Main"}}}); err != nil {
 		t.Fatal(err)
 	}
 	for _, key := range []string{"r1", "gone"} {
