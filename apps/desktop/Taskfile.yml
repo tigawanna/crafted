@@ -46,7 +46,7 @@ tasks:
       - wails3 dev -config ./build/config.yml -port {{.VITE_PORT}}
 
   generate:schema:
-    summary: Regenerates store/tables (migrations + manifest) from the Drizzle schema in packages/db
+    summary: Regenerates store/tables (migrations + manifest) and store/models (Go row structs) from the Drizzle schema in packages/db
     cmds:
       - "{{.PACKAGE_MANAGER}} --filter @repo/db db:generate:desktop"
 

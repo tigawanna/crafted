@@ -65,25 +65,25 @@ strings hard to maintain.
 Phase 3 is done in code. These gaps are left, in order. They can wait if
 phase 4 is the better use of a session; none of them blocks phase 4 code.
 
-0. **Typed query builders and struct generation** (future enhancement).
-   Currently, the Go store uses generic `es.Payload` (map[string]interface{})
-   for all queries. This gap explores safer, typed alternatives:
-   - **Struct generation:** A code generator that reads `manifest.json` and
-     emits Go structs for each table (e.g., `type Job struct { ID string; Company string; ... }`)
-     with column tags and validation. Tools like [`Hypersequent/zen`](https://github.com/Hypersequent/zen)
-     can then generate Zod schemas from structs for isomorphic validation.
-   - **Query builder:** Use [`pocketbase/dbx`](https://github.com/pocketbase/dbx)
-     (SQL query builder used by PocketBase) instead of raw SQL strings. It provides:
-     - Type-safe query construction (prevents SQL injection)
-     - Builder pattern for complex queries (joins, subqueries, aggregates)
-     - Automatic parameter binding
-     - Works with the existing `*sql.DB` pool without additional dependencies
-   - **Benefits:** Type safety in Go store code, IDE autocomplete, compile-time
-     field-name checking, shared validation logic (Zod) across frontend and
-     backend. Struct schema generation could emit both Go structs and Zod types
-     from the same source (manifest or Drizzle schema).
-   - **Non-blocking:** Current generic approach is flexible and works; this is
-     a quality-of-life improvement. Consider after phase 4 shipping.
+0. **Generic access vs concrete queries** (done 2026-12-10).
+   - **Generic accessor stays.** `Service.Query` / `Count` / `Get` take a
+     collection name and build SQL at run time, returning `es.Payload`. Keep
+     them for collection-agnostic code: sync and the frontend's
+     collection-level data access.
+   - **Concrete queries are written concretely.** A feature-specific read (a
+     join, an aggregate, a report) is a named Go function that builds the
+     query with [`pocketbase/dbx`](https://github.com/pocketbase/dbx)
+     (`s.builder(ctx)`, `store/concrete.go`) and scans into the generated row
+     structs. Reads only: writes stay events through `Apply`.
+   - **Struct generation:** `task generate:schema` now also writes
+     `store/models/models_gen.go` (`packages/db/scripts/desktop-schema/go-structs.ts`):
+     one struct per table with `db` / `json` tags, nullable columns as
+     pointers, JSON columns as `models.JSONText`, and `<Name>Cols` column
+     names so a dropped column breaks the build.
+   - **Verified:** `store/concrete_test.go` runs dbx's SQLite dialect on
+     Turso (nullable, boolean, JSON, `GROUP BY`).
+   - Not done: Zod from Go (`Hypersequent/zen`). Drizzle already owns the
+     TypeScript side; add it only if a gap appears.
 
 1. **Exit gate in the real app** (owner; `pnpm desktop:dev`). First real-app
    run on the typed tables. Delete `~/.local/share/CraVfted/local.db*` first

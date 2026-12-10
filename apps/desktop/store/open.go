@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/pocketbase/dbx"
 	"github.com/tigawanna/crafted/apps/desktop/store/tables"
 	es "github.com/tigawanna/locally-first/packages/event-sourced-go"
 	// A blank import (`_`) runs the package's init() without using its names.
@@ -30,6 +31,7 @@ type reader interface {
 type opened struct {
 	engine  *es.Engine               // event log + sync
 	pool    *sql.DB                  // connection pool; reads go straight here
+	builder *dbx.DB                  // query builder over pool, for concrete reads
 	readers map[string]reader        // collection id → its table, for reads
 	typed   map[string]*tables.Table // the collections with a Drizzle table
 	auto    *es.AutoSync             // nil when there is no transport
@@ -88,7 +90,11 @@ func prepare(ctx context.Context, pool *sql.DB, catalog *tables.Catalog, specs [
 	// make(T, len, cap) preallocates: the slice starts empty with room for
 	// len(specs) items, so append never has to grow it.
 	db := &opened{
-		pool:    pool,
+		pool: pool,
+		// dbx wraps the same pool (no second connection). "sqlite" picks its
+		// SQLite dialect; Turso speaks SQLite, and the driver name "turso"
+		// is unknown to dbx.
+		builder: dbx.NewFromDB(pool, "sqlite"),
 		readers: make(map[string]reader, len(specs)),
 		typed:   make(map[string]*tables.Table, len(specs)),
 	}

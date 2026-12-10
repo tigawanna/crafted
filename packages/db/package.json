@@ -27,7 +27,7 @@
     "build": "vp build",
     "check-types": "tsc --noEmit",
     "db:generate": "drizzle-kit generate --config drizzle.sqlite.config.ts",
-    "db:generate:desktop": "drizzle-kit generate --config drizzle.desktop.config.ts && tsx scripts/desktop-schema/manifest.ts",
+    "db:generate:desktop": "drizzle-kit generate --config drizzle.desktop.config.ts && tsx scripts/desktop-schema/manifest.ts && tsx scripts/desktop-schema/go-structs.ts",
     "db:migrate": "drizzle-kit migrate --config drizzle.sqlite.config.ts",
     "db:generate:postgres": "drizzle-kit generate --config drizzle.postgres.config.ts",
     "db:migrate:postgres": "drizzle-kit migrate --config drizzle.postgres.config.ts",

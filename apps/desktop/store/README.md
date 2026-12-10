@@ -21,6 +21,7 @@ never creates them.
 | `service.go`   | `Service` struct, Wails lifecycle (`ServiceStartup` / `ServiceShutdown`), `Open`, `Apply`. |
 | `open.go`      | Opens the file, runs `tables` migrations, picks a table per collection, starts the engine. |
 | `query.go`     | Reads: `Query`, `Count`, `Get`. These go straight to SQLite, never through the event log.  |
+| `concrete.go`  | `builder`: the dbx query builder for concrete, feature-specific reads (see section 3).     |
 | `sync.go`      | `Sync`, `Status`, `History`, `Forget`, and post-sync maintenance (pruning).                |
 | `autosync.go`  | Background sync loop, the sign-in gate, `SyncNow`.                                         |
 | `transport.go` | HTTP transport to Nest, adding the Firebase ID token to every request.                     |
@@ -31,7 +32,10 @@ never creates them.
 The SQL schema is generated, never written in Go. `packages/db/src/sqlite/desktop.ts`
 re-exports the synced Drizzle tables keyed by collection id; `task generate:schema`
 writes `tables/migrations/` (drizzle-kit) and `tables/manifest.json` (payload field
-→ column → kind). Go embeds both.
+→ column → kind). Go embeds both. The same command writes `models/models_gen.go`:
+one Go row struct per table (`db` and `json` tags) plus a `<Name>Cols` value with
+its column names. `models/json.go` is the hand-written `JSONText` type for JSON
+columns.
 
 | File            | What it does                                                                                |
 | --------------- | ------------------------------------------------------------------------------------------- |
@@ -133,7 +137,18 @@ Filters and sorts hit real columns, so the Drizzle indexes apply. Reads never
 touch the event log.
 SQLite runs in WAL mode, so reads don't wait for a write in progress.
 The frontend validates every returned row with the Zod schemas in
-`@repo/app-db`, so no Go struct per collection is needed.
+`@repo/app-db`, so the generic reads need no Go struct per collection.
+
+**Generic vs concrete.** `Query` / `Count` / `Get` are the generic accessor:
+collection name in, payload maps out, SQL built at run time. Keep them for code
+that treats every collection alike (sync, the frontend's collection access).
+A read specific to one feature (a join, an aggregate, a report) is written
+concretely: a named function that builds the query with
+[`pocketbase/dbx`](https://github.com/pocketbase/dbx) (`s.builder(ctx)`) and
+scans into the generated `models` structs, using `models.<Name>Cols` for column
+names. A renamed or dropped column then fails the Go build, not a query. These
+are reads only: writes always go through `Apply` so they become events.
+`concrete.go` has an example; `concrete_test.go` checks it on Turso.
 
 ## 4. Similar rows (vectors)
 
