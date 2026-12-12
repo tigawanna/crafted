@@ -67,20 +67,27 @@ and the local-connection test catch the obvious ones.
 
 ### 3. Move the AI UI and client tools into shared packages
 
-The biggest step: about 109 files / 13k lines live in `apps/web` today
-(`features/agentic-tools/`, `routes/_dashboard/-ai/`,
-`resumes/$resumeId/-components/ResumeAiTab/`). Same method as phase 2:
+**Done 2026-12-12.** Nothing AI-specific is left in `apps/web` except the
+publish button and the route files.
 
-- Client tools and `LocalToolContext` → `@repo/app-db` (they read and write
-  through `AppDb`; replace the 14 imports of
-  `@/data-access-layer/event-sourced/collection` and the job-row helpers).
-- Chat UI (résumé AI tab, dashboard assistant, prompt area, model picker) →
-  `packages/ui`; web-only pieces (credits dialog, Nest errors) stay in
-  `apps/web` behind props.
-- Chat persistence (`event-sourced-chat-persistence`) writes the
-  `resumeAiChat` / `resumeAiConversation` / `resumeAiMessage` collections,
-  which desktop already stores in Go — move it with the hooks.
-- Keep the boundary check green: no `@/web` imports under `packages/`.
+- `@repo/ai-chat`: client tools and `LocalToolContext` (`src/tools/`), chat
+  persistence, compaction, handoff and diffs (`src/chat/`), page context and
+  experience snapshot (`src/dashboard/`), OpenRouter helpers
+  (`src/openrouter/`), AI settings types, connections. React-free; the
+  browser-bundle guard still holds.
+- `@repo/app-db`: row helpers the tools write through (cover letters,
+  application answers, assistant skills, starter résumé) and an in-memory
+  `openTestAppDb` for tests.
+- `@repo/ui` (`src/ai/`): the résumé AI tab and previews, the dashboard
+  assistant, the AI settings form, sheet and launcher, the hooks, and
+  `ResumeAiWorkbenchView` / `aiWorkbenchPanel`. Hooks read the database
+  through `useAppDb` / `useAppDbUserId`. `packages/ui` now runs its own tests
+  (`vitest run`).
+- Cover letters, application answers and assistant skills pages are in
+  `@repo/ui` too, since the AI cards link to them.
+- Web-only pieces stay behind props: publishing is a `renderPublish` slot.
+  The sign-in, waitlist and credits links in `ChatErrorNotice` were removed
+  (only Nest's hosted AI produced those errors). The terms link is absolute.
 
 ### 4. More model providers — long-term roadmap, not shipping now
 
@@ -108,10 +115,20 @@ When picked up:
 
 ### 5. Desktop wiring
 
-- Mount the shared AI tab in the desktop résumé workbench and the dashboard
-  assistant; they already use the in-page connections.
-- No sign-in or credits needed for local runs (own key). If the user has no
-  key configured, show the Settings → AI prompt instead of the chat.
+**Built 2026-12-12; not yet run in the app with a real key.**
+
+- The résumé workbench has the AI tab (full-height, same as web); the
+  dashboard assistant is mounted in the shell; Settings has an AI card that
+  opens the same AI settings sheet (`/settings#ai`).
+- Desktop mirrors `/cover-letters`, `/cover-letters/$coverLetterId`,
+  `/application-answers`, `/assistant-skills` and `/assistant-skills/$skillId`
+  and lists them in the sidebar.
+- No sign-in or credits for local runs. Without a key the composer says so and
+  its model button opens AI settings, as on web.
+- Desktop's home route (`/_dashboard/`) maps to the dashboard assistant setup.
+- No publishing on desktop yet (the preview has no publish button).
+- New rows from the AI get `userId` null on desktop, like every other desktop
+  write today (the desktop `AppDbProvider` is not given the session's user).
 
 ## Embeddings (D13 decided)
 
@@ -150,6 +167,29 @@ idea of a per-row "embedded" indicator is dropped.
 
 Open: D10 (which model). The settings page lets the user pick, so D10 is now
 "which models to offer, and the default".
+
+**Proposed build (2026-12-12, for the owner to confirm before work starts):**
+
+- **Provider.** OpenRouter has an embeddings API (`POST /api/v1/embeddings`)
+  and lists embedding models (`GET /api/v1/embeddings/models`), so the user's
+  existing key covers it; no second key. The model picker reads that list.
+- **Where calls run.** In the page, like chat: the key never goes to Go, and
+  the same code serves web later. Go owns the queue, not the network call.
+- **Queue in Go (`store_embedding_jobs`, in `local.sql`).** One row per job:
+  collection, action (`embed-missing`, `re-embed`, `delete`), model, state,
+  progress, error, timestamps. Bound methods: enqueue, claim next batch of row
+  keys needing a vector, record a batch, finish/fail. A restart re-claims
+  unfinished jobs, so the work is durable even though the page drives it.
+- **Model per vector.** Add `model` to `store_embeddings`; "current" means the
+  model matches the setting. Switching model makes every vector stale without
+  deleting it.
+- **Status.** A named dbx read per collection: total rows vs rows with a
+  current-model vector, plus running/queued jobs; pushed to the page with a
+  Wails event when a batch lands.
+- **Order:** queue + status in Go (with tests), page worker, settings page,
+  then the dashboard search bar and `semantic_search` tool.
+
+Still open: D10's default model.
 
 ## Decisions needed
 
