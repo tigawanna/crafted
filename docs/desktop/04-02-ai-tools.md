@@ -154,6 +154,13 @@ search going?"), plus `get_profile_overview` on résumé-list. Owner call: accep
   current résumé JSON (`snapshotResumeJson`) with the proposed document,
   normalized to the same key order so the diff shows real changes only.
 
+**Done (2026-12-12):** the `replace_resume_document` approval shows the diff:
+current résumé JSON (`snapshotResumeJson`) vs the proposed document, keys
+sorted on both sides (`proposedResumeDiff` in `resume-json-diff.ts`), only
+changed lines plus context, with a "+N −M lines" count. The full document is
+still one click away. Component: `ResumeAiTab/ResumeReplaceDiff.tsx`. Not yet
+seen on a real run.
+
 ### 5. Results the model can use
 
 - Cap long text fields in list results (first ~400 characters plus a

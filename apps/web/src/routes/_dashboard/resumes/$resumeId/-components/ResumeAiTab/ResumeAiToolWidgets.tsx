@@ -8,6 +8,7 @@ import { ChevronDown, ShieldAlert } from "lucide-react";
 import { useResumeWorkbench } from "../resume-workbench/ResumeWorkbenchProvider";
 import { ChatText } from "./ResumeAiMarkdown";
 import { ResumeAiThinkingBlock } from "./ResumeAiThinkingBlock";
+import { ResumeReplaceDiff } from "./ResumeReplaceDiff";
 import { ToolCallPanel, ToolResultPanel } from "./ResumeAiToolPanels";
 import { useResumeAiChatActions } from "./resume-ai-chat-actions";
 import type { ResumeAiChatOptions, ResumeAiToolName } from "./resume-ai-chat-options";
@@ -121,13 +122,14 @@ export function ResumeAiReplaceDocumentTool({
           they match.
         </p>
       </div>
+      <ResumeReplaceDiff resumeId={targetId} document={interrupt.originalArgs.document} />
       <Collapsible>
         <CollapsibleTrigger
           className="flex items-center gap-1 text-xs text-base-content/70 hover:text-base-content"
           data-test="ai-tool-approval-toggle-args"
         >
           <ChevronDown className="size-3" aria-hidden />
-          Show what will be written
+          Show the full document
         </CollapsibleTrigger>
         <CollapsibleContent>
           <pre className="mt-2 max-h-64 overflow-auto rounded-md bg-base-200 p-3 text-xs">

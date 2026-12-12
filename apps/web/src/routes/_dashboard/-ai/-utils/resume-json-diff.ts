@@ -53,3 +53,32 @@ export function diffResumeJson(before: string, after: string, context = 3) {
   }));
   return { hunks, added, removed };
 }
+
+/** Copy with every object's keys sorted, so key order never shows up as a change. */
+function sortKeys(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sortKeys);
+  if (value === null || typeof value !== "object") return value;
+  const entries = Object.entries(value).sort(([a], [b]) => a.localeCompare(b));
+  return Object.fromEntries(entries.map(([key, item]) => [key, sortKeys(item)]));
+}
+
+/** Pretty JSON with sorted keys: the form both sides of an approval diff take. */
+export function canonicalJson(value: unknown): string {
+  return JSON.stringify(sortKeys(value), null, 2);
+}
+
+/**
+ * What `replace_resume_document` would change: the résumé as stored now vs
+ * the proposed document, both canonical so only real changes show. `null`
+ * `currentJson` (résumé not on this device) diffs against nothing.
+ */
+export function proposedResumeDiff({
+  currentJson,
+  proposed,
+}: {
+  currentJson: string | null;
+  proposed: unknown;
+}) {
+  const before = currentJson === null ? "" : canonicalJson(JSON.parse(currentJson));
+  return diffResumeJson(before, canonicalJson(proposed));
+}

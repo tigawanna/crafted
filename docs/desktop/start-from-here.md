@@ -37,8 +37,8 @@ and in which order. Update it at the end of each session.
    `job` has 9 tools and `resume-list` 10 against the target of 8; all are
    domain tools. Owner decides whether to accept or drop one.
 5. **AI tools: résumé chat** ([04-02 §4](04-02-ai-tools.md#4-résumé-chat)):
-   diff view for `replace_resume_document` approval; consider
-   `edit_resume_section` (31 eager tools, 24.7 KB per call).
+   the `replace_resume_document` diff card is in; look at it on a real run.
+   Then consider `edit_resume_section` (31 eager tools, 24.7 KB per call).
 
 ## After that
 
@@ -55,8 +55,6 @@ and in which order. Update it at the end of each session.
 
 ## Loose ends
 
-- **Résumé rewrite approval** (`replace_resume_document`) still shows raw
-  JSON; give it the diff view (04-02 §4).
 - The OpenRouter key captured in `output.json`: the owner will revoke it once
   its small balance is used. Keep `output.json` out of git.
 
