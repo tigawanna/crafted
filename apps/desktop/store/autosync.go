@@ -7,8 +7,16 @@ import (
 	es "github.com/tigawanna/locally-first/packages/event-sourced-go"
 )
 
-// autoSyncInterval catches remote edits even when this device writes nothing.
-const autoSyncInterval = 2 * time.Minute
+// syncSlot is how often background sync runs, on fixed UTC wall-clock slots
+// (:00, :15, :30, :45) rather than "every N minutes since launch". Nest runs on
+// a scale-to-zero platform billed while awake; when every device syncs in the
+// same window, one wake-up serves them all. The same slots also pick up
+// remote edits when this device writes nothing.
+const syncSlot = 15 * time.Minute
+
+// syncJitter spreads each device's slot run over a random 0-30 s, so a burst
+// of devices doesn't land on the server in the same millisecond.
+const syncJitter = 30 * time.Second
 
 // SetSyncGate gives the store a check for "may this device talk to the
 // server" (signed in). A package function, not a method, so Wails does not
@@ -29,8 +37,9 @@ func (s *Service) gateOpen() bool {
 	return canSync != nil && canSync() // && short-circuits: no call when nil
 }
 
-// startAutoSync runs Sync when local edits appear, on an interval, and on
-// SyncNow, but only while the gate is open. The engine's own SyncEnabled flag
+// startAutoSync runs Sync once at start, on every slot, and on SyncNow, but
+// only while the gate is open. Local edits wait for the next slot; "Sync now"
+// and the sync after signing in stay immediate. The engine's own SyncEnabled flag
 // (the user's managed-sync preference) still decides whether a run pushes and
 // pulls.
 //
@@ -41,8 +50,9 @@ func (s *Service) startAutoSync(db *opened) {
 		return
 	}
 	auto, err := db.engine.StartAutoSync(context.Background(), es.AutoSyncOptions{
-		Interval: autoSyncInterval,
-		IsOnline: s.gateOpen, // passes the method itself, not its result
+		Align:       syncSlot,
+		AlignJitter: syncJitter,
+		IsOnline:    s.gateOpen, // passes the method itself, not its result
 		OnError: func(result es.SyncResult) {
 			if s.log != nil {
 				s.log.Warn("store: background sync failed", "errors", len(result.Errors))

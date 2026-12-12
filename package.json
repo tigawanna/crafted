@@ -6,7 +6,7 @@
     "dev": "turbo run dev --filter=!desktop --filter=!@repo/desktop --filter=!go-workspace",
     "dev:all": "turbo run dev",
     "dev:core": "turbo run dev --filter=!@repo/experimental-aws-cdk --filter=!desktop --filter=!@repo/desktop --filter=!go-workspace",
-    "desktop:dev": "turbo run dev --filter=desktop",
+    "desktop:dev": "cd apps/desktop && wails3 task dev",
     "desktop:ui": "pnpm --filter @repo/desktop dev",
     "storybook": "pnpm --filter @repo/ui storybook",
     "ui:add": "pnpm --filter @repo/ui ui:add",

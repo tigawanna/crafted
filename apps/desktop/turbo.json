@@ -9,7 +9,7 @@
     "dev": {
       "cache": false,
       "persistent": true,
-      "command": ["wails3", "dev"]
+      "command": ["wails3", "task", "dev"]
     },
     "test": {
       "dependsOn": ["@repo/desktop#build", "@repo/desktop#check-types"],

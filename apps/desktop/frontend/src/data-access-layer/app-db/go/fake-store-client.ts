@@ -1,7 +1,15 @@
 /* In-memory StoreClient for bridge tests: records calls and evaluates the
    subset of filters the tests use. */
 import type { AppCollectionName, AppRow } from "@repo/app-db/collections/types";
-import type { StoreChange, StoreClient, StoreFilter, StoreOp, StoreQuery } from "./store-client";
+import type {
+  StoreChange,
+  StoreClient,
+  StoreDeadLetter,
+  StoreFilter,
+  StoreOp,
+  StoreQuery,
+  StoreSyncStatus,
+} from "./store-client";
 
 type Row = Record<string, unknown>;
 
@@ -23,17 +31,37 @@ function matches(row: Row, filter: StoreFilter | null | undefined): boolean {
   }
 }
 
-export function createFakeStoreClient({ seed = {} }: { seed?: Record<string, Row[]> } = {}) {
+const idleStatus: StoreSyncStatus = {
+  isSyncing: false,
+  isSynced: true,
+  pendingCount: 0,
+  failedCount: 0,
+  deadLetterCount: 0,
+  pullCursor: 0,
+  backendId: null,
+  lastSyncAt: null,
+  lastError: null,
+};
+
+export function createFakeStoreClient({
+  seed = {},
+  deadLetters = [],
+}: { seed?: Record<string, Row[]>; deadLetters?: StoreDeadLetter[] } = {}) {
   const tables = new Map<string, Map<string, Row>>();
   for (const [name, rows] of Object.entries(seed)) {
     tables.set(name, new Map(rows.map((row) => [String(row.id), row])));
   }
   const listeners = new Set<(change: StoreChange) => void>();
+  const statusListeners = new Set<(status: StoreSyncStatus) => void>();
+  let letters = [...deadLetters];
   const calls = {
     queries: [] as Array<{ collection: string; query: StoreQuery }>,
     applied: [] as StoreOp[][],
     forgotten: [] as string[][],
     syncEnabled: [] as boolean[],
+    discarded: [] as string[],
+    discardedPending: [] as string[][],
+    resets: 0,
     syncs: 0,
   };
   const table = (name: string) =>
@@ -74,21 +102,44 @@ export function createFakeStoreClient({ seed = {} }: { seed?: Record<string, Row
       calls.syncs += 1;
       return { pushed: 0, pulled: 0, deferred: false, errors: [] };
     },
-    status: async () =>
-      ({
-        isSyncing: false,
-        isSynced: true,
-        pendingCount: 0,
-        failedCount: 0,
-        deadLetterCount: 0,
-        lastSyncAt: null,
-        lastError: null,
-      }) as never,
+    status: async () => ({ ...idleStatus, deadLetterCount: letters.length }),
+    deadLetters: async () => letters,
+    retryDeadLetter: async () => 0,
+    discardDeadLetter: async (eventId = "") => {
+      const before = letters.length;
+      letters = eventId ? letters.filter((entry) => entry.eventId !== eventId) : [];
+      calls.discarded.push(eventId);
+      return before - letters.length;
+    },
+    discardPending: async (eventIds = []) => {
+      calls.discardedPending.push(eventIds);
+      return eventIds.length;
+    },
+    resetLocalData: async () => {
+      calls.resets += 1;
+      let removedRows = 0;
+      for (const [name, rows] of tables) {
+        if (name === "settings") continue;
+        removedRows += rows.size;
+        rows.clear();
+        emit({ collection: name, type: "reset", key: "", origin: "local", eventId: "" });
+      }
+      return { removedRows, discardedPending: 0, clientId: "fake-client" };
+    },
     onChange: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
+    onStatus: (listener) => {
+      statusListeners.add(listener);
+      return () => statusListeners.delete(listener);
+    },
   };
+
+  /** Simulates the Go store emitting store:status (a push landed, an event failed). */
+  function emitStatus() {
+    for (const listener of statusListeners) listener(idleStatus);
+  }
 
   /** Simulates a row written by sync (another device) and the store:changed event. */
   function remoteWrite({
@@ -112,5 +163,5 @@ export function createFakeStoreClient({ seed = {} }: { seed?: Record<string, Row
     });
   }
 
-  return { client, calls, remoteWrite };
+  return { client, calls, remoteWrite, emitStatus };
 }

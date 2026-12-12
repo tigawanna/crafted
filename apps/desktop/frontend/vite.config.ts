@@ -32,7 +32,8 @@ export default defineConfig({
   ],
   server: {
     host: "127.0.0.1",
-    port: Number(process.env.WAILS_VITE_PORT) || 9245,
+    // Keep in step with VITE_PORT in apps/desktop/Taskfile.yml.
+    port: Number(process.env.WAILS_VITE_PORT) || 6274,
     strictPort: true,
     allowedHosts: ["wails.localhost"],
   },

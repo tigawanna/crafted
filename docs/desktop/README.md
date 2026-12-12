@@ -78,7 +78,7 @@ These block or shape a phase. Defaults are the recommendation in each doc.
 | D8  | Is server fallback allowed when the local model is unavailable? | Yes, with the usual credit checks                                                                                                        | Phase 4 |
 | D9  | Go AI library                                                   | **Decided 2026-12-10:** no Go AI library; chat runs in the page ([04-01](04-01-local-ai-in-browser.md))                                  | Phase 4 |
 | D10 | Local embedding model                                           | Open: default model and quantization; EmbeddingGemma 300M (fp32/q8/q4) via ONNX, or OpenRouter ([04-03](04-03-embeddings-and-search.md)) | Phase 4 |
-| D11 | Sync schedule                                                   | **Decided 2026-12-12:** every 15 min on UTC slots; the owner ships it in the sync packages, we bump them                                 | Phase 3 |
+| D11 | Sync schedule                                                   | **Decided 2026-12-12:** every 15 min on UTC slots, 0–30 s jitter; built in both sync packages, desktop on it                             | Phase 3 |
 
 Terminology: the brief that started this plan said "Cred" (the product, here
 CraVfted), "TinyBase/transact-style" (here `event-sourced-collection` on

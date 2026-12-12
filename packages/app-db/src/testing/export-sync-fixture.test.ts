@@ -73,7 +73,7 @@ it.skipIf(!out)("exports a sync fixture from the TypeScript engine", async () =>
 
   // Push everything first so the next edits stay separate update/delete events
   // instead of folding into the pending inserts.
-  db.setSyncEnabled(true);
+  await db.setSyncEnabled(true);
   await db.sync();
 
   // Updates (including the nested layout object) and a delete.

@@ -8,6 +8,7 @@ export {
 
 export type {
     Change,
+    DeadLetterEntry,
     Filter,
     ForgetResult,
     InboxEntry,

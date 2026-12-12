@@ -1,3 +1,4 @@
+/* One row shape for outbox and inbox tables, shared by the web and desktop events pages. */
 import type { InboxEntry, MutationType, OutboxEntry } from "event-sourced-collection";
 
 export { formatLocaleDateTime as formatEventDate } from "@repo/utils/date-helpers";
@@ -12,6 +13,10 @@ export type SyncEventView = {
   timestamp: number;
   sync: boolean;
   globalSeq: number | null;
+  /** How many times sync tried this event; 0 until it fails once. */
+  attemptCount: number;
+  /** The last error sync hit for this event, kept while it waits to retry. */
+  lastError: string | null;
 };
 
 export function toEventView(entry: OutboxEntry | InboxEntry): SyncEventView {
@@ -25,5 +30,7 @@ export function toEventView(entry: OutboxEntry | InboxEntry): SyncEventView {
     timestamp: entry.timestamp,
     sync: entry.sync,
     globalSeq: entry.globalSeq ?? null,
+    attemptCount: entry.attemptCount ?? 0,
+    lastError: entry.lastError ?? null,
   };
 }

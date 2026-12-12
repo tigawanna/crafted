@@ -8,7 +8,7 @@ Browser-only UI (no Go, no WebKit). Same idea as assets-toolbox `vp dev` on the 
 pnpm desktop:ui
 ```
 
-Opens Vite at `http://127.0.0.1:9245`. Native calls and events are ignored when Go is not listening.
+Opens Vite at `http://127.0.0.1:6274`. Native calls and events are ignored when Go is not listening.
 
 Full desktop (Go + WebView):
 

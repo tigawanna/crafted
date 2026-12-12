@@ -62,9 +62,10 @@ const rowSchemaByCollection = {
   settings: appSettingsSchema,
 } satisfies Record<keyof AppCollectionDefs, z.ZodType>;
 
-type UserCollectionId = keyof typeof rowSchemaByCollection;
+export type UserCollectionId = keyof typeof rowSchemaByCollection;
 
-const userCollectionIds = Object.keys(rowSchemaByCollection) as UserCollectionId[];
+/** Every user collection, parents before children (resume before its sections). */
+export const userCollectionIds = Object.keys(rowSchemaByCollection) as UserCollectionId[];
 
 const userCollectionIdSet = new Set<string>(userCollectionIds);
 

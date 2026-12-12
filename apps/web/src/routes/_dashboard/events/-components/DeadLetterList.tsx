@@ -1,21 +1,16 @@
 import { ADMIN_LIST_PER_PAGE } from "@/components/pagination/constants";
 import { usePageSearchQuery } from "@/components/search/use-page-search-query";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import { unwrapUnknownError } from "@repo/utils/errors";
-import type { DeadLetterEntry } from "event-sourced-collection";
 import { count, useLiveQuery } from "@tanstack/react-db";
-import { Inbox, RotateCcw, Trash2 } from "lucide-react";
+import { Inbox, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { LibraryEmpty } from "@/components/library/LibraryEmpty";
-import {
-  ResponsiveEntityTable,
-  type ResponsiveColumn,
-} from "@/components/library/ResponsiveEntityTable";
+import { ResponsiveEntityTable } from "@/components/library/ResponsiveEntityTable";
 import {
   listOffset,
   listOrderByRef,
@@ -24,50 +19,13 @@ import {
   totalPagesFromCount,
 } from "@repo/app-db/query/list-query";
 import { Route } from "..";
-import { EventTypeBadge } from "./event-queue-table";
-import { formatEventDate } from "./event-view";
+import {
+  DeadLetterRowActions,
+  deadLetterColumns,
+  toDeadLetterRow,
+} from "@/components/sync-events/dead-letter-table";
 
 const ROUTE_ID = "/_dashboard/events/" as const;
-
-type DeadLetterRow = DeadLetterEntry & { id: string };
-
-const columns: ResponsiveColumn<DeadLetterRow>[] = [
-  {
-    id: "collection",
-    header: "Collection",
-    sortKey: "collectionId",
-    cell: (row) => <span className="font-medium">{row.collectionId}</span>,
-  },
-  {
-    id: "key",
-    header: "Key",
-    cell: (row) => <span className="font-mono text-xs">{String(row.key)}</span>,
-  },
-  {
-    id: "type",
-    header: "Type",
-    cell: (row) => <EventTypeBadge type={row.type} />,
-    hideOnMobile: true,
-  },
-  {
-    id: "reason",
-    header: "Reason",
-    cell: (row) => (
-      <div className="flex min-w-0 flex-col gap-1">
-        <Badge variant="outline">{row.reason}</Badge>
-        <span className="text-muted-foreground line-clamp-2 whitespace-normal text-xs">
-          {row.message}
-        </span>
-      </div>
-    ),
-  },
-  {
-    id: "failed",
-    header: "Failed",
-    sortKey: "failedAt",
-    cell: (row) => <span className="text-muted-foreground">{formatEventDate(row.failedAt)}</span>,
-  },
-];
 
 type DeadLetterListProps = {
   onTotalPages: (totalPages: number) => void;
@@ -112,7 +70,7 @@ export function DeadLetterList({ onTotalPages }: DeadLetterListProps) {
     [keyword],
   );
 
-  const rows: DeadLetterRow[] = (items ?? []).map((row) => ({ ...row, id: row.eventId }));
+  const rows = (items ?? []).map(toDeadLetterRow);
   const totalPages = totalPagesFromCount(totals?.[0]?.total ?? 0);
 
   useEffect(() => {
@@ -161,44 +119,19 @@ export function DeadLetterList({ onTotalPages }: DeadLetterListProps) {
   return (
     <ResponsiveEntityTable
       rows={rows}
-      columns={columns}
+      columns={deadLetterColumns}
       mobileTitle={(row) => row.collectionId}
       mobileSubtitle={(row) => row.reason}
       dataTest="deadletter-table"
       defaultSortBy="failedAt"
-      actions={(row) => {
-        const busy = busyId === row.eventId || busyId === "*";
-        return (
-          <div className="flex items-center justify-end gap-1">
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={busy}
-              onClick={() => void retryOne(row.eventId)}
-              data-test="deadletter-retry-btn"
-            >
-              {busyId === row.eventId ? (
-                <Spinner className="size-3.5" />
-              ) : (
-                <RotateCcw className="size-3.5" />
-              )}
-              Retry
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="destructive"
-              disabled={busy}
-              onClick={() => void discardOne(row.eventId)}
-              data-test="deadletter-discard-btn"
-            >
-              <Trash2 className="size-3.5" />
-              Discard
-            </Button>
-          </div>
-        );
-      }}
+      actions={(row) => (
+        <DeadLetterRowActions
+          busy={busyId === row.eventId || busyId === "*"}
+          retrying={busyId === row.eventId}
+          onRetry={() => void retryOne(row.eventId)}
+          onDiscard={() => void discardOne(row.eventId)}
+        />
+      )}
     />
   );
 }

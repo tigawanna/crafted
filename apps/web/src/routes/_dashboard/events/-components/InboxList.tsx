@@ -17,9 +17,12 @@ import {
   totalPagesFromCount,
 } from "@repo/app-db/query/list-query";
 import { Route } from "..";
-import { EventPayloadDialog } from "./EventPayloadDialog";
-import { EventQueueRowActions, eventQueueColumns } from "./event-queue-table";
-import { toEventView, type SyncEventView } from "./event-view";
+import { EventPayloadDialog } from "@/components/sync-events/EventPayloadDialog";
+import {
+  EventQueueRowActions,
+  eventQueueColumns,
+} from "@/components/sync-events/event-queue-table";
+import { toEventView, type SyncEventView } from "@/components/sync-events/event-view";
 
 const ROUTE_ID = "/_dashboard/events/" as const;
 
@@ -92,7 +95,11 @@ export function InboxList({ onTotalPages }: InboxListProps) {
     <>
       <ResponsiveEntityTable
         rows={rows}
-        columns={eventQueueColumns("Applied", "Pending", "globalSeq")}
+        columns={eventQueueColumns({
+          syncedLabel: "Applied",
+          pendingLabel: "Pending",
+          seqSortKey: "globalSeq",
+        })}
         mobileTitle={(row) => row.collectionId}
         mobileSubtitle={(row) => row.type}
         dataTest="inbox-table"

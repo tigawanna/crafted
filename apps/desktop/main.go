@@ -32,6 +32,7 @@ func init() {
 	application.RegisterEvent[string]("time")
 	application.RegisterEvent[auth.SessionInfo](auth.ChangedEvent)
 	application.RegisterEvent[es.Change](store.ChangedEvent)
+	application.RegisterEvent[es.SyncStatus](store.StatusEvent)
 }
 
 // main function serves as the application's entry point. It initializes the application, creates a window,
@@ -96,6 +97,11 @@ func main() {
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
 		},
+		// GNOME/KDE on Wayland match a window to its launcher by this ID: it must
+		// equal the .desktop file name scripts/install.sh writes
+		// (com.cravfted.desktop.desktop), or the dock shows a generic icon.
+		// Without it Wails derives one from Name ("org.wails.cravfted").
+		Linux: application.LinuxOptions{ApplicationID: "com.cravfted.desktop"},
 		Mac: application.MacOptions{
 			ApplicationShouldTerminateAfterLastWindowClosed: true,
 		},

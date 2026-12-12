@@ -45,9 +45,9 @@ export async function createMemoryAppDb({
   });
 
   if (seed) {
-    db.setSyncEnabled(true);
+    await db.setSyncEnabled(true);
     await db.sync();
-    db.setSyncEnabled(false);
+    await db.setSyncEnabled(false);
   }
   return db;
 }

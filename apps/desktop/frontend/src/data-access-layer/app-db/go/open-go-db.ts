@@ -52,6 +52,12 @@ export async function openGoAppDb({
     // Go keeps its pull cursor in es_syncmeta and forgets events through the
     // history collections, so there is nothing to prune before a squash.
     pruneSyncedEvents: async () => ({ outbox: 0, inbox: 0 }),
+    // Go always discards unpushed events here (there is no "refuse if
+    // pending" mode on desktop) and keeps settings, which are local-only.
+    resetLocalReplica: async () => {
+      const result = await client.resetLocalData();
+      return { deferred: false, ...result };
+    },
   };
   await applySyncPreference({ db, client });
   syncOnSignIn({ client });

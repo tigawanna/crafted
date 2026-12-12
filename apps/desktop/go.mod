@@ -5,7 +5,7 @@ go 1.26.0
 require (
 	github.com/adrg/xdg v0.5.3
 	github.com/pocketbase/dbx v1.12.0
-	github.com/tigawanna/locally-first/packages/event-sourced-go v0.0.0
+	github.com/tigawanna/locally-first/packages/event-sourced-go v0.1.0
 	github.com/wailsapp/wails/v3 v3.0.0
 	github.com/zalando/go-keyring v0.2.8
 	turso.tech/database/tursogo v0.8.4
@@ -22,5 +22,3 @@ require (
 	github.com/tursodatabase/turso-go-platform-libs v0.8.4 // indirect
 	golang.org/x/sys v0.49.0 // indirect
 )
-
-replace github.com/tigawanna/locally-first/packages/event-sourced-go => ../../../../npm/locally-first/packages/event-sourced-go

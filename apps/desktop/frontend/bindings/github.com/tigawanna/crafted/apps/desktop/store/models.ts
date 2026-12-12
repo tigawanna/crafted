@@ -72,6 +72,21 @@ export enum OpType {
 };
 
 /**
+ * ResetResult is what ResetLocalData reports to the frontend. The engine's
+ * es.ResetResult has no json tags, so it would cross the bridge with Go's
+ * capitalized field names; this copy fixes the keys.
+ */
+export interface ResetResult {
+    "removedRows": number;
+    "discardedPending": number;
+
+    /**
+     * the device's new identity
+     */
+    "clientId": string;
+}
+
+/**
  * SyncSummary is the frontend's view of one sync run. Errors are strings, not
  * error values, because the error interface does not serialize to JSON.
  */

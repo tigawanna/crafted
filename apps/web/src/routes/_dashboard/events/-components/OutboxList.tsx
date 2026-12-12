@@ -17,9 +17,12 @@ import {
   totalPagesFromCount,
 } from "@repo/app-db/query/list-query";
 import { Route } from "..";
-import { EventPayloadDialog } from "./EventPayloadDialog";
-import { EventQueueRowActions, eventQueueColumns } from "./event-queue-table";
-import { toEventView, type SyncEventView } from "./event-view";
+import { EventPayloadDialog } from "@/components/sync-events/EventPayloadDialog";
+import {
+  EventQueueRowActions,
+  eventQueueColumns,
+} from "@/components/sync-events/event-queue-table";
+import { toEventView, type SyncEventView } from "@/components/sync-events/event-view";
 
 const ROUTE_ID = "/_dashboard/events/" as const;
 
@@ -96,7 +99,11 @@ export function OutboxList({ onTotalPages }: OutboxListProps) {
     <>
       <ResponsiveEntityTable
         rows={rows}
-        columns={eventQueueColumns("Pushed", "Pending", "localSeq")}
+        columns={eventQueueColumns({
+          syncedLabel: "Pushed",
+          pendingLabel: "Pending",
+          seqSortKey: "localSeq",
+        })}
         mobileTitle={(row) => row.collectionId}
         mobileSubtitle={(row) => row.type}
         dataTest="outbox-table"

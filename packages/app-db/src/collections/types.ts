@@ -85,7 +85,8 @@ export type EventSourcedAppDb = EventSourcedDB<AppCollectionDefs>;
 /**
  * The database shared components read and write, and the only contract a host
  * must meet: every app collection, the `outbox` / `inbox` history collections
- * (squash deletes from them), and `pruneSyncedEvents`. Web and memory pass an
+ * (squash deletes from them), `pruneSyncedEvents`, and `resetLocalReplica`
+ * (wipes synced rows and the event queues without authoring events). Web and memory pass an
  * `EventSourcedAppDb`; desktop passes collections backed by Go-owned SQLite.
  * Components never know which.
  */
@@ -95,4 +96,5 @@ export type AppDb = {
     inbox: Collection<InboxEntry, string>;
   };
   pruneSyncedEvents: EventSourcedAppDb["pruneSyncedEvents"];
+  resetLocalReplica: EventSourcedAppDb["resetLocalReplica"];
 };

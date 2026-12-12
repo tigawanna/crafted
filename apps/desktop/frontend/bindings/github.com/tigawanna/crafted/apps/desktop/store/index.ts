@@ -15,5 +15,6 @@ export type {
     History,
     Match,
     Op,
+    ResetResult,
     SyncSummary
 } from "./models.js";

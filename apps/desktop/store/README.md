@@ -15,17 +15,18 @@ never creates them.
 
 ## Files
 
-| File           | What it does                                                                               |
-| -------------- | ------------------------------------------------------------------------------------------ |
-| `types.go`     | Shapes that cross the Wails bridge as JSON (`CollectionSpec`, `Op`, `SyncSummary`).        |
-| `service.go`   | `Service` struct, Wails lifecycle (`ServiceStartup` / `ServiceShutdown`), `Open`, `Apply`. |
-| `open.go`      | Opens the file, runs `tables` migrations, picks a table per collection, starts the engine. |
-| `query.go`     | Reads: `Query`, `Count`, `Get`. These go straight to SQLite, never through the event log.  |
-| `concrete.go`  | `builder`: the dbx query builder for concrete, feature-specific reads (see section 3).     |
-| `sync.go`      | `Sync`, `Status`, `History`, `Forget`, and post-sync maintenance (pruning).                |
-| `autosync.go`  | Background sync loop, the sign-in gate, `SyncNow`.                                         |
-| `transport.go` | HTTP transport to Nest, adding the Firebase ID token to every request.                     |
-| `vectors.go`   | Embeddings: `PutEmbedding`, `Similar` (nearest rows), pruning of orphaned vectors.         |
+| File            | What it does                                                                               |
+| --------------- | ------------------------------------------------------------------------------------------ |
+| `types.go`      | Bridge shapes (`CollectionSpec`, `Op`, `SyncSummary`) and `store:*` event names.           |
+| `service.go`    | `Service` struct, Wails lifecycle (`ServiceStartup` / `ServiceShutdown`), `Open`, `Apply`. |
+| `open.go`       | Opens the file, runs `tables` migrations, picks a table per collection, starts the engine. |
+| `query.go`      | Reads: `Query`, `Count`, `Get`. These go straight to SQLite, never through the event log.  |
+| `concrete.go`   | `builder`: the dbx query builder for concrete, feature-specific reads (see section 3).     |
+| `sync.go`       | `Sync`, `Status`, `History`, `Forget`, and post-sync maintenance (pruning).                |
+| `autosync.go`   | Background sync loop, the sign-in gate, `SyncNow`.                                         |
+| `deadletter.go` | `DeadLetters`, `RetryDeadLetter`, `DiscardDeadLetter` for the events page.                 |
+| `transport.go`  | HTTP transport to Nest, adding the Firebase ID token to every request.                     |
+| `vectors.go`    | Embeddings: `PutEmbedding`, `Similar` (nearest rows), pruning of orphaned vectors.         |
 
 ### `tables/`: the schema
 
@@ -188,13 +189,13 @@ A sync run pushes outbox events to Nest, then pulls events from other devices
 into the inbox and applies them. Pulled rows emit `store:changed` the same
 way local writes do.
 
-Three things can start a run:
+Three things can start a run. A local write waits for the next slot.
 
-| Trigger                     | Path                                                                   |
-| --------------------------- | ---------------------------------------------------------------------- |
-| Local write                 | auto-sync loop sees new pending events, waits 250 ms (debounce), runs. |
-| Every 2 minutes             | auto-sync loop's ticker (catches remote edits).                        |
-| "Sync now" / just signed in | `SyncNow` → joins the auto-sync loop's next run.                       |
+| Trigger                     | Path                                                                  |
+| --------------------------- | --------------------------------------------------------------------- |
+| App start                   | the auto-sync loop's first run, once the sign-in gate is open.        |
+| :00, :15, :30, :45 UTC      | auto-sync loop's aligned slots, 0–30 s jitter (catches remote edits). |
+| "Sync now" / just signed in | `SyncNow` → joins the auto-sync loop's next run.                      |
 
 Two separate switches have to be on:
 

@@ -1,4 +1,4 @@
-/* Download the local library as JSON, or restore rows from a backup file. */
+/* Download the local library as JSON, restore rows from a backup file, or reset to empty. */
 import {
   backupDownloadFilename,
   buildLocalBackup,
@@ -7,10 +7,12 @@ import {
 } from "@repo/app-db/backup/local-backup";
 import { useAppDb } from "@repo/app-db/react";
 import { unwrapUnknownError } from "@repo/utils/errors";
-import { Download, Upload } from "lucide-react";
+import { Download, Trash2, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
+import { BackupActionRow } from "./BackupActionRow";
+import { ResetLocalDataDialog } from "./ResetLocalDataDialog";
 
 function downloadJson(filename: string, text: string) {
   const blob = new Blob([text], { type: "application/json" });
@@ -22,7 +24,7 @@ function downloadJson(filename: string, text: string) {
   URL.revokeObjectURL(url);
 }
 
-/** Export and restore buttons over the host AppDb. */
+/** Export, restore and reset rows over the host AppDb. */
 export function LocalBackupControls({ scope = "this device" }: { scope?: string }) {
   const db = useAppDb();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -75,46 +77,65 @@ export function LocalBackupControls({ scope = "this device" }: { scope?: string 
     }
   }
 
+  const busy = exporting || importing;
+
   return (
-    <div className="flex flex-col gap-4" data-test="local-backup-section">
-      <p className="text-muted-foreground text-sm">
-        Restore adds rows missing from {scope} and leaves matching ids as they are.
-      </p>
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => void handleExport()}
-          disabled={exporting || importing}
-          data-test="local-backup-export-btn"
-        >
-          <Download className="mr-2 size-4" />
-          {exporting ? "Exporting…" : "Download JSON backup"}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => fileInputRef.current?.click()}
-          disabled={exporting || importing}
-          data-test="local-backup-import-btn"
-        >
-          <Upload className="mr-2 size-4" />
-          {importing ? "Importing…" : "Restore from JSON"}
-        </Button>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="application/json,.json"
-          className="hidden"
-          data-test="local-backup-file-input"
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file) void handleImportFile(file);
-          }}
-        />
-      </div>
+    <div
+      className="divide-border/60 bg-background/40 flex flex-col divide-y overflow-hidden rounded-xl border border-border/60"
+      data-test="local-backup-section"
+    >
+      <BackupActionRow
+        icon={Download}
+        title="Download backup"
+        description={`Save everything on ${scope} as a JSON file.`}
+        action={
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => void handleExport()}
+            disabled={busy}
+            data-test="local-backup-export-btn"
+          >
+            {exporting ? "Exporting…" : "Download"}
+          </Button>
+        }
+      />
+      <BackupActionRow
+        icon={Upload}
+        title="Restore from file"
+        description={`Adds rows missing from ${scope}. Rows with matching ids stay as they are.`}
+        action={
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={busy}
+            data-test="local-backup-import-btn"
+          >
+            {importing ? "Restoring…" : "Choose file"}
+          </Button>
+        }
+      />
+      <BackupActionRow
+        icon={Trash2}
+        tone="danger"
+        title="Reset local data"
+        description={`Delete every résumé, job and document on ${scope} and start from zero.`}
+        action={<ResetLocalDataDialog scope={scope} disabled={busy} />}
+      />
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="application/json,.json"
+        className="hidden"
+        data-test="local-backup-file-input"
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          if (file) void handleImportFile(file);
+        }}
+      />
     </div>
   );
 }

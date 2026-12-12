@@ -17,6 +17,7 @@ declare module "@wailsio/runtime" {
         interface CustomEvents {
             "auth:changed": auth$0.SessionInfo;
             "store:changed": eventsourced$0.Change;
+            "store:status": eventsourced$0.SyncStatus;
             "time": string;
         }
     }

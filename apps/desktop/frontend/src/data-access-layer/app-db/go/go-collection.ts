@@ -32,6 +32,9 @@ function rowKey(row: object): string {
   return id;
 }
 
+/** store.ResetChange in Go: sent once per synced collection after ResetLocalData. */
+const RESET_CHANGE = "reset";
+
 export function createGoCollection<K extends AppCollectionName>({
   name,
   client,
@@ -80,6 +83,18 @@ export function createGoCollection<K extends AppCollectionName>({
     });
   }
 
+  /** After a reset Go has no per-row changes to report: re-read the whole
+      collection (on-demand ones just drop what they held). */
+  async function reloadAll() {
+    if (mode === "on-demand") {
+      applyRows({ rows: [], gone: [...synced] });
+      return;
+    }
+    const rows = await client.query(name);
+    const found = new Set(rows.map(rowKey));
+    applyRows({ rows, gone: [...synced].filter((key) => !found.has(key)) });
+  }
+
   async function send(ops: StoreOp[]) {
     await client.apply(ops);
     await refresh(ops.map((op) => op.key));
@@ -93,7 +108,12 @@ export function createGoCollection<K extends AppCollectionName>({
       sync: ({ begin, write, commit, markReady }) => {
         writer = { begin, write, commit };
         const cleanup = client.onChange((change) => {
-          if (change.collection === name) schedule(String(change.key));
+          if (change.collection !== name) return;
+          if (change.type === RESET_CHANGE) {
+            reloadAll().catch((error: unknown) => console.error(`[store] reload ${name}`, error));
+            return;
+          }
+          schedule(String(change.key));
         });
         if (mode === "on-demand") {
           markReady();

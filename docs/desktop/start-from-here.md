@@ -14,6 +14,7 @@ queue items there in a line or less, or drop them.
 - Only `main` deploys; pushing `feat/desktop` is safe. Production still runs the 2026-12-10 build.
 - Postgres migration `0007_desktop_auth_code` ran on production (Neon).
 - Embeddings and search are planned in [04-03](04-03-embeddings-and-search.md), with lower priority than the rest of the queue.
+- Sync slots (D11) built in both packages; desktop syncs at :00/:15/:30/:45 UTC. Published: `event-sourced-go` v0.1.0 (desktop uses it, no `replace`) and `event-sourced-collection` 0.0.17 (catalog bumped; web syncs on the same slots through `startAutoSync`).
 - `output.json` holds an OpenRouter key the owner will revoke; keep it out of git.
 
 ## Owner input needed
@@ -22,7 +23,6 @@ Fill in the last column; the next session acts on it and clears answered rows.
 
 | #   | Question                                                                                                       | Context                                                                                                                                               | Your answer |
 | --- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| 1   | Are the sync packages published with 15-minute UTC slots (D11)?                                                | We only bump versions here. npm still had `event-sourced-collection` 0.0.16.                                                                          |             |
 | 2   | Dashboard packs: `job` has 9 tools and `résumé-list` 10, against a target of 8. Accept, or drop one?           | Candidates to drop: `get_application_stats`, `get_profile_overview` ([04-02 §3](04-02-ai-tools.md#3-trim-packs-per-page)).                            |             |
 | 3   | New rows created on desktop have no owner (`userId` null). Is that fine, with Nest stamping the owner on push? | Nest's user id isn't the Firebase uid, so desktop can't fill it from the session.                                                                     |             |
 | 4   | Default local embedding model and quantization?                                                                | EmbeddingGemma 300M as ONNX: fp32, q8 or q4 (q4 is smallest, q8 ≈ full quality) ([04-03 §1](04-03-embeddings-and-search.md#1-two-embedding-sources)). |             |
@@ -45,8 +45,13 @@ Fill in the last column; the next session acts on it and clears answered rows.
    - A `mutate_collection` approval shows the diff card.
    - Sync still pushes.
    - The console shows the tool numbers.
-3. **Sync schedule (D11):** bump the sync packages and confirm four runs an
-   hour, on the quarter hours, once input #1 says they're published.
+3. **Sync slots live check (D11):** web and desktop both run
+   `align` now. With sync on, watch the Nest log (or the sidebar status) for
+   runs at :00/:15/:30/:45 plus up to 30 s, and check a web edit reaches
+   desktop by the next slot. Web Playwright: `resume-editor-sync` and
+   `resumes-list` fail before any sync code ("Could not find test user" from
+   the Auth Emulator fixture; workbench never opens), with or without this
+   change; fix the fixture first.
 4. **AI tools: live baseline.** A few real conversations per pack; record
    discovery, undiscovered and error calls in
    [04-02 §1](04-02-ai-tools.md#1-measure-first). Then act on input #2.

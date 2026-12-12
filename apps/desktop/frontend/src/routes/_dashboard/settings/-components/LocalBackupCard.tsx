@@ -7,7 +7,7 @@ export function LocalBackupCard() {
     <SettingsCard
       eyebrow="Data"
       title="Local backup"
-      description="Download this device's library as JSON, or restore rows from a backup made here or on the web."
+      description="Back up this device's library, restore a backup made here or on the web, or start over."
       id="local-backup"
     >
       <LocalBackupControls scope="this device" />

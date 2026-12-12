@@ -19,8 +19,9 @@ import {
 import { cn } from "../../lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { AlertTriangle, Check, Eye, EyeOff, Info, KeyRound, X } from "lucide-react";
+import { AlertTriangle, Check, Eye, EyeOff, Info, Loader2, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useDebouncedAutosave } from "../hooks/use-debounced-autosave";
 import { useEventSourcedAiSettings } from "../hooks/use-event-sourced-ai-settings";
 import {
   DEFAULT_EVENT_SOURCED_SYSTEM_PROMPT,
@@ -33,7 +34,6 @@ interface AiSettingsFormProps {
   variant?: "full" | "connection";
   bodyClassName?: string;
   footerClassName?: string;
-  onSaved?: () => void;
 }
 
 type PingState =
@@ -44,17 +44,17 @@ type PingState =
 
 /**
  * Edits the AI settings every assistant shares (stored in the local database and synced).
- * Drafts start from the saved values when it mounts, so remount it to discard edits.
+ * Drafts start from the saved values when it mounts and save themselves shortly after each
+ * change, plus once more on unmount, so closing the panel keeps every edit.
  */
 export function AiSettingsForm({
   apiKeyRejected = false,
   variant = "full",
   bodyClassName,
   footerClassName,
-  onSaved,
 }: AiSettingsFormProps) {
   const aiSettings = useEventSourcedAiSettings();
-  const { settings, systemPrompt, isCustomSystemPrompt, slopGuard } = aiSettings;
+  const { settings, systemPrompt, slopGuard } = aiSettings;
   const [apiKey, setApiKey] = useState(settings?.apiKey ?? "");
   const [model, setModel] = useState(settings?.model ?? DEFAULT_MODEL);
   const [routing, setRouting] = useState<AiRouting>(settings?.routing ?? DEFAULT_AI_ROUTING);
@@ -64,7 +64,7 @@ export function AiSettingsForm({
   const [tipsOpen, setTipsOpen] = useState(() => apiKey.trim() === "");
   const pingSeqRef = useRef(0);
   const [pingState, setPingState] = useState<PingState>({ status: "idle" });
-  const promptDirty = promptDraft !== systemPrompt;
+  const isDefaultPrompt = promptDraft === DEFAULT_EVENT_SOURCED_SYSTEM_PROMPT;
 
   useEffect(() => {
     if (localStorage.getItem(OPENROUTER_TIPS_DISMISSED_KEY) === "1") setTipsOpen(false);
@@ -72,7 +72,7 @@ export function AiSettingsForm({
   const isFull = variant === "full";
 
   const { data: models } = useOpenRouterModels();
-  const { data: endpoints } = useQuery({
+  const { data: endpoints, isFetching: endpointsLoading } = useQuery({
     ...openRouterModelEndpointsQueryOptions(model),
     enabled: model.length > 0,
   });
@@ -90,23 +90,33 @@ export function AiSettingsForm({
     if (routing.mode === "custom") setRouting({ ...routing, providers: [] });
   }
 
-  function handleSave() {
-    if (!apiKey.trim() || !model) return;
-    aiSettings.saveSettings({
-      apiKey: apiKey.trim(),
+  /** Writes only what differs from the saved row, so each field change is one settings event. */
+  function persistDraft() {
+    const key = apiKey.trim();
+    const nextRouting = resolveRouting(
       model,
-      storageType: "local",
-      routing: resolveRouting(
-        model,
-        isFull ? routing : (settings?.routing ?? DEFAULT_AI_ROUTING),
-        endpoints,
-        models?.find((candidate) => candidate.id === model),
-      ),
-    });
-    if (isFull && promptDirty) aiSettings.saveSystemPrompt(promptDraft);
+      isFull ? routing : (settings?.routing ?? DEFAULT_AI_ROUTING),
+      endpoints,
+      models?.find((candidate) => candidate.id === model),
+    );
+    const connectionChanged =
+      key !== (settings?.apiKey ?? "") ||
+      model !== (settings?.model ?? DEFAULT_MODEL) ||
+      JSON.stringify(nextRouting) !== JSON.stringify(settings?.routing ?? DEFAULT_AI_ROUTING);
+    if (connectionChanged) {
+      aiSettings.saveSettings({ apiKey: key, model, storageType: "local", routing: nextRouting });
+    }
+    if (isFull && promptDraft !== systemPrompt) aiSettings.saveSystemPrompt(promptDraft);
     if (isFull && slopGuardDraft !== slopGuard) aiSettings.saveSlopGuard(slopGuardDraft);
-    onSaved?.();
   }
+
+  const { pending: savePending } = useDebouncedAutosave({
+    // The draft routing (not the resolved one) keeps endpoint loading from counting as an edit.
+    signature: JSON.stringify([apiKey.trim(), model, routing, promptDraft, slopGuardDraft]),
+    save: persistDraft,
+    // Resolving routing needs the new model's endpoints; unmount still saves with fallbacks.
+    ready: !endpointsLoading,
+  });
 
   async function handlePing() {
     const key = apiKey.trim();
@@ -124,7 +134,6 @@ export function AiSettingsForm({
   }
 
   function handleClear() {
-    aiSettings.clearSettings();
     setApiKey("");
     invalidatePing();
   }
@@ -273,7 +282,7 @@ export function AiSettingsForm({
                     <span className="flex items-center justify-between gap-3">
                       <span>Résumé assistant instructions</span>
                       <span className="text-muted-foreground text-xs font-normal">
-                        {isCustomSystemPrompt || promptDirty ? "Custom" : "Default"}
+                        {isDefaultPrompt ? "Default" : "Custom"}
                       </span>
                     </span>
                     <span className="text-muted-foreground line-clamp-3 text-xs font-normal whitespace-pre-wrap group-data-[state=open]:hidden">
@@ -304,11 +313,8 @@ export function AiSettingsForm({
                       type="button"
                       variant="ghost"
                       size="sm"
-                      disabled={!isCustomSystemPrompt && !promptDirty}
-                      onClick={() => {
-                        aiSettings.resetSystemPrompt();
-                        setPromptDraft(DEFAULT_EVENT_SOURCED_SYSTEM_PROMPT);
-                      }}
+                      disabled={isDefaultPrompt}
+                      onClick={() => setPromptDraft(DEFAULT_EVENT_SOURCED_SYSTEM_PROMPT)}
                       data-test="event-sourced-system-prompt-reset"
                     >
                       Reset default
@@ -350,22 +356,28 @@ export function AiSettingsForm({
       </div>
 
       <div className={cn("flex flex-row items-center justify-end gap-2", footerClassName)}>
-        {settings ? (
+        {apiKey.trim() ? (
           <Button type="button" variant="ghost" size="sm" className="mr-auto" onClick={handleClear}>
             Clear key
           </Button>
         ) : null}
-        <Button
-          type="button"
-          size="sm"
-          className="gap-2"
-          disabled={!apiKey.trim() || !model}
-          onClick={handleSave}
-          data-test="event-sourced-ai-settings-save"
+        <p
+          className="text-muted-foreground flex items-center gap-1.5 text-xs"
+          aria-live="polite"
+          data-test="event-sourced-ai-settings-status"
         >
-          <KeyRound className="size-3.5" />
-          Save
-        </Button>
+          {savePending ? (
+            <>
+              <Loader2 className="size-3.5 animate-spin" />
+              Saving…
+            </>
+          ) : (
+            <>
+              <Check className="size-3.5" />
+              Changes save automatically
+            </>
+          )}
+        </p>
       </div>
     </>
   );

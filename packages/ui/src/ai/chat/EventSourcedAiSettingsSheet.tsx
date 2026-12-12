@@ -30,7 +30,6 @@ export function EventSourcedAiSettingsSheet({
           apiKeyRejected={apiKeyRejected}
           bodyClassName="min-h-0 flex-1 overflow-y-auto px-6 py-5"
           footerClassName="border-border/60 border-t px-6 py-4"
-          onSaved={() => onOpenChange(false)}
         />
       </SheetContent>
     </Sheet>

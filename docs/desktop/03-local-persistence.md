@@ -108,16 +108,20 @@ phase 4 is the better use of a session; none of them blocks phase 4 code.
    per OS (`turso-go-platform-libs`). Only Linux has been built and run;
    build and launch macOS and Windows.
 
-3. **Clock-aligned sync** in both sync packages — see the next section.
-4. **Publish the packages** (owner's go-ahead; pushes to npm and the
-
-   `locally-first` remote):
-   - `event-sourced-collection`: new npm version with the aligned schedule;
-     bump the `catalog:` entry in `pnpm-workspace.yaml` (now `^0.0.16`).
-   - `event-sourced-go`: tagged release (now also carries `es.KeyLister`,
-     which `store/tables` needs). Desktop keeps the local `replace` in
-     `apps/desktop/go.mod` while we dogfood; drop it once the tag is
-     comfortable, so CI and other machines can build desktop.
+3. **Clock-aligned sync** (done 2026-12-12): `Align` in `event-sourced-go`,
+   `align` in `event-sourced-collection`; see the next section.
+4. **Publish the packages:**
+   - `event-sourced-go`: **published** as `packages/event-sourced-go/v0.1.0`
+     (2026-12-12, commit `45dbbc6` on `locally-first` `main`). Desktop's
+     `go.mod` requires it directly; the local `replace` is gone, so CI and
+     other machines build desktop.
+   - `event-sourced-collection`: **published** as 0.0.17 (2026-12-12);
+     catalog bumped. Web runs `db.startAutoSync({ align })` from
+     `apps/web/src/data-access-layer/event-sourced/sync/background-sync.ts`.
+     Its after-sync work (rebuild wipe, compaction, squash, prune) and the
+     transfer progress moved to the engine's `onSyncComplete` hook and
+     `isSyncing` status (`sync/after-sync.ts`, `sync/lifecycle.ts`), so slot
+     runs and "Sync now" get the same treatment. `kickManagedSync` is gone.
 
 Not blocking: desktop compaction proposals (wait until web's
 `compactOnClient` stops being a stub); Wails IPC cost of the startup load
@@ -134,12 +138,23 @@ serves the burst, and sleeps until the next window.
 **Goal:** an optional schedule that syncs on fixed UTC wall-clock slots:
 every 15 minutes at :00, :15, :30, :45 (12:00, 12:15, 12:30, 12:45, 13:00…).
 
-**How it works today:**
+**Status (2026-12-12):** built and tested in both packages. Desktop uses it
+(`Align: 15 * time.Minute`, `AlignJitter: 30 * time.Second` in
+`apps/desktop/store/autosync.go`), and so does web (0.0.17,
+`sync/background-sync.ts`). Decisions
+taken from the proposals below: 0–30 s jitter, app start and sign-in sync at
+once, 15 minutes on both clients. Beyond the plan: a slot inside a server
+batch hold is skipped (the hold's own timer runs), and the slot clock
+re-checks the wall clock every minute so a suspended laptop or throttled tab
+catches up. In Go, local edits never triggered a run (only the TypeScript
+controller watches the outbox), so there `Align` just replaces `Interval`.
+
+**How it worked before:**
 
 | Client  | When it syncs                                                                                                                                                            |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Web     | Once on dashboard mount (`kickManagedSync` in `apps/web/src/data-access-layer/event-sourced/app-settings.ts`), on enabling sync, and "Sync now". No timer, no auto-sync. |
-| Desktop | `event-sourced-go` `StartAutoSync`: 250 ms after each local edit, every 2 minutes (`autoSyncInterval`), 5 s retry after errors, and "Sync now".                          |
+| Desktop | `event-sourced-go` `StartAutoSync`: at start, on 15-minute UTC slots (was every 2 minutes), failed runs retry at the next slot, and "Sync now" / sign-in.                |
 
 Both packages have an auto-sync controller with a plain repeating interval:
 `AutoSyncOptions.intervalMs` / `debounceMs` / `retryDelayMs` in

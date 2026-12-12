@@ -9,6 +9,7 @@ import {
   Globe,
   GraduationCap,
   Heart,
+  Inbox,
   LayoutDashboard,
   Link,
   Mail,
@@ -50,5 +51,6 @@ export const desktopPrimaryRoutes = [
 ] satisfies SidebarItem[];
 
 export const desktopAccountRoutes = [
+  { title: "Sync events", href: "/events", icon: Inbox },
   { title: "Settings", href: "/settings", icon: Settings },
 ] satisfies SidebarItem[];

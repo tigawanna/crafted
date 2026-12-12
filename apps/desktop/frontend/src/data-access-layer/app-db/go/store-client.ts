@@ -5,9 +5,10 @@ import { appCollectionSchemas } from "@repo/app-db/collections/schemas";
 import type { AppCollectionName, AppRow } from "@repo/app-db/collections/types";
 import { Events } from "@wailsio/runtime";
 import type { z } from "zod";
-import { StoreChanged } from "../../../../bindings/events";
+import { StoreChanged, StoreStatus } from "../../../../bindings/events";
 import type {
   Change,
+  DeadLetterEntry,
   Filter,
   ForgetResult,
   Query,
@@ -17,6 +18,7 @@ import type {
   CollectionSpec,
   History,
   Op,
+  ResetResult,
   SyncSummary,
 } from "../../../../bindings/github.com/tigawanna/crafted/apps/desktop/store/models";
 import * as Store from "../../../../bindings/github.com/tigawanna/crafted/apps/desktop/store/service";
@@ -27,6 +29,7 @@ export type StoreChange = Change;
 export type StoreOp = Op;
 export type StoreSyncStatus = SyncStatus;
 export type StoreSyncSummary = SyncSummary;
+export type StoreDeadLetter = DeadLetterEntry;
 
 /** What the bridge needs from the Go store; tests pass a fake. */
 export type StoreClient = {
@@ -40,7 +43,17 @@ export type StoreClient = {
   setSyncEnabled: (enabled: boolean) => Promise<void>;
   syncNow: () => Promise<SyncSummary>;
   status: () => Promise<SyncStatus>;
+  deadLetters: () => Promise<DeadLetterEntry[]>;
+  /** Returns how many left the dead letter. No id: every entry. */
+  retryDeadLetter: (eventId?: string) => Promise<number>;
+  discardDeadLetter: (eventId?: string) => Promise<number>;
+  /** Drops unpushed outbox events; rows keep their changes. No ids: all of them. */
+  discardPending: (eventIds?: string[]) => Promise<number>;
+  /** Wipes synced rows and every queue without authoring events. */
+  resetLocalData: () => Promise<ResetResult>;
   onChange: (listener: (change: StoreChange) => void) => () => void;
+  /** Sync state moved without a row changing (push confirmed, event failed). */
+  onStatus: (listener: (status: SyncStatus) => void) => () => void;
 };
 
 /** Mapped type: indexing with a generic K keeps the row type tied to K. */
@@ -69,7 +82,15 @@ export const goStoreClient: StoreClient = {
   setSyncEnabled: (enabled) => Store.SetSyncEnabled(enabled),
   syncNow: () => Store.SyncNow(),
   status: () => Store.Status(),
+  deadLetters: async () => (await Store.DeadLetters()) ?? [],
+  retryDeadLetter: (eventId = "") => Store.RetryDeadLetter(eventId),
+  discardDeadLetter: (eventId = "") => Store.DiscardDeadLetter(eventId),
+  discardPending: (eventIds = []) => Store.DiscardPending(eventIds),
+  resetLocalData: () => Store.ResetLocalData(),
   onChange(listener) {
     return Events.On(StoreChanged, (event: { data: Change }) => listener(event.data));
+  },
+  onStatus(listener) {
+    return Events.On(StoreStatus, (event: { data: SyncStatus }) => listener(event.data));
   },
 };

@@ -1,11 +1,20 @@
 import { DashboardAssistant } from "@/components/ai/dashboard-assistant/DashboardAssistant";
-import { Separator } from "@/components/ui/separator";
-import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { DesktopDbProvider } from "@/data-access-layer/app-db/DesktopDbProvider";
-import { TSRBreadCrumbs } from "@repo/libs/tanstack/router/TSRBreadCrumbs";
 import { cn } from "@/lib/utils";
+import { appHotkeys } from "@/modules/desktop-shell/app-hotkeys";
+import { trackEditFocus } from "@/modules/desktop-shell/edit-commands";
+import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { useShellCommands } from "./-components/shell/hooks/use-shell-commands";
+import { useShellShortcuts } from "./-components/shell/hooks/use-shell-shortcuts";
+import { useTabSync } from "./-components/shell/hooks/use-tab-sync";
+import { StatusBar } from "./-components/shell/StatusBar";
+import { TabStrip } from "./-components/shell/tabs/TabStrip";
+import { ShortcutsDialog } from "./-components/shell/titlebar/ShortcutsDialog";
+import { TitleBar } from "./-components/shell/titlebar/TitleBar";
 import { DesktopSidebar } from "./-components/sidebar/DesktopSidebar";
 import { readSidebarOpen } from "./-components/sidebar/sidebar-state";
 
@@ -13,25 +22,52 @@ export const Route = createFileRoute("/_dashboard")({
   component: DashboardShell,
 });
 
-/** Desktop is dashboard-only: every route sits under the opened AppDb. */
+/** Desktop is dashboard-only: every route sits under the opened AppDb.
+    Editor-style chrome: menu bar on top, tabs over the page, status bar below. */
 function DashboardShell() {
   return (
     <DesktopDbProvider>
       <TooltipProvider>
-        <SidebarProvider defaultOpen={readSidebarOpen()} className="h-svh overflow-hidden">
-          <DesktopSidebar />
-          <SidebarInset className="min-h-0">
-            <header className="sticky top-0 z-30 flex h-12 shrink-0 items-center gap-2 bg-base-100 px-4">
-              <SidebarTrigger className="-ml-1" data-test="desktop-sidebar-trigger" />
-              <Separator orientation="vertical" className="mr-2 h-4" />
-              <TSRBreadCrumbs />
-            </header>
-            <DashboardMain />
-          </SidebarInset>
-        </SidebarProvider>
+        {/* Radix/shadcn controls call preventDefault on keys they handle;
+            the library's guidance is to let hotkeys see those events anyway. */}
+        <HotkeysProvider
+          appHotkeys={appHotkeys}
+          defaultOptions={{ hotkey: { ignoreDefaultPrevented: true } }}
+        >
+          <SidebarProvider
+            defaultOpen={readSidebarOpen()}
+            className="h-svh min-h-0 flex-col overflow-hidden"
+          >
+            <DesktopChrome />
+          </SidebarProvider>
+        </HotkeysProvider>
         <DashboardAssistant />
       </TooltipProvider>
     </DesktopDbProvider>
+  );
+}
+
+/** Lives inside SidebarProvider, since the menus toggle the sidebar. */
+function DesktopChrome() {
+  const commands = useShellCommands();
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  useTabSync();
+  useShellShortcuts({ commands, onShowShortcuts: () => setShortcutsOpen(true) });
+  useEffect(() => trackEditFocus({ ignoreSelector: ".desktop-titlebar, [role=menu]" }), []);
+
+  return (
+    <>
+      <TitleBar commands={commands} onShowShortcuts={() => setShortcutsOpen(true)} />
+      <div className="flex min-h-0 flex-1">
+        <DesktopSidebar />
+        <SidebarInset className="min-h-0 min-w-0">
+          <TabStrip commands={commands} />
+          <DashboardMain />
+        </SidebarInset>
+      </div>
+      <StatusBar />
+      <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
+    </>
   );
 }
 

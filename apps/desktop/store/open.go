@@ -35,6 +35,7 @@ type opened struct {
 	readers map[string]reader        // collection id → its table, for reads
 	typed   map[string]*tables.Table // the collections with a Drizzle table
 	auto    *es.AutoSync             // nil when there is no transport
+	synced  []string                 // ids of the collections that sync (not LocalOnly)
 }
 
 // openEngine opens the file, brings the schema up to date and starts the
@@ -101,6 +102,9 @@ func prepare(ctx context.Context, pool *sql.DB, catalog *tables.Catalog, specs [
 	stores := make([]es.RowStore, 0, len(specs))
 	var fallback []*es.JSONTable
 	for _, spec := range specs {
+		if !spec.LocalOnly {
+			db.synced = append(db.synced, spec.ID)
+		}
 		table, ok, err := catalog.Table(spec.ID, spec.LocalOnly)
 		if err != nil {
 			return nil, err

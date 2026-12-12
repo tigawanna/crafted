@@ -11,6 +11,12 @@ import es "github.com/tigawanna/locally-first/packages/event-sourced-go"
 // local or pulled.
 const ChangedEvent = "store:changed"
 
+// StatusEvent carries es.SyncStatus to the frontend whenever the sync state
+// moves without a row changing: a push confirmed, an event failed or was
+// dead-lettered, a dead letter retried or discarded. The events page needs it
+// because none of those fire ChangedEvent.
+const StatusEvent = "store:status"
+
 // CollectionSpec is one app collection, as the frontend's collection configs
 // define it. The frontend passes the list to Open so the configs stay the single
 // source of truth.

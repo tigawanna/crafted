@@ -1,4 +1,4 @@
-import { Badge } from "@/components/ui/badge";
+/* Full detail of one outbox / inbox event: ids, status, last sync error, payload. */
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,15 +13,15 @@ import { unwrapUnknownError } from "@repo/utils/errors";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { SyncStatusBadge, type SyncStatusLabels } from "./event-queue-table";
 import { formatEventDate, type SyncEventView } from "./event-view";
 
-type EventPayloadDialogProps = {
+type EventPayloadDialogProps = SyncStatusLabels & {
   event: SyncEventView;
-  syncedLabel: string;
-  pendingLabel: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onDelete: (eventId: string) => Promise<void>;
+  /** Omit when the host cannot drop this event (desktop keeps unpushed events). */
+  onDelete?: (eventId: string) => Promise<void>;
 };
 
 export function EventPayloadDialog({
@@ -34,10 +34,10 @@ export function EventPayloadDialog({
 }: EventPayloadDialogProps) {
   const [pending, setPending] = useState(false);
 
-  async function handleDelete() {
+  async function handleDelete(remove: (eventId: string) => Promise<void>) {
     setPending(true);
     try {
-      await onDelete(event.eventId);
+      await remove(event.eventId);
       onOpenChange(false);
       toast.success("Event deleted");
     } catch (err: unknown) {
@@ -68,30 +68,38 @@ export function EventPayloadDialog({
           <dd>{event.globalSeq ?? "—"}</dd>
           <dt className="text-muted-foreground">Status</dt>
           <dd>
-            <Badge variant={event.sync ? "secondary" : "outline"}>
-              {event.sync ? syncedLabel : pendingLabel}
-            </Badge>
+            <SyncStatusBadge event={event} syncedLabel={syncedLabel} pendingLabel={pendingLabel} />
           </dd>
           <dt className="text-muted-foreground">Time</dt>
           <dd>{formatEventDate(event.timestamp)}</dd>
+          {event.lastError ? (
+            <>
+              <dt className="text-muted-foreground">Last error</dt>
+              <dd className="text-error break-words" data-test="event-last-error">
+                {event.lastError}
+              </dd>
+            </>
+          ) : null}
         </dl>
 
         <pre className="bg-muted max-h-[45vh] overflow-auto rounded-md p-4 text-xs">
           {JSON.stringify(event.payload, null, 2)}
         </pre>
 
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={pending}
-            onClick={() => void handleDelete()}
-            data-test="event-payload-delete-btn"
-          >
-            {pending ? <Spinner /> : <Trash2 />}
-            Delete event
-          </Button>
-        </DialogFooter>
+        {onDelete ? (
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={pending}
+              onClick={() => void handleDelete(onDelete)}
+              data-test="event-payload-delete-btn"
+            >
+              {pending ? <Spinner /> : <Trash2 />}
+              Delete event
+            </Button>
+          </DialogFooter>
+        ) : null}
       </DialogContent>
     </Dialog>
   );

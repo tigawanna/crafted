@@ -1,0 +1,52 @@
+/* The slim top bar: a small app icon in the corner, the File / Edit / View /
+   Go / Help menus, and a sidebar toggle. The empty space drags the window. */
+import { WhiskersIcon } from "@/components/icon/WhiskersIcon";
+import { Menubar } from "@/components/ui/menubar";
+import { useSidebar } from "@/components/ui/sidebar";
+import { cn } from "@/lib/utils";
+import { isMac } from "@/modules/desktop-shell/edit-commands";
+import { PanelLeft } from "lucide-react";
+import type { ShellCommands } from "../hooks/use-shell-commands";
+import { EditMenu, FileMenu, MOD } from "./FileEditMenus";
+import { GoMenu, HelpMenu, ViewMenu } from "./ViewGoHelpMenus";
+
+export function TitleBar({
+  commands,
+  onShowShortcuts,
+}: {
+  commands: ShellCommands;
+  onShowShortcuts: () => void;
+}) {
+  const { open } = useSidebar();
+
+  return (
+    <header
+      data-test="desktop-titlebar"
+      className={cn(
+        "desktop-titlebar flex h-8 shrink-0 items-center gap-1 border-b border-base-content/10 bg-base-200 pr-1.5 text-base-content/70 [--wails-draggable:drag]",
+        // macOS draws the traffic lights over the top-left corner (hidden-inset title bar).
+        isMac ? "pl-20" : "pl-2.5",
+      )}
+    >
+      <WhiskersIcon className="mr-1 size-5 shrink-0 text-primary" aria-label="Cravfted" />
+      <Menubar className="h-7 gap-0 border-0 bg-transparent p-0 shadow-none [--wails-draggable:no-drag]">
+        <FileMenu commands={commands} />
+        <EditMenu />
+        <ViewMenu commands={commands} />
+        <GoMenu commands={commands} />
+        <HelpMenu commands={commands} onShowShortcuts={onShowShortcuts} />
+      </Menubar>
+      <button
+        type="button"
+        className="ml-auto grid h-6 w-7 place-items-center rounded hover:bg-base-content/10 hover:text-base-content [--wails-draggable:no-drag]"
+        aria-label="Toggle sidebar"
+        aria-pressed={open}
+        title={`Toggle sidebar (${MOD}B)`}
+        data-test="desktop-sidebar-trigger"
+        onClick={commands.toggleSidebar}
+      >
+        <PanelLeft className="size-4" aria-hidden />
+      </button>
+    </header>
+  );
+}

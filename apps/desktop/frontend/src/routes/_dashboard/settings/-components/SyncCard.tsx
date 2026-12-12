@@ -4,6 +4,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { desktopDbPersists } from "@/data-access-layer/app-db/open-desktop-db";
 import { goStoreClient } from "@/data-access-layer/app-db/go/store-client";
+import { STORE_STATUS_KEY, storeStatusQueryOptions } from "@/modules/sync/store-status";
 import { setManagedSync } from "@/data-access-layer/app-db/go/sync-preference";
 import { Status } from "@/services/auth/desktop-auth";
 import { useDesktopAuth } from "@/services/auth/use-desktop-auth";
@@ -14,11 +15,10 @@ import { unwrapUnknownError } from "@repo/utils/errors";
 import { useLiveQuery } from "@tanstack/react-db";
 import { eq } from "@tanstack/db";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { SettingsCard } from "./SettingsCard";
-
-const STATUS_KEY = ["desktop-store-status"];
 
 function SyncControls() {
   const db = useAppDb();
@@ -29,17 +29,13 @@ function SyncControls() {
     [],
   );
   const enabled = settingsRows?.[0]?.syncEnabled ?? false;
-  const status = useQuery({
-    queryKey: STATUS_KEY,
-    queryFn: () => goStoreClient.status(),
-    refetchInterval: 5000,
-  });
+  const status = useQuery(storeStatusQueryOptions);
   const toggle = useMutation({
     mutationFn: (next: boolean) => setManagedSync({ db, client: goStoreClient, enabled: next }),
     onError(err: unknown) {
       toast.error("Could not change sync", { description: unwrapUnknownError(err).message });
     },
-    meta: { invalidates: [STATUS_KEY] },
+    meta: { invalidates: [STORE_STATUS_KEY] },
   });
   const syncNow = useMutation({
     mutationFn: () => goStoreClient.syncNow(),
@@ -55,7 +51,7 @@ function SyncControls() {
     onError(err: unknown) {
       toast.error("Sync failed", { description: unwrapUnknownError(err).message });
     },
-    meta: { invalidates: [STATUS_KEY] },
+    meta: { invalidates: [STORE_STATUS_KEY] },
   });
 
   const lastSync = status.data?.lastSyncAt ? formatLocaleDateTime(status.data.lastSyncAt) : "never";
@@ -78,7 +74,7 @@ function SyncControls() {
           : null}
         {status.data?.lastError ? ` · ${status.data.lastError}` : null}
       </p>
-      <div>
+      <div className="flex items-center gap-2">
         <Button
           variant="outline"
           size="sm"
@@ -88,6 +84,9 @@ function SyncControls() {
         >
           <RefreshCw className="size-3.5" aria-hidden />
           {syncNow.isPending ? "Syncing…" : "Sync now"}
+        </Button>
+        <Button asChild variant="ghost" size="sm" data-test="desktop-sync-events-link">
+          <Link to="/events">View sync events</Link>
         </Button>
       </div>
     </div>

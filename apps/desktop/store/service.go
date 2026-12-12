@@ -24,6 +24,7 @@ type Service struct {
 	transport es.Transport // an interface: nil means "no sync configured"
 	log       *slog.Logger
 	emit      func(es.Change) // function-typed field: a callback
+	emitState func(es.SyncStatus)
 
 	// mu guards every field below it. Wails calls methods from many goroutines
 	// at once, so shared state needs a lock. A sync.Mutex works from its zero
@@ -53,6 +54,11 @@ func (s *Service) ServiceStartup(_ context.Context, _ application.ServiceOptions
 		// `if x := ...; cond` scopes x to the if block only.
 		if app := application.Get(); app != nil {
 			app.Event.Emit(ChangedEvent, change)
+		}
+	}
+	s.emitState = func(status es.SyncStatus) {
+		if app := application.Get(); app != nil {
+			app.Event.Emit(StatusEvent, status)
 		}
 	}
 	return nil
@@ -115,11 +121,22 @@ func (s *Service) Open(specs []CollectionSpec) error {
 	s.db = db
 	// The func literal is a closure: it captures s and reads s.emit when it
 	// runs, not when it is created.
-	s.unsub = db.engine.SubscribeChanges(func(change es.Change) {
+	unsubChanges := db.engine.SubscribeChanges(func(change es.Change) {
 		if s.emit != nil {
 			s.emit(change)
 		}
 	})
+	unsubStatus := db.engine.SubscribeSyncStatus(func(status es.SyncStatus) {
+		if s.emitState != nil {
+			s.emitState(status)
+		}
+	})
+	// Shutdown calls one unsub, so this closure bundles both. It captures the
+	// two local funcs, which stay alive as long as the closure does.
+	s.unsub = func() {
+		unsubChanges()
+		unsubStatus()
+	}
 	s.startAutoSync(db)
 	return nil
 }

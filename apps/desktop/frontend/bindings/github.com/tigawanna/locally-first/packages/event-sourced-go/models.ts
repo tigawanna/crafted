@@ -21,6 +21,39 @@ export interface Change {
 }
 
 /**
+ * DeadLetterEntry is a terminal failure in either direction.
+ */
+export interface DeadLetterEntry {
+    "eventId": string;
+
+    /**
+     * outbound | inbound
+     */
+    "direction": string;
+
+    /**
+     * rejected | maxAttemptsExceeded | conflict | manual | replayFailed
+     */
+    "reason": string;
+    "message": string;
+    "code": string | null;
+    "attemptCount": number;
+    "failedAt": number;
+    "collectionId": string;
+    "type": MutationType;
+    "key": Key;
+    "payload": Payload;
+    "previous": Payload;
+    "txId": string | null;
+    "clientId": string | null;
+    "schemaVersion": number;
+    "baseVersion": string | null;
+    "timestamp": number;
+    "localSeq": number | null;
+    "globalSeq": number | null;
+}
+
+/**
  * Filter is one node of a where tree: either a combinator (And, Or, Not) or a
  * comparison (Field, Op, Value). Field is a payload path such as "name" or
  * "layout.sections.0.key".

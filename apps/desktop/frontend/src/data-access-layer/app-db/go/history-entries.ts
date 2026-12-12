@@ -1,12 +1,16 @@
 /* Maps Go history entries (bindings) onto the TypeScript engine's OutboxEntry /
-   InboxEntry, so shared history code reads desktop events unchanged. */
+   InboxEntry / DeadLetterEntry, so shared history code reads desktop events unchanged. */
 import type {
+  DeadLetterDirection,
+  DeadLetterEntry,
+  DeadLetterReason,
   InboxEntry,
   MutationType,
   OutboxEntry,
   OutboxSyncStatus,
 } from "event-sourced-collection";
 import type {
+  DeadLetterEntry as GoDeadLetterEntry,
   InboxEntry as GoInboxEntry,
   OutboxEntry as GoOutboxEntry,
   Payload,
@@ -20,6 +24,23 @@ function mutationType(value: string): MutationType {
 function syncStatus(value: string): OutboxSyncStatus {
   if (value === "pending" || value === "synced" || value === "failed") return value;
   return "pending";
+}
+
+function deadLetterReason(value: string): DeadLetterReason {
+  switch (value) {
+    case "rejected":
+    case "maxAttemptsExceeded":
+    case "conflict":
+    case "manual":
+    case "replayFailed":
+      return value;
+    default:
+      return "rejected";
+  }
+}
+
+function direction(value: string): DeadLetterDirection {
+  return value === "inbound" ? "inbound" : "outbound";
 }
 
 function eventKey(value: unknown): string | number {
@@ -75,5 +96,29 @@ export function toInboxEntry(entry: GoInboxEntry): InboxEntry {
     skipReason: entry.skipReason,
     attemptCount: entry.attemptCount,
     lastError: entry.lastError,
+  };
+}
+
+export function toDeadLetterEntry(entry: GoDeadLetterEntry): DeadLetterEntry {
+  return {
+    eventId: entry.eventId,
+    collectionId: entry.collectionId,
+    type: mutationType(entry.type),
+    key: eventKey(entry.key),
+    payload: payload(entry.payload),
+    previous: entry.previous ?? null,
+    txId: entry.txId,
+    clientId: entry.clientId,
+    schemaVersion: entry.schemaVersion,
+    baseVersion: entry.baseVersion,
+    timestamp: entry.timestamp,
+    localSeq: entry.localSeq,
+    globalSeq: entry.globalSeq,
+    direction: direction(entry.direction),
+    reason: deadLetterReason(entry.reason),
+    message: entry.message,
+    code: entry.code,
+    attemptCount: entry.attemptCount,
+    failedAt: entry.failedAt,
   };
 }

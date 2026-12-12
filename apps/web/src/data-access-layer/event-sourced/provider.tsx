@@ -4,7 +4,8 @@ import { flushSync } from "react-dom";
 import { useEnsureDb } from "event-sourced-collection/react";
 import { AppDbProvider, useAppDb } from "@repo/app-db/react";
 import { useViewer } from "@/data-access-layer/auth/viewer";
-import { applyManagedSyncGate, kickManagedSync, setManagedSyncEnabled } from "./app-settings";
+import { applyManagedSyncGate, setManagedSyncEnabled } from "./app-settings";
+import { startBackgroundSync } from "./sync/background-sync";
 import { consumeResyncAfterReset } from "./recovery/local-reset";
 import {
   db as dbProxy,
@@ -64,8 +65,8 @@ export function EventSourcedDbProvider({
         setManagedSyncEnabled(db, true, true);
       }
       applyManagedSyncGate(db, isAuthenticated);
-      // Background: do not block the shell on network sync.
-      kickManagedSync(db);
+      // Background: syncs at once, then on UTC slots; never blocks the shell.
+      startBackgroundSync({ db });
       if (import.meta.env.DEV || import.meta.env.VITE_E2E === "true") {
         window.__e2eEventSourcedDb = db;
       }

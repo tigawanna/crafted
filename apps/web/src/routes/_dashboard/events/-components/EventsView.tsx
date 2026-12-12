@@ -1,4 +1,4 @@
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { EventQueueTabs } from "@/components/sync-events/EventQueueTabs";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import { useEventSourcedSyncStatus } from "@/modules/sync/client/use-sync-status";
 import { createSortableColumns } from "@repo/libs/tanstack/db/sortable-columns";
@@ -8,6 +8,7 @@ import { EventSourcedListScaffold } from "@/components/library/EventSourcedListS
 import { EventSourcedSortToolbar } from "@/components/library/EventSourcedSortToolbar";
 import type { EventQueueTab } from "@repo/app-db/query/list-search";
 import { Route } from "..";
+import { ClearInboxButton, ClearOutboxButton } from "./ClearQueueActions";
 import { DeadLetterList, DeadLetterRetryAllButton } from "./DeadLetterList";
 import { InboxList } from "./InboxList";
 import { OutboxList } from "./OutboxList";
@@ -87,8 +88,7 @@ export function EventsView() {
     );
   }
 
-  function setTab(next: string) {
-    const nextTab = next as EventQueueTab;
+  function setTab(nextTab: EventQueueTab) {
     void navigate({
       search: (prev) => ({
         ...prev,
@@ -114,17 +114,13 @@ export function EventsView() {
       actions={
         <>
           {syncActions}
+          {tab === "outbox" ? <ClearOutboxButton /> : null}
+          {tab === "inbox" ? <ClearInboxButton /> : null}
           {tab === "deadletter" ? <DeadLetterRetryAllButton /> : null}
         </>
       }
     >
-      <Tabs value={tab} onValueChange={setTab}>
-        <TabsList data-test="events-tabs">
-          <TabsTrigger value="outbox">Outbox</TabsTrigger>
-          <TabsTrigger value="inbox">Inbox</TabsTrigger>
-          <TabsTrigger value="deadletter">Dead letter</TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <EventQueueTabs value={tab} onValueChange={setTab} />
 
       {tab === "outbox" ? <OutboxList onTotalPages={setTotalPages} /> : null}
       {tab === "inbox" ? <InboxList onTotalPages={setTotalPages} /> : null}

@@ -8,7 +8,7 @@ export function LocalBackupSection() {
     <SettingsSection
       icon={HardDrive}
       title="Local backup"
-      description="Download this browser’s library as JSON, or restore rows that are not already here."
+      description="Back up this browser’s library, restore a backup, or start over."
     >
       <EventSourcedDbProvider
         fallback={<p className="text-muted-foreground text-sm">Opening the local database…</p>}

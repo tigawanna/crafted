@@ -1,13 +1,9 @@
 /* The singleton settings row plus the managed-sync on/off gate. */
-import { DEFAULT_CLIENT_RETENTION_MS } from "@/modules/sync/shared/squash-plan";
-import { BackendMismatchError } from "event-sourced-collection";
-import { compactOnClient } from "@/modules/sync/client/compaction/sync-compaction";
 import type { AppDb } from "./collection";
-import { mergeEventHistory, squashLocalEvents } from "./resume/event-history";
-import { wipeLocalDatabase } from "./recovery/local-reset";
 import type { AppSettings } from "./schemas";
+import { waitForAfterSync } from "./sync/after-sync";
+import { installSyncLifecycle } from "./sync/lifecycle";
 import { APP_SETTINGS_ID, readAppSettings } from "@repo/app-db/settings/app-settings-rows";
-import { beginSyncProgress, finishSyncProgress } from "@/modules/sync/client/sync-progress";
 
 export {
   APP_SETTINGS_ID,
@@ -15,55 +11,42 @@ export {
   updateAppSettings,
 } from "@repo/app-db/settings/app-settings-rows";
 
+/**
+ * The engine flips its in-memory gate at once (so `getSyncEnabled()` and a
+ * following sync see it); only persisting it to `syncmeta` is async. The
+ * settings row stays the source of truth and re-applies the gate on every
+ * open, so a failed write only needs a log. An unchanged gate is skipped:
+ * auto-sync treats every "enabled" call as a reason to sync at once.
+ */
+function setEngineSyncGate(db: AppDb, enabled: boolean): void {
+  if (db.getSyncEnabled() === enabled) return;
+  db.setSyncEnabled(enabled).catch((err: unknown) => {
+    console.warn("[sync] could not persist the sync gate", err);
+  });
+}
+
 export function applyManagedSyncGate(db: AppDb, isAuthenticated: boolean): AppSettings {
   const settings = readAppSettings(db);
-  db.setSyncEnabled(Boolean(isAuthenticated && settings.syncEnabled));
+  setEngineSyncGate(db, Boolean(isAuthenticated && settings.syncEnabled));
   return settings;
 }
 
-/** Coalesce concurrent kickers (nested providers) into one in-flight sync. */
-let managedSyncInFlight: Promise<void> | null = null;
-
-/** Synced events older than this leave the device entirely; the server keeps its own copy. */
-const LOCAL_EVENT_HORIZON_MS = 7 * 24 * 60 * 60 * 1000;
-
 /**
  * One library sync: it pushes the outbox batch by batch until drained, then
- * pulls every page. Afterwards this device may plan and propose a library
- * compaction, synced events replaced by a later event for the same row are
- * squashed once they leave the retention window, and anything past the horizon
- * is pruned. Restore can reach back as far as what is left.
+ * pulls every page. Resolves after the after-sync work (rebuild recovery,
+ * compaction, squash, prune) the sync queued, so callers see the final state.
+ * Background syncs run on slots instead (`startBackgroundSync`).
  */
 export async function runManagedSync(db: AppDb, mode: "background" | "manual") {
-  beginSyncProgress(db.getSyncStatus().pendingCount);
-  try {
-    const result = mode === "manual" ? await db.manualSync() : await db.sync();
-    const rebuiltOnServer = result.errors.some((err) => err instanceof BackendMismatchError);
-    if (rebuiltOnServer && db.getSyncStatus().pendingCount === 0) {
-      await wipeLocalDatabase({ resumeSync: true });
-    }
-    if (!result.deferred && result.errors.length === 0) {
-      try {
-        await compactOnClient(db);
-      } catch (err: unknown) {
-        console.warn("[sync compact] compaction failed", err);
-      }
-      const history = mergeEventHistory(
-        db.collections.outbox.toArray,
-        db.collections.inbox.toArray,
-      );
-      await squashLocalEvents(db, history, Date.now() - DEFAULT_CLIENT_RETENTION_MS);
-      await db.pruneSyncedEvents({ olderThanMs: LOCAL_EVENT_HORIZON_MS });
-    }
-    return {
-      pushed: result.pushed,
-      pulled: result.pulled,
-      deferred: result.deferred,
-      errors: result.errors,
-    };
-  } finally {
-    finishSyncProgress();
-  }
+  installSyncLifecycle({ db });
+  const result = mode === "manual" ? await db.manualSync() : await db.sync();
+  await waitForAfterSync();
+  return {
+    pushed: result.pushed,
+    pulled: result.pulled,
+    deferred: result.deferred,
+    errors: result.errors,
+  };
 }
 
 /**
@@ -88,28 +71,6 @@ export async function resetLocalCopy(db: AppDb) {
   return { removed: reset.removedRows, pulled: pulled.pulled, errors: pulled.errors };
 }
 
-/**
- * Fire-and-forget push/pull when managed sync is enabled.
- * Safe to call from multiple {@link EventSourcedDbProvider} mounts.
- */
-export function kickManagedSync(db: AppDb): void {
-  if (!db.getSyncEnabled()) return;
-  if (managedSyncInFlight) return;
-
-  managedSyncInFlight = runManagedSync(db, "background")
-    .then((result) => {
-      if (result.errors.length > 0) {
-        console.error("[sync] managed sync errors", result.errors);
-      }
-    })
-    .catch((err: unknown) => {
-      console.error("[sync] managed sync failed", err);
-    })
-    .finally(() => {
-      managedSyncInFlight = null;
-    });
-}
-
 export function setManagedSyncEnabled(
   db: AppDb,
   enabled: boolean,
@@ -124,9 +85,7 @@ export function setManagedSyncEnabled(
     db.collections.settings.insert({ ...current, syncEnabled: enabled });
   }
   const next = readAppSettings(db);
-  db.setSyncEnabled(Boolean(isAuthenticated && next.syncEnabled));
-  if (isAuthenticated && next.syncEnabled) {
-    kickManagedSync(db);
-  }
+  // Turning the gate on makes the background schedule sync at once.
+  setEngineSyncGate(db, Boolean(isAuthenticated && next.syncEnabled));
   return next;
 }

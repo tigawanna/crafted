@@ -41,6 +41,38 @@ export function Count(collection: string, where: eventsourced$0.Filter | null): 
 }
 
 /**
+ * DeadLetters returns every dead-lettered event, oldest first.
+ */
+export function DeadLetters(): $CancellablePromise<eventsourced$0.DeadLetterEntry[] | null> {
+    return $Call.ByID(1099830588);
+}
+
+/**
+ * DiscardDeadLetter drops a dead-lettered event without sending it and
+ * returns how many were dropped. An empty eventID discards all of them.
+ * Rows on this device are unchanged: a discarded local edit simply never
+ * reaches the server.
+ */
+export function DiscardDeadLetter(eventID: string): $CancellablePromise<number> {
+    return $Call.ByID(1184345803, eventID);
+}
+
+/**
+ * DiscardPending drops outbox events that have not been pushed, so they never
+ * reach the server, and returns how many went. No ids means all of them.
+ * Rows keep the discarded changes: to get back in step with the account,
+ * use ResetLocalData instead.
+ * 
+ * event-sourced-go v0.1.0 has no API for this, so it runs one DELETE through
+ * engine.Transact, the engine's own write transaction (so it queues behind any
+ * write the engine is making). It cannot wait for a push already on the wire:
+ * an event that left in that push still reaches the server.
+ */
+export function DiscardPending(eventIDs: string[] | null): $CancellablePromise<number> {
+    return $Call.ByID(3271165668, eventIDs);
+}
+
+/**
  * Forget drops events a history view squashed away; rows never change.
  * Events not yet pushed are kept (counted in ForgetResult.Skipped).
  */
@@ -102,6 +134,29 @@ export function Query(collection: string, query: eventsourced$0.Query): $Cancell
 }
 
 /**
+ * ResetLocalData drops every synced row on this device without recording a
+ * single event: nothing is pushed, so the account is never told to delete
+ * anything. Unpushed changes, the inbox, the dead letter and the pull cursor
+ * go too, so the next sync downloads the account's copy from scratch.
+ * LocalOnly collections (settings) are kept.
+ */
+export function ResetLocalData(): $CancellablePromise<$models.ResetResult> {
+    return $Call.ByID(2607128583);
+}
+
+/**
+ * RetryDeadLetter sends a dead-lettered event through sync again and returns
+ * how many left the dead letter. An empty eventID retries all of them.
+ * 
+ * Outbound events are pushed straight away, so this needs the network and a
+ * signed-in session; the engine returns es.ErrNoTransport when sync is not
+ * configured. Inbound events go back to the inbox and replay on the next sync.
+ */
+export function RetryDeadLetter(eventID: string): $CancellablePromise<number> {
+    return $Call.ByID(3859248947, eventID);
+}
+
+/**
  * SetSyncEnabled persists the device's managed-sync preference.
  */
 export function SetSyncEnabled(enabled: boolean): $CancellablePromise<void> {
@@ -110,7 +165,7 @@ export function SetSyncEnabled(enabled: boolean): $CancellablePromise<void> {
 
 /**
  * Similar returns the rows closest to vector, nearest first, in one query:
- * the JOIN fetches each row's payload and drops embeddings of deleted rows.
+ * the JOIN fetches each row's columns and drops embeddings of deleted rows.
  * It scans every embedding of the collection (no vector index), which is
  * fine for the few thousand rows a desktop holds.
  */

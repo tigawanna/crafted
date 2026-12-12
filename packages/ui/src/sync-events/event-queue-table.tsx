@@ -1,3 +1,4 @@
+/* Badges, columns and row actions for the outbox / inbox tables (web and desktop). */
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { ResponsiveColumn } from "@/components/library/ResponsiveEntityTable";
@@ -26,19 +27,29 @@ export function EventTypeBadge({ type }: { type: SyncEventView["type"] }) {
   );
 }
 
+export type SyncStatusLabels = { syncedLabel: string; pendingLabel: string };
+
+/** Synced, pending, or retrying after an error (the error shows on hover). */
 export function SyncStatusBadge({
-  sync,
+  event,
   syncedLabel,
   pendingLabel,
-}: {
-  sync: boolean;
-  syncedLabel: string;
-  pendingLabel: string;
-}) {
-  if (sync) {
+}: SyncStatusLabels & { event: Pick<SyncEventView, "sync" | "lastError" | "attemptCount"> }) {
+  if (event.sync) {
     return (
       <Badge className="border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
         {syncedLabel}
+      </Badge>
+    );
+  }
+  if (event.lastError) {
+    return (
+      <Badge
+        className="border-rose-500/30 bg-rose-500/15 text-rose-700 dark:text-rose-300"
+        title={event.lastError}
+        data-test="event-status-retrying"
+      >
+        Retrying ({event.attemptCount})
       </Badge>
     );
   }
@@ -49,11 +60,11 @@ export function SyncStatusBadge({
   );
 }
 
-export function eventQueueColumns(
-  syncedLabel: string,
-  pendingLabel: string,
-  seqSortKey: "localSeq" | "globalSeq",
-): ResponsiveColumn<SyncEventView>[] {
+export function eventQueueColumns({
+  syncedLabel,
+  pendingLabel,
+  seqSortKey,
+}: SyncStatusLabels & { seqSortKey: "localSeq" | "globalSeq" }): ResponsiveColumn<SyncEventView>[] {
   return [
     {
       id: "type",
@@ -85,7 +96,7 @@ export function eventQueueColumns(
       header: "Status",
       sortKey: "sync",
       cell: (row) => (
-        <SyncStatusBadge sync={row.sync} syncedLabel={syncedLabel} pendingLabel={pendingLabel} />
+        <SyncStatusBadge event={row} syncedLabel={syncedLabel} pendingLabel={pendingLabel} />
       ),
     },
     {
@@ -99,12 +110,13 @@ export function eventQueueColumns(
   ];
 }
 
+/** Inspect, plus delete when the host can drop the event. */
 export function EventQueueRowActions({
   onInspect,
   onDelete,
 }: {
   onInspect: () => void;
-  onDelete: () => void;
+  onDelete?: () => void;
 }) {
   return (
     <div className="flex items-center justify-end gap-0.5">
@@ -119,17 +131,19 @@ export function EventQueueRowActions({
       >
         <Eye className="size-3.5" />
       </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className="text-destructive hover:text-destructive size-8"
-        onClick={onDelete}
-        data-test="event-delete-btn"
-        aria-label="Delete event"
-      >
-        <Trash2 className="size-3.5" />
-      </Button>
+      {onDelete ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="text-destructive hover:text-destructive size-8"
+          onClick={onDelete}
+          data-test="event-delete-btn"
+          aria-label="Delete event"
+        >
+          <Trash2 className="size-3.5" />
+        </Button>
+      ) : null}
     </div>
   );
 }

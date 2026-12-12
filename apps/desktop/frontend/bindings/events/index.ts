@@ -19,6 +19,11 @@ export const AuthChanged = "auth:changed";
 export const StoreChanged = "store:changed";
 
 /**
+ * Name of the custom event "store:status".
+ */
+export const StoreStatus = "store:status";
+
+/**
  * Name of the custom event "time".
  */
 export const Time = "time";

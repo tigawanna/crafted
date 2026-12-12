@@ -3,6 +3,7 @@ import { BasicIndex, type Collection } from "@tanstack/db";
 import { createBrowserEventSourcedDB } from "event-sourced-collection/browser";
 import { appCollectionConfigs } from "@repo/app-db/collections/configs";
 import type { AppCollectionDefs, EventSourcedAppDb as AppDb } from "@repo/app-db/collections/types";
+import type { SyncResult, SyncTrigger } from "event-sourced-collection";
 import type {
   BrowserWASQLitePersistenceOptions,
   OpenBrowserWASQLiteOPFSDatabaseOptions,
@@ -16,6 +17,21 @@ export { appCollectionConfigs };
 export type { AppCollectionDefs };
 /** Web's database is the full engine; it also satisfies the shared `AppDb` contract. */
 export type { AppDb };
+
+type SyncCompleteListener = (context: { trigger: SyncTrigger; result: SyncResult }) => void;
+const syncCompleteListeners = new Set<SyncCompleteListener>();
+
+/**
+ * Runs after every finished sync, whatever started it (slot, "Sync now", the
+ * first run). The engine calls it before `sync()` resolves, inside its sync
+ * lock, so listeners must only schedule work, never await it.
+ */
+export function subscribeSyncComplete(listener: SyncCompleteListener) {
+  syncCompleteListeners.add(listener);
+  return () => {
+    syncCompleteListeners.delete(listener);
+  };
+}
 
 const {
   ensureDb: ensureDbInner,
@@ -36,6 +52,11 @@ const {
   // `runManagedSync` wipes and reloads on BackendMismatchError.
   backendMismatch: "fail",
   collections: appCollectionConfigs,
+  hooks: {
+    onSyncComplete: (context) => {
+      for (const listener of syncCompleteListeners) listener(context);
+    },
+  },
 
   modules: async () => {
     const { createCollection } = await import("@tanstack/db");
