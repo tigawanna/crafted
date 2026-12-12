@@ -20,6 +20,7 @@ import type {
   Op,
   ResetResult,
   SwitchResult,
+  SyncSchedule,
   SyncSummary,
   SyncTargetInfo,
   SyncTargetInput,
@@ -58,6 +59,8 @@ export type StoreClient = {
   /** url "" returns to the official server. keepToken reuses the saved token;
       forwardAuth sends the Cravfted sign-in instead of the token. */
   setSyncTarget: (target: SyncTargetInput) => Promise<SwitchResult>;
+  /** Slot length and jitter of background sync, and whether it will run. */
+  syncSchedule: () => Promise<SyncSchedule>;
   onChange: (listener: (change: StoreChange) => void) => () => void;
   /** Sync state moved without a row changing (push confirmed, event failed). */
   onStatus: (listener: (status: SyncStatus) => void) => () => void;
@@ -96,6 +99,7 @@ export const goStoreClient: StoreClient = {
   resetLocalData: () => Store.ResetLocalData(),
   syncTarget: () => Store.SyncTarget(),
   setSyncTarget: (target) => Store.SetSyncTarget(target),
+  syncSchedule: () => Store.SyncSchedule(),
   onChange(listener) {
     return Events.On(StoreChanged, (event: { data: Change }) => listener(event.data));
   },

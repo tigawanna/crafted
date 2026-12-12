@@ -102,6 +102,30 @@ export interface SwitchResult {
 }
 
 /**
+ * SyncSchedule tells the frontend when background sync runs, so the events
+ * page can count down to the next slot. The slot times themselves are not
+ * sent: they are multiples of SlotSeconds since the Unix epoch, the same rule
+ * the engine uses, so the page can work out every future slot by itself and
+ * needs no refetch when one passes.
+ */
+export interface SyncSchedule {
+    /**
+     * 900: runs at :00, :15, :30, :45 UTC
+     */
+    "slotSeconds": number;
+
+    /**
+     * each run starts up to this long after its slot
+     */
+    "jitterSeconds": number;
+
+    /**
+     * false: no slot run will happen (signed out, sync off, no server)
+     */
+    "active": boolean;
+}
+
+/**
  * SyncSummary is the frontend's view of one sync run. Errors are strings, not
  * error values, because the error interface does not serialize to JSON.
  */

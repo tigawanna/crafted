@@ -11,6 +11,7 @@ import { unwrapUnknownError } from "@repo/utils/errors";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { RefreshCw, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
+import { NextSyncCountdown } from "./NextSyncCountdown";
 import { useDeadLetterActions } from "./use-dead-letter-actions";
 
 export function SyncStatusActions() {
@@ -37,6 +38,7 @@ export function SyncStatusActions() {
 
   return (
     <>
+      <NextSyncCountdown syncing={syncing} />
       <span
         className="text-muted-foreground text-sm"
         data-test="events-sync-status"

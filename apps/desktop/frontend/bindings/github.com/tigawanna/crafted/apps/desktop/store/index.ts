@@ -17,6 +17,7 @@ export type {
     Op,
     ResetResult,
     SwitchResult,
+    SyncSchedule,
     SyncSummary,
     SyncTargetInfo,
     SyncTargetInput

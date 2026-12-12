@@ -216,6 +216,15 @@ export function SyncNow(): $CancellablePromise<$models.SyncSummary> {
 }
 
 /**
+ * SyncSchedule is an exported method on a registered Wails service, so Wails
+ * generates a TypeScript function for it in frontend/bindings. It returns no
+ * error on purpose: "the database isn't open yet" is just "not active".
+ */
+export function SyncSchedule(): $CancellablePromise<$models.SyncSchedule> {
+    return $Call.ByID(562660611);
+}
+
+/**
  * SyncTarget returns the server this device syncs with.
  */
 export function SyncTarget(): $CancellablePromise<$models.SyncTargetInfo> {

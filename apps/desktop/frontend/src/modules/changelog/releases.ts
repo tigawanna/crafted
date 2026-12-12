@@ -31,6 +31,7 @@ export const CHANGELOG: ChangelogRelease[] = [
           "Your own server can use its own access token, kept in your system keychain, or your Cravfted sign-in.",
           "Switching servers backs up your library first, then moves it across.",
           "Changes the server refused are listed on the events page, where you can retry or discard them.",
+          "The Sync events page counts down to the next background sync, which runs every 15 minutes.",
           "Install scripts for Linux, macOS and Windows.",
         ],
       },

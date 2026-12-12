@@ -51,7 +51,11 @@ export function EventSourcedListScaffold({
           <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
           <p className="text-muted-foreground mt-1 text-sm">{description}</p>
         </div>
-        {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
+        {actions ? (
+          // Wraps instead of overflowing: a side panel (the assistant) narrows
+          // this column while the viewport breakpoint still says "wide".
+          <div className="flex min-w-0 flex-wrap items-center gap-2 sm:justify-end">{actions}</div>
+        ) : null}
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
