@@ -17,19 +17,20 @@ and in which order. Update it at the end of each session.
   résumé-list ~8 KB per call, from 16–20 KB). [04-02](04-02-ai-tools.md)
 - **OpenRouter is the only provider** shipping. Others are long-term roadmap
   ([04-01 step 4](04-01-local-ai-in-browser.md#4-more-model-providers--long-term-roadmap-not-shipping-now)).
-- **Production:** web and Nest from `feat/desktop` are deployed on every push
-  to this branch while the owner is the only user (see "Deploying from this
-  branch" in [backlog](backlog.md)). Postgres migration `0007_desktop_auth_code`
-  ran on production (Neon) on 2026-12-12.
+- **Production:** only `main` deploys (owner, 2026-12-12). Production still
+  runs the 2026-12-10 `feat/desktop` build until the next `main` deploy
+  ([backlog → Deploying](backlog.md#deploying)). Postgres migration
+  `0007_desktop_auth_code` ran on production (Neon) on 2026-12-12.
 
 ## Next, in order
 
 1. **Sync schedule (D11).** The owner ships clock-aligned 15-minute slots in
    the sync packages. Bump those package versions here and confirm sync runs
    on the quarter hours (4 per hour).
-2. **Check production** after the next deploy: a dashboard-assistant message
-   goes to `openrouter.ai`; a `mutate_collection` approval shows the diff
-   card; sync still pushes; the browser console shows the new tool numbers.
+2. **Check the work locally** (production won't have it until `main`): a
+   dashboard-assistant message goes to `openrouter.ai`; a `mutate_collection`
+   approval shows the diff card; sync still pushes; the browser console shows
+   the new tool numbers.
 3. **AI tools: live baseline.** Run a few real conversations per pack and the
    résumé chat; record discovery/undiscovered/error calls in
    [04-02 §1](04-02-ai-tools.md#1-measure-first).

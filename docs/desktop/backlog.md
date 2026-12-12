@@ -8,13 +8,14 @@ lives in the phase docs, so a session starts from the phase it is working on.
 Open [start-from-here](start-from-here.md): it lists what to pick up next and
 the decisions waiting on the owner.
 
-## Deploying from this branch
+## Deploying
 
-While the owner is the only user, `feat/desktop` deploys like `main`: a push
-to this branch runs Firebase Hosting (web) and Alchemy GCP (Nest), the same
-workflows `main` uses. Remove `feat/desktop` from both workflows'
-`branches` when the branch merges. Postgres migrations still run by hand
-with an explicit go-ahead (`docs/deployment.md`).
+Only `main` deploys (owner, 2026-12-12). Pushes to `feat/desktop` run no
+deploy workflow; production reaches this work when the branch merges. From
+2026-12-10 to 2026-12-12 `feat/desktop` did deploy, so production still runs
+the 2026-12-10 build of this branch (in-page chat on web; Nest with its AI
+module) until the next `main` deploy. Postgres migrations run by hand with an
+explicit go-ahead (`docs/deployment.md`).
 
 ## Done (committed)
 

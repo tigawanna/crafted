@@ -7,8 +7,7 @@ name: Alchemy GCP
 on:
   workflow_dispatch:
   push:
-    # feat/desktop: owner-only production use while on this branch; remove on merge.
-    branches: [main, feat/desktop]
+    branches: [main]
     paths:
       - apps/nest/**
       - infra/gcp/**
@@ -28,8 +27,8 @@ permissions: {}
 
 jobs:
   deploy:
-    # Pushes need write access, so feat/desktop is as trusted as main.
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/desktop'
+    # Only main deploys, including manual runs.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       id-token: write
