@@ -113,30 +113,50 @@ When picked up:
 - No sign-in or credits needed for local runs (own key). If the user has no
   key configured, show the Settings → AI prompt instead of the chat.
 
-## Embeddings (later, after D13)
+## Embeddings (D13 decided)
 
-Moved here from the archived Go plan. Already built in phase 3:
-`store.PutEmbedding` / `store.Similar` on Turso vectors (local-only table,
-bindings generated). Nothing produces embeddings yet. When picked up:
+Already built in phase 3: `store.PutEmbedding` / `store.Similar` on Turso
+vectors (local-only table, bindings generated). Nothing produces embeddings
+yet.
 
-- An embedder with `embed(texts)`, `model` and `dims`; where it runs is D13
-  (Go with a local ONNX model, or the page calling a provider's
-  `/v1/embeddings`). OpenRouter-only for now means a local model or a
-  provider added from the step 4 roadmap.
-- Store the model id next to each vector, so two models with the same
-  dimensions never mix.
-- One row → text function per collection, shared with the search tool.
-- Re-embed changed rows in the background on `store:changed`; a rebuild
-  action for model switches.
-- Then a `semantic_search` tool (query → nearest rows across collections)
-  running in the page like the other tools, and the dashboard search bar.
+**Owner's decision (2026-12-12):** embedding is a durable background workflow
+backed by SQLite, and the user drives it from one settings page. The earlier
+idea of a per-row "embedded" indicator is dropped.
+
+- **Workflow.** Jobs live in SQLite (local tables on desktop, outside the event
+  log, never synced), so a restart resumes where it stopped. Each job embeds
+  one collection's missing or stale rows in batches; the user's actions only
+  enqueue jobs and return.
+- **Settings → Embeddings page.**
+  - The embedding model.
+  - Which collections to embed.
+  - Per-collection status at a glance, such as "Experiences 10/40",
+    "Jobs 20/20".
+  - Per-collection actions: embed missing rows, re-embed all, turn off,
+    and delete the collection's embeddings.
+  - The running and queued jobs.
+- **Status is a live query** joining each collection with the embedding table
+  (row count vs. rows with a current-model vector), so the numbers update as
+  jobs finish.
+- **Web:** may be a no-op at first (no local vector store); the page can say
+  so. Desktop is the target.
+- **Search.** A global natural-language search bar on the dashboard landing
+  page. When embeddings are on, its placeholder changes (for example "Search
+  in natural language…") to show it searches by meaning. The same query
+  backs a `semantic_search` assistant tool.
+- **Carried over:** store the model id next to each vector so two models of
+  the same size never mix; one row → text function per collection, shared
+  with keyword search; a model switch marks every vector stale.
+
+Open: D10 (which model). The settings page lets the user pick, so D10 is now
+"which models to offer, and the default".
 
 ## Decisions needed
 
-| #   | Question                                                    | Notes                                                                                                                                |
-| --- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| D12 | Should web also run AI in the page (drop Nest's AI routes)? | **Decided 2026-12-10: yes.** Web runs AI in the page with no sign-in or credit check; Nest's AI module is unused and can be removed. |
-| D13 | Where do embeddings run?                                    | 04 put them in Go (Turso vectors already there). With chat in the page, the embedder could be browser-side too. Decide before 04 §3. |
+| #   | Question                                                    | Notes                                                                                                                                                                                                   |
+| --- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D12 | Should web also run AI in the page (drop Nest's AI routes)? | **Decided 2026-12-10: yes.** Web runs AI in the page with no sign-in or credit check; Nest's AI module is unused and can be removed.                                                                    |
+| D13 | Where do embeddings run?                                    | **Decided 2026-12-12:** a background durable workflow backed by SQLite (desktop's Turso store), driven from an Embeddings settings page. Web may be a no-op. See [Embeddings](#embeddings-d13-decided). |
 
 ## Risks
 
@@ -145,12 +165,13 @@ bindings generated). Nothing produces embeddings yet. When picked up:
   today (the stream aborts on disconnect), so no regression.
 - **Observability:** local runs skip Nest's usage logs; send run summaries to
   Urgentry/devtools instead.
-- **Provider CORS changes:** a provider could block browser calls later; the Nest
-  AI module (unused, not yet deleted) is the fallback to restore.
+- **Provider CORS changes:** a provider could block browser calls later. The
+  Nest AI module was deleted on 2026-12-12; restoring a server route would
+  mean bringing it back from git history (`apps/nest/src/ai/`).
 
 ## Exit gate
 
-- Nest AI specs pass with the services calling `@repo/ai-chat`.
+- Nest AI module removed (done 2026-12-12).
 - Browser-bundle guard passes for the runner and every adapter in use.
 - Web: the `edit_resume` playbook completes end to end in the page with a
   real OpenRouter key (the dashboard assistant already did, 2026-12-10).

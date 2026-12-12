@@ -1,4 +1,4 @@
-# Start from here (next session after 2026-12-10)
+# Start from here (next session after 2026-12-12)
 
 The one list to open first. Plans hold the detail; this says what to pick up
 and in which order. Update it at the end of each session.
@@ -6,38 +6,44 @@ and in which order. Update it at the end of each session.
 ## Where things stand
 
 - **AI runs in the page** on web (and will on desktop): TanStack `chat()` from
-  `@repo/ai-chat`, user's own OpenRouter key, straight to OpenRouter. No
-  sign-in or credit check on chat; only sync talks to our backend.
+  `@repo/ai-chat`, user's own OpenRouter key, straight to OpenRouter. The Nest
+  AI module, its Gateway routes and e2e specs are deleted (2026-12-12).
   [04-01](04-01-local-ai-in-browser.md)
-- **Approval cards show a field diff** for `mutate_collection`; tool results
-  no longer carry `$` sync fields. [04-02](04-02-ai-tools.md)
+- **AI tools, 04-02:** §1 measuring is in (usage log carries tool count, schema
+  bytes, discovery/undiscovered/error calls; static baseline recorded).
+  §2 started: `query_collection` is eager with `where` / `orderBy` / `fields`;
+  `start_first_resume` is lazy. [04-02](04-02-ai-tools.md)
 - **OpenRouter is the only provider** shipping. Others are long-term roadmap
   ([04-01 step 4](04-01-local-ai-in-browser.md#4-more-model-providers--long-term-roadmap-not-shipping-now)).
 - **Production:** web and Nest from `feat/desktop` are deployed on every push
   to this branch while the owner is the only user (see "Deploying from this
-  branch" in [backlog](backlog.md)).
+  branch" in [backlog](backlog.md)). Postgres migration `0007_desktop_auth_code`
+  ran on production (Neon) on 2026-12-12.
 
-## Tomorrow, in order
+## Next, in order
 
-1. **Check production.** On the live site: send a dashboard-assistant
-   message and confirm the network tab shows `openrouter.ai`, not the API;
-   approve one `mutate_collection` change and check the diff card; confirm
-   sync still pushes.
-2. **AI tools: measure** ([04-02 §1](04-02-ai-tools.md#1-measure-first)).
-   Add tool count, tool-schema bytes and discovery/error calls to the usage
-   log; record a baseline per pack and for the résumé chat.
-3. **AI tools: collection pair first** ([04-02 §2](04-02-ai-tools.md#2-make-the-collection-tools-the-default-way-to-read-and-write)).
-   Send `query_collection` eagerly; add `fields` / `where` / `orderBy`; then
-   the first read view (`resumeView`).
-4. **AI tools: trim packs** ([04-02 §3](04-02-ai-tools.md#3-trim-packs-per-page)).
+1. **Sync schedule (D11).** The owner ships clock-aligned 15-minute slots in
+   the sync packages. Bump those package versions here and confirm sync runs
+   on the quarter hours (4 per hour).
+2. **Check production** after the next deploy: a dashboard-assistant message
+   goes to `openrouter.ai`; a `mutate_collection` approval shows the diff
+   card; sync still pushes; the browser console shows the new tool numbers.
+3. **AI tools: live baseline.** Run a few real conversations per pack and the
+   résumé chat; record discovery/undiscovered/error calls in
+   [04-02 §1](04-02-ai-tools.md#1-measure-first).
+4. **AI tools: `resumeView`** ([04-02 §2](04-02-ai-tools.md#2-make-the-collection-tools-the-default-way-to-read-and-write)).
+   Needs the `query_collection` output schema to allow a nested item.
+5. **AI tools: trim packs** ([04-02 §3](04-02-ai-tools.md#3-trim-packs-per-page)).
    Stop stacking packs; retire overlapping `list_*` / `get_*` reads.
 
 ## After that
 
+- **Embeddings (D13 decided):** durable SQLite-backed workflow, an Embeddings
+  settings page with per-collection status and actions, and a natural-language
+  search bar on the dashboard landing
+  ([04-01 → Embeddings](04-01-local-ai-in-browser.md#embeddings-d13-decided)).
 - **Phase 3 gaps:** real-app exit gate on Turso, then pull from remote
-  ([03 → Remaining work](03-local-persistence.md#remaining-work-start-here));
-  clock-aligned sync in the packages
-  ([03 → Clock-aligned sync](03-local-persistence.md#clock-aligned-sync-package-work)).
+  ([03 → Remaining work](03-local-persistence.md#remaining-work-start-here)).
 - **04-01 step 3 and 5:** move the AI UI and client tools into shared
   packages, then mount them on desktop.
 - **MCP on desktop:** spike first ([05-mcp → Order of work](05-mcp.md#order-of-work)).
@@ -45,17 +51,12 @@ and in which order. Update it at the end of each session.
 
 ## Loose ends
 
-- **Nest AI module** (`apps/nest/src/ai/`) is no longer called by web. Delete
-  it, its Gateway routes and e2e specs once production has run a while on
-  in-page chat.
-- **Postgres migration `0007_desktop_auth_code`** must run on production
-  before desktop sign-in works against it. Needs an explicit go-ahead.
 - **Résumé rewrite approval** (`replace_resume_document`) still shows raw
   JSON; give it the diff view (04-02 §4).
-- Revoke the OpenRouter key that was captured in `output.json`, and keep
-  `output.json` out of git.
+- The OpenRouter key captured in `output.json`: the owner will revoke it once
+  its small balance is used. Keep `output.json` out of git.
 
 ## Decisions waiting on the owner
 
-- D10–D11 (sync jitter and slot length): [README](README.md#decisions-needed-from-the-owner)
-- D13 (where embeddings run): [04-01](04-01-local-ai-in-browser.md#decisions-needed)
+- D10 is now "which embedding models to offer, and the default"
+  ([README](README.md#decisions-needed-from-the-owner)).

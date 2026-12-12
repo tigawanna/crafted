@@ -76,8 +76,8 @@ These block or shape a phase. Defaults are the recommendation in each doc.
 | D7  | Desktop AI connections                                          | **Decided:** OpenRouter, Claude, OpenAI-compatible (covers Ollama etc.); user switches in Settings → AI   | Phase 4 |
 | D8  | Is server fallback allowed when the local model is unavailable? | Yes, with the usual credit checks                                                                         | Phase 4 |
 | D9  | Go AI library                                                   | **Decided 2026-12-10:** no Go AI library; chat runs in the page ([04-01](04-01-local-ai-in-browser.md))   | Phase 4 |
-| D10 | Local embedding model                                           | ONNX Runtime + a Gemma embedding model (confirm: "Gemma 2" or EmbeddingGemma)                             | Phase 4 |
-| D11 | Sync schedule                                                   | Clock-aligned UTC slots every 15 min, 0–30 s jitter, "Sync now" immediate                                 | Phase 3 |
+| D10 | Local embedding model                                           | Now "which models to offer and the default": the Embeddings settings page lets the user pick (D13)        | Phase 4 |
+| D11 | Sync schedule                                                   | **Decided 2026-12-12:** every 15 min on UTC slots; the owner ships it in the sync packages, we bump them  | Phase 3 |
 
 Terminology: the brief that started this plan said "Cred" (the product, here
 CraVfted), "TinyBase/transact-style" (here `event-sourced-collection` on
