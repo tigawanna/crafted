@@ -1,72 +1,63 @@
-# Start from here (next session after 2026-12-12)
+# Start from here
 
-The one list to open first. Plans hold the detail; this says what to pick up
-and in which order. Update it at the end of each session.
+Open this first. It has three parts: what's already true, what the owner
+needs to answer, and the queue in order. Plans hold the detail. Keep "Where
+things stand" under 15 lines. At the end of each session, move finished
+queue items there in a line or less, or drop them.
 
-## Where things stand
+## Where things stand (as of 2026-12-12)
 
-- **AI runs in the page** on web (and will on desktop): TanStack `chat()` from
-  `@repo/ai-chat`, user's own OpenRouter key, straight to OpenRouter. The Nest
-  AI module, its Gateway routes and e2e specs are deleted (2026-12-12).
-  [04-01](04-01-local-ai-in-browser.md)
-- **AI tools, 04-02:** §1 measuring is in (usage log carries tool count, schema
-  bytes, discovery/undiscovered/error calls; static baseline recorded).
-  §2 and §3 done: `query_collection` is eager with `where` / `orderBy` /
-  `fields`, reads `resume` rows and the `resumeView` / `jobView` views; the
-  dashboard packs no longer stack or carry overlapping reads (job and
-  résumé-list ~8 KB per call, from 16–20 KB). [04-02](04-02-ai-tools.md)
-- **AI UI is shared and mounted on desktop (2026-12-12):** tools and chat
-  logic in `@repo/ai-chat`, UI in `@repo/ui/src/ai`. Desktop has the résumé
-  AI tab, the dashboard assistant, Settings → AI, and mirrored cover-letter,
-  answers and skills pages. Built and type-checked; not yet run in the app
-  with a real key ([04-01 step 5](04-01-local-ai-in-browser.md#5-desktop-wiring)).
-- **OpenRouter is the only provider** shipping. Others are long-term roadmap
-  ([04-01 step 4](04-01-local-ai-in-browser.md#4-more-model-providers--long-term-roadmap-not-shipping-now)).
-- **Production:** only `main` deploys (owner, 2026-12-12). Production still
-  runs the 2026-12-10 `feat/desktop` build until the next `main` deploy
-  ([backlog → Deploying](backlog.md#deploying)). Postgres migration
-  `0007_desktop_auth_code` ran on production (Neon) on 2026-12-12.
+- AI runs in the page (TanStack `chat()` in `@repo/ai-chat`) with the user's own OpenRouter key; Nest's AI module is deleted.
+- AI code is shared: tools and chat logic in `@repo/ai-chat`, UI and hooks in `@repo/ui/src/ai`; web keeps only publishing.
+- Desktop has the résumé AI tab, dashboard assistant, Settings → AI, and cover-letter, answers and skills pages. It's built but hasn't run with a real key yet.
+- AI tools ([04-02](04-02-ai-tools.md)) §1–3 done. `query_collection` is eager, with filters and views. Packs are ~8 KB a call, down from 16–20 KB.
+- Only `main` deploys; pushing `feat/desktop` is safe. Production still runs the 2026-12-10 build.
+- Postgres migration `0007_desktop_auth_code` ran on production (Neon).
+- Embeddings and search are planned in [04-03](04-03-embeddings-and-search.md), with lower priority than the rest of the queue.
+- `output.json` holds an OpenRouter key the owner will revoke; keep it out of git.
 
-## Next, in order
+## Owner input needed
 
-1. **Sync schedule (D11).** The owner ships clock-aligned 15-minute slots in
-   the sync packages. Bump those package versions here and confirm sync runs
-   on the quarter hours (4 per hour).
-2. **Desktop AI in the real app:** `task dev` in `apps/desktop`, add a key in
-   Settings → AI, run `edit_resume` on the AI tab, restart and confirm the
-   chat history is still there (04-01 exit gate).
-3. **Check the work locally** (production won't have it until `main`): a
-   dashboard-assistant message goes to `openrouter.ai`; a `mutate_collection`
-   approval shows the diff card; sync still pushes; the browser console shows
-   the new tool numbers.
-4. **AI tools: live baseline.** Run a few real conversations per pack and the
-   résumé chat; record discovery/undiscovered/error calls in
-   [04-02 §1](04-02-ai-tools.md#1-measure-first).
-5. **AI tools: pack size call** ([04-02 §3](04-02-ai-tools.md#3-trim-packs-per-page)).
-   `job` has 9 tools and `resume-list` 10 against the target of 8; all are
-   domain tools. Owner decides whether to accept or drop one.
-6. **AI tools: résumé chat** ([04-02 §4](04-02-ai-tools.md#4-résumé-chat)):
-   the `replace_resume_document` diff card is in; look at it on a real run.
-   Then consider `edit_resume_section` (31 eager tools, 24.7 KB per call).
+Fill in the last column; the next session acts on it and clears answered rows.
 
-## After that
+| #   | Question                                                                                                       | Context                                                                                                                                               | Your answer |
+| --- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| 1   | Are the sync packages published with 15-minute UTC slots (D11)?                                                | We only bump versions here. npm still had `event-sourced-collection` 0.0.16.                                                                          |             |
+| 2   | Dashboard packs: `job` has 9 tools and `résumé-list` 10, against a target of 8. Accept, or drop one?           | Candidates to drop: `get_application_stats`, `get_profile_overview` ([04-02 §3](04-02-ai-tools.md#3-trim-packs-per-page)).                            |             |
+| 3   | New rows created on desktop have no owner (`userId` null). Is that fine, with Nest stamping the owner on push? | Nest's user id isn't the Firebase uid, so desktop can't fill it from the session.                                                                     |             |
+| 4   | Default local embedding model and quantization?                                                                | EmbeddingGemma 300M as ONNX: fp32, q8 or q4 (q4 is smallest, q8 ≈ full quality) ([04-03 §1](04-03-embeddings-and-search.md#1-two-embedding-sources)). |             |
+| 5   | Offer EmbeddingGemma 2 (740M, multimodal) as well?                                                             | Only if an ONNX build exists. It's bigger, and we only need text.                                                                                     |             |
+| 6   | Which project did "FluStack" mean (the pure-Go SQLite queue)?                                                  | Plan default: our own `embedding_jobs` table in the same Turso database, so job and data share one transaction.                                       |             |
+| 7   | May the Go worker read the OpenRouter key from the local settings row for remote embeddings?                   | The key is already stored in the Go database; it would only be sent to OpenRouter.                                                                    |             |
+| 8   | Vector size: full 768, or cut to 256?                                                                          | 256 is a third of the disk and faster to search, at a small quality cost.                                                                             |             |
+| 9   | Re-index interval: is 14 days OK?                                                                              | The same model on the same text gives the same vectors, so it mostly matters after changes.                                                           |             |
+| 10  | Search hits for talks, projects, notes and other list-only pages: add `?open=<id>` to open that row's sheet?   | Those pages have no detail route today.                                                                                                               |             |
+| 11  | Which OpenRouter embedding models go on the short list?                                                        | Checked against `GET /api/v1/embeddings/models`.                                                                                                      |             |
 
-- **Embeddings (D13 decided):** a build is proposed in
-  [04-01 → Embeddings](04-01-local-ai-in-browser.md#embeddings-d13-decided):
-  OpenRouter's embeddings API with the user's key, calls from the page, the
-  job queue and status in Go. Owner to confirm it and pick the default model
-  (D10), then build in the order listed there.
-- **Phase 3 gaps:** real-app exit gate on Turso, then pull from remote
-  ([03 → Remaining work](03-local-persistence.md#remaining-work-start-here)).
-- **MCP on desktop:** spike first ([05-mcp → Order of work](05-mcp.md#order-of-work)).
-  D14 and D15 are decided.
+## Queue (in order)
 
-## Loose ends
-
-- The OpenRouter key captured in `output.json`: the owner will revoke it once
-  its small balance is used. Keep `output.json` out of git.
-
-## Decisions waiting on the owner
-
-- D10 is now "which embedding models to offer, and the default"
-  ([README](README.md#decisions-needed-from-the-owner)).
+1. **Desktop AI in the real app** (needs the owner's key). Run `task dev` in
+   `apps/desktop`, add a key in Settings → AI, run `edit_resume` on the AI
+   tab, and check the chat history survives a restart
+   ([04-01 exit gate](04-01-local-ai-in-browser.md#exit-gate)).
+2. **Check web locally** (production won't have this until `main`):
+   - The assistant calls `openrouter.ai`.
+   - A `mutate_collection` approval shows the diff card.
+   - Sync still pushes.
+   - The console shows the tool numbers.
+3. **Sync schedule (D11):** bump the sync packages and confirm four runs an
+   hour, on the quarter hours, once input #1 says they're published.
+4. **AI tools: live baseline.** A few real conversations per pack; record
+   discovery, undiscovered and error calls in
+   [04-02 §1](04-02-ai-tools.md#1-measure-first). Then act on input #2.
+5. **Résumé chat:** look at the `replace_resume_document` diff card on a real
+   run, then consider `edit_resume_section` (31 eager tools, 24.7 KB a call)
+   ([04-02 §4](04-02-ai-tools.md#4-résumé-chat)).
+6. **Phase 3 gaps:** the real-app exit gate on Turso, then pull from remote
+   ([03 → Remaining work](03-local-persistence.md#remaining-work-start-here)).
+7. **MCP on desktop:** spike first
+   ([05-mcp → Order of work](05-mcp.md#order-of-work)).
+8. **Embeddings and search:** spike 1 (Go tokenizer + ONNX) and spike 2
+   (FTS5 on tursogo), then keyword search before embeddings
+   ([04-03 → Order of work](04-03-embeddings-and-search.md#order-of-work)).
+   Needs inputs #4–#11 before step 5 of that plan.

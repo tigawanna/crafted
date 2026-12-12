@@ -24,15 +24,16 @@ is done.
 Work is ordered by risk. Each phase has an exit gate; do not start the next
 phase's implementation until the gate passes (design reading ahead is fine).
 
-| Phase | Workstream                    | Why this order                                                 | Doc                                                       |
-| ----- | ----------------------------- | -------------------------------------------------------------- | --------------------------------------------------------- |
-| 0     | Discovery                     | Ground every later decision in the actual repo                 | [00-discovery](00-discovery.md)                           |
-| 1     | Desktop sign-in via deep link | No auth → no sync, no AI, no shared account → no product       | [01-auth](01-auth.md)                                     |
-| **2** | Shared dashboard components   | One dashboard UI for web, desktop, Storybook; DB via context   | [02-shared-resume](02-shared-resume.md)                   |
-| 3     | Go-owned local persistence    | Local-first foundation; replaces WebView OPFS with a real file | [03-local-persistence](03-local-persistence.md)           |
-| 4     | Desktop AI                    | Differentiator, but needs auth, data, and UI reuse first       | [04-01-local-ai-in-browser](04-01-local-ai-in-browser.md) |
-| 4b    | AI tools clean-up             | Serve current users: fewer tools, clear approvals              | [04-02-ai-tools](04-02-ai-tools.md)                       |
-| 5     | MCP on desktop                | Outside agents use the same tools; after 04-02                 | [05-mcp](05-mcp.md)                                       |
+| Phase | Workstream                    | Why this order                                                 | Doc                                                           |
+| ----- | ----------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------- |
+| 0     | Discovery                     | Ground every later decision in the actual repo                 | [00-discovery](00-discovery.md)                               |
+| 1     | Desktop sign-in via deep link | No auth → no sync, no AI, no shared account → no product       | [01-auth](01-auth.md)                                         |
+| **2** | Shared dashboard components   | One dashboard UI for web, desktop, Storybook; DB via context   | [02-shared-resume](02-shared-resume.md)                       |
+| 3     | Go-owned local persistence    | Local-first foundation; replaces WebView OPFS with a real file | [03-local-persistence](03-local-persistence.md)               |
+| 4     | Desktop AI                    | Differentiator, but needs auth, data, and UI reuse first       | [04-01-local-ai-in-browser](04-01-local-ai-in-browser.md)     |
+| 4b    | AI tools clean-up             | Serve current users: fewer tools, clear approvals              | [04-02-ai-tools](04-02-ai-tools.md)                           |
+| 4c    | Embeddings and search         | Find anything by meaning; local ONNX or OpenRouter             | [04-03-embeddings-and-search](04-03-embeddings-and-search.md) |
+| 5     | MCP on desktop                | Outside agents use the same tools; after 04-02                 | [05-mcp](05-mcp.md)                                           |
 
 Principles:
 
@@ -65,19 +66,19 @@ Principles:
 
 These block or shape a phase. Defaults are the recommendation in each doc.
 
-| #   | Question                                                        | Default                                                                                                   | Blocks  |
-| --- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------- |
-| D1  | Desktop callback                                                | **Decided:** `cravfted://` (+ `cravfted-dev://` outside prod); RFC 8252 loopback in every env as fallback | Phase 1 |
-| D2  | Desktop session model                                           | Nest-minted Firebase custom token via PKCE handoff                                                        | Phase 1 |
-| D3  | OK for Nest's runtime SA to get `iam.serviceAccounts.signBlob`? | Yes, on itself only (needed for `createCustomToken`)                                                      | Phase 1 |
-| D4  | Is desktop a premium-only surface, or free like local web?      | Free locally; sync/AI keep the existing entitlement checks                                                | Phase 1 |
-| D5  | Go SQLite library                                               | **Decided:** `turso.tech/database/tursogo` (no cgo; vector functions). Was `modernc.org/sqlite`           | Phase 3 |
-| D6  | Should desktop import an existing browser (OPFS) DB?            | Not needed: pull from managed sync instead                                                                | Phase 3 |
-| D7  | Desktop AI connections                                          | **Decided:** OpenRouter, Claude, OpenAI-compatible (covers Ollama etc.); user switches in Settings → AI   | Phase 4 |
-| D8  | Is server fallback allowed when the local model is unavailable? | Yes, with the usual credit checks                                                                         | Phase 4 |
-| D9  | Go AI library                                                   | **Decided 2026-12-10:** no Go AI library; chat runs in the page ([04-01](04-01-local-ai-in-browser.md))   | Phase 4 |
-| D10 | Local embedding model                                           | Now "which models to offer and the default": the Embeddings settings page lets the user pick (D13)        | Phase 4 |
-| D11 | Sync schedule                                                   | **Decided 2026-12-12:** every 15 min on UTC slots; the owner ships it in the sync packages, we bump them  | Phase 3 |
+| #   | Question                                                        | Default                                                                                                                                  | Blocks  |
+| --- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| D1  | Desktop callback                                                | **Decided:** `cravfted://` (+ `cravfted-dev://` outside prod); RFC 8252 loopback in every env as fallback                                | Phase 1 |
+| D2  | Desktop session model                                           | Nest-minted Firebase custom token via PKCE handoff                                                                                       | Phase 1 |
+| D3  | OK for Nest's runtime SA to get `iam.serviceAccounts.signBlob`? | Yes, on itself only (needed for `createCustomToken`)                                                                                     | Phase 1 |
+| D4  | Is desktop a premium-only surface, or free like local web?      | Free locally; sync/AI keep the existing entitlement checks                                                                               | Phase 1 |
+| D5  | Go SQLite library                                               | **Decided:** `turso.tech/database/tursogo` (no cgo; vector functions). Was `modernc.org/sqlite`                                          | Phase 3 |
+| D6  | Should desktop import an existing browser (OPFS) DB?            | Not needed: pull from managed sync instead                                                                                               | Phase 3 |
+| D7  | Desktop AI connections                                          | **Decided:** OpenRouter, Claude, OpenAI-compatible (covers Ollama etc.); user switches in Settings → AI                                  | Phase 4 |
+| D8  | Is server fallback allowed when the local model is unavailable? | Yes, with the usual credit checks                                                                                                        | Phase 4 |
+| D9  | Go AI library                                                   | **Decided 2026-12-10:** no Go AI library; chat runs in the page ([04-01](04-01-local-ai-in-browser.md))                                  | Phase 4 |
+| D10 | Local embedding model                                           | Open: default model and quantization; EmbeddingGemma 300M (fp32/q8/q4) via ONNX, or OpenRouter ([04-03](04-03-embeddings-and-search.md)) | Phase 4 |
+| D11 | Sync schedule                                                   | **Decided 2026-12-12:** every 15 min on UTC slots; the owner ships it in the sync packages, we bump them                                 | Phase 3 |
 
 Terminology: the brief that started this plan said "Cred" (the product, here
 CraVfted), "TinyBase/transact-style" (here `event-sourced-collection` on

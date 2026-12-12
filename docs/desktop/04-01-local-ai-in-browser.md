@@ -132,64 +132,9 @@ When picked up:
 
 ## Embeddings (D13 decided)
 
-Already built in phase 3: `store.PutEmbedding` / `store.Similar` on Turso
-vectors (local-only table, bindings generated). Nothing produces embeddings
-yet.
-
-**Owner's decision (2026-12-12):** embedding is a durable background workflow
-backed by SQLite, and the user drives it from one settings page. The earlier
-idea of a per-row "embedded" indicator is dropped.
-
-- **Workflow.** Jobs live in SQLite (local tables on desktop, outside the event
-  log, never synced), so a restart resumes where it stopped. Each job embeds
-  one collection's missing or stale rows in batches; the user's actions only
-  enqueue jobs and return.
-- **Settings → Embeddings page.**
-  - The embedding model.
-  - Which collections to embed.
-  - Per-collection status at a glance, such as "Experiences 10/40",
-    "Jobs 20/20".
-  - Per-collection actions: embed missing rows, re-embed all, turn off,
-    and delete the collection's embeddings.
-  - The running and queued jobs.
-- **Status is a live query** joining each collection with the embedding table
-  (row count vs. rows with a current-model vector), so the numbers update as
-  jobs finish.
-- **Web:** may be a no-op at first (no local vector store); the page can say
-  so. Desktop is the target.
-- **Search.** A global natural-language search bar on the dashboard landing
-  page. When embeddings are on, its placeholder changes (for example "Search
-  in natural language…") to show it searches by meaning. The same query
-  backs a `semantic_search` assistant tool.
-- **Carried over:** store the model id next to each vector so two models of
-  the same size never mix; one row → text function per collection, shared
-  with keyword search; a model switch marks every vector stale.
-
-Open: D10 (which model). The settings page lets the user pick, so D10 is now
-"which models to offer, and the default".
-
-**Proposed build (2026-12-12, for the owner to confirm before work starts):**
-
-- **Provider.** OpenRouter has an embeddings API (`POST /api/v1/embeddings`)
-  and lists embedding models (`GET /api/v1/embeddings/models`), so the user's
-  existing key covers it; no second key. The model picker reads that list.
-- **Where calls run.** In the page, like chat: the key never goes to Go, and
-  the same code serves web later. Go owns the queue, not the network call.
-- **Queue in Go (`store_embedding_jobs`, in `local.sql`).** One row per job:
-  collection, action (`embed-missing`, `re-embed`, `delete`), model, state,
-  progress, error, timestamps. Bound methods: enqueue, claim next batch of row
-  keys needing a vector, record a batch, finish/fail. A restart re-claims
-  unfinished jobs, so the work is durable even though the page drives it.
-- **Model per vector.** Add `model` to `store_embeddings`; "current" means the
-  model matches the setting. Switching model makes every vector stale without
-  deleting it.
-- **Status.** A named dbx read per collection: total rows vs rows with a
-  current-model vector, plus running/queued jobs; pushed to the page with a
-  Wails event when a batch lands.
-- **Order:** queue + status in Go (with tests), page worker, settings page,
-  then the dashboard search bar and `semantic_search` tool.
-
-Still open: D10's default model.
+Moved to its own plan: [04-03-embeddings-and-search](04-03-embeddings-and-search.md)
+(local ONNX Runtime + EmbeddingGemma or OpenRouter, a durable job queue in
+the Go store, and search across every collection).
 
 ## Decisions needed
 

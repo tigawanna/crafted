@@ -1,0 +1,245 @@
+# Phase 4.3: Embeddings and search (desktop)
+
+**Status:** planned, not started. Lower priority than 04-02 and the phase 3
+gaps (owner, 2026-12-12). Replaces the earlier in-page proposal in 04-01.
+
+Goal: the user types what they remember ("the talk about offline sync") and
+gets every matching row (talks, projects, jobs, résumés…), and one click
+opens that row. Embeddings make it search by meaning; keyword search is the
+fallback and what web gets.
+
+## The shape
+
+```text
+ writes (Apply, sync pulls) ──► search_documents ──► embedding_jobs (queue)
+                                  (one row per                │
+                                   searchable entity)         ▼
+                                                     worker goroutine (Go)
+                                                     ├─ local: ONNX Runtime + EmbeddingGemma
+                                                     └─ remote: OpenRouter /embeddings
+                                                              │
+ search bar ──► SearchService (Go) ──► FTS / keyword hits ────┤──► Wails events ──► dropdown
+                                   └─► query vector ─► store_embeddings (active generation)
+```
+
+Everything runs in Go next to the Turso database. Nothing here syncs: it is
+all derived from rows each device already has (CLAUDE.md: derived data stays
+in local tables outside the event log).
+
+## 1. Two embedding sources
+
+The user picks one on the Embeddings settings page: **Local**, **OpenRouter**
+or **Off**.
+
+### Local: ONNX Runtime + EmbeddingGemma
+
+- **Binding:** [`yalue/onnxruntime_go`](https://github.com/yalue/onnxruntime_go).
+  It opens the ONNX Runtime shared library at run time
+  (`SetSharedLibraryPath` before `InitializeEnvironment`), so the runtime is
+  **not bundled** with the app. It needs cgo; the Wails build already uses cgo
+  on Linux and macOS, and only the binding needs it (Turso stays cgo-free).
+- **Runtime download:** the official `microsoft/onnxruntime` GitHub release
+  archive for the OS and architecture, pinned to the version the binding's
+  headers target, checked against a pinned sha256, unpacked into
+  `<app data>/onnxruntime/<version>/`. The app never loads a library it
+  didn't verify.
+- **Models:** EmbeddingGemma (300M, text) has ONNX builds in
+  `onnx-community/embeddinggemma-300m-ONNX` in fp32, q8 and q4 (fp16 is not
+  supported). Reported quality: q8 68.13 and q4 67.91 against 68.36 at full
+  precision (MTEB English v2, 768 dims). EmbeddingGemma 2 is 740M and
+  multimodal; offer it only if an ONNX build exists and the owner wants it
+  (question in start-from-here). We only need text.
+- **Downloads:** files come straight from Hugging Face
+  (`https://huggingface.co/<repo>/resolve/<revision>/<file>`), pinned to a
+  revision. Progress comes from `Content-Length` and a counting writer, sent
+  as a Wails event about four times a second. Each file goes to `<file>.part`
+  first; a restart resumes with an HTTP `Range` request, and only a
+  checksum-verified file is renamed into place. HF's tree API gives each LFS
+  file's size and sha256.
+- **Tokenizer:** EmbeddingGemma uses Gemma's tokenizer (`tokenizer.json`).
+  Go needs a tokenizer that reads it. Candidates: `sugarme/tokenizer` (pure
+  Go) or `daulet/tokenizers` (Rust via cgo, a second native library). This is
+  the riskiest part, so it is spike 1.
+- **Prompts:** EmbeddingGemma expects task prefixes: documents as
+  `title: <title> | text: <body>`, queries as
+  `task: search result | query: <text>`. They live with the model entry, so
+  another model can use its own.
+- **Vector size:** 768 dims, or cut to 512/256/128 (Matryoshka). A smaller
+  vector is smaller on disk and faster to scan, at a small quality cost.
+  That's an owner question; the store already keeps `dims` per vector.
+
+### Remote: OpenRouter
+
+- `POST https://openrouter.ai/api/v1/embeddings` with the user's existing key.
+  The settings page shows a short list we choose, checked against
+  `GET /api/v1/embeddings/models`.
+- The key already lives in the local `settings` row inside the Go store, so
+  the Go worker can read it there; it never leaves the device except to
+  OpenRouter, as chat does today. Owner to confirm.
+
+## 2. Settings → Embeddings page
+
+Desktop route `/settings/embeddings`; web shows the page with "desktop only".
+
+1. **Source:** Local, OpenRouter or Off.
+2. **Runtime** (Local only): status (not installed, downloading, ready,
+   failed), version, folder (with "open folder"), and the actions **Install**,
+   **Reload** (re-verify and re-initialize) and **Delete**. Shows progress
+   while downloading.
+3. **Models** (Local only): one row per model and quantization, with size,
+   quality note and state, and the actions **Download** (with progress),
+   **Use** and **Delete**. On a fresh install there are none; the user picks
+   one.
+4. **OpenRouter models** (OpenRouter only): the short list, with one picked.
+5. **Collections:** a toggle per searchable collection, the count embedded
+   with the active model (such as "Experiences 10/40"), and the actions
+   **Embed missing**, **Re-embed** and **Delete embeddings**.
+6. **Jobs:** running, queued and failed jobs, with retry and cancel.
+7. **Re-index:** the interval, the last run, and **Re-index now**.
+
+Counts and job states come from named dbx reads (CLAUDE.md: concrete reads
+use dbx and generated structs) and are pushed on a Wails event when a batch
+lands, so the page updates without polling.
+
+## 3. Data (desktop-only tables in `store/tables/local.sql`)
+
+No `WITHOUT ROWID` (Turso refuses it). Each statement is `IF NOT EXISTS`,
+since `local.sql` runs on every start.
+
+- **`search_documents`**: one row per searchable entity.
+  - Columns: `collection_id`, `row_key`, `title`, `body`, `route`,
+    `content_hash`, `updated_at`; key (`collection_id`, `row_key`).
+  - One row → text function per collection, in Go. Keyword search and
+    embeddings both read this table, so they always agree on what a row
+    "says".
+  - `route` is the path the search hit opens.
+- **`embedding_generations`**: one row per index build.
+  - Columns: `id`, `source`, `model`, `dims`, `prompt_version`, `state`
+    (`building`, `active`, `retired`), `created_at`, `finished_at`.
+  - Exactly one generation is `active`.
+- **`store_embeddings`**: gains `generation_id` and `content_hash`; the key
+  becomes (`generation_id`, `collection_id`, `row_key`). A vector is current
+  when its generation is active and its hash matches the document's.
+- **`embedding_jobs`**: the durable queue.
+  - Columns: `id`, `kind` (`embed_rows`, `catch_up`, `reindex`,
+    `delete_collection`, `download_model`, `install_runtime`), `payload` (JSON),
+    `state` (`queued`, `running`, `done`, `failed`), `attempts`, `run_after`,
+    `lease_until`, `error`, `created_at`, `updated_at`.
+  - **Claim:** one `UPDATE … RETURNING` that takes the oldest due job and sets
+    `lease_until`. A job whose lease ran out (the app crashed or was closed)
+    is claimable again, which is what makes the queue durable.
+  - **Retry:** exponential back-off; after 5 attempts the job is `failed` and
+    shown on the page.
+  - **Clean-up:** `done` jobs are deleted after a day.
+- **Why one database, not a sidecar queue:** the job and the document change
+  are written in the same transaction, so a crash can't leave one without the
+  other. A second SQLite file (or a broker library) would lose that, and one
+  user's queue is tiny. The owner mentioned a pure-Go SQLite queue project
+  ("FluStack"); which project that is, is a question in start-from-here.
+
+## 4. When work is queued
+
+- **On every write.** After `Apply` (local edits and sync pulls alike),
+  searchable collections upsert their `search_documents` row. If
+  `content_hash` changed, an `embed_rows` job is queued **in the same
+  transaction**, so closing the app right after a create loses nothing: the
+  job is on disk. Deletes remove the document and its vectors.
+- **On start:** a `catch_up` job runs one anti-join: documents with no vector
+  in the active generation, or one with an old hash. This covers every row,
+  not only the last 100, and costs one query. It also covers rows written by
+  an older app version, or while the source was Off.
+- **Re-index** (scheduled, default every 14 days, plus a button and every
+  model or source change):
+  1. Create a `building` generation and embed every document into it in
+     the background. Search keeps using the active one.
+  2. When it's complete, one transaction marks it `active` and the old one
+     `retired`; search switches on its next query.
+  3. A clean-up job deletes the retired generation's vectors.
+  - Note: the same model on the same text gives the same vectors, so a
+    scheduled re-index mostly matters after a model, prompt or text-function
+    change. It's kept because the owner asked for it, and it also repairs
+    anything the hash check missed.
+
+## 5. Worker
+
+- **Lifecycle.** One goroutine, started in the embeddings service's
+  `ServiceStartup` with a context and stopped in `ServiceShutdown` by
+  cancelling that context; a `sync.WaitGroup` lets shutdown wait for the
+  current batch to stop.
+- **Batches.** It claims one job at a time and embeds 16–32 documents per
+  call. Each batch writes its vectors in one transaction.
+- **Local runtime:** one ONNX session, created when needed and closed after
+  idle time, so the model's memory isn't held all day.
+- **OpenRouter:** on 429 it backs off and puts the job back with `run_after`
+  set. It never spins.
+- **Progress:** a Wails event (`embeddings:progress`) feeds the settings page
+  and a small status chip.
+
+## 6. Search
+
+- **Go side.** `SearchService.Search(query, searchId)` returns at once.
+  Results arrive as Wails events (`search:results` carrying `searchId`,
+  `source` and `hits`):
+  1. Keyword hits first (fast).
+  2. Semantic hits when the query vector is ready.
+  3. A final event once both are in.
+  - Each new search cancels the previous one's context, so fast typing never
+    piles up work. The page ignores events for an old `searchId`.
+  - Hits are only references: collection, row key, title, a snippet, the
+    route and a score. Rows are not copied through the collections.
+- **Keyword search:** FTS5 over `search_documents` if tursogo supports it
+  (spike 2). If not, `LIKE` on title and body, which is fine for a few
+  thousand rows in one local database.
+- **Merging:** rank-fuse keyword and semantic hits, then group them by
+  collection in the dropdown.
+- **UI:** a search bar on the dashboard landing page, also on Ctrl/Cmd+K.
+  - The dropdown shows the hits grouped by collection; each hit is a link.
+  - When embeddings are ready, the placeholder becomes "Search in natural
+    language…".
+- **Opening the exact row.** Jobs, experiences, résumés, cover letters and
+  skills have detail routes. The other library pages (talks, projects,
+  notes…) only have lists, so they get an `open=<id>` search param that opens
+  that row's edit sheet. Owner question: is that OK?
+- **Assistant:** a `semantic_search` tool on the same Go read, for the
+  dashboard assistant and later MCP (05).
+- **Web:** keyword search over the collections it already has, with no
+  embeddings. The search bar is shared and asks its host for the results.
+
+## Order of work
+
+Each step ends with Go tests (`go test -race`) or a frontend test.
+
+1. **Spike: tokenizer + ONNX in Go.** Load a downloaded runtime, run
+   EmbeddingGemma q4 on one sentence, and compare the vector with the
+   reference (Transformers.js or Python). Record the run time and memory.
+   If no Go tokenizer works, stop and re-plan (fallbacks: OpenRouter only, or
+   tokenizing in the page).
+2. **Spike: FTS5 on tursogo.** Yes or no; this picks the keyword search.
+3. `search_documents`, the row → text functions and the write hook (no
+   embeddings yet), plus keyword `SearchService` and the search bar.
+   Useful on its own.
+4. `embedding_jobs` queue: claim, lease, retry, clean-up, the worker
+   goroutine, and `catch_up`.
+5. OpenRouter source (no downloads, so it lands first), then generations and
+   the hot swap.
+6. Runtime and model managers: catalog, resumable verified downloads,
+   progress events, install, reload and delete.
+7. Settings → Embeddings page.
+8. Semantic search merged into the bar, the `open=<id>` params, and the
+   `semantic_search` tool.
+
+## Risks
+
+- **Native code:** the runtime version must match the binding. macOS may
+  quarantine a downloaded `.dylib` (Gatekeeper) and Windows can be picky
+  about DLL search paths. All three need a check before calling it done.
+- **Tokenizer** (spike 1).
+- **Disk and memory:** model sizes per quantization aren't recorded yet;
+  read them from HF's tree API before showing the list.
+- **Licence:** EmbeddingGemma 1 ships under the Gemma terms;
+  EmbeddingGemma 2 is Apache 2.0. Show the licence link before download.
+
+Sources: [EmbeddingGemma ONNX](https://huggingface.co/onnx-community/embeddinggemma-300m-ONNX),
+[onnxruntime_go](https://github.com/yalue/onnxruntime_go),
+[OpenRouter embeddings](https://openrouter.ai/docs/features/embeddings),
+[EmbeddingGemma 2 coverage](https://www.fonearena.com/blog/494313/google-embeddinggemma-2.html).
