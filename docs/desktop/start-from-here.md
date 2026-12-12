@@ -58,7 +58,27 @@ Fill in the last column; the next session acts on it and clears answered rows.
      Settings and the sync status, not a toast on every slot.
    - Read [firebase.md](../firebase.md) first: claims are set by Nest,
      enforcement stays in Nest, Postgres is the source of truth.
-2. **Then: tools for the page assistant** (the floating
+2. **Tomorrow: make every list page look and behave like Résumés** (owner,
+   2026-12-12, with screenshots). Load the `paginated-list-pattern` and
+   `web-ui` skills first. The model: title and Add button on one row; search
+   bar below with sort and filters beside it; grid/table switch; column
+   picker in table view; page numbers. Résumés, Jobs, Cover letters, Sync
+   events and Settings already fit (`EventSourcedListScaffold`).
+   - **Grid/table switch:** one button, like the theme toggle. It shows the
+     icon of the _other_ view, and a click switches to it
+     (`packages/ui/src/library/EntityViewToggle.tsx`, now a two-button
+     segment). Every list gets it.
+   - **Column picker** in table view on every list
+     (`library/ResponsiveEntityTable.tsx`).
+   - **Application answers** (`application-answers/ApplicationAnswerList.tsx`):
+     groups by job and isn't paginated. Bring it onto the same pattern:
+     paginated, sort/filter, grid/table; keep "by job" as a filter or sort,
+     not a separate layout.
+   - **Assistant skills** (`assistant-skills/AssistantSkillPage.tsx`): built
+     outside the pattern entirely (centred column, no search, no paging).
+     Rebuild it on `EventSourcedListScaffold` like the others.
+   - Same shared components on web and desktop; check both.
+3. **Then: tools for the page assistant** (the floating
    dashboard assistant; owner's request, 2026-12-12). Go through every
    dashboard page and Settings section and list what a user could ask there,
    then decide the tools each page's pack should expose. Most pages need only
@@ -74,38 +94,38 @@ Fill in the last column; the next session acts on it and clears answered rows.
    existing) in [04-02](04-02-ai-tools.md) as a new section, keeping packs
    near the 8-tool target (input #2). Build only after the owner reviews it.
 
-3. **Desktop AI in the real app** (needs the owner's key). Run `task dev` in
+4. **Desktop AI in the real app** (needs the owner's key). Run `task dev` in
    `apps/desktop`, add a key in Settings → AI, run `edit_resume` on the AI
    tab, and check the chat history survives a restart
    ([04-01 exit gate](04-01-local-ai-in-browser.md#exit-gate)).
-4. **Check web live** (now on `main` and deployed):
+5. **Check web live** (now on `main` and deployed):
    - The assistant calls `openrouter.ai`.
    - A `mutate_collection` approval shows the diff card.
    - Sync still pushes.
    - The console shows the tool numbers.
-5. **Sync slots live check (D11):** web and desktop both run
+6. **Sync slots live check (D11):** web and desktop both run
    `align` now. With sync on, watch the Nest log (or the sidebar status) for
    runs at :00/:15/:30/:45 plus up to 30 s, and check a web edit reaches
    desktop by the next slot. Web Playwright: `resume-editor-sync` and
    `resumes-list` fail before any sync code ("Could not find test user" from
    the Auth Emulator fixture; workbench never opens), with or without this
    change; fix the fixture first.
-6. **AI tools: live baseline.** A few real conversations per pack; record
+7. **AI tools: live baseline.** A few real conversations per pack; record
    discovery, undiscovered and error calls in
    [04-02 §1](04-02-ai-tools.md#1-measure-first). Then act on input #2.
-7. **Résumé chat:** look at the `replace_resume_document` diff card on a real
+8. **Résumé chat:** look at the `replace_resume_document` diff card on a real
    run, then consider `edit_resume_section` (31 eager tools, 24.7 KB a call)
    ([04-02 §4](04-02-ai-tools.md#4-résumé-chat)).
-8. **Custom sync server live check:** point Settings → Sync server at a
+9. **Custom sync server live check:** point Settings → Sync server at a
    local Nest (`.env` → `CRAVFTED_API_URL`), try both auth modes, switch
    back to Cravfted cloud, and confirm the backup and re-insert. Watch the
    events-page countdown reach 0 and the outbox empty within 30 s. Split
    `SyncServerCard.tsx` (427 lines, over the 200 ceiling) by responsibility.
-9. **Phase 3 gaps:** the real-app exit gate on Turso, then pull from remote
-   ([03 → Remaining work](03-local-persistence.md#remaining-work-start-here)).
-10. **MCP on desktop:** spike first
+10. **Phase 3 gaps:** the real-app exit gate on Turso, then pull from remote
+    ([03 → Remaining work](03-local-persistence.md#remaining-work-start-here)).
+11. **MCP on desktop:** spike first
     ([05-mcp → Order of work](05-mcp.md#order-of-work)).
-11. **Embeddings and search:** spike 1 (Go tokenizer + ONNX) and spike 2
+12. **Embeddings and search:** spike 1 (Go tokenizer + ONNX) and spike 2
     (FTS5 on tursogo), then keyword search before embeddings
     ([04-03 → Order of work](04-03-embeddings-and-search.md#order-of-work)).
     Needs inputs #4–#11 before step 5 of that plan.
