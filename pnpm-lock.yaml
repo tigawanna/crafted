@@ -1305,6 +1305,9 @@ importers:
       '@react-pdf/renderer':
         specifier: ^4.4.1
         version: 4.4.1(react@19.2.5)
+      '@repo/ai-chat':
+        specifier: workspace:*
+        version: link:../ai-chat
       '@repo/app-db':
         specifier: workspace:*
         version: link:../app-db

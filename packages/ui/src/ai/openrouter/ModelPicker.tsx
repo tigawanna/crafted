@@ -10,11 +10,11 @@ import {
   TriangleAlert,
   Wrench,
 } from "lucide-react";
-import { formatModelPrice, formatTokenCount } from "@/lib/openrouter/api";
-import { useOpenRouterModels } from "@/lib/openrouter/models";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { formatModelPrice, formatTokenCount } from "@repo/ai-chat/openrouter/api";
+import { useOpenRouterModels } from "./models";
+import { Input } from "../../ui/input";
+import { Badge } from "../../ui/badge";
+import { Button } from "../../ui/button";
 import {
   Command,
   CommandEmpty,
@@ -22,13 +22,17 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Toggle } from "@/components/ui/toggle";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { cn } from "@/lib/utils";
-import type { OpenRouterModelData } from "@/lib/openrouter/types";
-import { LOW_OUTPUT_CAP_TOKENS, modelAuthor, supportsTools } from "./routing";
+} from "../../ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "../../ui/popover";
+import { Toggle } from "../../ui/toggle";
+import { ToggleGroup, ToggleGroupItem } from "../../ui/toggle-group";
+import { cn } from "../../lib/utils";
+import type { OpenRouterModelData } from "@repo/isomorphic/agentic/routing/types";
+import {
+  LOW_OUTPUT_CAP_TOKENS,
+  modelAuthor,
+  supportsTools,
+} from "@repo/isomorphic/agentic/routing";
 
 interface ModelPickerProps {
   value: string;

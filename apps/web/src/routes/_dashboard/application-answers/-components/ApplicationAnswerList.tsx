@@ -9,7 +9,7 @@ import {
 import { jobListLabel } from "@/data-access-layer/event-sourced/rows/job-rows";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import type { ApplicationAnswer, Job } from "@/data-access-layer/event-sourced/schemas";
-import { CopyTextButton } from "@/features/application-answers/CopyTextButton";
+import { CopyTextButton } from "@/components/custom-ui/CopyTextButton";
 import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import { unwrapUnknownError } from "@repo/utils/errors";
 import { eq, useLiveQuery } from "@tanstack/react-db";

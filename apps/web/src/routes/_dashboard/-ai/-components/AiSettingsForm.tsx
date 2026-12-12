@@ -9,12 +9,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { CopyTextButton } from "@/features/application-answers/CopyTextButton";
-import { pingOpenRouter } from "@/lib/openrouter/api";
-import { openRouterModelEndpointsQueryOptions } from "@/lib/openrouter/endpoints";
-import { ModelPicker } from "@/lib/openrouter/ModelPicker";
-import { useOpenRouterModels } from "@/lib/openrouter/models";
-import { ProviderRoutingPicker } from "@/lib/openrouter/ProviderRoutingPicker";
+import { CopyTextButton } from "@/components/custom-ui/CopyTextButton";
+import { pingOpenRouter } from "@repo/ai-chat/openrouter/api";
+import { openRouterModelEndpointsQueryOptions } from "@/components/ai/openrouter/endpoints";
+import { ModelPicker } from "@/components/ai/openrouter/ModelPicker";
+import { useOpenRouterModels } from "@/components/ai/openrouter/models";
+import { ProviderRoutingPicker } from "@/components/ai/openrouter/ProviderRoutingPicker";
 import {
   DEFAULT_AI_ROUTING,
   DEFAULT_MODEL,

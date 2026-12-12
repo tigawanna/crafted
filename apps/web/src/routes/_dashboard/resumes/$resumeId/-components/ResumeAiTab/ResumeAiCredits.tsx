@@ -1,5 +1,5 @@
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
-import { useOpenRouterCredits, useOpenRouterKeyLimits } from "@/lib/openrouter/credits";
+import { useOpenRouterCredits, useOpenRouterKeyLimits } from "@/components/ai/openrouter/credits";
 import type { OpenRouterKeyLimits } from "@/lib/openrouter/types";
 import { TriangleAlert } from "lucide-react";
 

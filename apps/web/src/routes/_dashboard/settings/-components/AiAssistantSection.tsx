@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { aiModelLabels } from "@/lib/openrouter/model-labels";
+import { aiModelLabels } from "@repo/ai-chat/openrouter/model-labels";
 import { EventSourcedAiSettingsSheet } from "@/routes/_dashboard/-ai/-components/EventSourcedAiSettingsSheet";
 import { useEventSourcedAiSettings } from "@/routes/_dashboard/-ai/-hooks/use-event-sourced-ai-settings";
 import { useLocation, useNavigate } from "@tanstack/react-router";

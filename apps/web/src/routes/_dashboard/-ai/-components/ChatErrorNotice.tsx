@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { CHAT_ERROR_HINTS, classifyChatError } from "@/lib/openrouter/chat-error";
+import { CHAT_ERROR_HINTS, classifyChatError } from "@repo/ai-chat/openrouter/chat-error";
 import { cn } from "@/lib/utils";
 import { PROFILE_WAITLIST_HASH } from "@/modules/waitlist/claim";
 import { Link } from "@tanstack/react-router";

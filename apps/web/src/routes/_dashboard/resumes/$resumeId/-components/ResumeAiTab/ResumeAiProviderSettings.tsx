@@ -1,6 +1,6 @@
-import { AiProviderModal } from "@/features/agentic-tools/AiProviderModal";
-import { AiSettingsPanel } from "@/features/agentic-tools/AiSettingsPanel";
-import type { AiSettings } from "@/types/ai-settings";
+import { AiProviderModal } from "@/components/ai/settings/AiProviderModal";
+import { AiSettingsPanel } from "@/components/ai/settings/AiSettingsPanel";
+import type { AiSettings } from "@repo/ai-chat/settings/ai-settings";
 
 interface ResumeAiProviderSettingsProps {
   clearSettings: () => void;

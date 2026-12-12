@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Database, Eye, EyeOff, KeyRound, ShieldCheck, Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "../../ui/button";
 import {
   Dialog,
   DialogContent,
@@ -8,14 +8,14 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { CopyTextButton } from "@/features/application-answers/CopyTextButton";
-import { cn } from "@/lib/utils";
-import { ModelPicker } from "@/lib/openrouter/ModelPicker";
-import { DEFAULT_MODEL } from "@/lib/openrouter/routing";
-import type { AiSettings, AiStorageType } from "@/types/ai-settings";
+} from "../../ui/dialog";
+import { Input } from "../../ui/input";
+import { Label } from "../../ui/label";
+import { CopyTextButton } from "../../custom-ui/CopyTextButton";
+import { cn } from "../../lib/utils";
+import { ModelPicker } from "../openrouter/ModelPicker";
+import { DEFAULT_MODEL } from "@repo/isomorphic/agentic/routing";
+import type { AiSettings, AiStorageType } from "@repo/ai-chat/settings/ai-settings";
 
 interface AiProviderModalProps {
   open: boolean;

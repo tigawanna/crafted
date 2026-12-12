@@ -1,6 +1,6 @@
 import { KeyRound, Settings, TriangleAlert } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import type { AiSettings } from "@/types/ai-settings";
+import { Button } from "../../ui/button";
+import type { AiSettings } from "@repo/ai-chat/settings/ai-settings";
 
 interface AiSettingsPanelProps {
   settings: AiSettings | null;

@@ -8,8 +8,8 @@ import {
   CONTINUE_AFTER_ERROR_PROMPT,
   STALLED_INTERRUPT_MESSAGE,
   failedRunHasReply,
-} from "@/lib/openrouter/chat-error";
-import { aiModelLabels } from "@/lib/openrouter/model-labels";
+} from "@repo/ai-chat/openrouter/chat-error";
+import { aiModelLabels } from "@repo/ai-chat/openrouter/model-labels";
 import {
   getMessageText,
   getSessionChars,

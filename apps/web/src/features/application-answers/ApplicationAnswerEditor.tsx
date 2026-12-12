@@ -14,7 +14,7 @@ import { unwrapUnknownError } from "@repo/utils/errors";
 import { Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { CopyTextButton } from "./CopyTextButton";
+import { CopyTextButton } from "@/components/custom-ui/CopyTextButton";
 
 const SAVE_DELAY_MS = 600;
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { AiCredentials, AiSettings, AiStorageType } from "@/types/ai-settings";
+import type { AiCredentials, AiSettings, AiStorageType } from "@repo/ai-chat/settings/ai-settings";
 
 const STORAGE_TYPE_KEY = "ai_storage_type";
 const CREDENTIALS_KEY = "ai_credentials";

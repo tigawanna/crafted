@@ -7,7 +7,7 @@ import type {
   OpenRouterModelEndpoint,
   OpenRouterModelEndpointsResponse,
   OpenRouterModelsResponse,
-} from "@/lib/openrouter/types";
+} from "@repo/isomorphic/agentic/routing/types";
 
 const BASE_URL = "https://openrouter.ai/api/v1";
 

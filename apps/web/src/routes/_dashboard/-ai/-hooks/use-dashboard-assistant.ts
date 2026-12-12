@@ -6,9 +6,9 @@ import {
   CONTINUE_AFTER_ERROR_PROMPT,
   STALLED_INTERRUPT_MESSAGE,
   failedRunHasReply,
-} from "@/lib/openrouter/chat-error";
-import { isApiKeyErrorMessage } from "@/lib/openrouter/is-api-key-error";
-import { aiModelLabels } from "@/lib/openrouter/model-labels";
+} from "@repo/ai-chat/openrouter/chat-error";
+import { isApiKeyErrorMessage } from "@repo/ai-chat/openrouter/is-api-key-error";
+import { aiModelLabels } from "@repo/ai-chat/openrouter/model-labels";
 import { newId } from "@/routes/_dashboard/-utils/row-helpers";
 import { getSessionChars } from "@/routes/_dashboard/resumes/$resumeId/-components/ResumeAiTab/resume-ai-message-utils";
 import { dashboardChatConnection } from "@/services/ai/chat-connections";

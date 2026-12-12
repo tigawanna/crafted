@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BadgeCheck, Loader2, TriangleAlert } from "lucide-react";
-import { formatModelPrice, formatTokenCount } from "@/lib/openrouter/api";
-import { openRouterModelEndpointsQueryOptions } from "@/lib/openrouter/endpoints";
-import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { cn } from "@/lib/utils";
-import type { OpenRouterModelEndpoint } from "@/lib/openrouter/types";
+import { formatModelPrice, formatTokenCount } from "@repo/ai-chat/openrouter/api";
+import { openRouterModelEndpointsQueryOptions } from "./endpoints";
+import { Badge } from "../../ui/badge";
+import { Label } from "../../ui/label";
+import { Switch } from "../../ui/switch";
+import { ToggleGroup, ToggleGroupItem } from "../../ui/toggle-group";
+import { cn } from "../../lib/utils";
+import type { OpenRouterModelEndpoint } from "@repo/isomorphic/agentic/routing/types";
 import {
   availableOfficialSlugs,
   isOfficialEndpoint,
@@ -20,7 +20,7 @@ import {
   type AiRouting,
   type ProviderRoutingMode,
   type ProviderSort,
-} from "./routing";
+} from "@repo/isomorphic/agentic/routing";
 
 interface ProviderRoutingPickerProps {
   modelId: string;

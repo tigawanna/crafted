@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import { fetchOpenRouterCredits, fetchOpenRouterKeyLimits } from "@/lib/openrouter/api";
+import { fetchOpenRouterCredits, fetchOpenRouterKeyLimits } from "@repo/ai-chat/openrouter/api";
 
 function fingerprintSecret(value: string): string {
   let hash = 2166136261;

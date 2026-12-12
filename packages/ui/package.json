@@ -20,6 +20,7 @@
     "@json-render/shadcn": "^0.21.0",
     "@lucasmarkes/hairline": "catalog:",
     "@react-pdf/renderer": "^4.4.1",
+    "@repo/ai-chat": "workspace:*",
     "@repo/app-db": "workspace:*",
     "@repo/isomorphic": "workspace:*",
     "@repo/libs": "workspace:*",

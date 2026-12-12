@@ -1,5 +1,5 @@
 import { AI_ERROR_CODES, formatAiErrorText } from "@repo/isomorphic/agentic/ai-errors";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { classifyChatError } from "./chat-error";
 import { isApiKeyErrorMessage } from "./is-api-key-error";
 

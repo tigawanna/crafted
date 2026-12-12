@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { applicationAnswersText } from "@/data-access-layer/event-sourced/rows/application-answer-rows";
-import { CopyTextButton } from "@/features/application-answers/CopyTextButton";
+import { CopyTextButton } from "@/components/custom-ui/CopyTextButton";
 import type { ToolProps } from "@tanstack/ai-react/ui";
 import { Link } from "@tanstack/react-router";
 import { ExternalLink, Eye, MessageSquareText } from "lucide-react";
