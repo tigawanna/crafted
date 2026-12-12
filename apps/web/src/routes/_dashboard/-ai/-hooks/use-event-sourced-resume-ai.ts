@@ -27,9 +27,9 @@ import { eventSourcedResumeAiClientTools } from "@repo/ai-chat/tools/client-tool
 import {
   createEventSourcedChatPersistence,
   handOverChatMessages,
-} from "../-utils/event-sourced-chat-persistence";
-import { takeHandoffPrompt } from "../-utils/resume-handoff";
-import { snapshotResumeJson } from "../-utils/resume-json-diff";
+} from "@repo/ai-chat/chat/event-sourced-chat-persistence";
+import { takeHandoffPrompt } from "@repo/ai-chat/chat/resume-handoff";
+import { snapshotResumeJson } from "@repo/ai-chat/chat/resume-json-diff";
 import { useAssistantSkillInstructions } from "./use-assistant-skill-instructions";
 import { useEventSourcedAiSettings } from "./use-event-sourced-ai-settings";
 import { useSendPastApprovals } from "./use-send-past-approvals";

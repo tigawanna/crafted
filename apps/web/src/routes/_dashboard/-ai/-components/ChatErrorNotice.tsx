@@ -39,7 +39,8 @@ export function ChatErrorNotice({
         className,
       )}
       data-test="chat-error-notice"
-      data-error-kind={kind}>
+      data-error-kind={kind}
+    >
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="text-sm font-medium">{CHAT_ERROR_HINTS[kind]}</p>
         <p className="truncate text-xs opacity-80" title={message}>
@@ -53,7 +54,8 @@ export function ChatErrorNotice({
               to="/auth"
               search={{
                 returnTo: typeof window === "undefined" ? "/" : window.location.pathname,
-              }}>
+              }}
+            >
               <LogIn className="size-3.5" />
               Sign in
             </Link>
@@ -81,7 +83,8 @@ export function ChatErrorNotice({
             variant="outline"
             size="sm"
             onClick={onOpenSettings}
-            data-test="chat-error-settings">
+            data-test="chat-error-settings"
+          >
             <Settings2 className="size-3.5" />
             {settingsLabel}
           </Button>
@@ -92,7 +95,8 @@ export function ChatErrorNotice({
             size="sm"
             onClick={onRetry}
             disabled={retryDisabled}
-            data-test="chat-error-retry">
+            data-test="chat-error-retry"
+          >
             <RotateCcw className="size-3.5" />
             Retry
           </Button>

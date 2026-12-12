@@ -29,18 +29,21 @@ import {
   touchConversation,
   type AssistantConversation,
 } from "@repo/ai-chat/tools/assistant-conversations";
-import { INITIAL_CONTEXT_COMPACTION, reduceContextCompaction } from "../-utils/context-compaction";
-import { appendChatMessages } from "../-utils/event-sourced-chat-persistence";
-import { createLocalChatPersistence } from "../-utils/local-chat-persistence";
+import {
+  INITIAL_CONTEXT_COMPACTION,
+  reduceContextCompaction,
+} from "@repo/ai-chat/chat/context-compaction";
+import { appendChatMessages } from "@repo/ai-chat/chat/event-sourced-chat-persistence";
+import { createLocalChatPersistence } from "@repo/ai-chat/chat/local-chat-persistence";
 import { pageAssistantClientTools } from "../-utils/page-assistant-client-tools";
-import { pageHeader, resolvePageContext } from "../-utils/page-context";
+import { pageHeader, resolvePageContext } from "@repo/ai-chat/dashboard/page-context";
 import { experienceGroup, experienceSnapshotText, readFocus } from "../-utils/page-focus";
 import {
   buildHandoffMessage,
   handoffPrompt,
   isHandoffMessage,
   queueHandoffPrompt,
-} from "../-utils/resume-handoff";
+} from "@repo/ai-chat/chat/resume-handoff";
 import { useAssistantSkillInstructions } from "./use-assistant-skill-instructions";
 import { useEventSourcedAiSettings } from "./use-event-sourced-ai-settings";
 import { useSendPastApprovals } from "./use-send-past-approvals";

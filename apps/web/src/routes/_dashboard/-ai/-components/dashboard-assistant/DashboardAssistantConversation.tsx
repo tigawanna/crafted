@@ -12,8 +12,8 @@ import {
 } from "@/routes/_dashboard/resumes/$resumeId/-components/ResumeAiTab/resume-ai-prompt";
 import { ArrowUp, Plus, Square } from "lucide-react";
 import { memo, useState, type RefObject } from "react";
-import { chatMessagesEqual } from "../../-utils/chat-message-equal";
-import type { ContextCompaction } from "../../-utils/context-compaction";
+import { chatMessagesEqual } from "@repo/ai-chat/chat/chat-message-equal";
+import type { ContextCompaction } from "@repo/ai-chat/chat/context-compaction";
 import { AiOutputDisclaimer } from "../AiOutputDisclaimer";
 import { ChatErrorNotice } from "../ChatErrorNotice";
 import { ContextCompactionBadge, ContextCompactionLiveNotice } from "./ContextCompactionNotice";

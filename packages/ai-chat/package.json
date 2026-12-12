@@ -19,6 +19,8 @@
     "@tanstack/ai-compaction": "1.0.0",
     "@tanstack/ai-openrouter": "1.0.0",
     "@tanstack/db": "catalog:",
+    "@tanstack/pacer": "0.18.0",
+    "diff": "^8.0.4",
     "zod": "catalog:"
   },
   "devDependencies": {

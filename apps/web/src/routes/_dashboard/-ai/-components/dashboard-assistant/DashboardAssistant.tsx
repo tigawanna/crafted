@@ -29,7 +29,7 @@ import {
   useDashboardAssistantChat,
 } from "../../-hooks/use-dashboard-assistant";
 import { formatConversationAge } from "@repo/ai-chat/tools/assistant-conversations";
-import { assistantHidden } from "../../-utils/page-context";
+import { assistantHidden } from "@repo/ai-chat/dashboard/page-context";
 import { EventSourcedAiSettingsSheet } from "../EventSourcedAiSettingsSheet";
 import { DashboardAssistantConversation } from "./DashboardAssistantConversation";
 

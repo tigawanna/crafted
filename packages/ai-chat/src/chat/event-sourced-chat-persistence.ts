@@ -1,8 +1,8 @@
-import type { AppDb } from "@/data-access-layer/event-sourced/collection";
+import type { AppDb } from "@repo/app-db/collections/types";
 import type { AnyClientTool } from "@tanstack/ai";
 import type { ChatClientPersistence, ChatPersistedState } from "@tanstack/ai-client";
-import { Debouncer } from "@tanstack/react-pacer";
-import { nowMs } from "../../-utils/row-helpers";
+import { Debouncer } from "@tanstack/pacer";
+import { nowMs } from "@repo/app-db/rows/row-helpers";
 
 type ClientTools = ReadonlyArray<AnyClientTool>;
 

@@ -4,7 +4,7 @@ import type { MessageProps } from "@tanstack/ai-react/ui";
 import type { ReactNode } from "react";
 import { PencilLine, RefreshCcw, Copy } from "lucide-react";
 import { toast } from "sonner";
-import { isHandoffMessage } from "@/routes/_dashboard/-ai/-utils/resume-handoff";
+import { isHandoffMessage } from "@repo/ai-chat/chat/resume-handoff";
 import { ResumeAiHandoffDivider } from "./ResumeAiHandoffDivider";
 import { useResumeAiChatActions } from "./resume-ai-chat-actions";
 import { splitPlacementBrief } from "./placement-brief";

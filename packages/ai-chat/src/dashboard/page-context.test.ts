@@ -1,6 +1,6 @@
 // @vitest-environment node
-import { describe, expect, it } from "vite-plus/test";
-import { buildPageBlock } from "./dashboard-system-prompt";
+import { describe, expect, it } from "vitest";
+import { buildPageBlock } from "@repo/isomorphic/agentic/prompts/dashboard-system-prompt";
 
 describe("page assistant registry", () => {
   it("tells the model the page, the focus id, and to call a tool first", () => {

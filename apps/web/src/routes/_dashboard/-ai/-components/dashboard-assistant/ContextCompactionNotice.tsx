@@ -1,7 +1,7 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { FoldVertical } from "lucide-react";
-import { formatApproxTokens, type ContextCompaction } from "../../-utils/context-compaction";
+import { formatApproxTokens, type ContextCompaction } from "@repo/ai-chat/chat/context-compaction";
 
 function compactionSummary(compaction: ContextCompaction) {
   return `${formatApproxTokens(compaction.before)} → ${formatApproxTokens(compaction.after)} tokens`;

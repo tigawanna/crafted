@@ -34,7 +34,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { diffResumeJson, resumeDetailJson } from "../-utils/resume-json-diff";
+import { diffResumeJson, resumeDetailJson } from "@repo/ai-chat/chat/resume-json-diff";
 import { ResumeAiAnswersPreview } from "./ResumeAiAnswersPreview";
 import { ResumeAiCoverLetterPreview } from "./ResumeAiCoverLetterPreview";
 import { ResumeAiEventsPreview } from "./ResumeAiEventsPreview";

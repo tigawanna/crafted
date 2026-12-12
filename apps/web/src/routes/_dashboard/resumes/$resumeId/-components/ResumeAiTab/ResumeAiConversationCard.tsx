@@ -1,6 +1,6 @@
 import { DotsPulse } from "@/components/loaders/DotsPulse";
 import { AiOutputDisclaimer } from "@/routes/_dashboard/-ai/-components/AiOutputDisclaimer";
-import { isHandoffMessage } from "@/routes/_dashboard/-ai/-utils/resume-handoff";
+import { isHandoffMessage } from "@repo/ai-chat/chat/resume-handoff";
 import { useRef, type ComponentProps, type RefObject } from "react";
 import { PlacementBriefCard } from "./PlacementBrief";
 import { ResumeAiHandoffDivider } from "./ResumeAiHandoffDivider";

@@ -1,10 +1,7 @@
-import type { AppDb } from "@/data-access-layer/event-sourced/collection";
-import {
-  assembleResumeDetail,
-  asTemplateId,
-} from "@/data-access-layer/event-sourced/resume/assemble-resume-detail";
-import { snapshotEventSourcedResume } from "@/data-access-layer/event-sourced/resume/snapshot-resume";
-import { resumeDetailToDocument } from "@/data-access-layer/resume/resume-converters";
+import type { AppDb } from "@repo/app-db/collections/types";
+import { assembleResumeDetail, asTemplateId } from "@repo/isomorphic/resume/assemble-detail";
+import { snapshotEventSourcedResume } from "@repo/app-db/resume/workspace/snapshot";
+import { resumeDetailToDocument } from "@repo/isomorphic/resume/converters";
 import { structuredPatch } from "diff";
 
 type ResumeDetail = NonNullable<ReturnType<typeof assembleResumeDetail>>;

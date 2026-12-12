@@ -1,5 +1,5 @@
-import { chatMessagesEqual } from "@/routes/_dashboard/-ai/-utils/chat-message-equal";
-import { withoutStackedHandoffs } from "@/routes/_dashboard/-ai/-utils/resume-handoff";
+import { chatMessagesEqual } from "@repo/ai-chat/chat/chat-message-equal";
+import { withoutStackedHandoffs } from "@repo/ai-chat/chat/resume-handoff";
 import type { MessageProps } from "@tanstack/ai-react/ui";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { memo, type RefObject } from "react";

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { canonicalJson, proposedResumeDiff } from "./resume-json-diff";
 
 describe("proposedResumeDiff", () => {

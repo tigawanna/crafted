@@ -1,4 +1,4 @@
-import type { PageToolPack } from "@repo/ai-chat/tools/tool-context";
+import type { PageToolPack } from "../tools/tool-context";
 import type { QueryCollection } from "@repo/isomorphic/agentic/tool-schemas/assistant-data";
 
 export type PageSuggestion = { label: string; prompt: string; send: boolean };

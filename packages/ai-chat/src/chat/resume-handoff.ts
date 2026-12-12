@@ -1,5 +1,5 @@
-import type { ResumeHandoff } from "@repo/ai-chat/tools/tool-context";
-import type { UIMessage } from "@tanstack/ai-react";
+import type { ResumeHandoff } from "../tools/tool-context";
+import type { UIMessage } from "@tanstack/ai-client";
 
 const HANDOFF_MESSAGE_ID_PREFIX = "handoff:";
 

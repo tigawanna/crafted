@@ -1,10 +1,10 @@
 // @vitest-environment node
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import {
   assistantThreadId,
   conversationStateKey,
   type AssistantStore,
-} from "@repo/ai-chat/tools/assistant-conversations";
+} from "../tools/assistant-conversations";
 import { createLocalChatPersistence } from "./local-chat-persistence";
 
 function memoryStore(

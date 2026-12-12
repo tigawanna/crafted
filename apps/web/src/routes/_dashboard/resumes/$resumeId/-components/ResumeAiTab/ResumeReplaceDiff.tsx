@@ -4,7 +4,7 @@ import {
   proposedResumeDiff,
   snapshotResumeJson,
   type ResumeJsonDiffLine,
-} from "@/routes/_dashboard/-ai/-utils/resume-json-diff";
+} from "@repo/ai-chat/chat/resume-json-diff";
 
 function marker(kind: ResumeJsonDiffLine["kind"]) {
   if (kind === "add") return "+";

@@ -1,6 +1,6 @@
 import type { AnyClientTool } from "@tanstack/ai";
 import type { ChatClientPersistence, ChatPersistedState } from "@tanstack/ai-client";
-import { Debouncer } from "@tanstack/react-pacer";
+import { Debouncer } from "@tanstack/pacer";
 import { parseStoredMessages } from "./event-sourced-chat-persistence";
 
 const PERSIST_DEBOUNCE_MS = 500;
