@@ -41,6 +41,41 @@ Related: [04-01](04-01-local-ai-in-browser.md) (chat runs in the page),
   `@repo/ai-chat` already logs tokens; add the tool numbers there.
 - Record a baseline for each pack and the résumé chat before changing tools.
 
+**Done (2026-12-12).** The usage log (`packages/ai-chat/src/agent/usage-log.ts`,
+counting in `tool-stats.ts`) now adds, per model call, `toolCount` and
+`toolSchemaBytes`, and per run `modelCalls`, `maxToolCount`,
+`toolSchemaBytesSent`, `toolCalls`, `discoveryCalls`, `undiscoveredCalls`
+(a call to a tool not sent yet: the round trip above) and `toolErrors`. In the
+browser these lines go to the console.
+
+Static baseline before any tool change (`pnpm --dir packages/ai-chat
+tool-baseline`). "First call" is what every model call carries before
+discovery: eager tools plus the discovery tool. Bytes are the tool list as JSON
+(name, description, JSON Schema).
+
+| Agent                   | Tools | Eager | Lazy | First call: tools | First call: bytes | All schemas: bytes |
+| ----------------------- | ----: | ----: | ---: | ----------------: | ----------------: | -----------------: |
+| dashboard: library      |     3 |     1 |    2 |                 2 |              1081 |               3237 |
+| dashboard: experience   |     9 |     7 |    2 |                 8 |              3068 |               5224 |
+| dashboard: job          |    14 |    12 |    2 |                13 |             16642 |              18798 |
+| dashboard: resume-list  |    19 |    16 |    3 |                17 |             19749 |              22393 |
+| dashboard: cover-letter |     5 |     3 |    2 |                 4 |              2051 |               4207 |
+| dashboard: none         |     1 |     1 |    0 |                 1 |               458 |                458 |
+| résumé chat             |    40 |    31 |    9 |                32 |             24661 |              35176 |
+
+What stands out:
+
+- `start_first_resume` is 8 KB of schema (the full résumé shape), eager in
+  `job` and `resume-list`: 40–50% of those packs' first call. It runs once
+  per user; make it lazy.
+- `query_collection` is lazy everywhere, which is the discovery round trip
+  seen above. `mutate_collection` (2 KB) is fine lazy.
+- In the résumé chat the two biggest (`create_resume`, `replace_resume_document`,
+  ~4 KB each) are already lazy; the eager weight is 25 smaller section tools.
+
+Still to record: live numbers (discovery and error calls per run) from a few
+real conversations per pack, read off the console log.
+
 ### 2. Make the collection tools the default way to read and write
 
 The pattern that works: one `query_collection` and one `mutate_collection`
@@ -62,6 +97,19 @@ picking from a dozen near-identical tools.
 - **Make the core pair eager.** `query_collection` is the first call on
   almost every page; send it eagerly and keep `mutate_collection` lazy. That
   removes the discovery round trip seen above.
+
+**Progress (2026-12-12).**
+
+- Done: `query_collection` is eager in every pack and takes `where`
+  (`eq` / `contains`, ANDed), `orderBy` and `fields`. It filters only the row's
+  public fields, so hidden ones (`userId`, vectors) cannot be filtered on, and an
+  unknown field name errors with the valid ones. The filter/sort/pick logic is
+  shared in `packages/isomorphic/src/agentic/collection-query/` for desktop.
+  `start_first_resume` is lazy. First call: `job` 16.6 → 10.3 KB, `resume-list`
+  19.7 → 13.4 KB; `library` 1.1 → 2.6 KB (query now eager).
+- Next: `resumeView`. `get_resume` already uses the shared assembler
+  (`agentic/resume-view.ts`); exposing it through `query_collection` needs the
+  output schema to allow a nested item (today every item is flat scalars).
 
 ### 3. Trim packs per page
 

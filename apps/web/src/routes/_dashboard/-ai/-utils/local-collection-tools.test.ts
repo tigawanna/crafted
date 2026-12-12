@@ -76,6 +76,35 @@ describe("query_collection and mutate_collection", () => {
     ).toThrow(/missing/);
   });
 
+  it("filters with where, sorts with orderBy and picks fields", () => {
+    for (const [id, label, sortOrder] of [
+      ["n1", "Billing", 2],
+      ["n2", "billing old", 0],
+      ["n3", "Other", 1],
+    ] as const) {
+      db.collections.resumeNote.insert({ id, label, text: "", sortOrder, ...lib });
+    }
+
+    const page = queryCollection(context("library"), {
+      collection: "resumeNote",
+      where: [{ field: "label", op: "contains", value: "billing" }],
+      orderBy: { field: "sortOrder", direction: "asc" },
+      fields: ["label"],
+    });
+    expect(page.total).toBe(2);
+    expect(page.items).toEqual([
+      { id: "n2", label: "billing old" },
+      { id: "n1", label: "Billing" },
+    ]);
+    // Hidden fields cannot be filtered on: they are not part of the row the model sees.
+    expect(() =>
+      queryCollection(context("library"), {
+        collection: "resumeNote",
+        where: [{ field: "userId", value: "u1" }],
+      }),
+    ).toThrow(/Unknown field userId on resumeNote\. Fields: .*label/);
+  });
+
   it("patches one field and leaves the rest", () => {
     db.collections.resumeNote.insert({
       id: "n1",

@@ -27,6 +27,8 @@ export const startFirstResumeToolDefinition = toolDefinition({
     "Create a new résumé (blank or from a parsed paste) and open it on its AI tab with your suggestedPrompt. Use it when the user has no résumés, or they want one from scratch. Do not tell them to create it in the UI. Call it after ask_user intake. No approval.",
   inputSchema: startFirstResumeToolInputSchema,
   outputSchema: startFirstResumeToolOutputSchema,
+  // 8 KB of schema (the whole résumé shape) for a tool used about once per user.
+  lazy: true,
 });
 
 export const getApplicationStatsToolDefinition = toolDefinition({

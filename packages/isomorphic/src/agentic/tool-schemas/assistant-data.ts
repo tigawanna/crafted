@@ -34,13 +34,34 @@ export type MutateCollection = (typeof MUTATE_COLLECTIONS)[number];
 
 const scalarValue = z.union([z.string(), z.number(), z.boolean(), z.null()]);
 
+/** One filter on a named field. `eq` is exact; `contains` is a case-insensitive substring. */
+export const collectionWhereSchema = z.object({
+  field: z.string().min(1),
+  op: z.enum(["eq", "contains"]).optional(),
+  value: scalarValue,
+});
+
+export const collectionOrderBySchema = z.object({
+  field: z.string().min(1),
+  direction: z.enum(["asc", "desc"]).optional(),
+});
+
 export const queryCollectionToolInputSchema = z.object({
   collection: z.enum(QUERY_COLLECTIONS),
   id: z.string().trim().min(1).optional(),
   keyword: z.string().optional(),
+  /** Every clause must match (AND). */
+  where: z.array(collectionWhereSchema).max(8).optional(),
+  /** Default: most recently updated first. */
+  orderBy: collectionOrderBySchema.optional(),
+  /** Columns to return; `id` always comes back. Default: all. */
+  fields: z.array(z.string().min(1)).max(20).optional(),
   limit: z.number().int().min(1).max(20).optional(),
   offset: z.number().int().min(0).optional(),
 });
+
+export type CollectionWhere = z.infer<typeof collectionWhereSchema>;
+export type CollectionOrderBy = z.infer<typeof collectionOrderBySchema>;
 
 export const queryCollectionToolOutputSchema = z.object({
   collection: z.enum(QUERY_COLLECTIONS),

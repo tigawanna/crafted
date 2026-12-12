@@ -1,6 +1,14 @@
 import type { AppDb } from "@/data-access-layer/event-sourced/collection";
 import { deleteWithReferences } from "@/data-access-layer/event-sourced/rows/library-resolve";
+import {
+  applyOrder,
+  applyWhere,
+  assertFields,
+  pickFields,
+} from "@repo/isomorphic/agentic/collection-query/query";
 import type {
+  CollectionOrderBy,
+  CollectionWhere,
   MutateCollection,
   QueryCollection,
 } from "@repo/isomorphic/agentic/tool-schemas/assistant-data";
@@ -190,6 +198,9 @@ export function queryCollection(
     collection: QueryCollection;
     id?: string;
     keyword?: string;
+    where?: ReadonlyArray<CollectionWhere>;
+    orderBy?: CollectionOrderBy;
+    fields?: ReadonlyArray<string>;
     limit?: number;
     offset?: number;
   },
@@ -198,10 +209,17 @@ export function queryCollection(
     const owner = userIdOf(row);
     return !owner || owner === context.userId;
   });
+  const shape = (row: ReturnType<typeof publicFields>) =>
+    input.fields ? pickFields({ row, fields: input.fields }) : row;
   if (input.id) {
     const row = rows.find((item) => idOf(item) === input.id);
     if (!row) throw new Error(`No ${input.collection} row with id ${input.id}.`);
-    return { collection: input.collection, items: [publicFields(row)], total: 1, nextOffset: null };
+    return {
+      collection: input.collection,
+      items: [shape(publicFields(row))],
+      total: 1,
+      nextOffset: null,
+    };
   }
   const terms = searchTerms(input.keyword);
   const fields = SEARCH_FIELDS[input.collection];
@@ -214,14 +232,26 @@ export function queryCollection(
     return terms.every((term) => haystack.includes(term));
   });
   matched.sort((a, b) => updatedAtOf(b) - updatedAtOf(a));
+  let found = matched.map(publicFields);
+  assertFields({
+    collection: input.collection,
+    rows: found,
+    fields: [
+      ...(input.where ?? []).map((clause) => clause.field),
+      ...(input.orderBy ? [input.orderBy.field] : []),
+      ...(input.fields ?? []),
+    ],
+  });
+  if (input.where) found = applyWhere({ rows: found, where: input.where });
+  if (input.orderBy) found = applyOrder({ rows: found, orderBy: input.orderBy });
   const offset = input.offset ?? 0;
   const limit = input.limit ?? 20;
-  const page = matched.slice(offset, offset + limit).map(publicFields);
+  const page = found.slice(offset, offset + limit).map(shape);
   return {
     collection: input.collection,
     items: page,
-    total: matched.length,
-    nextOffset: nextOffset(matched.length, offset, page.length),
+    total: found.length,
+    nextOffset: nextOffset(found.length, offset, page.length),
   };
 }
 

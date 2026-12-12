@@ -1,5 +1,6 @@
 import type { AiRouting } from "@repo/isomorphic/agentic/routing";
 import type { ChatMiddleware, TokenUsage } from "@tanstack/ai";
+import { createToolStats } from "./tool-stats.ts";
 import type { ChatLogger } from "./types.ts";
 
 function usageFields(usage: TokenUsage | undefined) {
@@ -16,7 +17,10 @@ function usageFields(usage: TokenUsage | undefined) {
   };
 }
 
-/** Logs each model call and the run summary (tokens, cache hits, cost) as JSON lines. */
+/**
+ * Logs each model call and the run summary as JSON lines: tokens, cache hits,
+ * cost, and tool numbers (tools sent, schema bytes, discovery and error calls).
+ */
 export function usageLogMiddleware({
   fields,
   logger,
@@ -32,8 +36,20 @@ export function usageLogMiddleware({
     providers: fields.routing.providers,
     maxOutputTokens: fields.routing.maxOutputTokens,
   };
+  const tools = createToolStats();
   return {
     name: "openrouter-usage-log",
+    onConfig(ctx, config) {
+      // `beforeModel` fires once per model call with the tools that call sends
+      // (lazy tools join the list once discovered).
+      if (ctx.phase === "beforeModel") tools.modelCall({ tools: config.tools });
+    },
+    onChunk(_ctx, chunk) {
+      if (chunk.type === "TOOL_CALL_START") tools.toolCall({ name: chunk.toolCallName });
+    },
+    onAfterToolCall(_ctx, info) {
+      if (!info.ok) tools.toolError();
+    },
     onUsage(ctx, usage) {
       logger.log(
         JSON.stringify({
@@ -43,6 +59,7 @@ export function usageLogMiddleware({
             threadId: ctx.threadId,
             iteration: ctx.iteration,
             ...usageFields(usage),
+            ...tools.callFields(),
           },
         }),
       );
@@ -55,6 +72,7 @@ export function usageLogMiddleware({
         finishReason: info.finishReason,
         durationMs: info.duration,
         ...usageFields(info.usage),
+        ...tools.runFields(),
       };
       if (info.finishReason === "length") {
         logger.warn(

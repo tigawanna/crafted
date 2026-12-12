@@ -33,10 +33,9 @@ const MUTATE_FIELDS = [
 export const queryCollectionToolDefinition = toolDefinition({
   name: "query_collection",
   description:
-    "Read rows from one library collection. Pass id for one row, or keyword with limit and offset to search. Never invent rows that this tool did not return.",
+    "Read rows from one library collection. Pass id for one row. Otherwise filter with keyword (words across the main text fields) and/or where (eq or contains on a named field, all must match), sort with orderBy (default: newest update first), pick columns with fields, and page with limit and offset. An unknown field name returns the valid ones. Never invent rows that this tool did not return.",
   inputSchema: queryCollectionToolInputSchema,
   outputSchema: queryCollectionToolOutputSchema,
-  lazy: true,
   metadata: { title: "Query Collection", annotations: { readOnlyHint: true } },
 });
 
