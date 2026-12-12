@@ -1,0 +1,28 @@
+import { useAppDb } from "@repo/app-db/react";
+import {
+  ensureBuiltinAssistantSkills,
+  formatAssistantSkills,
+} from "@repo/app-db/rows/assistant-skills/assistant-skill-rows";
+import type { AssistantSkillScope } from "@repo/app-db/schemas";
+import { and, eq, inArray, useLiveQuery } from "@tanstack/react-db";
+import { useEffect } from "react";
+
+/** Default skills for one chat, formatted for the system prompt. Seeds the shipped skills once. */
+export function useAssistantSkillInstructions(scope: AssistantSkillScope) {
+  const db = useAppDb();
+
+  useEffect(() => {
+    ensureBuiltinAssistantSkills(db);
+  }, [db]);
+
+  const { data } = useLiveQuery(
+    (query) =>
+      query
+        .from({ skill: db.collections.assistantSkill })
+        .where(({ skill }) => and(eq(skill.isDefault, true), inArray(scope, skill.scopes)))
+        .orderBy(({ skill }) => skill.name, "asc"),
+    [db, scope],
+  );
+
+  return formatAssistantSkills(data ?? []);
+}

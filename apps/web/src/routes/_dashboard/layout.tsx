@@ -8,7 +8,7 @@ import { RouterNotFoundComponent } from "@repo/libs/tanstack/router/RouterNotFou
 import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import { AppConfig } from "@/utils/system";
 import { createFileRoute } from "@tanstack/react-router";
-import { DashboardAssistant } from "./-ai/-components/dashboard-assistant/DashboardAssistant";
+import { DashboardAssistant } from "@/components/ai/dashboard-assistant/DashboardAssistant";
 import { ClaimWaitlistBanner } from "./-components/ClaimWaitlistBanner";
 import {
   dashboard_account_routes,

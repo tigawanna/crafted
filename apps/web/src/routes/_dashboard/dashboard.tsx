@@ -2,7 +2,7 @@ import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPending
 import { RecentResumes } from "@/components/dashboard-home/RecentResumes";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { openDashboardAssistant } from "./-ai/-hooks/use-dashboard-assistant";
+import { openDashboardAssistant } from "@/components/ai/hooks/use-dashboard-assistant";
 import { CreditBalanceCard } from "./-components/credits/CreditBalanceCard";
 import { DashboardSearch } from "./-components/dashboard/DashboardSearch";
 

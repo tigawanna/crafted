@@ -8,7 +8,8 @@ import { useResumeWorkspace } from "@/components/resume/resume-workspace/ResumeW
 import type { WorkbenchTab } from "@/features/agentic-tools/resume-tool-schemas";
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
-import { EventSourcedResumeAiTab } from "../../../../-ai/-components/EventSourcedResumeAiTab";
+import type { ResumeDocumentV1 } from "@repo/isomorphic/resume/schema";
+import { EventSourcedResumeAiTab } from "@/components/ai/resume-ai/EventSourcedResumeAiTab";
 import { ImportResumeJsonDialog } from "@/components/resume/workbench/ImportResumeJsonDialog";
 import {
   jsonWorkbenchPanel,
@@ -68,7 +69,7 @@ export function ResumeWorkbenchView({
           {navExtra ? <div className="ml-auto">{navExtra}</div> : null}
         </nav>
         <div className="min-h-0 flex-1">
-          <EventSourcedResumeAiTab lab={lab} />
+          <EventSourcedResumeAiTab lab={lab} renderPublish={renderAiPreviewPublish} />
         </div>
         <ImportResumeJsonDialog />
       </div>
@@ -93,8 +94,32 @@ export function ResumeWorkbenchView({
         }),
         jsonWorkbenchPanel(),
         promptWorkbenchPanel(),
-        { value: "ai", label: "AI", content: <EventSourcedResumeAiTab lab={lab} /> },
+        {
+          value: "ai",
+          label: "AI",
+          content: <EventSourcedResumeAiTab lab={lab} renderPublish={renderAiPreviewPublish} />,
+        },
       ]}
+    />
+  );
+}
+
+/** The AI preview's publish control: web publishes through Nest, so the shared tab takes it as a slot. */
+function renderAiPreviewPublish({
+  resumeId,
+  title,
+  document,
+}: {
+  resumeId: string;
+  title: string;
+  document: ResumeDocumentV1;
+}) {
+  return (
+    <PublishResumeButton
+      sourceResumeId={resumeId}
+      title={title}
+      document={document}
+      className="h-7 border-transparent bg-transparent px-2 text-muted-foreground shadow-none hover:bg-muted"
     />
   );
 }

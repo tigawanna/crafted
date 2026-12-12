@@ -11,7 +11,8 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "ui:add": "shadcn add",
-    "check-types": "tsc --noEmit"
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
@@ -26,7 +27,9 @@
     "@repo/libs": "workspace:*",
     "@repo/utils": "workspace:*",
     "@tanem/react-nprogress": "catalog:",
+    "@tanstack/ai-react": "^1.0.0",
     "@tanstack/db": "catalog:",
+    "@tanstack/highlight": "1.1.0",
     "@tanstack/markdown": "0.0.13",
     "@tanstack/react-db": "catalog:",
     "@tanstack/react-form": "catalog:",
@@ -34,6 +37,7 @@
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-store": "^0.11.2",
+    "@tanstack/react-virtual": "^3.14.15",
     "@visual-json/core": "^0.4.0",
     "@visual-json/react": "^0.4.0",
     "class-variance-authority": "catalog:",
@@ -41,6 +45,7 @@
     "cmdk": "catalog:",
     "daisyui": "catalog:",
     "date-fns": "catalog:",
+    "diff": "^8.0.4",
     "embla-carousel-react": "catalog:",
     "event-sourced-collection": "catalog:",
     "input-otp": "catalog:",
@@ -72,7 +77,8 @@
     "shadcn": "^4.24.1",
     "storybook": "^10.6.10",
     "typescript": "catalog:",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "vitest": "5.1.0"
   },
   "peerDependencies": {
     "react": ">=18",
