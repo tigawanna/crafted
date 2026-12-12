@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vite-plus/test";
-import type { ResumeHandoff } from "@/features/agentic-tools/definitions/tool-context";
+import type { ResumeHandoff } from "@repo/ai-chat/tools/tool-context";
 import {
   buildHandoffMessage,
   handoffContext,

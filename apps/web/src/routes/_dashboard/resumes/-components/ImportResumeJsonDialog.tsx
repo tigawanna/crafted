@@ -20,7 +20,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { FileUp } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { createLocalResumeFromDocument } from "../../-ai/-utils/local-resume-lifecycle-tools";
+import { createLocalResumeFromDocument } from "@repo/ai-chat/tools/local-resume-lifecycle-tools";
 
 function importedResumeNameFromDoc(doc: ResumeDocumentV1): string {
   const fullName = doc.header.fullName.trim();

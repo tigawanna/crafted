@@ -28,7 +28,7 @@ import {
   OPEN_ASSISTANT_EVENT,
   useDashboardAssistantChat,
 } from "../../-hooks/use-dashboard-assistant";
-import { formatConversationAge } from "../../-utils/assistant-conversations";
+import { formatConversationAge } from "@repo/ai-chat/tools/assistant-conversations";
 import { assistantHidden } from "../../-utils/page-context";
 import { EventSourcedAiSettingsSheet } from "../EventSourcedAiSettingsSheet";
 import { DashboardAssistantConversation } from "./DashboardAssistantConversation";

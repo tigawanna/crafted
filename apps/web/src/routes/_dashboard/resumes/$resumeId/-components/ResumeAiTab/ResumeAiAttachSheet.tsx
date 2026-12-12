@@ -12,10 +12,10 @@ import type { AppDb } from "@/data-access-layer/event-sourced/collection";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import { useDebouncedValue } from "@/hooks/use-debouncer";
 import { cn } from "@/lib/utils";
-import { searchLocalApplicationAnswers } from "@/routes/_dashboard/-ai/-utils/local-application-answer-tools";
-import { listLocalCoverLetters } from "@/routes/_dashboard/-ai/-utils/local-cover-letter-tools";
-import { searchLocalLibrary } from "@/routes/_dashboard/-ai/-utils/local-library-tools";
-import { listLocalResumes } from "@/routes/_dashboard/-ai/-utils/local-resume-tools";
+import { searchLocalApplicationAnswers } from "@repo/ai-chat/tools/local-application-answer-tools";
+import { listLocalCoverLetters } from "@repo/ai-chat/tools/local-cover-letter-tools";
+import { searchLocalLibrary } from "@repo/ai-chat/tools/local-library-tools";
+import { listLocalResumes } from "@repo/ai-chat/tools/local-resume-tools";
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import {
   AlignLeft,

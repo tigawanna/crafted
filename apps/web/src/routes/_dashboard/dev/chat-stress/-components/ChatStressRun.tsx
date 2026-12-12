@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useViewer } from "@/data-access-layer/auth/viewer";
 import type { AppDb } from "@/data-access-layer/event-sourced/collection";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
-import { eventSourcedResumeAiClientTools } from "@/routes/_dashboard/-ai/-utils/client-tools";
+import { eventSourcedResumeAiClientTools } from "@repo/ai-chat/tools/client-tools";
 import { createEventSourcedChatPersistence } from "@/routes/_dashboard/-ai/-utils/event-sourced-chat-persistence";
 import { createLocalChatPersistence } from "@/routes/_dashboard/-ai/-utils/local-chat-persistence";
 import { ResumeAiVirtualMessages } from "@/routes/_dashboard/resumes/$resumeId/-components/ResumeAiTab/ResumeAiVirtualMessages";

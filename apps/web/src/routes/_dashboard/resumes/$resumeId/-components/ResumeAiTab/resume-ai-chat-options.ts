@@ -1,4 +1,4 @@
-import { eventSourcedResumeAiClientTools } from "@/routes/_dashboard/-ai/-utils/client-tools";
+import { eventSourcedResumeAiClientTools } from "@repo/ai-chat/tools/client-tools";
 import type { ChatUIHost } from "@tanstack/ai-react/ui";
 
 /** Types the chat UI widgets; `useChat` gets the same tools with its connection and context. */

@@ -1,10 +1,7 @@
 import type { PromptAreaHandle } from "@/components/prompt-area/types";
 import { useViewer } from "@/data-access-layer/auth/viewer";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
-import type {
-  DashboardToolContext,
-  ResumeHandoff,
-} from "@/features/agentic-tools/definitions/tool-context";
+import type { DashboardToolContext, ResumeHandoff } from "@repo/ai-chat/tools/tool-context";
 import {
   CONTINUE_AFTER_ERROR_PROMPT,
   STALLED_INTERRUPT_MESSAGE,
@@ -31,7 +28,7 @@ import {
   newestForRoute,
   touchConversation,
   type AssistantConversation,
-} from "../-utils/assistant-conversations";
+} from "@repo/ai-chat/tools/assistant-conversations";
 import { INITIAL_CONTEXT_COMPACTION, reduceContextCompaction } from "../-utils/context-compaction";
 import { appendChatMessages } from "../-utils/event-sourced-chat-persistence";
 import { createLocalChatPersistence } from "../-utils/local-chat-persistence";

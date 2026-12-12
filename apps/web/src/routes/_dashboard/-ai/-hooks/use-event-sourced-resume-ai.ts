@@ -2,7 +2,7 @@ import type { PromptAreaHandle } from "@/components/prompt-area/types";
 import { useViewer } from "@/data-access-layer/auth/viewer";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import { jobListLabel } from "@/data-access-layer/event-sourced/rows/job-rows";
-import type { AiChange, LocalToolContext } from "@/features/agentic-tools/definitions/tool-context";
+import type { AiChange, LocalToolContext } from "@repo/ai-chat/tools/tool-context";
 import type { WorkbenchTab } from "@/features/agentic-tools/resume-tool-schemas";
 import {
   CONTINUE_AFTER_ERROR_PROMPT,
@@ -23,7 +23,7 @@ import { fetchServerSentEvents, useChat, type UIMessage } from "@tanstack/ai-rea
 import { eq, useLiveQuery } from "@tanstack/react-db";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { eventSourcedResumeAiClientTools } from "../-utils/client-tools";
+import { eventSourcedResumeAiClientTools } from "@repo/ai-chat/tools/client-tools";
 import {
   createEventSourcedChatPersistence,
   handOverChatMessages,

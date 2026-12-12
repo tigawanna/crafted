@@ -5,7 +5,7 @@ import {
   type AskUserToolInput,
   type AskUserToolOutput,
 } from "@/features/agentic-tools/resume-tool-schemas";
-import { answerAskUser } from "@/routes/_dashboard/-ai/-utils/client-tools";
+import { answerAskUser } from "@repo/ai-chat/tools/client-tools";
 import { cn } from "@/lib/utils";
 import { Check } from "lucide-react";
 import { useState } from "react";

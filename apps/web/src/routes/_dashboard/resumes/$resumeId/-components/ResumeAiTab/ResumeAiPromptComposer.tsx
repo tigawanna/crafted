@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import { cn } from "@/lib/utils";
 import { ChatErrorNotice } from "@/routes/_dashboard/-ai/-components/ChatErrorNotice";
-import { listLocalResumes } from "@/routes/_dashboard/-ai/-utils/local-resume-tools";
+import { listLocalResumes } from "@repo/ai-chat/tools/local-resume-tools";
 import { ArrowUp, FileText, LoaderCircle, Plus, Square, X } from "lucide-react";
 import { useState, type RefObject } from "react";
 import {

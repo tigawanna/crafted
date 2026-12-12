@@ -1,4 +1,4 @@
-import type { AppDb } from "@/data-access-layer/event-sourced/collection";
+import type { AppDb } from "@repo/app-db/collections/types";
 import { deleteWithReferences } from "@/data-access-layer/event-sourced/rows/library-resolve";
 import type { ResumeExperienceBullet } from "@/data-access-layer/event-sourced/schemas";
 import {

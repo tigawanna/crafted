@@ -1,4 +1,4 @@
-import type { ResumeHandoff } from "@/features/agentic-tools/definitions/tool-context";
+import type { ResumeHandoff } from "@repo/ai-chat/tools/tool-context";
 import type { UIMessage } from "@tanstack/ai-react";
 
 const HANDOFF_MESSAGE_ID_PREFIX = "handoff:";

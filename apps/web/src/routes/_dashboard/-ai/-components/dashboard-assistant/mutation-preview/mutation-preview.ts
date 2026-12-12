@@ -8,7 +8,7 @@ import {
   idOf,
   publicFields,
   rowLabel,
-} from "@/routes/_dashboard/-ai/-utils/local-collection-tools";
+} from "@repo/ai-chat/tools/local-collection-tools";
 
 type Scalar = string | number | boolean | null;
 type ArgValue = Scalar | string[];
