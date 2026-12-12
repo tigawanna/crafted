@@ -1,8 +1,7 @@
 /**
- * Runs a chat route inside the page instead of on Nest. The chat client hands
- * the `stream()` adapter the same AG-UI `RunAgentInput` it would POST to Nest,
- * so it goes through the same `chatParamsFromRequestBody` parsing Nest uses
- * and the runner sees identical inputs.
+ * Runs a chat route inside the page. The chat client hands the `stream()`
+ * adapter the AG-UI `RunAgentInput` it would POST to a server, and it goes
+ * through TanStack's `chatParamsFromRequestBody` parsing as a server would.
  */
 import { chatParamsFromRequestBody, type StreamChunk } from "@tanstack/ai";
 import type { ChatRunParams } from "../agent/types.ts";

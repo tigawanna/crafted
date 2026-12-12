@@ -16,8 +16,8 @@ export type AgentModelSettings = {
 };
 
 /**
- * Where run logs go. Nest passes its `Logger`; the browser passes `console`.
- * Both already have these two methods.
+ * Where run logs go. The browser passes `console`, which already has these
+ * two methods.
  */
 export type ChatLogger = {
   log: (message: string) => void;

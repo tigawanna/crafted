@@ -78,14 +78,6 @@ describe("validateEnv", () => {
     ).toThrow(/FIREBASE_AUTH_EMULATOR_HOST/);
   });
 
-  it("rejects anonymous hosted AI in production", () => {
-    expect(() =>
-      validateEnv({
-        source: { ...production, HOSTED_AI_ALLOW_ANONYMOUS: "true" },
-      }),
-    ).toThrow(/HOSTED_AI_ALLOW_ANONYMOUS/);
-  });
-
   it("requires GitHub credentials as a pair", () => {
     expect(() => validateEnv({ source: { ...required, GITHUB_CLIENT_SECRET: undefined } })).toThrow(
       /GITHUB_CLIENT_SECRET/,
@@ -123,11 +115,8 @@ describe("validateEnv", () => {
   });
 
   it("keeps local HTTP URLs available outside production", () => {
-    const env = validateEnv({
-      source: { ...required, HOSTED_AI_ALLOW_ANONYMOUS: "true" },
-    });
+    const env = validateEnv({ source: required });
     expect(env.FRONTEND_URL).toBe("http://localhost:3040");
-    expect(env.HOSTED_AI_ALLOW_ANONYMOUS).toBe("true");
   });
 
   it("derives trusted origins from the web and API origins", () => {

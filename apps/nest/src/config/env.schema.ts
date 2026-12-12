@@ -43,7 +43,6 @@ const EnvSchema = z
     GITHUB_CLIENT_ID: optionalSecret(),
     GITHUB_CLIENT_SECRET: optionalSecret(),
     GITHUB_API_BASE_URL: z.url().default("https://api.github.com"),
-    HOSTED_AI_ALLOW_ANONYMOUS: z.enum(["true"]).optional(),
     ADMIN_BYPASS_SECRET: optionalSecret(),
     /** Event-log-only by default. Enable only for the legacy projected read models. */
     SYNC_PROJECTION_ENABLED: z.enum(["true", "false"]).default("false"),

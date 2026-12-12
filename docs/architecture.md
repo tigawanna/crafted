@@ -89,8 +89,8 @@ Serverless Postgres (Neon) — user, entitlements, sync_event
 Local/dev skips Gateway: Nest verifies the Firebase ID token itself.
 
 All product HTTP is under `/api` except `/health` and `/ready`. OpenAPI from
-Nest; Kubb client in `apps/web/src/services/nest/generated`.
-`HOSTED_AI_ALLOW_ANONYMOUS` is desktop/local only.
+Nest; Kubb client in `apps/web/src/services/nest/generated`. Nest has no AI
+routes: the assistants run in the page with the user's own key.
 
 ## If we outgrow this
 

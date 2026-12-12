@@ -79,7 +79,7 @@ file):
 | `POSTGRES_POOL_MAX=2`           |                                                                            |
 | `SYNC_PROJECTION_ENABLED=false` | Event-log-only                                                             |
 
-Unset: `FIREBASE_AUTH_EMULATOR_HOST`, `HOSTED_AI_ALLOW_ANONYMOUS`,
+Unset: `FIREBASE_AUTH_EMULATOR_HOST`,
 `BETTER_AUTH_*` (removed). Optional: both Observe keys or neither.
 
 Migrate from a control-plane machine (the runtime image has no Drizzle CLI):

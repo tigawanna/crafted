@@ -22,10 +22,9 @@ There are no server write tools: a server-side write would bypass the event log.
 
 ## TanStack AI layer
 
-- `apps/nest/src/ai/ai.controller.ts` — authenticated, premium/wallet-checked SSE
-  endpoints, including `POST /api/ai/event-sourced-resume-tailor`.
-- `apps/nest/src/ai/resume-chat.service.ts` — adapter construction and
-  `streamEventSourcedResumeAgentChat()` orchestration.
+- `src/services/ai/chat-connections.ts` — both assistants run the agent loop
+  in the page (`@repo/ai-chat/client/local-connections`) with the user's own
+  key. Nest has no AI routes.
 - `src/lib/openrouter/ModelPicker.tsx` — searchable model list fetched live from
   OpenRouter.
 - `AiSettingsPanel.tsx` — API-key input, model picker, and storage-type toggle.
@@ -91,10 +90,8 @@ agentic API keys. No provider key is persisted on the server:
 Browser (AiSettingsPanel)
   → localStorage / sessionStorage (key + model)
   → useAiSettings hook
-  → useChat body { apiKey, model }
-  → Nest /api/ai/event-sourced-resume-tailor
-  → streamEventSourcedResumeAgentChat → buildTextAdapter
-  → OpenRouter API
+  → useChat with a local connection (@repo/ai-chat, runs in the page)
+  → OpenRouter API, straight from the browser
 ```
 
 Storage preference (`local` vs `session`) stays in `localStorage`; credentials live

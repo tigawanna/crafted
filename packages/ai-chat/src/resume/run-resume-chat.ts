@@ -21,7 +21,7 @@ export type ResumeChatInput = ChatRunParams &
     skillInstructions?: string;
   };
 
-/** The agent settings for this route; Nest's tests inspect this seam. */
+/** The agent settings for this route; tests inspect this seam. */
 export function resumeAgentInput<Input extends ResumeChatInput>(input: Input) {
   return {
     ...input,

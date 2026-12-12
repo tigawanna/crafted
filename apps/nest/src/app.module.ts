@@ -4,7 +4,6 @@ import { createObserveModule } from "@nestjs/observe";
 import { toMiddlewareOptions } from "evlog";
 import { EvlogModule } from "evlog/nestjs";
 import { AdminModule } from "./admin/admin.module.js";
-import { AiModule } from "./ai/ai.module.js";
 import { AppController } from "./app.controller.js";
 import { AppService } from "./app.service.js";
 import { AuthenticationModule } from "./auth/authentication.module.js";
@@ -57,7 +56,6 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       },
     }),
     AdminModule,
-    AiModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -22,7 +22,7 @@ export type DashboardChatInput = ChatRunParams &
     page: DashboardPagePrompt & { toolPack: PageToolPack };
   };
 
-/** The agent settings for this route; Nest's tests inspect this seam. */
+/** The agent settings for this route; tests inspect this seam. */
 export function dashboardAgentInput<Input extends DashboardChatInput>(input: Input) {
   return {
     ...input,

@@ -1,8 +1,8 @@
 /**
  * The shared agent loop: one TanStack `chat()` call with the user's model
  * connection, a system prompt, tool definitions and optional compaction.
- * Nest calls it behind its access checks; the browser and the desktop WebView
- * call it directly. The client tools run wherever the chat client runs.
+ * The browser and the desktop WebView call it directly; there is no server
+ * chat route. The client tools run wherever the chat client runs.
  */
 import { DEFAULT_AI_ROUTING, modelAuthor } from "@repo/isomorphic/agentic/routing";
 import {

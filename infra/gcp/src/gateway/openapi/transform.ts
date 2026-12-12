@@ -1,10 +1,5 @@
 import { parse, stringify } from "yaml";
-import {
-  HTTP_METHODS,
-  NEST_AI_OPERATIONS,
-  PUBLIC_OPERATIONS,
-  REQUIRED_PUBLIC_OPERATIONS,
-} from "./policy.ts";
+import { HTTP_METHODS, PUBLIC_OPERATIONS, REQUIRED_PUBLIC_OPERATIONS } from "./policy.ts";
 import {
   ensurePathParameters,
   opaqueJsonRequestBodies,
@@ -52,7 +47,7 @@ export function transformOpenApi({
     },
   };
 
-  for (const { route, method } of [...REQUIRED_PUBLIC_OPERATIONS, ...NEST_AI_OPERATIONS]) {
+  for (const { route, method } of REQUIRED_PUBLIC_OPERATIONS) {
     const pathItem = requireRecord({ value: paths[route] ?? {}, label: route });
     if (pathItem[method] === undefined)
       pathItem[method] = { responses: { "200": { description: "OK" } } };

@@ -13,7 +13,6 @@ on:
       - apps/nest/**
       - infra/gcp/**
       # Workspace packages the Nest image copies (apps/nest/Dockerfile).
-      - packages/ai-chat/**
       - packages/db/**
       - packages/event-log/**
       - packages/isomorphic/**

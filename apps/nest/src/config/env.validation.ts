@@ -13,7 +13,6 @@ type EnvRelationships = {
   GITHUB_API_BASE_URL: string;
   GITHUB_CLIENT_ID?: string;
   GITHUB_CLIENT_SECRET?: string;
-  HOSTED_AI_ALLOW_ANONYMOUS?: string;
   SYNC_PROJECTION_ENABLED?: string;
   CREDITS_ENABLED?: string;
   OBSERVE_APP_KEY?: string;
@@ -63,13 +62,6 @@ export function validateEnvRelationships({
       ctx,
       path: "GATEWAY_SERVICE_ACCOUNT_EMAIL",
       message: "is required in production",
-    });
-  }
-  if (env.HOSTED_AI_ALLOW_ANONYMOUS) {
-    addIssue({
-      ctx,
-      path: "HOSTED_AI_ALLOW_ANONYMOUS",
-      message: "must not be set in production",
     });
   }
   if (env.CREDITS_ENABLED === "true" && env.SYNC_PROJECTION_ENABLED !== "true") {

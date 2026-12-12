@@ -1,9 +1,8 @@
 /**
- * In-browser connections for the two assistants. Drop-in replacements for
- * `fetchServerSentEvents(<Nest route>)` in `useChat({ connection })`: same
- * `forwardedProps`, same parsing as `apps/nest/src/ai/ai.controller.ts`, but
- * the model is called from the page with the user's own key. Nest's access
- * checks (sign-in, premium, credits) and rate limits do not apply here.
+ * In-browser connections for the two assistants, used as
+ * `useChat({ connection })`. The model is called from the page with the
+ * user's own key; there is no server route, sign-in, credit check or rate
+ * limit. (Nest's AI routes were removed on 2026-12-12.)
  *
  * The runners load with a dynamic `import()` so the OpenRouter SDK is only
  * downloaded when a chat actually starts.
