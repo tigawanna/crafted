@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=cravfted
+Exec=cravfted %u
+Icon=cravfted
+Categories=Development;
+Terminal=false
+Keywords=wails
+Version=1.0
+StartupNotify=false
+MimeType=x-scheme-handler/cravfted;x-scheme-handler/cravfted-dev;

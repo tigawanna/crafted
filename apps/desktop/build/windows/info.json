@@ -1,0 +1,15 @@
+{
+	"fixed": {
+		"file_version": "0.0.1"
+	},
+	"info": {
+		"0409": {
+			"ProductVersion": "0.0.1",
+			"CompanyName": "CraVfted",
+			"FileDescription": "CraVfted desktop",
+			"LegalCopyright": "(c) 2025, My Company",
+			"ProductName": "CraVfted",
+			"Comments": "Some Product Comments"
+		}
+	}
+}

@@ -25,6 +25,9 @@ coverage
 .next/
 out/
 build
+# Wails keeps its platform sources (Info.plist, icons, manifests) here;
+# apps/desktop/.gitignore still ignores build/bin and the generated files.
+!apps/desktop/build/
 dist
 storybook-static
 cdk.out

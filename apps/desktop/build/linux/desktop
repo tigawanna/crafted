@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=CraVfted
+Comment=CraVfted desktop
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/cravfted %u
+Terminal=false
+Type=Application
+Icon=cravfted
+Categories=Utility;
+StartupWMClass=cravfted
+
+MimeType=x-scheme-handler/cravfted;x-scheme-handler/cravfted-dev; 
