@@ -1,19 +1,10 @@
-import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
+import { Button } from "../ui/button";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "../ui/sheet";
+import { useAppDb } from "@repo/app-db/react";
 import { skillExcerpt } from "@repo/app-db/rows/assistant-skills/assistant-skill-markdown";
 import { ensureBuiltinAssistantSkills } from "@repo/app-db/rows/assistant-skills/assistant-skill-rows";
-import type {
-  AssistantSkill,
-  AssistantSkillScope,
-} from "@/data-access-layer/event-sourced/schemas";
-import { cn } from "@/lib/utils";
+import type { AssistantSkill, AssistantSkillScope } from "@repo/app-db/schemas";
+import { cn } from "../lib/utils";
 import { useLiveQuery } from "@tanstack/react-db";
 import { Plus } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
@@ -28,7 +19,7 @@ const SCOPE_LABEL: Record<AssistantSkillScope, string> = {
 type SkillDraft = { kind: "new" } | { kind: "edit"; id: string };
 
 export function AssistantSkillPage() {
-  const db = useEventSourcedDb();
+  const db = useAppDb();
   const [editing, setEditing] = useState<SkillDraft | null>(null);
 
   useEffect(() => {

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { resumeFilteredListSearchSchema } from "@repo/app-db/query/list-search";
-import { ApplicationAnswerList } from "./-components/ApplicationAnswerList";
+import { ApplicationAnswerList } from "@/components/application-answers/ApplicationAnswerList";
 
 const searchSchema = resumeFilteredListSearchSchema.extend({
   /** Only the answers for this job's application. */

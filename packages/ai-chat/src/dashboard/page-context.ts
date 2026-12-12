@@ -340,9 +340,13 @@ function nonePage(routeId: string, label: string): PageContext {
   };
 }
 
+/** Desktop is dashboard-only, so its home is the layout's index route rather than `/dashboard`. */
+const ROUTE_ALIASES: Record<string, string> = { "/_dashboard/": "/_dashboard/dashboard" };
+
 export function resolvePageContext(routeId: string): PageContext {
+  const known = PAGE_CONTEXTS[ROUTE_ALIASES[routeId] ?? routeId];
   return (
-    PAGE_CONTEXTS[routeId] ?? {
+    known ?? {
       routeId,
       label: routeId.split("/").filter(Boolean).at(-1) ?? "Page",
       summary: "A page without a specific assistant setup.",

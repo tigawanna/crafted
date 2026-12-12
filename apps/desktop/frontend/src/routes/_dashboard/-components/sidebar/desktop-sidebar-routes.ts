@@ -1,4 +1,4 @@
-/* Sidebar links for the desktop shell: only routes desktop mounts (no credits, repos, events, admin). */
+/* Sidebar links for the desktop shell: only routes desktop mounts (no credits, repos, admin). */
 import type { SidebarItem } from "@/components/sidebar/types";
 import {
   Award,
@@ -11,9 +11,12 @@ import {
   Heart,
   LayoutDashboard,
   Link,
+  Mail,
+  MessageSquareText,
   Mic,
   Notebook,
   Settings,
+  Sparkles,
   StickyNote,
   Wrench,
 } from "lucide-react";
@@ -22,6 +25,9 @@ export const desktopPrimaryRoutes = [
   { title: "Dashboard", href: "/", icon: LayoutDashboard },
   { title: "Resumes", href: "/resumes", icon: FileText },
   { title: "Jobs", href: "/jobs", icon: Briefcase },
+  { title: "Cover letters", href: "/cover-letters", icon: Mail },
+  { title: "Application answers", href: "/application-answers", icon: MessageSquareText },
+  { title: "Assistant skills", href: "/assistant-skills", icon: Sparkles },
   {
     title: "Resume Data",
     href: "/experiences",

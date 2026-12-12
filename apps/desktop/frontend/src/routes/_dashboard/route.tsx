@@ -1,9 +1,11 @@
+import { DashboardAssistant } from "@/components/ai/dashboard-assistant/DashboardAssistant";
 import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { DesktopDbProvider } from "@/data-access-layer/app-db/DesktopDbProvider";
 import { TSRBreadCrumbs } from "@repo/libs/tanstack/router/TSRBreadCrumbs";
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { cn } from "@/lib/utils";
+import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
 import { DesktopSidebar } from "./-components/sidebar/DesktopSidebar";
 import { readSidebarOpen } from "./-components/sidebar/sidebar-state";
 
@@ -24,12 +26,34 @@ function DashboardShell() {
               <Separator orientation="vertical" className="mr-2 h-4" />
               <TSRBreadCrumbs />
             </header>
-            <main className="@container/main flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-auto p-6">
-              <Outlet />
-            </main>
+            <DashboardMain />
           </SidebarInset>
         </SidebarProvider>
+        <DashboardAssistant />
       </TooltipProvider>
     </DesktopDbProvider>
+  );
+}
+
+/** The résumé AI tab fills the page edge to edge (chat and preview scroll on their own). */
+function DashboardMain() {
+  const fullBleed = useLocation({
+    select: (location) => {
+      if (!/^\/resumes\/[^/]+\/?$/.test(location.pathname)) return false;
+      const search: unknown = location.search;
+      return (
+        typeof search === "object" && search !== null && "tab" in search && search.tab === "ai"
+      );
+    },
+  });
+  return (
+    <main
+      className={cn(
+        "@container/main flex min-h-0 w-full min-w-0 flex-1 flex-col",
+        fullBleed ? "overflow-hidden" : "overflow-auto p-6",
+      )}
+    >
+      <Outlet />
+    </main>
   );
 }

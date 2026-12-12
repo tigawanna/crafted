@@ -7,13 +7,26 @@ import {
   promptWorkbenchPanel,
 } from "@/components/resume/workbench/panels";
 import { ResumeWorkbenchView } from "@/components/resume/workbench/ResumeWorkbenchView";
+import {
+  ResumeAiWorkbenchView,
+  aiWorkbenchPanel,
+  type AiWorkbenchTab,
+} from "@/components/ai/resume-ai/ResumeAiWorkbench";
 import { workbenchTabSchema } from "@repo/isomorphic/agentic/tool-schemas/resume/index";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
 const tabSchema = workbenchTabSchema.default("edit").catch("edit");
 
-/** Same path and search as web. Desktop offers every tab but AI (phase 4). */
+const WORKBENCH_TABS: AiWorkbenchTab[] = [
+  { value: "edit", label: "Edit" },
+  { value: "preview", label: "Preview" },
+  { value: "json", label: "JSON" },
+  { value: "prompt", label: "Prompt" },
+  { value: "ai", label: "AI" },
+];
+
+/** Same path and search as web. AI runs in the WebView with the user's own key; no publishing yet. */
 export const Route = createFileRoute("/_dashboard/resumes/$resumeId/")({
   component: RouteComponent,
   validateSearch: (search) => z.object({ tab: tabSchema }).parse(search),
@@ -24,12 +37,21 @@ function RouteComponent() {
   const { tab } = Route.useSearch();
   return (
     <ResumeWorkbench key={resumeId} resumeId={resumeId}>
-      <ResumeWorkbenchView
-        tab={tab}
-        panels={[previewWorkbenchPanel(), jsonWorkbenchPanel(), promptWorkbenchPanel()]}
-        headerActions={<ResumeActionsSheet />}
-        footer={<ImportResumeJsonDialog />}
-      />
+      {tab === "ai" ? (
+        <ResumeAiWorkbenchView tabs={WORKBENCH_TABS} footer={<ImportResumeJsonDialog />} />
+      ) : (
+        <ResumeWorkbenchView
+          tab={tab}
+          panels={[
+            previewWorkbenchPanel(),
+            jsonWorkbenchPanel(),
+            promptWorkbenchPanel(),
+            aiWorkbenchPanel(),
+          ]}
+          headerActions={<ResumeActionsSheet />}
+          footer={<ImportResumeJsonDialog />}
+        />
+      )}
     </ResumeWorkbench>
   );
 }

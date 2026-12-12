@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { Button } from "../ui/button";
 import {
   Dialog,
   DialogContent,
@@ -6,24 +6,17 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import { useViewer } from "@/data-access-layer/auth/viewer";
+} from "../ui/dialog";
+import { Label } from "../ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { Textarea } from "../ui/textarea";
 import {
   insertApplicationAnswer,
   nextAnswerSortOrder,
   parseQuestions,
-} from "@/data-access-layer/event-sourced/rows/application-answer-rows";
-import { jobListLabel } from "@/data-access-layer/event-sourced/rows/job-rows";
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
+} from "@repo/app-db/rows/application-answer-rows";
+import { jobListLabel } from "@repo/app-db/rows/jobs/job-rows";
+import { useAppDb, useAppDbUserId } from "@repo/app-db/react";
 import { unwrapUnknownError } from "@repo/utils/errors";
 import { useLiveQuery } from "@tanstack/react-db";
 import { useState } from "react";
@@ -61,8 +54,8 @@ function AddQuestionsForm({
   defaultJobId: string | null;
   onDone: () => void;
 }) {
-  const db = useEventSourcedDb();
-  const { viewer } = useViewer();
+  const db = useAppDb();
+  const viewerId = useAppDbUserId();
   const { data: jobs } = useLiveQuery((query) => query.from({ job: db.collections.job }), []);
   const [jobId, setJobId] = useState(defaultJobId ?? NO_JOB);
   const [text, setText] = useState("");
@@ -73,7 +66,7 @@ function AddQuestionsForm({
     try {
       let sortOrder = nextAnswerSortOrder(db, targetJobId);
       for (const question of questions) {
-        insertApplicationAnswer(db, viewer.user?.id, {
+        insertApplicationAnswer(db, viewerId ?? undefined, {
           question,
           jobId: targetJobId,
           sortOrder: sortOrder++,

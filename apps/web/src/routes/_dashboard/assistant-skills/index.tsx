@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AssistantSkillPage } from "./-components/AssistantSkillPage";
+import { AssistantSkillPage } from "@/components/assistant-skills/AssistantSkillPage";
 
 export const Route = createFileRoute("/_dashboard/assistant-skills/")({
   component: RouteComponent,

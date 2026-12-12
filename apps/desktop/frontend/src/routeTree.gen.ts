@@ -11,8 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as DashboardRouteRouteImport } from './routes/_dashboard/route'
 import { Route as DashboardIndexRouteImport } from './routes/_dashboard/index'
+import { Route as DashboardApplicationAnswersIndexRouteImport } from './routes/_dashboard/application-answers/index'
+import { Route as DashboardAssistantSkillsIndexRouteImport } from './routes/_dashboard/assistant-skills/index'
 import { Route as DashboardCertificationsIndexRouteImport } from './routes/_dashboard/certifications/index'
 import { Route as DashboardContactsIndexRouteImport } from './routes/_dashboard/contacts/index'
+import { Route as DashboardCoverLettersIndexRouteImport } from './routes/_dashboard/cover-letters/index'
 import { Route as DashboardEducationIndexRouteImport } from './routes/_dashboard/education/index'
 import { Route as DashboardExperiencesIndexRouteImport } from './routes/_dashboard/experiences/index'
 import { Route as DashboardJobsIndexRouteImport } from './routes/_dashboard/jobs/index'
@@ -26,6 +29,8 @@ import { Route as DashboardSkillGroupsIndexRouteImport } from './routes/_dashboa
 import { Route as DashboardSummariesIndexRouteImport } from './routes/_dashboard/summaries/index'
 import { Route as DashboardTalksIndexRouteImport } from './routes/_dashboard/talks/index'
 import { Route as DashboardVolunteersIndexRouteImport } from './routes/_dashboard/volunteers/index'
+import { Route as DashboardAssistantSkillsSkillIdIndexRouteImport } from './routes/_dashboard/assistant-skills/$skillId/index'
+import { Route as DashboardCoverLettersCoverLetterIdIndexRouteImport } from './routes/_dashboard/cover-letters/$coverLetterId/index'
 import { Route as DashboardExperiencesExperienceIdIndexRouteImport } from './routes/_dashboard/experiences/$experienceId/index'
 import { Route as DashboardJobsJobIdIndexRouteImport } from './routes/_dashboard/jobs/$jobId/index'
 import { Route as DashboardResumesResumeIdIndexRouteImport } from './routes/_dashboard/resumes/$resumeId/index'
@@ -40,6 +45,18 @@ const DashboardIndexRoute = DashboardIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
+const DashboardApplicationAnswersIndexRoute =
+  DashboardApplicationAnswersIndexRouteImport.update({
+    id: '/application-answers/',
+    path: '/application-answers/',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
+const DashboardAssistantSkillsIndexRoute =
+  DashboardAssistantSkillsIndexRouteImport.update({
+    id: '/assistant-skills/',
+    path: '/assistant-skills/',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
 const DashboardCertificationsIndexRoute =
   DashboardCertificationsIndexRouteImport.update({
     id: '/certifications/',
@@ -51,6 +68,12 @@ const DashboardContactsIndexRoute = DashboardContactsIndexRouteImport.update({
   path: '/contacts/',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
+const DashboardCoverLettersIndexRoute =
+  DashboardCoverLettersIndexRouteImport.update({
+    id: '/cover-letters/',
+    path: '/cover-letters/',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
 const DashboardEducationIndexRoute = DashboardEducationIndexRouteImport.update({
   id: '/education/',
   path: '/education/',
@@ -120,6 +143,18 @@ const DashboardVolunteersIndexRoute =
     path: '/volunteers/',
     getParentRoute: () => DashboardRouteRoute,
   } as any)
+const DashboardAssistantSkillsSkillIdIndexRoute =
+  DashboardAssistantSkillsSkillIdIndexRouteImport.update({
+    id: '/assistant-skills/$skillId/',
+    path: '/assistant-skills/$skillId/',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
+const DashboardCoverLettersCoverLetterIdIndexRoute =
+  DashboardCoverLettersCoverLetterIdIndexRouteImport.update({
+    id: '/cover-letters/$coverLetterId/',
+    path: '/cover-letters/$coverLetterId/',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
 const DashboardExperiencesExperienceIdIndexRoute =
   DashboardExperiencesExperienceIdIndexRouteImport.update({
     id: '/experiences/$experienceId/',
@@ -146,8 +181,11 @@ const DashboardResumesResumeIdEventsIndexRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof DashboardIndexRoute
+  '/application-answers/': typeof DashboardApplicationAnswersIndexRoute
+  '/assistant-skills/': typeof DashboardAssistantSkillsIndexRoute
   '/certifications/': typeof DashboardCertificationsIndexRoute
   '/contacts/': typeof DashboardContactsIndexRoute
+  '/cover-letters/': typeof DashboardCoverLettersIndexRoute
   '/education/': typeof DashboardEducationIndexRoute
   '/experiences/': typeof DashboardExperiencesIndexRoute
   '/jobs/': typeof DashboardJobsIndexRoute
@@ -161,6 +199,8 @@ export interface FileRoutesByFullPath {
   '/summaries/': typeof DashboardSummariesIndexRoute
   '/talks/': typeof DashboardTalksIndexRoute
   '/volunteers/': typeof DashboardVolunteersIndexRoute
+  '/assistant-skills/$skillId/': typeof DashboardAssistantSkillsSkillIdIndexRoute
+  '/cover-letters/$coverLetterId/': typeof DashboardCoverLettersCoverLetterIdIndexRoute
   '/experiences/$experienceId/': typeof DashboardExperiencesExperienceIdIndexRoute
   '/jobs/$jobId/': typeof DashboardJobsJobIdIndexRoute
   '/resumes/$resumeId/': typeof DashboardResumesResumeIdIndexRoute
@@ -168,8 +208,11 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof DashboardIndexRoute
+  '/application-answers': typeof DashboardApplicationAnswersIndexRoute
+  '/assistant-skills': typeof DashboardAssistantSkillsIndexRoute
   '/certifications': typeof DashboardCertificationsIndexRoute
   '/contacts': typeof DashboardContactsIndexRoute
+  '/cover-letters': typeof DashboardCoverLettersIndexRoute
   '/education': typeof DashboardEducationIndexRoute
   '/experiences': typeof DashboardExperiencesIndexRoute
   '/jobs': typeof DashboardJobsIndexRoute
@@ -183,6 +226,8 @@ export interface FileRoutesByTo {
   '/summaries': typeof DashboardSummariesIndexRoute
   '/talks': typeof DashboardTalksIndexRoute
   '/volunteers': typeof DashboardVolunteersIndexRoute
+  '/assistant-skills/$skillId': typeof DashboardAssistantSkillsSkillIdIndexRoute
+  '/cover-letters/$coverLetterId': typeof DashboardCoverLettersCoverLetterIdIndexRoute
   '/experiences/$experienceId': typeof DashboardExperiencesExperienceIdIndexRoute
   '/jobs/$jobId': typeof DashboardJobsJobIdIndexRoute
   '/resumes/$resumeId': typeof DashboardResumesResumeIdIndexRoute
@@ -192,8 +237,11 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_dashboard': typeof DashboardRouteRouteWithChildren
   '/_dashboard/': typeof DashboardIndexRoute
+  '/_dashboard/application-answers/': typeof DashboardApplicationAnswersIndexRoute
+  '/_dashboard/assistant-skills/': typeof DashboardAssistantSkillsIndexRoute
   '/_dashboard/certifications/': typeof DashboardCertificationsIndexRoute
   '/_dashboard/contacts/': typeof DashboardContactsIndexRoute
+  '/_dashboard/cover-letters/': typeof DashboardCoverLettersIndexRoute
   '/_dashboard/education/': typeof DashboardEducationIndexRoute
   '/_dashboard/experiences/': typeof DashboardExperiencesIndexRoute
   '/_dashboard/jobs/': typeof DashboardJobsIndexRoute
@@ -207,6 +255,8 @@ export interface FileRoutesById {
   '/_dashboard/summaries/': typeof DashboardSummariesIndexRoute
   '/_dashboard/talks/': typeof DashboardTalksIndexRoute
   '/_dashboard/volunteers/': typeof DashboardVolunteersIndexRoute
+  '/_dashboard/assistant-skills/$skillId/': typeof DashboardAssistantSkillsSkillIdIndexRoute
+  '/_dashboard/cover-letters/$coverLetterId/': typeof DashboardCoverLettersCoverLetterIdIndexRoute
   '/_dashboard/experiences/$experienceId/': typeof DashboardExperiencesExperienceIdIndexRoute
   '/_dashboard/jobs/$jobId/': typeof DashboardJobsJobIdIndexRoute
   '/_dashboard/resumes/$resumeId/': typeof DashboardResumesResumeIdIndexRoute
@@ -216,8 +266,11 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/application-answers/'
+    | '/assistant-skills/'
     | '/certifications/'
     | '/contacts/'
+    | '/cover-letters/'
     | '/education/'
     | '/experiences/'
     | '/jobs/'
@@ -231,6 +284,8 @@ export interface FileRouteTypes {
     | '/summaries/'
     | '/talks/'
     | '/volunteers/'
+    | '/assistant-skills/$skillId/'
+    | '/cover-letters/$coverLetterId/'
     | '/experiences/$experienceId/'
     | '/jobs/$jobId/'
     | '/resumes/$resumeId/'
@@ -238,8 +293,11 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/application-answers'
+    | '/assistant-skills'
     | '/certifications'
     | '/contacts'
+    | '/cover-letters'
     | '/education'
     | '/experiences'
     | '/jobs'
@@ -253,6 +311,8 @@ export interface FileRouteTypes {
     | '/summaries'
     | '/talks'
     | '/volunteers'
+    | '/assistant-skills/$skillId'
+    | '/cover-letters/$coverLetterId'
     | '/experiences/$experienceId'
     | '/jobs/$jobId'
     | '/resumes/$resumeId'
@@ -261,8 +321,11 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_dashboard'
     | '/_dashboard/'
+    | '/_dashboard/application-answers/'
+    | '/_dashboard/assistant-skills/'
     | '/_dashboard/certifications/'
     | '/_dashboard/contacts/'
+    | '/_dashboard/cover-letters/'
     | '/_dashboard/education/'
     | '/_dashboard/experiences/'
     | '/_dashboard/jobs/'
@@ -276,6 +339,8 @@ export interface FileRouteTypes {
     | '/_dashboard/summaries/'
     | '/_dashboard/talks/'
     | '/_dashboard/volunteers/'
+    | '/_dashboard/assistant-skills/$skillId/'
+    | '/_dashboard/cover-letters/$coverLetterId/'
     | '/_dashboard/experiences/$experienceId/'
     | '/_dashboard/jobs/$jobId/'
     | '/_dashboard/resumes/$resumeId/'
@@ -302,6 +367,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardIndexRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/_dashboard/application-answers/': {
+      id: '/_dashboard/application-answers/'
+      path: '/application-answers'
+      fullPath: '/application-answers/'
+      preLoaderRoute: typeof DashboardApplicationAnswersIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/assistant-skills/': {
+      id: '/_dashboard/assistant-skills/'
+      path: '/assistant-skills'
+      fullPath: '/assistant-skills/'
+      preLoaderRoute: typeof DashboardAssistantSkillsIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
     '/_dashboard/certifications/': {
       id: '/_dashboard/certifications/'
       path: '/certifications'
@@ -314,6 +393,13 @@ declare module '@tanstack/react-router' {
       path: '/contacts'
       fullPath: '/contacts/'
       preLoaderRoute: typeof DashboardContactsIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/cover-letters/': {
+      id: '/_dashboard/cover-letters/'
+      path: '/cover-letters'
+      fullPath: '/cover-letters/'
+      preLoaderRoute: typeof DashboardCoverLettersIndexRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
     '/_dashboard/education/': {
@@ -407,6 +493,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardVolunteersIndexRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/_dashboard/assistant-skills/$skillId/': {
+      id: '/_dashboard/assistant-skills/$skillId/'
+      path: '/assistant-skills/$skillId'
+      fullPath: '/assistant-skills/$skillId/'
+      preLoaderRoute: typeof DashboardAssistantSkillsSkillIdIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/cover-letters/$coverLetterId/': {
+      id: '/_dashboard/cover-letters/$coverLetterId/'
+      path: '/cover-letters/$coverLetterId'
+      fullPath: '/cover-letters/$coverLetterId/'
+      preLoaderRoute: typeof DashboardCoverLettersCoverLetterIdIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
     '/_dashboard/experiences/$experienceId/': {
       id: '/_dashboard/experiences/$experienceId/'
       path: '/experiences/$experienceId'
@@ -440,8 +540,11 @@ declare module '@tanstack/react-router' {
 
 interface DashboardRouteRouteChildren {
   DashboardIndexRoute: typeof DashboardIndexRoute
+  DashboardApplicationAnswersIndexRoute: typeof DashboardApplicationAnswersIndexRoute
+  DashboardAssistantSkillsIndexRoute: typeof DashboardAssistantSkillsIndexRoute
   DashboardCertificationsIndexRoute: typeof DashboardCertificationsIndexRoute
   DashboardContactsIndexRoute: typeof DashboardContactsIndexRoute
+  DashboardCoverLettersIndexRoute: typeof DashboardCoverLettersIndexRoute
   DashboardEducationIndexRoute: typeof DashboardEducationIndexRoute
   DashboardExperiencesIndexRoute: typeof DashboardExperiencesIndexRoute
   DashboardJobsIndexRoute: typeof DashboardJobsIndexRoute
@@ -455,6 +558,8 @@ interface DashboardRouteRouteChildren {
   DashboardSummariesIndexRoute: typeof DashboardSummariesIndexRoute
   DashboardTalksIndexRoute: typeof DashboardTalksIndexRoute
   DashboardVolunteersIndexRoute: typeof DashboardVolunteersIndexRoute
+  DashboardAssistantSkillsSkillIdIndexRoute: typeof DashboardAssistantSkillsSkillIdIndexRoute
+  DashboardCoverLettersCoverLetterIdIndexRoute: typeof DashboardCoverLettersCoverLetterIdIndexRoute
   DashboardExperiencesExperienceIdIndexRoute: typeof DashboardExperiencesExperienceIdIndexRoute
   DashboardJobsJobIdIndexRoute: typeof DashboardJobsJobIdIndexRoute
   DashboardResumesResumeIdIndexRoute: typeof DashboardResumesResumeIdIndexRoute
@@ -463,8 +568,11 @@ interface DashboardRouteRouteChildren {
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardIndexRoute: DashboardIndexRoute,
+  DashboardApplicationAnswersIndexRoute: DashboardApplicationAnswersIndexRoute,
+  DashboardAssistantSkillsIndexRoute: DashboardAssistantSkillsIndexRoute,
   DashboardCertificationsIndexRoute: DashboardCertificationsIndexRoute,
   DashboardContactsIndexRoute: DashboardContactsIndexRoute,
+  DashboardCoverLettersIndexRoute: DashboardCoverLettersIndexRoute,
   DashboardEducationIndexRoute: DashboardEducationIndexRoute,
   DashboardExperiencesIndexRoute: DashboardExperiencesIndexRoute,
   DashboardJobsIndexRoute: DashboardJobsIndexRoute,
@@ -478,6 +586,10 @@ const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardSummariesIndexRoute: DashboardSummariesIndexRoute,
   DashboardTalksIndexRoute: DashboardTalksIndexRoute,
   DashboardVolunteersIndexRoute: DashboardVolunteersIndexRoute,
+  DashboardAssistantSkillsSkillIdIndexRoute:
+    DashboardAssistantSkillsSkillIdIndexRoute,
+  DashboardCoverLettersCoverLetterIdIndexRoute:
+    DashboardCoverLettersCoverLetterIdIndexRoute,
   DashboardExperiencesExperienceIdIndexRoute:
     DashboardExperiencesExperienceIdIndexRoute,
   DashboardJobsJobIdIndexRoute: DashboardJobsJobIdIndexRoute,

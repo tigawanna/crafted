@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { isAtDefaults, resetAppearance, useAppearance } from "@/lib/appearance/store";
 import { createFileRoute } from "@tanstack/react-router";
 import { RotateCcw } from "lucide-react";
+import { AiCard } from "./-components/AiCard";
 import { ColorsCard } from "./-components/ColorsCard";
 import { LocalBackupCard } from "./-components/LocalBackupCard";
 import { SyncCard } from "./-components/SyncCard";
@@ -19,7 +20,7 @@ function SettingsPage() {
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-2xl font-semibold">Settings</h1>
-          <p className="text-sm text-base-content/70">Appearance · make the workspace yours</p>
+          <p className="text-sm text-base-content/70">Appearance, AI and sync</p>
         </div>
         <Button
           variant="outline"
@@ -37,6 +38,7 @@ function SettingsPage() {
         <ScaleCard />
       </div>
       <ColorsCard />
+      <AiCard />
       <SyncCard />
       <LocalBackupCard />
     </div>

@@ -1,29 +1,30 @@
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { useViewer } from "@/data-access-layer/auth/viewer";
+import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
 import {
   applicationAnswersText,
   compareApplicationAnswers,
   insertApplicationAnswer,
-} from "@/data-access-layer/event-sourced/rows/application-answer-rows";
-import { jobListLabel } from "@/data-access-layer/event-sourced/rows/job-rows";
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
-import type { ApplicationAnswer, Job } from "@/data-access-layer/event-sourced/schemas";
-import { CopyTextButton } from "@/components/custom-ui/CopyTextButton";
+} from "@repo/app-db/rows/application-answer-rows";
+import { jobListLabel } from "@repo/app-db/rows/jobs/job-rows";
+import { useAppDb, useAppDbUserId } from "@repo/app-db/react";
+import type { ApplicationAnswer, Job } from "@repo/app-db/schemas";
+import { CopyTextButton } from "../custom-ui/CopyTextButton";
 import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import { unwrapUnknownError } from "@repo/utils/errors";
 import { eq, useLiveQuery } from "@tanstack/react-db";
-import { Link } from "@tanstack/react-router";
+import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
 import { MessageSquareText, Plus, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { EventSourcedListScaffold } from "@/components/library/EventSourcedListScaffold";
-import { LibraryEmpty } from "@/components/library/LibraryEmpty";
-import { useResumeFilter } from "@/components/library/resume-filter/use-resume-filter";
+import { EventSourcedListScaffold } from "../library/EventSourcedListScaffold";
+import { LibraryEmpty } from "../library/LibraryEmpty";
+import { useResumeFilter } from "../library/resume-filter/use-resume-filter";
 import { orIlike, writtenForResumes } from "@repo/app-db/query/list-query";
 import { AddQuestionsDialog } from "./AddQuestionsDialog";
-import { ApplicationAnswerEditor } from "@/components/application-answers/ApplicationAnswerEditor";
-import { Route } from "..";
+import { ApplicationAnswerEditor } from "./ApplicationAnswerEditor";
+
+/** Hosts mount this list at the same path, so the route id resolves in web and desktop. */
+const Route = getRouteApi("/_dashboard/application-answers/");
 
 const ROUTE_ID = "/_dashboard/application-answers/" as const;
 const TITLE = "Application answers";
@@ -50,9 +51,10 @@ function groupByJob(rows: ReadonlyArray<ApplicationAnswer>, jobs: ReadonlyArray<
 }
 
 export function ApplicationAnswerList() {
-  const db = useEventSourcedDb();
-  const { viewer } = useViewer();
-  const navigate = Route.useNavigate();
+  const db = useAppDb();
+  const viewerId = useAppDbUserId();
+  // Plain useNavigate with `to: "."`: the route-scoped one types search as `never` without a registered router.
+  const navigate = useNavigate();
   const { q = "", jobId } = Route.useSearch();
   const resumeFilter = useResumeFilter(ROUTE_ID);
   const { resumeIds, jobIds } = resumeFilter;
@@ -80,7 +82,7 @@ export function ApplicationAnswerList() {
 
   function addBlankQuestion(groupJobId: string | null) {
     try {
-      insertApplicationAnswer(db, viewer.user?.id, { jobId: groupJobId, question: "" });
+      insertApplicationAnswer(db, viewerId ?? undefined, { jobId: groupJobId, question: "" });
     } catch (err: unknown) {
       toast.error("Failed to add question", { description: unwrapUnknownError(err).message });
     }
@@ -112,7 +114,12 @@ export function ApplicationAnswerList() {
             <button
               type="button"
               aria-label="Show answers for every job"
-              onClick={() => void navigate({ search: (prev) => ({ ...prev, jobId: undefined }) })}
+              onClick={() =>
+                void navigate({
+                  to: ".",
+                  search: (prev: Record<string, unknown>) => ({ ...prev, jobId: undefined }),
+                })
+              }
             >
               <X className="size-3" />
             </button>

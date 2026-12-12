@@ -1,29 +1,28 @@
-import { ADMIN_LIST_PER_PAGE } from "@/components/pagination/constants";
-import { Button } from "@/components/ui/button";
-import { useViewer } from "@/data-access-layer/auth/viewer";
+import { ADMIN_LIST_PER_PAGE } from "../pagination/constants";
+import { Button } from "../ui/button";
 import {
   coverLetterPreview,
   coverLetterWordCount,
   deleteCoverLetter,
   insertCoverLetter,
-} from "@/data-access-layer/event-sourced/rows/cover-letter-rows";
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
+} from "@repo/app-db/rows/cover-letter-rows";
+import { useAppDb, useAppDbUserId } from "@repo/app-db/react";
 import { createSortableColumns } from "@repo/libs/tanstack/db/sortable-columns";
 import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import { formatLocaleDate } from "@repo/utils/date-helpers";
 import { unwrapUnknownError } from "@repo/utils/errors";
 import { count, useLiveQuery } from "@tanstack/react-db";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, getRouteApi } from "@tanstack/react-router";
 import { Mail, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { CoverLetterCard } from "./CoverLetterCard";
-import { EntityViewToggle } from "@/components/library/EntityViewToggle";
-import { EventSourcedListScaffold } from "@/components/library/EventSourcedListScaffold";
-import { EventSourcedSortToolbar } from "@/components/library/EventSourcedSortToolbar";
-import { LibraryEmpty } from "@/components/library/LibraryEmpty";
-import { ResponsiveEntityTable } from "@/components/library/ResponsiveEntityTable";
-import { RowActionButtons } from "@/components/library/RowActionButtons";
-import { TruncatedWithTooltip } from "@/components/library/TruncatedWithTooltip";
+import { EntityViewToggle } from "../library/EntityViewToggle";
+import { EventSourcedListScaffold } from "../library/EventSourcedListScaffold";
+import { EventSourcedSortToolbar } from "../library/EventSourcedSortToolbar";
+import { LibraryEmpty } from "../library/LibraryEmpty";
+import { ResponsiveEntityTable } from "../library/ResponsiveEntityTable";
+import { RowActionButtons } from "../library/RowActionButtons";
+import { TruncatedWithTooltip } from "../library/TruncatedWithTooltip";
 import {
   listOffset,
   listOrderByRef,
@@ -32,9 +31,11 @@ import {
   totalPagesFromCount,
   writtenForResumes,
 } from "@repo/app-db/query/list-query";
-import { useResumeFilter } from "@/components/library/resume-filter/use-resume-filter";
-import { usePersistedListTablePrefs } from "@/components/library/use-persisted-list-table-prefs";
-import { Route } from "..";
+import { useResumeFilter } from "../library/resume-filter/use-resume-filter";
+import { usePersistedListTablePrefs } from "../library/use-persisted-list-table-prefs";
+
+/** Hosts mount this list at the same path, so the route id resolves in web and desktop. */
+const Route = getRouteApi("/_dashboard/cover-letters/");
 
 const ROUTE_ID = "/_dashboard/cover-letters/" as const;
 const TITLE = "Cover letters";
@@ -42,8 +43,8 @@ const DESCRIPTION =
   "Ask the résumé assistant for one, or write it here. Copy to Docs or export PDF.";
 
 export function CoverLetterList() {
-  const db = useEventSourcedDb();
-  const { viewer } = useViewer();
+  const db = useAppDb();
+  const viewerId = useAppDbUserId();
   const navigate = useNavigate();
   const search = Route.useSearch();
   const { page = 1, q = "", sortBy, sortDirection } = search;
@@ -113,7 +114,7 @@ export function CoverLetterList() {
 
   function handleCreate() {
     try {
-      const letter = insertCoverLetter(db, viewer.user?.id, {});
+      const letter = insertCoverLetter(db, viewerId ?? undefined, {});
       openLetter(letter.id);
     } catch (err: unknown) {
       toast.error("Failed to create cover letter", {

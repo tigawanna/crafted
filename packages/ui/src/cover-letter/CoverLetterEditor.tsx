@@ -1,6 +1,6 @@
-import { PromptArea } from "@/components/prompt-area/prompt-area";
-import { plainTextToSegments, segmentsToPlainText } from "@/components/prompt-area/segment-helpers";
-import type { Segment } from "@/components/prompt-area/types";
+import { PromptArea } from "../prompt-area/prompt-area";
+import { plainTextToSegments, segmentsToPlainText } from "../prompt-area/segment-helpers";
+import type { Segment } from "../prompt-area/types";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,19 +11,19 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+} from "../ui/alert-dialog";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
 import {
   coverLetterWordCount,
   deleteCoverLetter,
   updateCoverLetter,
-} from "@/data-access-layer/event-sourced/rows/cover-letter-rows";
-import { jobListLabel } from "@/data-access-layer/event-sourced/rows/job-rows";
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
-import type { CoverLetter } from "@/data-access-layer/event-sourced/schemas";
-import { CoverLetterActions } from "@/components/cover-letter/CoverLetterActions";
-import { CoverLetterPaper } from "@/components/cover-letter/CoverLetterPaper";
+} from "@repo/app-db/rows/cover-letter-rows";
+import { jobListLabel } from "@repo/app-db/rows/jobs/job-rows";
+import { useAppDb } from "@repo/app-db/react";
+import type { CoverLetter } from "@repo/app-db/schemas";
+import { CoverLetterActions } from "./CoverLetterActions";
+import { CoverLetterPaper } from "./CoverLetterPaper";
 import { unwrapUnknownError } from "@repo/utils/errors";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Briefcase, FileText, Trash2 } from "lucide-react";
@@ -33,7 +33,7 @@ import { toast } from "sonner";
 const SAVE_DELAY_MS = 700;
 
 export function CoverLetterEditor({ letter }: { letter: CoverLetter }) {
-  const db = useEventSourcedDb();
+  const db = useAppDb();
   const navigate = useNavigate();
   const [title, setTitle] = useState(letter.title);
   const [segments, setSegments] = useState<Segment[]>(() => plainTextToSegments(letter.body));

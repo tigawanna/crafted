@@ -3,13 +3,10 @@ import {
   ResourceCardActions,
   ResourceCardFooter,
   ResourceCardMedia,
-} from "@/components/resource-card";
-import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
-import {
-  coverLetterPreview,
-  coverLetterWordCount,
-} from "@/data-access-layer/event-sourced/rows/cover-letter-rows";
-import type { CoverLetter } from "@/data-access-layer/event-sourced/schemas";
+} from "../resource-card/index";
+import { DropdownMenuItem, DropdownMenuSeparator } from "../ui/dropdown-menu";
+import { coverLetterPreview, coverLetterWordCount } from "@repo/app-db/rows/cover-letter-rows";
+import type { CoverLetter } from "@repo/app-db/schemas";
 import { Link } from "@tanstack/react-router";
 import { Pencil, Trash2 } from "lucide-react";
 import { formatLocaleDate } from "@repo/utils/date-helpers";

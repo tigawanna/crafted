@@ -1,8 +1,7 @@
-import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
-import { useViewer } from "@/data-access-layer/auth/viewer";
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
+import { Button } from "../ui/button";
+import { Switch } from "../ui/switch";
+import { Textarea } from "../ui/textarea";
+import { useAppDb, useAppDbUserId } from "@repo/app-db/react";
 import {
   composeSkillMarkdown,
   skillDocument,
@@ -14,11 +13,8 @@ import {
   resetBuiltinAssistantSkill,
   updateAssistantSkill,
 } from "@repo/app-db/rows/assistant-skills/assistant-skill-rows";
-import type {
-  AssistantSkill,
-  AssistantSkillScope,
-} from "@/data-access-layer/event-sourced/schemas";
-import { cn } from "@/lib/utils";
+import type { AssistantSkill, AssistantSkillScope } from "@repo/app-db/schemas";
+import { cn } from "../lib/utils";
 import { unwrapUnknownError } from "@repo/utils/errors";
 import { useNavigate } from "@tanstack/react-router";
 import { Maximize2 } from "lucide-react";
@@ -44,8 +40,8 @@ export function AssistantSkillEditor({
   layout: "drawer" | "page";
   onClose: () => void;
 }) {
-  const db = useEventSourcedDb();
-  const { viewer } = useViewer();
+  const db = useAppDb();
+  const viewerId = useAppDbUserId();
   const navigate = useNavigate();
   const [document, setDocument] = useState(() => (skill ? skillDocument(skill) : EMPTY_DOCUMENT));
   const [scopes, setScopes] = useState<AssistantSkillScope[]>(skill?.scopes ?? ["resume"]);
@@ -69,7 +65,7 @@ export function AssistantSkillEditor({
         updateAssistantSkill(db, skill.id, draft);
         return skill.id;
       }
-      return insertAssistantSkill(db, viewer.user?.id, draft).id;
+      return insertAssistantSkill(db, viewerId ?? undefined, draft).id;
     } catch (error: unknown) {
       toast.error("Could not save the skill", { description: unwrapUnknownError(error).message });
       return null;

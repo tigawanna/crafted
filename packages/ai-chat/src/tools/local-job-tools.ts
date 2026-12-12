@@ -33,7 +33,9 @@ import { targetResumeId } from "./local-resume-tools";
 
 async function linkedResumeIds(db: AppDb, jobIds: string[]) {
   if (jobIds.length === 0) return new Map<string, string[]>();
-  const links = await queryOnce((q) =>
+  // Annotating `q` keeps the select's row type when a host compiles with `noImplicitAny: false`
+  // (desktop does); without it TypeScript widens the rows to `{}`.
+  const links = await queryOnce((q: InitialQueryBuilder) =>
     q
       .from({ resume: db.collections.resume })
       .where(({ resume }) => inArray(resume.jobId, jobIds))
