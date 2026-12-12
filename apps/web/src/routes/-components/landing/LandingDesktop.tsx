@@ -2,18 +2,12 @@ import { ArrowUpRight } from "lucide-react";
 
 import { CopyTextButton } from "@/components/custom-ui/CopyTextButton";
 import { Laptop } from "@/components/ui/hairline";
-import { AppConfig } from "@/utils/system";
 
+import { DESKTOP_REPO, INSTALL_COMMANDS } from "./desktop-install/commands";
 import { FigureSplit, SectionIntro } from "./primitives";
 
-/* The desktop app's own repo: releases and the install scripts live there. */
-const REPO = AppConfig.links.github;
-const RAW = "https://raw.githubusercontent.com/tigawanna/crafted/main/scripts";
-
-const INSTALL = [
-  { platform: "Linux · macOS", command: `curl -fsSL ${RAW}/install.sh | sh` },
-  { platform: "Windows · PowerShell", command: `irm ${RAW}/install.ps1 | iex` },
-] as const;
+const REPO = DESKTOP_REPO;
+const INSTALL = [INSTALL_COMMANDS.unix, INSTALL_COMMANDS.windows];
 
 const FACTS = [
   ["Platforms", "Linux · macOS · Windows"],

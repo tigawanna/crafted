@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 
 import { Riffle } from "@/components/ui/hairline";
 
+import { CopyInstallButton } from "./desktop-install/CopyInstallButton";
 import { FigurePanel, Section } from "./primitives";
 
 export function LandingFinalCta() {
@@ -34,6 +35,7 @@ export function LandingFinalCta() {
             >
               See pricing
             </a>
+            <CopyInstallButton dataTest="landing-cta-copy-install" />
           </div>
         </div>
 

@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 
 import { BRAND, HERO_STEPS } from "./content";
 import { CareerGraph } from "./CareerGraph";
+import { CopyInstallButton } from "./desktop-install/CopyInstallButton";
 import { Section } from "./primitives";
 
 export function LandingHero() {
@@ -46,7 +47,19 @@ export function LandingHero() {
             >
               See how it works
             </a>
+            <CopyInstallButton dataTest="landing-hero-copy-install" />
           </div>
+
+          <a
+            href="#desktop"
+            className="group -mt-4 flex w-fit items-center gap-2 font-mono text-xs text-muted-foreground transition-colors hover:text-primary"
+          >
+            <span className="bg-primary/10 px-1.5 py-0.5 text-[10px] tracking-[0.2em] text-primary uppercase ring-1 ring-primary/40">
+              New
+            </span>
+            The desktop app is out for Linux, macOS and Windows
+            <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
+          </a>
 
           <p className="font-mono text-[11px] text-muted-foreground">
             Free for developers · ATS-friendly PDF · MIT licensed · No account required
