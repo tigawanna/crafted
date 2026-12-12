@@ -1,7 +1,8 @@
 import { z } from "zod";
 
-/** Collections the assistant may read. Résumé documents and settings are not here. */
+/** Collections the assistant may read as flat rows. Settings are not here. */
 export const QUERY_COLLECTIONS = [
+  "resume",
   "resumeExperience",
   "resumeExperienceBullet",
   "resumeEducation",
@@ -24,12 +25,27 @@ export const QUERY_COLLECTIONS = [
   "assistantSkill",
 ] as const;
 
-/** Experience bullets stay on the experience tools. The rest of the query list can be written. */
+/**
+ * Read-only views: one assembled record by id, nested (a résumé with its
+ * sections, a job with its linked résumés). Built from the same assemblers
+ * as `get_resume` / `get_job`.
+ */
+export const VIEW_COLLECTIONS = ["resumeView", "jobView"] as const;
+
+/**
+ * Résumés change through the résumé tools; experience bullets through the
+ * experience tools. The rest of the query list can be written.
+ */
 export const MUTATE_COLLECTIONS = QUERY_COLLECTIONS.filter(
-  (name) => name !== "resumeExperienceBullet",
+  (name) => name !== "resume" && name !== "resumeExperienceBullet",
 );
 
 export type QueryCollection = (typeof QUERY_COLLECTIONS)[number];
+export type ViewCollection = (typeof VIEW_COLLECTIONS)[number];
+
+export function isViewCollection(name: string): name is ViewCollection {
+  return VIEW_COLLECTIONS.some((view) => view === name);
+}
 export type MutateCollection = (typeof MUTATE_COLLECTIONS)[number];
 
 const scalarValue = z.union([z.string(), z.number(), z.boolean(), z.null()]);
@@ -47,7 +63,7 @@ export const collectionOrderBySchema = z.object({
 });
 
 export const queryCollectionToolInputSchema = z.object({
-  collection: z.enum(QUERY_COLLECTIONS),
+  collection: z.enum([...QUERY_COLLECTIONS, ...VIEW_COLLECTIONS]),
   id: z.string().trim().min(1).optional(),
   keyword: z.string().optional(),
   /** Every clause must match (AND). */
@@ -64,8 +80,9 @@ export type CollectionWhere = z.infer<typeof collectionWhereSchema>;
 export type CollectionOrderBy = z.infer<typeof collectionOrderBySchema>;
 
 export const queryCollectionToolOutputSchema = z.object({
-  collection: z.enum(QUERY_COLLECTIONS),
-  items: z.array(z.record(z.string(), scalarValue)),
+  collection: z.enum([...QUERY_COLLECTIONS, ...VIEW_COLLECTIONS]),
+  /** Flat scalar rows for collections; one nested record for a view. */
+  items: z.array(z.record(z.string(), z.json())),
   total: z.number(),
   nextOffset: z.number().nullable(),
 });

@@ -7,11 +7,6 @@ import {
   queryCollectionToolDefinition,
   searchConversationsToolDefinition,
 } from "./definitions/assistant-data-definitions.ts";
-import { searchApplicationAnswersToolDefinition } from "./definitions/application-answer-definitions.ts";
-import {
-  getCoverLetterToolDefinition,
-  listCoverLettersToolDefinition,
-} from "./definitions/cover-letter-definitions.ts";
 import { askUserToolDefinition } from "./definitions/assistant-definitions.ts";
 import {
   getApplicationStatsToolDefinition,
@@ -21,61 +16,46 @@ import {
 } from "./definitions/dashboard-definitions.ts";
 import { experienceToolDefinitions } from "./definitions/experience-definitions.ts";
 import {
-  getJobToolDefinition,
-  listJobsToolDefinition,
   quotePayRateToolDefinition,
   saveJobToolDefinition,
 } from "./definitions/job-definitions.ts";
-import { searchLibraryToolDefinition } from "./definitions/library-definitions.ts";
-import {
-  getResumeToolDefinition,
-  listResumesToolDefinition,
-  rankResumesForJobToolDefinition,
-} from "./definitions/resume-definitions.ts";
+import { rankResumesForJobToolDefinition } from "./definitions/resume-definitions.ts";
 
-const libraryPack = [
-  queryCollectionToolDefinition,
-  mutateCollectionToolDefinition,
-  searchConversationsToolDefinition,
-] as const;
+/*
+ * Each page gets the collection pair plus only its domain tools (plan 04-02
+ * §3). Packs do not stack. Reads go through query_collection and its views
+ * (resumeView, jobView); the list_* / get_* / search_* reads stay on the
+ * résumé chat only.
+ */
+const collectionPair = [queryCollectionToolDefinition, mutateCollectionToolDefinition] as const;
 
+const libraryPack = [...collectionPair, searchConversationsToolDefinition] as const;
+
+/** Job flow: save a posting, rank résumés, start one. Also the first-résumé intake. */
 const jobPack = [
-  ...libraryPack,
+  ...collectionPair,
   saveJobToolDefinition,
-  listJobsToolDefinition,
-  getJobToolDefinition,
-  listResumesToolDefinition,
-  getResumeToolDefinition,
-  rankResumesForJobToolDefinition,
   quotePayRateToolDefinition,
+  rankResumesForJobToolDefinition,
   startResumeForJobToolDefinition,
   startFirstResumeToolDefinition,
   askUserToolDefinition,
   getApplicationStatsToolDefinition,
 ] as const;
 
-const resumeListPack = [
-  ...jobPack,
-  searchLibraryToolDefinition,
-  getProfileOverviewToolDefinition,
-  searchApplicationAnswersToolDefinition,
-  listCoverLettersToolDefinition,
-  getCoverLetterToolDefinition,
-] as const;
+/** Dashboard home and the résumé list: the job flow plus the profile summary. */
+const resumeListPack = [...jobPack, getProfileOverviewToolDefinition] as const;
 
-const experiencePack = [...libraryPack, ...experienceToolDefinitions] as const;
+const experiencePack = [...collectionPair, ...experienceToolDefinitions] as const;
 
-const coverLetterPack = [
-  ...libraryPack,
-  getCoverLetterToolDefinition,
-  getJobToolDefinition,
-] as const;
+const coverLetterPack = libraryPack;
 
 const nonePack = [searchConversationsToolDefinition] as const;
 
 /** Every definition the bubble can run. The server sends only the active pack. */
 export const pageAssistantToolDefinitions = [
   ...resumeListPack,
+  searchConversationsToolDefinition,
   ...experienceToolDefinitions,
 ] as const;
 

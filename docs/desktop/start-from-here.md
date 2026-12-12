@@ -11,8 +11,10 @@ and in which order. Update it at the end of each session.
   [04-01](04-01-local-ai-in-browser.md)
 - **AI tools, 04-02:** §1 measuring is in (usage log carries tool count, schema
   bytes, discovery/undiscovered/error calls; static baseline recorded).
-  §2 started: `query_collection` is eager with `where` / `orderBy` / `fields`;
-  `start_first_resume` is lazy. [04-02](04-02-ai-tools.md)
+  §2 and §3 done: `query_collection` is eager with `where` / `orderBy` /
+  `fields`, reads `resume` rows and the `resumeView` / `jobView` views; the
+  dashboard packs no longer stack or carry overlapping reads (job and
+  résumé-list ~8 KB per call, from 16–20 KB). [04-02](04-02-ai-tools.md)
 - **OpenRouter is the only provider** shipping. Others are long-term roadmap
   ([04-01 step 4](04-01-local-ai-in-browser.md#4-more-model-providers--long-term-roadmap-not-shipping-now)).
 - **Production:** web and Nest from `feat/desktop` are deployed on every push
@@ -31,10 +33,12 @@ and in which order. Update it at the end of each session.
 3. **AI tools: live baseline.** Run a few real conversations per pack and the
    résumé chat; record discovery/undiscovered/error calls in
    [04-02 §1](04-02-ai-tools.md#1-measure-first).
-4. **AI tools: `resumeView`** ([04-02 §2](04-02-ai-tools.md#2-make-the-collection-tools-the-default-way-to-read-and-write)).
-   Needs the `query_collection` output schema to allow a nested item.
-5. **AI tools: trim packs** ([04-02 §3](04-02-ai-tools.md#3-trim-packs-per-page)).
-   Stop stacking packs; retire overlapping `list_*` / `get_*` reads.
+4. **AI tools: pack size call** ([04-02 §3](04-02-ai-tools.md#3-trim-packs-per-page)).
+   `job` has 9 tools and `resume-list` 10 against the target of 8; all are
+   domain tools. Owner decides whether to accept or drop one.
+5. **AI tools: résumé chat** ([04-02 §4](04-02-ai-tools.md#4-résumé-chat)):
+   diff view for `replace_resume_document` approval; consider
+   `edit_resume_section` (31 eager tools, 24.7 KB per call).
 
 ## After that
 

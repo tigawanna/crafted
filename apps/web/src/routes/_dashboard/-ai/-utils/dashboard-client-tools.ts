@@ -7,17 +7,9 @@ import {
 import type { DashboardToolContext } from "@/features/agentic-tools/definitions/tool-context";
 import {
   askUserClientTool,
-  getCoverLetterClientTool,
-  getJobClientTool,
-  getResumeClientTool,
-  listCoverLettersClientTool,
-  listJobsClientTool,
-  listResumesClientTool,
   quotePayRateClientTool,
   rankResumesForJobClientTool,
   saveJobClientTool,
-  searchApplicationAnswersClientTool,
-  searchLibraryClientTool,
 } from "./client-tools";
 import { getLocalApplicationStats, getLocalProfileOverview } from "./local-insight-tools";
 import { startLocalFirstResume } from "./local-start-first-resume-tool";
@@ -41,18 +33,11 @@ export const startFirstResumeClientTool = startFirstResumeToolDefinition.client(
   (input, ctx: DashboardClientToolCtx) => startLocalFirstResume(ctx.context, input),
 );
 
+/** The bubble's domain tools. Reads go through query_collection (plan 04-02 §3). */
 export const dashboardAssistantClientTools = [
-  listResumesClientTool,
-  getResumeClientTool,
   rankResumesForJobClientTool,
   quotePayRateClientTool,
   saveJobClientTool,
-  listJobsClientTool,
-  getJobClientTool,
-  searchLibraryClientTool,
-  searchApplicationAnswersClientTool,
-  listCoverLettersClientTool,
-  getCoverLetterClientTool,
   getApplicationStatsClientTool,
   getProfileOverviewClientTool,
   startResumeForJobClientTool,

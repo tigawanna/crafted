@@ -6,11 +6,12 @@ import {
   assertFields,
   pickFields,
 } from "@repo/isomorphic/agentic/collection-query/query";
-import type {
-  CollectionOrderBy,
-  CollectionWhere,
-  MutateCollection,
-  QueryCollection,
+import {
+  isViewCollection,
+  type CollectionOrderBy,
+  type CollectionWhere,
+  type MutateCollection,
+  type QueryCollection,
 } from "@repo/isomorphic/agentic/tool-schemas/assistant-data";
 import {
   mutateCollectionToolDefinition,
@@ -61,6 +62,7 @@ import {
 } from "@/data-access-layer/event-sourced/schemas";
 import { z } from "zod";
 import { searchAssistantConversations, type AssistantStore } from "./assistant-conversations";
+import { queryView } from "./local-collection-views";
 
 type ToolCtx = { context: DashboardToolContext };
 
@@ -73,6 +75,7 @@ const HIDDEN = new Set([
 ]);
 
 const SEARCH_FIELDS: Record<QueryCollection, readonly string[]> = {
+  resume: ["name", "fullName", "headline", "description"],
   resumeExperience: ["company", "role", "location"],
   resumeExperienceBullet: ["text"],
   resumeEducation: ["school", "degree", "field", "description"],
@@ -97,6 +100,8 @@ const SEARCH_FIELDS: Record<QueryCollection, readonly string[]> = {
 
 export function collectionRows(db: AppDb, name: string): ReadonlyArray<object> {
   switch (name) {
+    case "resume":
+      return db.collections.resume.toArray;
     case "resumeExperience":
       return db.collections.resumeExperience.toArray;
     case "resumeExperienceBullet":
@@ -193,7 +198,7 @@ function fieldText(row: object, field: string) {
 }
 
 export function queryCollection(
-  context: DashboardToolContext,
+  context: Pick<DashboardToolContext, "db" | "userId">,
   input: {
     collection: QueryCollection;
     id?: string;
@@ -1384,7 +1389,11 @@ export function assertMutateCollection(name: string): asserts name is MutateColl
 }
 
 export const queryCollectionClientTool = queryCollectionToolDefinition.client(
-  (input, ctx: ToolCtx) => queryCollection(ctx.context, input),
+  (input, ctx: ToolCtx) => {
+    const { collection } = input;
+    if (isViewCollection(collection)) return queryView(ctx.context, { ...input, collection });
+    return queryCollection(ctx.context, { ...input, collection });
+  },
 );
 
 export const mutateCollectionClientTool = mutateCollectionToolDefinition.client(

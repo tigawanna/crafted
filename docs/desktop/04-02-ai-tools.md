@@ -19,7 +19,9 @@ Related: [04-01](04-01-local-ai-in-browser.md) (chat runs in the page),
   keys (`$key`, `$synced`, `$origin`, `$collectionId`), which were sent on
   every row of every `query_collection` result.
 
-## What the model gets today
+## What the model got on 2026-12-10
+
+Kept for the record; current packs are in §3.
 
 - **Dashboard assistant:** packs per page (`packages/isomorphic/src/agentic/page-assistant-packs.ts`).
   `resume-list` stacks `jobPack` (which stacks `libraryPack`) plus five more:
@@ -107,15 +109,40 @@ picking from a dozen near-identical tools.
   shared in `packages/isomorphic/src/agentic/collection-query/` for desktop.
   `start_first_resume` is lazy. First call: `job` 16.6 → 10.3 KB, `resume-list`
   19.7 → 13.4 KB; `library` 1.1 → 2.6 KB (query now eager).
-- Next: `resumeView`. `get_resume` already uses the shared assembler
-  (`agentic/resume-view.ts`); exposing it through `query_collection` needs the
-  output schema to allow a nested item (today every item is flat scalars).
+- Done: views. `query_collection` reads `resume` as flat rows (read-only;
+  `mutate_collection` refuses it) and two read-only views by id: `resumeView`
+  (the `get_resume` assembler; `fields` picks sections) and `jobView` (the
+  `get_job` record with linked résumé ids). Items may now be nested JSON. Web:
+  `apps/web/src/routes/_dashboard/-ai/-utils/local-collection-views.ts`.
 
 ### 3. Trim packs per page
 
 - Stop stacking packs (`resume-list` ⊃ `job` ⊃ `library`). Each page gets the
   collection pair plus only its domain tools.
 - Target: no dashboard pack over 8 tools.
+
+**Done (2026-12-12).** Packs are written out in full in
+`page-assistant-packs.ts`: the collection pair plus domain tools. The
+dashboard no longer sends `list_jobs`, `get_job`, `list_resumes`, `get_resume`,
+`list_cover_letters`, `get_cover_letter`, `search_library` or
+`search_application_answers` (the résumé chat keeps them). Page prompts read
+through `query_collection` and the views. `search_conversations` stays in the
+library, cover-letter and none packs only.
+
+| Pack         | Tools before → after | First call bytes: session start → now |
+| ------------ | -------------------: | ------------------------------------: |
+| library      |                3 → 3 |                           1081 → 2760 |
+| experience   |                9 → 8 |                           3068 → 4290 |
+| job          |               14 → 9 |                          16642 → 7765 |
+| resume-list  |              19 → 10 |                          19749 → 8188 |
+| cover-letter |                5 → 3 |                           2051 → 2760 |
+
+Over target: `job` (9) and `resume-list` (10). Every tool left is domain work
+the collection pair can't do: `save_job`, `quote_pay_rate` (save_job wants its
+output), `rank_resumes_for_job`, `start_resume_for_job`, `start_first_resume`
+(lazy), `ask_user`, `get_application_stats` (the jobs page's "How is my job
+search going?"), plus `get_profile_overview` on résumé-list. Owner call: accept
+9/10, or drop one (candidates: stats on the job pack, profile overview).
 
 ### 4. Résumé chat
 

@@ -28,7 +28,7 @@ const LIBRARY_SUGGESTIONS: PageSuggestion[] = [
 ];
 
 const FIRST_RESUME_INSTRUCTIONS = [
-  "When list_resumes (or rank_resumes_for_job) shows none, or the user wants a first résumé from scratch:",
+  "When query_collection on resume (or rank_resumes_for_job) shows none, or the user wants a first résumé from scratch:",
   "Never sound stuck. Never tell them to create a résumé in the UI. Follow the Empty résumé skill.",
   "1. Call ask_user once: paste what they have (text, PDF dump, or JSON) or make a starter now. Wait. Do not interview them first.",
   "2. Starter, skip, or unclear: call start_first_resume immediately (omit document so the app stores the low-fidelity starter). suggestedPrompt tells the editor to improve the draft with ask_user, one slice at a time.",
@@ -40,7 +40,7 @@ const JOB_INSTRUCTIONS = [
   FIRST_RESUME_INSTRUCTIONS,
   "When the user already has résumés and brings a job posting or asks for a résumé for a job:",
   "1. Save the posting with save_job (pass the full posting text; fill company and title when the posting states them). Do not pass attachToResumeId.",
-  "2. Call rank_resumes_for_job with the job id. When the top candidates are close, read them with get_resume (only the header, summary, experience and skills sections) to judge the fit.",
+  "2. Call rank_resumes_for_job with the job id. When the top candidates are close, read them with query_collection on resumeView by id (fields: header, summary, experience, skills) to judge the fit.",
   '3. Decide. Use mode "reuse" only when one résumé already fits the job almost as it is: a high score, few or minor missing terms, and it targets no other job (or this one). Otherwise use mode "copy" from the best starting point, so their other applications stay untouched.',
   "4. Call start_resume_for_job once. The user approves or denies it on a card, so give a short, specific reason and a suggestedPrompt that tells the editor's assistant what to tailor first.",
   "5. After an approval, reply with one short sentence. The app opens the résumé and the editor's assistant takes over. After a denial, ask what they would prefer and do not call it again unless they ask.",
@@ -211,7 +211,7 @@ export const PAGE_CONTEXTS: Record<string, PageContext> = {
     label: "Cover letter",
     summary: "One cover letter is open.",
     instructions:
-      "Read it with get_cover_letter and its job with get_job before you rewrite it. Save edits with mutate_collection on coverLetter. Do not invent the posting.",
+      "Read it with query_collection on coverLetter by id, and its job on jobView by id, before you rewrite it. Save edits with mutate_collection on coverLetter. Do not invent the posting.",
     suggestions: [
       {
         label: "Tighten this letter",

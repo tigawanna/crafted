@@ -42,12 +42,22 @@ describe("page assistant tools", () => {
       "set_experience_title_bullets",
     );
     expect(toolsForPack("job").map((tool) => tool.name)).toEqual(
-      expect.arrayContaining(["ask_user", "start_first_resume", "list_resumes"]),
+      expect.arrayContaining(["ask_user", "start_first_resume", "query_collection"]),
     );
-    expect(toolsForPack("resume-list").map((tool) => tool.name)).toContain("list_resumes");
-    expect(toolsForPack("resume-list").map((tool) => tool.name)).toContain("query_collection");
+    expect(toolsForPack("resume-list").map((tool) => tool.name)).toContain("get_profile_overview");
     expect(toolsForPack("resume-list").map((tool) => tool.name)).not.toContain(
       "set_experience_title_bullets",
     );
+  });
+
+  it("reads through query_collection instead of overlapping list/get tools", () => {
+    const retired =
+      /^(list_(jobs|resumes|cover_letters)|get_(job|resume|cover_letter)|search_(library|application_answers))$/;
+    for (const name of pageAssistantToolDefinitions.map((definition) => definition.name)) {
+      expect(name).not.toMatch(retired);
+    }
+    for (const pack of ["library", "experience", "job", "resume-list", "cover-letter"] as const) {
+      expect(toolsForPack(pack)[0]?.name).toBe("query_collection");
+    }
   });
 });
