@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { latestCoverLetterForResume } from "@/data-access-layer/event-sourced/rows/cover-letter-rows";
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
-import { CoverLetterActions } from "@/features/cover-letter/CoverLetterActions";
-import { CoverLetterPaper } from "@/features/cover-letter/CoverLetterPaper";
+import { useAppDb } from "@repo/app-db/react";
+import { CoverLetterActions } from "@/components/cover-letter/CoverLetterActions";
+import { CoverLetterPaper } from "@/components/cover-letter/CoverLetterPaper";
 import { useLiveQuery } from "@tanstack/react-db";
 import { Link } from "@tanstack/react-router";
 import { ExternalLink, Mail } from "lucide-react";
@@ -17,7 +17,7 @@ export function ResumeAiCoverLetterPreview({
   coverLetterId,
   resumeId,
 }: ResumeAiCoverLetterPreviewProps) {
-  const db = useEventSourcedDb();
+  const db = useAppDb();
   const { data: letters } = useLiveQuery((q) => q.from({ letter: db.collections.coverLetter }), []);
   const all = letters ?? [];
   const letter =

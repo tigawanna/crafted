@@ -8,7 +8,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
-import { ensureBuiltinAssistantSkills } from "@/data-access-layer/event-sourced/rows/assistant-skill-rows";
+import { ensureBuiltinAssistantSkills } from "@repo/app-db/rows/assistant-skills/assistant-skill-rows";
 import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import { eq, useLiveQuery } from "@tanstack/react-db";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";

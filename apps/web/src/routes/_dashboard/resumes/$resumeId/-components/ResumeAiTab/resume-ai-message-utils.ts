@@ -2,7 +2,7 @@ import type {
   JsonValue,
   ResumeAiChatMessage,
   ResumeAiChatMessagePart,
-} from "@/data-access-layer/resume/ai-chat/ai-chat.types";
+} from "@repo/ai-chat/chat/ai-chat.types";
 import type { UIMessage } from "@tanstack/ai-react";
 import type { ToolCallViewPart } from "./resume-ai-types";
 

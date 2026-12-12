@@ -1,9 +1,9 @@
 // @vitest-environment node
-import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
-import type { AppDb } from "@/data-access-layer/event-sourced/collection";
-import { composeSkillMarkdown } from "@/data-access-layer/event-sourced/rows/assistant-skill-markdown";
-import { ensureBuiltinAssistantSkills } from "@/data-access-layer/event-sourced/rows/assistant-skill-rows";
-import { openTestAppDb } from "@/data-access-layer/event-sourced/testing/app-test-db";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import type { AppDb } from "../../collections/types";
+import { composeSkillMarkdown } from "./assistant-skill-markdown";
+import { ensureBuiltinAssistantSkills } from "./assistant-skill-rows";
+import { openTestAppDb } from "../../testing/open-test-app-db";
 
 let handle: ReturnType<typeof openTestAppDb>;
 let db: AppDb;

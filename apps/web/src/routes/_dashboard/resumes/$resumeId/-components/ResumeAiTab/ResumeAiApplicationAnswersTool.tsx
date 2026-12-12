@@ -4,7 +4,7 @@ import { CopyTextButton } from "@/components/custom-ui/CopyTextButton";
 import type { ToolProps } from "@tanstack/ai-react/ui";
 import { Link } from "@tanstack/react-router";
 import { ExternalLink, Eye, MessageSquareText } from "lucide-react";
-import { useResumeWorkbenchActions } from "../resume-workbench/ResumeWorkbenchProvider";
+import { useResumeWorkbenchActions } from "@/components/resume/workbench/workbench-context";
 import { ResumeAiToolCall } from "./ResumeAiToolWidgets";
 import type { ResumeAiChatOptions } from "./resume-ai-chat-options";
 

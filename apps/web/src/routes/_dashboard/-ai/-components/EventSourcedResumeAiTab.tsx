@@ -3,7 +3,7 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 import { ResumeAiConversationCard } from "@/routes/_dashboard/resumes/$resumeId/-components/ResumeAiTab/ResumeAiConversationCard";
-import { useResumeWorkbenchActions } from "@/routes/_dashboard/resumes/$resumeId/-components/resume-workbench/ResumeWorkbenchProvider";
+import { useResumeWorkbenchActions } from "@/components/resume/workbench/workbench-context";
 import { useState } from "react";
 import { usePanelRef } from "react-resizable-panels";
 import { useEventSourcedResumeAiChat } from "../-hooks/use-event-sourced-resume-ai";

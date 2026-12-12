@@ -1,4 +1,4 @@
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
+import { useAppDb } from "@repo/app-db/react";
 import { cn } from "@/lib/utils";
 import {
   proposedResumeDiff,
@@ -24,7 +24,7 @@ export function ResumeReplaceDiff({
   resumeId: string | null;
   document: unknown;
 }) {
-  const db = useEventSourcedDb();
+  const db = useAppDb();
   const currentJson = resumeId ? snapshotResumeJson(db, resumeId) : null;
   const diff = proposedResumeDiff({ currentJson, proposed: document });
 

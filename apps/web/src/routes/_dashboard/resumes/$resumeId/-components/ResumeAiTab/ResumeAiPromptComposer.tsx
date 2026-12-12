@@ -6,7 +6,7 @@ import {
 } from "@/components/prompt-area/trigger-presets";
 import type { PromptAreaHandle, Segment } from "@/components/prompt-area/types";
 import { Button } from "@/components/ui/button";
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
+import { useAppDb } from "@repo/app-db/react";
 import { cn } from "@/lib/utils";
 import { ChatErrorNotice } from "@/routes/_dashboard/-ai/-components/ChatErrorNotice";
 import { listLocalResumes } from "@repo/ai-chat/tools/local-resume-tools";
@@ -15,7 +15,7 @@ import { useState, type RefObject } from "react";
 import {
   useResumeWorkbench,
   useResumeWorkbenchActions,
-} from "../resume-workbench/ResumeWorkbenchProvider";
+} from "@/components/resume/workbench/workbench-context";
 import { ResumeAiAttachSheet } from "./ResumeAiAttachSheet";
 import { CreditsDisplay } from "./ResumeAiCredits";
 import { DIRECTIVES, SECTION_TAGS } from "./resume-ai-directives";
@@ -80,7 +80,7 @@ export function ResumeAiPromptComposer({
 }: ResumeAiPromptComposerProps) {
   const [segments, setSegments] = useState<Segment[]>([]);
   const [attachOpen, setAttachOpen] = useState(false);
-  const db = useEventSourcedDb();
+  const db = useAppDb();
   const currentResumeId = useResumeWorkbench((state) => state.resumeId);
   const { openDialog, resetActiveResume, detachActiveResume } = useResumeWorkbenchActions();
   const attachedIds = attachedChips(segments).map((item) => item.id);

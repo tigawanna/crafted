@@ -22,7 +22,7 @@ import { LibraryEmpty } from "@/components/library/LibraryEmpty";
 import { useResumeFilter } from "@/components/library/resume-filter/use-resume-filter";
 import { orIlike, writtenForResumes } from "@repo/app-db/query/list-query";
 import { AddQuestionsDialog } from "./AddQuestionsDialog";
-import { ApplicationAnswerEditor } from "@/features/application-answers/ApplicationAnswerEditor";
+import { ApplicationAnswerEditor } from "@/components/application-answers/ApplicationAnswerEditor";
 import { Route } from "..";
 
 const ROUTE_ID = "/_dashboard/application-answers/" as const;

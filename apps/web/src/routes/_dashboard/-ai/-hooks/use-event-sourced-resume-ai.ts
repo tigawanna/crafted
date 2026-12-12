@@ -1,6 +1,5 @@
 import type { PromptAreaHandle } from "@/components/prompt-area/types";
-import { useViewer } from "@/data-access-layer/auth/viewer";
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
+import { useAppDb, useAppDbUserId } from "@repo/app-db/react";
 import { jobListLabel } from "@/data-access-layer/event-sourced/rows/job-rows";
 import type { AiChange, LocalToolContext } from "@repo/ai-chat/tools/tool-context";
 import type { WorkbenchTab } from "@/features/agentic-tools/resume-tool-schemas";
@@ -17,8 +16,8 @@ import {
 import {
   useResumeWorkbench,
   useResumeWorkbenchActions,
-} from "@/routes/_dashboard/resumes/$resumeId/-components/resume-workbench/ResumeWorkbenchProvider";
-import { resumeChatConnection } from "@/services/ai/chat-connections";
+} from "@/components/resume/workbench/workbench-context";
+import { resumeChatConnection } from "@repo/ai-chat/client/chat-connections";
 import { fetchServerSentEvents, useChat, type UIMessage } from "@tanstack/ai-react";
 import { eq, useLiveQuery } from "@tanstack/react-db";
 import { useRouter } from "@tanstack/react-router";
@@ -44,13 +43,13 @@ export function useEventSourcedResumeAiChat(options?: {
   const resumeId = useResumeWorkbench((state) => state.resumeId);
   const activeResumeId = useResumeWorkbench((state) => state.ai.activeResumeId);
   const workbench = useResumeWorkbenchActions();
-  const db = useEventSourcedDb();
-  const { viewer } = useViewer();
+  const db = useAppDb();
+  const viewerId = useAppDbUserId();
   const router = useRouter();
   const endOfMessagesRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<PromptAreaHandle>(null);
   const isReady = options?.connection ? true : !!settings;
-  const userId = viewer.user?.id ?? "";
+  const userId = viewerId ?? "";
   const dbRef = useRef(db);
   const userIdRef = useRef(userId);
   dbRef.current = db;

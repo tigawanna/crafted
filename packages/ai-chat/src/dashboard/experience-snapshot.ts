@@ -79,16 +79,18 @@ export function limitExperienceSnapshot(
   while (!fits() && guard > 0) {
     guard -= 1;
     let biggest = -1;
-    for (let i = 0; i < current.titles.length; i += 1) {
-      const count = current.titles[i].bullets.length;
-      if (count > 0 && (biggest === -1 || count > current.titles[biggest].bullets.length)) {
+    let biggestCount = 0;
+    current.titles.forEach((title, i) => {
+      if (title.bullets.length > biggestCount) {
         biggest = i;
+        biggestCount = title.bullets.length;
       }
-    }
-    if (biggest !== -1) {
+    });
+    const target = current.titles[biggest];
+    if (target) {
       const next = [...current.titles];
-      const keep = Math.floor(next[biggest].bullets.length / 2);
-      next[biggest] = { ...next[biggest], bullets: next[biggest].bullets.slice(0, keep) };
+      const keep = Math.floor(target.bullets.length / 2);
+      next[biggest] = { ...target, bullets: target.bullets.slice(0, keep) };
       current = { ...current, titles: next };
       continue;
     }

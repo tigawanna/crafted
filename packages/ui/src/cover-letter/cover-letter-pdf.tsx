@@ -1,4 +1,4 @@
-import { pdfFileStem } from "@/features/resume/resume-pdf-filename";
+import { pdfFileStem } from "../resume/render/pdf-filename";
 import { Document, Link, Page, pdf, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { BlockNode, InlineNode } from "@tanstack/markdown";
 import { parseMarkdown } from "@tanstack/markdown/parser";

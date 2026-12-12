@@ -1,20 +1,20 @@
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import { Textarea } from "../ui/textarea";
 import {
   answerPlaceholders,
   answerWordCount,
   deleteApplicationAnswer,
   updateApplicationAnswer,
-} from "@/data-access-layer/event-sourced/rows/application-answer-rows";
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
-import type { ApplicationAnswer } from "@/data-access-layer/event-sourced/schemas";
+} from "@repo/app-db/rows/application-answer-rows";
+import { useAppDb } from "@repo/app-db/react";
+import type { ApplicationAnswer } from "@repo/app-db/schemas";
 import { unwrapUnknownError } from "@repo/utils/errors";
 import { Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { CopyTextButton } from "@/components/custom-ui/CopyTextButton";
+import { CopyTextButton } from "../custom-ui/CopyTextButton";
 
 const SAVE_DELAY_MS = 600;
 
@@ -86,7 +86,7 @@ interface ApplicationAnswerEditorProps {
 
 /** Question and answer fields that autosave as you type, with a copy button for the answer. */
 export function ApplicationAnswerEditor({ row, number }: ApplicationAnswerEditorProps) {
-  const db = useEventSourcedDb();
+  const db = useAppDb();
   const exists = () => db.collections.applicationAnswer.has(row.id);
   const question = useAutosavedText(row.question, (value) =>
     exists() ? updateApplicationAnswer(db, row.id, { question: value }).question : value,

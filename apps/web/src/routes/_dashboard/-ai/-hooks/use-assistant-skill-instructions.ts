@@ -1,15 +1,15 @@
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
+import { useAppDb } from "@repo/app-db/react";
 import {
   ensureBuiltinAssistantSkills,
   formatAssistantSkills,
-} from "@/data-access-layer/event-sourced/rows/assistant-skill-rows";
+} from "@repo/app-db/rows/assistant-skills/assistant-skill-rows";
 import type { AssistantSkillScope } from "@/data-access-layer/event-sourced/schemas";
 import { and, eq, inArray, useLiveQuery } from "@tanstack/react-db";
 import { useEffect } from "react";
 
 /** Default skills for one chat, formatted for the system prompt. Seeds the shipped skills once. */
 export function useAssistantSkillInstructions(scope: AssistantSkillScope) {
-  const db = useEventSourcedDb();
+  const db = useAppDb();
 
   useEffect(() => {
     ensureBuiltinAssistantSkills(db);

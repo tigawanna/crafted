@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
-import type { AppDb } from "@/data-access-layer/event-sourced/collection";
+import type { AppDb } from "@repo/app-db/collections/types";
 import { openTestAppDb } from "@/data-access-layer/event-sourced/testing/app-test-db";
 import { mutationPreview } from "./mutation-preview";
 

@@ -4,7 +4,7 @@ import {
   formatExperienceSnapshot,
   limitExperienceSnapshot,
   type ExperienceGroupSnapshot,
-} from "./experience-snapshot";
+} from "@repo/ai-chat/dashboard/experience-snapshot";
 
 function snapshot(bulletCount: number): ExperienceGroupSnapshot {
   return {

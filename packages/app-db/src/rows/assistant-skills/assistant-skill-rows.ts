@@ -1,8 +1,8 @@
 /* CRUD and shipped defaults for assistant skills, the instructions the résumé assistants follow. */
-import type { AppDb } from "../collection";
-import type { AssistantSkill, AssistantSkillScope } from "../schemas";
+import type { AppDb } from "../../collections/types";
+import type { AssistantSkill, AssistantSkillScope } from "@repo/app-db/schemas";
 import { ASSISTANT_SKILL_INSTRUCTIONS_MAX } from "@repo/isomorphic/agentic/limits";
-import { joinSearchable, libraryRowBase, nowMs } from "@/routes/_dashboard/-utils/row-helpers";
+import { joinSearchable, libraryRowBase, nowMs } from "@repo/app-db/rows/row-helpers";
 import {
   composeSkillMarkdown,
   parseSkillMarkdown,

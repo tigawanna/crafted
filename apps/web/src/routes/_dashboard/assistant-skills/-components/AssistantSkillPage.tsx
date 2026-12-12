@@ -7,8 +7,8 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
-import { skillExcerpt } from "@/data-access-layer/event-sourced/rows/assistant-skill-markdown";
-import { ensureBuiltinAssistantSkills } from "@/data-access-layer/event-sourced/rows/assistant-skill-rows";
+import { skillExcerpt } from "@repo/app-db/rows/assistant-skills/assistant-skill-markdown";
+import { ensureBuiltinAssistantSkills } from "@repo/app-db/rows/assistant-skills/assistant-skill-rows";
 import type {
   AssistantSkill,
   AssistantSkillScope,

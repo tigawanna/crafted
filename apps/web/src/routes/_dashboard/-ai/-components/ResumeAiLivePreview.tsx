@@ -15,7 +15,7 @@ import {
   useResumeWorkbench,
   useResumeWorkbenchActions,
   useWorkbenchTemplate,
-} from "@/routes/_dashboard/resumes/$resumeId/-components/resume-workbench/ResumeWorkbenchProvider";
+} from "@/components/resume/workbench/workbench-context";
 import type { AiPreviewView } from "@/routes/_dashboard/resumes/$resumeId/-components/resume-workbench/resume-workbench-store";
 import { useResumeDetail } from "@/components/resume/workbench/use-resume-detail";
 import {

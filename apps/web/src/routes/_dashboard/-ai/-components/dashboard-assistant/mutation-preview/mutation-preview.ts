@@ -2,7 +2,7 @@
  * What a `mutate_collection` call would change, field by field, so the
  * approval card can show a diff instead of a row id.
  */
-import type { AppDb } from "@/data-access-layer/event-sourced/collection";
+import type { AppDb } from "@repo/app-db/collections/types";
 import {
   collectionRows,
   idOf,

@@ -1,7 +1,7 @@
 // @vitest-environment node
-import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
-import type { AppDb } from "@/data-access-layer/event-sourced/collection";
-import { openTestAppDb } from "@/data-access-layer/event-sourced/testing/app-test-db";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import type { AppDb } from "@repo/app-db/collections/types";
+import { openTestAppDb } from "./test-app-db";
 import { emptyResumeLayout } from "@repo/isomorphic/resume/layout";
 import {
   deleteExperienceBullet,

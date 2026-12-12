@@ -1,4 +1,4 @@
-import { experienceAiClientTools } from "@/routes/_dashboard/experiences/-utils/experience-ai-tools";
+import { experienceAiClientTools } from "./experience-ai-tools";
 import { dashboardAssistantClientTools } from "@repo/ai-chat/tools/dashboard-client-tools";
 import {
   mutateCollectionClientTool,

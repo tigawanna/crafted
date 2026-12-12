@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { Button } from "../ui/button";
 import { unwrapUnknownError } from "@repo/utils/errors";
 import { Check, Copy, Download, Loader2 } from "lucide-react";
 import { useState } from "react";

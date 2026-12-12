@@ -8,8 +8,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import type { AppDb } from "@/data-access-layer/event-sourced/collection";
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
+import type { AppDb } from "@repo/app-db/collections/types";
+import { useAppDb } from "@repo/app-db/react";
 import { useDebouncedValue } from "@/hooks/use-debouncer";
 import { cn } from "@/lib/utils";
 import { searchLocalApplicationAnswers } from "@repo/ai-chat/tools/local-application-answer-tools";
@@ -365,7 +365,7 @@ interface AttachListProps {
 }
 
 function AttachList({ kind, label, activeResumeId, attachedIds, onAttach }: AttachListProps) {
-  const db = useEventSourcedDb();
+  const db = useAppDb();
   const [search, setSearch] = useState("");
   const { debouncedValue: keyword, isDebouncing } = useDebouncedValue(search.trim(), 250);
   const Icon = KIND_ICONS[kind];

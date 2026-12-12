@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import type { ToolProps } from "@tanstack/ai-react/ui";
 import { Link } from "@tanstack/react-router";
 import { Eye, ExternalLink, Mail } from "lucide-react";
-import { useResumeWorkbenchActions } from "../resume-workbench/ResumeWorkbenchProvider";
+import { useResumeWorkbenchActions } from "@/components/resume/workbench/workbench-context";
 import { ResumeAiToolCall } from "./ResumeAiToolWidgets";
 import type { ResumeAiChatOptions } from "./resume-ai-chat-options";
 

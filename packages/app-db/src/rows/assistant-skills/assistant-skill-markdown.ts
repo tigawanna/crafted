@@ -35,7 +35,7 @@ export function parseSkillMarkdown(markdown: string): SkillFrontMatter {
   const match = FRONT_MATTER.exec(markdown);
   if (!match) return { name: "", description: "", body: markdown.trim() };
   const fields = new Map<string, string>();
-  for (const line of match[1].split("\n")) {
+  for (const line of (match[1] ?? "").split("\n")) {
     const splitAt = line.indexOf(":");
     if (splitAt === -1) continue;
     fields.set(line.slice(0, splitAt).trim(), unquote(line.slice(splitAt + 1)));
@@ -43,7 +43,7 @@ export function parseSkillMarkdown(markdown: string): SkillFrontMatter {
   return {
     name: fields.get("name") ?? "",
     description: fields.get("description") ?? "",
-    body: match[2].trim(),
+    body: (match[2] ?? "").trim(),
   };
 }
 

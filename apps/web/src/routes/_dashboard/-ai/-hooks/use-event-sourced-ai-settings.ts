@@ -2,8 +2,8 @@ import {
   APP_SETTINGS_ID,
   readAppSettings,
   updateAppSettings,
-} from "@/data-access-layer/event-sourced/app-settings";
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
+} from "@repo/app-db/settings/app-settings-rows";
+import { useAppDb } from "@repo/app-db/react";
 import { DEFAULT_AI_ROUTING, DEFAULT_MODEL } from "@repo/isomorphic/agentic/routing";
 import type { AiSettings } from "@repo/ai-chat/settings/ai-settings";
 import { eq, useLiveQuery } from "@tanstack/react-db";
@@ -46,7 +46,7 @@ function readLegacySystemPrompt(): string | null {
 }
 
 export function useEventSourcedAiSettings() {
-  const db = useEventSourcedDb();
+  const db = useAppDb();
   readAppSettings(db);
   const migratedRef = useRef(false);
 

@@ -4,7 +4,7 @@ import {
   pageAssistantToolDefinitions,
   toolsForPack,
 } from "@/features/agentic-tools/page-assistant-packs";
-import { pageAssistantClientTools } from "./page-assistant-client-tools";
+import { pageAssistantClientTools } from "@repo/ai-chat/tools/page-assistant-client-tools";
 
 describe("page assistant tools", () => {
   it("asks before it changes a row or opens a résumé", () => {

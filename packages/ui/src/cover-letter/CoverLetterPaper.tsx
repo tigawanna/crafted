@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn } from "../lib/utils";
 import { Markdown, type MarkdownComponents } from "@tanstack/markdown/react";
 import { letterMarkdown } from "./cover-letter-format";
 

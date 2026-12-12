@@ -1,6 +1,5 @@
 import type { PromptAreaHandle } from "@/components/prompt-area/types";
-import { useViewer } from "@/data-access-layer/auth/viewer";
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
+import { useAppDb, useAppDbUserId } from "@repo/app-db/react";
 import type { DashboardToolContext, ResumeHandoff } from "@repo/ai-chat/tools/tool-context";
 import {
   CONTINUE_AFTER_ERROR_PROMPT,
@@ -11,7 +10,7 @@ import { isApiKeyErrorMessage } from "@repo/ai-chat/openrouter/is-api-key-error"
 import { aiModelLabels } from "@repo/ai-chat/openrouter/model-labels";
 import { newId } from "@/routes/_dashboard/-utils/row-helpers";
 import { getSessionChars } from "@/routes/_dashboard/resumes/$resumeId/-components/ResumeAiTab/resume-ai-message-utils";
-import { dashboardChatConnection } from "@/services/ai/chat-connections";
+import { dashboardChatConnection } from "@repo/ai-chat/client/chat-connections";
 import { useChat } from "@tanstack/ai-react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -35,7 +34,7 @@ import {
 } from "@repo/ai-chat/chat/context-compaction";
 import { appendChatMessages } from "@repo/ai-chat/chat/event-sourced-chat-persistence";
 import { createLocalChatPersistence } from "@repo/ai-chat/chat/local-chat-persistence";
-import { pageAssistantClientTools } from "../-utils/page-assistant-client-tools";
+import { pageAssistantClientTools } from "@repo/ai-chat/tools/page-assistant-client-tools";
 import { pageHeader, resolvePageContext } from "@repo/ai-chat/dashboard/page-context";
 import { experienceGroup, experienceSnapshotText, readFocus } from "../-utils/page-focus";
 import {
@@ -85,8 +84,8 @@ export function useDashboardAssistantChat(options: { onHandedOff: () => void }) 
   const { settings, slopGuard } = useEventSourcedAiSettings();
   const dashboardSkills = useAssistantSkillInstructions("dashboard");
   const experienceSkills = useAssistantSkillInstructions("experience");
-  const db = useEventSourcedDb();
-  const { viewer } = useViewer();
+  const db = useAppDb();
+  const viewerId = useAppDbUserId();
   const router = useRouter();
   const match = useRouterState({
     select: (state) => {
@@ -100,7 +99,7 @@ export function useDashboardAssistantChat(options: { onHandedOff: () => void }) 
   });
   const composerRef = useRef<PromptAreaHandle>(null);
   const endOfMessagesRef = useRef<HTMLDivElement>(null);
-  const userId = viewer.user?.id ?? "";
+  const userId = viewerId ?? "";
   const isReady = !!settings;
   const userIdRef = useRef(userId);
   userIdRef.current = userId;

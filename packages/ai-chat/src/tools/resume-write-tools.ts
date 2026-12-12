@@ -1,10 +1,10 @@
-import { undoLastAiChangeToolDefinition } from "./definitions/assistant-definitions";
-import { attachLibraryItemsToolDefinition } from "./definitions/library-definitions";
+import { undoLastAiChangeToolDefinition } from "@repo/isomorphic/agentic/definitions/assistant-definitions";
+import { attachLibraryItemsToolDefinition } from "@repo/isomorphic/agentic/definitions/library-definitions";
 import {
   cloneResumeToolDefinition,
   createResumeToolDefinition,
   tailorResumeForJobToolDefinition,
-} from "./definitions/resume-definitions";
+} from "@repo/isomorphic/agentic/definitions/resume-definitions";
 import {
   removeFromResumeToolDefinition,
   reorderSectionToolDefinition,
@@ -20,7 +20,7 @@ import {
   upsertExperienceToolDefinition,
   upsertProjectToolDefinition,
   upsertTalkToolDefinition,
-} from "./definitions/resume-edit-definitions";
+} from "@repo/isomorphic/agentic/definitions/resume-edit-definitions";
 
 /** Tools whose writes change what a résumé's PDF shows (job tracker writes don't). */
 export const resumeWriteToolNames: ReadonlySet<string> = new Set(

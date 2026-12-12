@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import {
   useResumeWorkbench,
   useResumeWorkbenchActions,
-} from "@/routes/_dashboard/resumes/$resumeId/-components/resume-workbench/ResumeWorkbenchProvider";
+} from "@/components/resume/workbench/workbench-context";
 import { FileText, Settings, Trash2 } from "lucide-react";
 import { EventSourcedAiSettingsSheet } from "./EventSourcedAiSettingsSheet";
 

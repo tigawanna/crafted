@@ -1,11 +1,11 @@
 import { CreatedResumeCard } from "@/routes/_dashboard/resumes/$resumeId/-components/ResumeAiTab/CreatedResumeCard";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
-import type { CreatedResumeOutput } from "@/features/agentic-tools/created-resume-output";
+import { useAppDb } from "@repo/app-db/react";
+import type { CreatedResumeOutput } from "@repo/ai-chat/tools/created-resume-output";
 import type { PartProps, ToolProps } from "@tanstack/ai-react/ui";
 import { ChevronDown, ShieldAlert } from "lucide-react";
-import { useResumeWorkbench } from "../resume-workbench/ResumeWorkbenchProvider";
+import { useResumeWorkbench } from "@/components/resume/workbench/workbench-context";
 import { ChatText } from "./ResumeAiMarkdown";
 import { ResumeAiThinkingBlock } from "./ResumeAiThinkingBlock";
 import { ResumeReplaceDiff } from "./ResumeReplaceDiff";
@@ -98,7 +98,7 @@ export function ResumeAiReplaceDocumentTool({
   result,
   interrupt,
 }: ToolProps<ResumeAiChatOptions, "replace_resume_document">) {
-  const db = useEventSourcedDb();
+  const db = useAppDb();
   const activeResumeId = useResumeWorkbench((state) => state.ai.activeResumeId);
   if (!interrupt) return <ResumeAiToolCall part={part} result={result} />;
 

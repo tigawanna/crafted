@@ -1,11 +1,11 @@
-import type { AppDb } from "@/data-access-layer/event-sourced/collection";
+import type { AppDb } from "@repo/app-db/collections/types";
 import type { QueryCollection } from "@repo/isomorphic/agentic/tool-schemas/assistant-data";
 import { jobListLabel } from "@/data-access-layer/event-sourced/rows/job-rows";
 import {
   formatExperienceSnapshot,
   limitExperienceSnapshot,
   type ExperienceGroupSnapshot,
-} from "@/features/agentic-tools/experience-snapshot";
+} from "@repo/ai-chat/dashboard/experience-snapshot";
 import { companyGroupKey, splitCompanyHint } from "@/components/library/experiences/split-company";
 
 export type PageFocus = { collection: QueryCollection; id: string; title: string };

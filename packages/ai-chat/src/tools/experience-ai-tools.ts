@@ -1,6 +1,6 @@
 import type { AppDb } from "@repo/app-db/collections/types";
-import { deleteWithReferences } from "@/data-access-layer/event-sourced/rows/library-resolve";
-import type { ResumeExperienceBullet } from "@/data-access-layer/event-sourced/schemas";
+import { deleteWithReferences } from "@repo/app-db/rows/library-resolve";
+import type { ResumeExperienceBullet } from "@repo/app-db/schemas";
 import {
   deleteExperienceBulletToolDefinition,
   listExperienceBulletsToolDefinition,
@@ -8,9 +8,9 @@ import {
   moveExperienceBulletToolDefinition,
   setTitleBulletsToolDefinition,
   updateExperienceBulletToolDefinition,
-} from "@/features/agentic-tools/definitions/experience-definitions";
-import { norm } from "@/modules/library/library-keys";
-import { newId, nowMs } from "@/routes/_dashboard/-utils/row-helpers";
+} from "@repo/isomorphic/agentic/definitions/experience-definitions";
+import { norm } from "@repo/isomorphic/library/keys";
+import { newId, nowMs } from "@repo/app-db/rows/row-helpers";
 
 /**
  * Context for the experience assistant's local tools, passed to `useChat({ context })`.

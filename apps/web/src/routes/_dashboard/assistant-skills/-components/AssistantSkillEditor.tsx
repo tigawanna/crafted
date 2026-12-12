@@ -6,14 +6,14 @@ import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
 import {
   composeSkillMarkdown,
   skillDocument,
-} from "@/data-access-layer/event-sourced/rows/assistant-skill-markdown";
+} from "@repo/app-db/rows/assistant-skills/assistant-skill-markdown";
 import {
   ASSISTANT_SKILL_BODY_MAX,
   deleteAssistantSkill,
   insertAssistantSkill,
   resetBuiltinAssistantSkill,
   updateAssistantSkill,
-} from "@/data-access-layer/event-sourced/rows/assistant-skill-rows";
+} from "@repo/app-db/rows/assistant-skills/assistant-skill-rows";
 import type {
   AssistantSkill,
   AssistantSkillScope,

@@ -2,11 +2,11 @@ import { saveApplicationAnswersToolOutputSchema } from "@/features/agentic-tools
 import { saveCoverLetterToolOutputSchema } from "@/features/agentic-tools/cover-letter-tool-schemas";
 import { saveApplicationAnswersToolDefinition } from "@/features/agentic-tools/definitions/application-answer-definitions";
 import { saveCoverLetterToolDefinition } from "@/features/agentic-tools/definitions/cover-letter-definitions";
-import { resumeWriteToolNames } from "@/features/agentic-tools/resume-write-tools";
+import { resumeWriteToolNames } from "@repo/ai-chat/tools/resume-write-tools";
 import {
   useResumeWorkbench,
   useResumeWorkbenchActions,
-} from "@/routes/_dashboard/resumes/$resumeId/-components/resume-workbench/ResumeWorkbenchProvider";
+} from "@/components/resume/workbench/workbench-context";
 import type { UIMessage } from "@tanstack/ai-react";
 import { useEffect } from "react";
 

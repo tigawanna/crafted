@@ -1,13 +1,12 @@
 import { Button } from "@/components/ui/button";
-import { useViewer } from "@/data-access-layer/auth/viewer";
 import {
   applicationAnswersText,
   compareApplicationAnswers,
   insertApplicationAnswer,
 } from "@/data-access-layer/event-sourced/rows/application-answer-rows";
 import { jobListLabel } from "@/data-access-layer/event-sourced/rows/job-rows";
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
-import { ApplicationAnswerEditor } from "@/features/application-answers/ApplicationAnswerEditor";
+import { useAppDb, useAppDbUserId } from "@repo/app-db/react";
+import { ApplicationAnswerEditor } from "@/components/application-answers/ApplicationAnswerEditor";
 import { CopyTextButton } from "@/components/custom-ui/CopyTextButton";
 import { unwrapUnknownError } from "@repo/utils/errors";
 import { useLiveQuery } from "@tanstack/react-db";
@@ -22,8 +21,8 @@ interface ResumeAiAnswersPreviewProps {
 }
 
 export function ResumeAiAnswersPreview({ jobId, resumeId }: ResumeAiAnswersPreviewProps) {
-  const db = useEventSourcedDb();
-  const { viewer } = useViewer();
+  const db = useAppDb();
+  const viewerId = useAppDbUserId();
   const { data } = useLiveQuery((q) => q.from({ row: db.collections.applicationAnswer }), []);
   const targetJobId = jobId ?? db.collections.resume.get(resumeId)?.jobId ?? null;
   const job = targetJobId ? db.collections.job.get(targetJobId) : undefined;
@@ -33,7 +32,11 @@ export function ResumeAiAnswersPreview({ jobId, resumeId }: ResumeAiAnswersPrevi
 
   function addQuestion() {
     try {
-      insertApplicationAnswer(db, viewer.user?.id, { resumeId, jobId: targetJobId, question: "" });
+      insertApplicationAnswer(db, viewerId ?? undefined, {
+        resumeId,
+        jobId: targetJobId,
+        question: "",
+      });
     } catch (err: unknown) {
       toast.error("Failed to add question", { description: unwrapUnknownError(err).message });
     }

@@ -6,7 +6,7 @@ import {
   resumeEventHistory,
   type HistoryEvent,
 } from "@/data-access-layer/event-sourced/resume/event-history";
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
+import { useAppDb } from "@repo/app-db/react";
 import {
   changedFields,
   collectionLabel,
@@ -23,7 +23,7 @@ import { useState } from "react";
 const PAGE = 40;
 
 export function ResumeAiEventsPreview({ resumeId }: { resumeId: string }) {
-  const db = useEventSourcedDb();
+  const db = useAppDb();
   const [shown, setShown] = useState(PAGE);
   const [restoreTarget, setRestoreTarget] = useState<HistoryEvent | null>(null);
 

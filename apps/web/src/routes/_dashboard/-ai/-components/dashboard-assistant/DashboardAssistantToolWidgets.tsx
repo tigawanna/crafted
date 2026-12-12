@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
+import { useAppDb } from "@repo/app-db/react";
 import { jobListLabel } from "@/data-access-layer/event-sourced/rows/job-rows";
 import { ChatText } from "@/routes/_dashboard/resumes/$resumeId/-components/ResumeAiTab/ResumeAiMarkdown";
 import { ResumeAiThinkingBlock } from "@/routes/_dashboard/resumes/$resumeId/-components/ResumeAiTab/ResumeAiThinkingBlock";
@@ -77,7 +77,7 @@ export function DashboardMutateTool({
   result,
   interrupt,
 }: ToolProps<DashboardAssistantChatOptions, "mutate_collection">) {
-  const db = useEventSourcedDb();
+  const db = useAppDb();
   if (!interrupt) return <DashboardToolCall part={part} result={result} />;
   const args = interrupt.originalArgs;
   const busy = interrupt.status !== "pending" && interrupt.status !== "error";
@@ -130,7 +130,7 @@ export function DashboardStartResumeTool({
   result,
   interrupt,
 }: ToolProps<DashboardAssistantChatOptions, "start_resume_for_job">) {
-  const db = useEventSourcedDb();
+  const db = useAppDb();
 
   if (part.output) {
     return (
