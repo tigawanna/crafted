@@ -28,7 +28,7 @@ export const AppConfig = {
   email: contactEmail,
   links: {
     mail: `mailto:${contactEmail}`,
-    github: "https://github.com/tigawanna/cravfted",
+    github: "https://github.com/tigawanna/crafted",
     twitter: "https://twitter.com/tigawanna",
   },
 };

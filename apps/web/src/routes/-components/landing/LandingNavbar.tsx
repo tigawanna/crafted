@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, X } from "lucide-react";
+import { Github, Menu, X } from "lucide-react";
 import { useState } from "react";
 
 import { clientEnv } from "@/lib/env/client-env";
@@ -65,6 +65,16 @@ export function LandingNavbar() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <a
+            href={AppConfig.links.github}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="CraVfted on GitHub"
+            title="CraVfted on GitHub"
+            className="hidden border border-border/60 p-2 text-muted-foreground transition-colors hover:border-primary/40 hover:text-base-content sm:block"
+          >
+            <Github className="size-4" />
+          </a>
           <button
             type="button"
             onClick={toggleTheme}

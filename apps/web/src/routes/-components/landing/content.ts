@@ -1,3 +1,5 @@
+import { AppConfig } from "@/utils/system";
+
 export const BRAND = "CraVfted";
 
 export const NAV_LINKS = [
@@ -177,17 +179,32 @@ export const FAQ_ITEMS = [
   },
 ] as const;
 
+const REPO = AppConfig.links.github;
+
+/* Every link points somewhere real; add one only once its page exists. */
 export const FOOTER_COLUMNS = [
   {
     title: "Product",
-    links: ["Editor", "Library", "PDF export", "API"],
+    links: [
+      { label: "Editor", href: "/dashboard" },
+      { label: "Desktop app", href: "#desktop" },
+      { label: "Pricing", href: "#pricing" },
+      { label: "FAQ", href: "#faq" },
+    ],
   },
   {
     title: "Resources",
-    links: ["Docs", "JSON Resume schema", "Examples", "Changelog"],
+    links: [
+      { label: "Install guide", href: `${REPO}/blob/main/apps/desktop/docs/install.md` },
+      { label: "Desktop releases", href: `${REPO}/releases` },
+      { label: "JSON Resume schema", href: "https://jsonresume.org/schema" },
+    ],
   },
   {
     title: "More",
-    links: ["GitHub", "llms.txt", "Sitemap", "Status"],
+    links: [
+      { label: "GitHub", href: REPO },
+      { label: "Report an issue", href: `${REPO}/issues` },
+    ],
   },
 ] as const;

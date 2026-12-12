@@ -2,11 +2,12 @@ import { ArrowUpRight } from "lucide-react";
 
 import { CopyTextButton } from "@/components/custom-ui/CopyTextButton";
 import { Laptop } from "@/components/ui/hairline";
+import { AppConfig } from "@/utils/system";
 
 import { FigureSplit, SectionIntro } from "./primitives";
 
 /* The desktop app's own repo: releases and the install scripts live there. */
-const REPO = "https://github.com/tigawanna/crafted";
+const REPO = AppConfig.links.github;
 const RAW = "https://raw.githubusercontent.com/tigawanna/crafted/main/scripts";
 
 const INSTALL = [
