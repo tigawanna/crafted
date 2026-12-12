@@ -1,0 +1,107 @@
+import { ArrowUpRight } from "lucide-react";
+
+import { CopyTextButton } from "@/components/custom-ui/CopyTextButton";
+import { Laptop } from "@/components/ui/hairline";
+
+import { FigureSplit, SectionIntro } from "./primitives";
+
+/* The desktop app's own repo: releases and the install scripts live there. */
+const REPO = "https://github.com/tigawanna/crafted";
+const RAW = "https://raw.githubusercontent.com/tigawanna/crafted/main/scripts";
+
+const INSTALL = [
+  { platform: "Linux · macOS", command: `curl -fsSL ${RAW}/install.sh | sh` },
+  { platform: "Windows · PowerShell", command: `irm ${RAW}/install.ps1 | iex` },
+] as const;
+
+const FACTS = [
+  ["Platforms", "Linux · macOS · Windows"],
+  ["Storage", "A local database on your machine"],
+  ["Sync", "Your CraVfted account, or your own server"],
+  ["AI", "Same assistant, your own OpenRouter key"],
+] as const;
+
+export function LandingDesktop() {
+  return (
+    <FigureSplit
+      id="desktop"
+      figure={Laptop}
+      label="A laptop; the lid opens onto the workbench"
+      captionLabel="fig. 05 — desktop"
+      intensity={0.6}
+    >
+      <SectionIntro
+        eyebrow="Desktop app"
+        title={
+          <>
+            The same workbench, <span className="text-primary">on your desktop.</span>
+          </>
+        }
+      >
+        <p>
+          Your library lives in a database on your machine and works offline. Sign in to keep it in
+          step with the web app, or point it at a sync server you run yourself.
+        </p>
+      </SectionIntro>
+
+      <dl className="mt-8 grid max-w-xl grid-cols-1 border-t border-border/60 text-sm">
+        {FACTS.map(([term, detail]) => (
+          <div
+            key={term}
+            className="flex flex-wrap justify-between gap-x-6 gap-y-1 border-b border-border/60 py-2.5"
+          >
+            <dt className="font-mono text-xs tracking-[0.2em] text-muted-foreground uppercase">
+              {term}
+            </dt>
+            <dd className="text-base-content">{detail}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="mt-8 flex max-w-xl flex-col gap-3" data-test="landing-desktop-install">
+        {INSTALL.map(({ platform, command }) => (
+          <div key={platform} className="border border-border/60 bg-base-100">
+            <div className="border-b border-border/60 px-3 py-1.5 font-mono text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
+              {platform}
+            </div>
+            <div className="flex items-center gap-3 px-3 py-2">
+              <code className="min-w-0 flex-1 overflow-x-auto font-mono text-xs whitespace-nowrap text-base-content">
+                <span aria-hidden className="mr-2 text-primary select-none">
+                  $
+                </span>
+                {command}
+              </code>
+              <CopyTextButton
+                text={command}
+                label={`Copy the ${platform} install command`}
+                copiedMessage="Install command copied"
+                compact
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-6 flex flex-wrap gap-3">
+        <a
+          href={`${REPO}/releases`}
+          target="_blank"
+          rel="noreferrer"
+          className="group flex items-center gap-2 bg-primary px-6 py-3 font-mono text-sm font-medium text-primary-content transition-opacity hover:opacity-90 active:scale-[0.98]"
+          data-test="landing-desktop-releases"
+        >
+          Download from releases
+          <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+        </a>
+        <a
+          href={`${REPO}/blob/main/apps/desktop/docs/install.md`}
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center gap-2 border border-border/60 px-6 py-3 font-mono text-sm text-base-content transition-colors hover:border-primary/40 hover:text-primary"
+        >
+          Install guide <ArrowUpRight className="size-4" />
+        </a>
+      </div>
+    </FigureSplit>
+  );
+}

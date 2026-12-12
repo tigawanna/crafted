@@ -39,12 +39,14 @@ export function LandingGovern() {
           </li>
         ))}
         <li className="flex items-start gap-3">
-          <span
-            aria-hidden
-            className="mt-0.5 size-5 shrink-0 border border-border/70 bg-transparent"
-          />
-          <span className="text-sm leading-relaxed text-muted-foreground">
-            Desktop app: coming soon. The same editor, on your machine, with no account.
+          <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center bg-primary/10 text-primary ring-1 ring-primary/40">
+            <Check className="size-3" />
+          </span>
+          <span className="text-sm leading-relaxed text-base-content">
+            Desktop app: the same editor, on your machine.{" "}
+            <a href="#desktop" className="text-primary underline-offset-4 hover:underline">
+              Install it
+            </a>
           </span>
         </li>
       </ul>

@@ -1,4 +1,5 @@
 import { LandingContext } from "./LandingContext";
+import { LandingDesktop } from "./LandingDesktop";
 import { LandingFaq } from "./LandingFaq";
 import { LandingFinalCta } from "./LandingFinalCta";
 import { LandingFooter } from "./LandingFooter";
@@ -21,6 +22,7 @@ export function LandingPage() {
         <LandingWorkbench />
         <LandingContext />
         <LandingGovern />
+        <LandingDesktop />
         <LandingPricing />
         <LandingFaq />
         <LandingFinalCta />
