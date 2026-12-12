@@ -22,13 +22,15 @@ export function WaitlistStep({
       className={cn(
         "flex items-start gap-3 rounded-xl px-3 py-2.5 ring-1",
         stepSurface({ done, active }),
-      )}>
+      )}
+    >
       <span
         className={cn(
           "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-transform duration-500 motion-reduce:transition-none",
           done || active ? "bg-primary text-primary-content" : "bg-base-200 text-muted-foreground",
           done && "motion-safe:rotate-360",
-        )}>
+        )}
+      >
         {done ? <Check className="size-3.5" strokeWidth={2.5} aria-hidden /> : step}
       </span>
       <span className="min-w-0 flex-1">

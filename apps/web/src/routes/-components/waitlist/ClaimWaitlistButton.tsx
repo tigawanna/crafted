@@ -70,7 +70,8 @@ export function ClaimWaitlistButton({
         disabled={pending}
         aria-label={claimButtonLabel({ pending, alreadyProjected })}
         data-test="claim-waitlist"
-        onClick={() => mutation.mutate()}>
+        onClick={() => mutation.mutate()}
+      >
         <Sparkles className={cn("size-3.5", pending && "motion-safe:animate-spin")} aria-hidden />
       </Button>
     );
@@ -82,7 +83,8 @@ export function ClaimWaitlistButton({
       className={className ?? "btn btn-sm btn-primary"}
       disabled={pending}
       data-test="claim-waitlist"
-      onClick={() => mutation.mutate()}>
+      onClick={() => mutation.mutate()}
+    >
       {claimButtonLabel({ pending, alreadyProjected })}
     </button>
   );

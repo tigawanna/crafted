@@ -16,7 +16,6 @@ beforeEach(async () => {
   db = await createMemoryAppDb({ clientId: "test" });
 });
 
-
 function insertResume(id: string, layout?: Partial<ResumeLayout>) {
   db.collections.resume.insert({
     layout: { ...emptyResumeLayout(), ...layout },

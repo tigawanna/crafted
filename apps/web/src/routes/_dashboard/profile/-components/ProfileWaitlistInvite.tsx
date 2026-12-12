@@ -37,7 +37,8 @@ export function ProfileWaitlistInvite({ emailVerified }: { emailVerified: boolea
           highlighted
             ? "bg-primary/12 ring-primary/45 shadow-[0_0_0_4px] shadow-primary/15"
             : "bg-primary/[0.07] ring-primary/20",
-        )}>
+        )}
+      >
         <div
           aria-hidden
           className="pointer-events-none absolute -right-8 -top-10 size-36 rounded-full bg-primary/10 blur-2xl"
@@ -74,7 +75,8 @@ export function ProfileWaitlistInvite({ emailVerified }: { emailVerified: boolea
                     className="text-primary hover:bg-primary/10"
                     aria-label="Join the waitlist"
                     data-test="profile-waitlist-join"
-                    onClick={() => setJoinOpen(true)}>
+                    onClick={() => setJoinOpen(true)}
+                  >
                     <MailPlus className="size-3.5" aria-hidden />
                   </Button>
                 )
