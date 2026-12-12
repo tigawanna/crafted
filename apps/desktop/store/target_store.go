@@ -4,6 +4,8 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+
+	es "github.com/tigawanna/locally-first/packages/event-sourced-go"
 )
 
 // The saved sync target: URL and forward flag in the desktop-only
@@ -17,6 +19,7 @@ type SyncTargetInfo struct {
 	Custom      bool   `json:"custom"`      // true when URL is set
 	HasToken    bool   `json:"hasToken"`    // a pasted token is saved
 	ForwardAuth bool   `json:"forwardAuth"` // the Cravfted sign-in is sent instead
+	DefaultURL  string `json:"defaultUrl"`  // the Cravfted events URL used when no custom one is set; "" when this build has none
 }
 
 // readTarget loads the saved choice; the zero targetConfig when none is saved.
@@ -65,7 +68,19 @@ func (s *Service) SyncTarget() (SyncTargetInfo, error) {
 		Custom:      cfg.URL != "",
 		HasToken:    cfg.URL != "" && cfg.Token != "",
 		ForwardAuth: cfg.ForwardAuth,
+		DefaultURL:  s.officialURL(),
 	}, nil
+}
+
+// officialURL is the Cravfted events URL this build syncs with by default.
+func (s *Service) officialURL() string {
+	if s.target == nil {
+		return ""
+	}
+	if official, ok := s.target.official.(es.HTTPTransport); ok {
+		return official.PushURL
+	}
+	return ""
 }
 
 // saveTarget persists cfg, then switches the transport. URL "" removes it all:

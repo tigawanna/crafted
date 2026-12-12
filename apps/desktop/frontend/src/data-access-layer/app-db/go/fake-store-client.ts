@@ -126,7 +126,13 @@ export function createFakeStoreClient({
       }
       return { removedRows, discardedPending: 0, clientId: "fake-client" };
     },
-    syncTarget: async () => ({ url: "", custom: false, hasToken: false, forwardAuth: false }),
+    syncTarget: async () => ({
+      url: "",
+      custom: false,
+      hasToken: false,
+      forwardAuth: false,
+      defaultUrl: "http://localhost:5040/api/sync/events",
+    }),
     setSyncTarget: async () => ({ uploaded: 0, backupPath: "" }),
     onChange: (listener) => {
       listeners.add(listener);

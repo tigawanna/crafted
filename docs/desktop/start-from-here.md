@@ -15,6 +15,8 @@ queue items there in a line or less, or drop them.
 - Postgres migration `0007_desktop_auth_code` ran on production (Neon).
 - Embeddings and search are planned in [04-03](04-03-embeddings-and-search.md), with lower priority than the rest of the queue.
 - Sync slots (D11) built in both packages; desktop syncs at :00/:15/:30/:45 UTC. Published: `event-sourced-go` v0.1.0 (desktop uses it, no `replace`) and `event-sourced-collection` 0.0.17 (catalog bumped; web syncs on the same slots through `startAutoSync`).
+- Desktop can sync with a custom server (Settings → Sync server: token in the OS keychain or forwarded sign-in; switching backs up, resets, re-inserts). Dead-letter retry/discard on the events page. Release workflow and install scripts exist (`.github/workflows/desktop-release.yml`, `apps/desktop/docs/install.md`), not yet run.
+- `wails3 dev` reads `apps/desktop/.env` (see `.env.example`); the frontend now waits for the Wails host, so Linux no longer falls back to sample data.
 - `output.json` holds an OpenRouter key the owner will revoke; keep it out of git.
 
 ## Owner input needed
@@ -33,6 +35,7 @@ Fill in the last column; the next session acts on it and clears answered rows.
 | 9   | Re-index interval: is 14 days OK?                                                                              | The same model on the same text gives the same vectors, so it mostly matters after changes.                                                           |             |
 | 10  | Search hits for talks, projects, notes and other list-only pages: add `?open=<id>` to open that row's sheet?   | Those pages have no detail route today.                                                                                                               |             |
 | 11  | Which OpenRouter embedding models go on the short list?                                                        | Checked against `GET /api/v1/embeddings/models`.                                                                                                      |             |
+| 12  | Run the desktop release workflow for a first preview build, and with which version tag?                        | `wails` config says `0.0.1`; needs `DESKTOP_API_URL` / `DESKTOP_WEB_URL` repo variables set first.                                                    |             |
 
 ## Queue (in order)
 
@@ -58,11 +61,15 @@ Fill in the last column; the next session acts on it and clears answered rows.
 5. **Résumé chat:** look at the `replace_resume_document` diff card on a real
    run, then consider `edit_resume_section` (31 eager tools, 24.7 KB a call)
    ([04-02 §4](04-02-ai-tools.md#4-résumé-chat)).
-6. **Phase 3 gaps:** the real-app exit gate on Turso, then pull from remote
+6. **Custom sync server live check:** point Settings → Sync server at a
+   local Nest (`.env` → `CRAVFTED_API_URL`), try both auth modes, switch
+   back to Cravfted cloud, and confirm the backup and re-insert. Split
+   `SyncServerCard.tsx` (427 lines, over the 200 ceiling) by responsibility.
+7. **Phase 3 gaps:** the real-app exit gate on Turso, then pull from remote
    ([03 → Remaining work](03-local-persistence.md#remaining-work-start-here)).
-7. **MCP on desktop:** spike first
+8. **MCP on desktop:** spike first
    ([05-mcp → Order of work](05-mcp.md#order-of-work)).
-8. **Embeddings and search:** spike 1 (Go tokenizer + ONNX) and spike 2
+9. **Embeddings and search:** spike 1 (Go tokenizer + ONNX) and spike 2
    (FTS5 on tursogo), then keyword search before embeddings
    ([04-03 → Order of work](04-03-embeddings-and-search.md#order-of-work)).
    Needs inputs #4–#11 before step 5 of that plan.

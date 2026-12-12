@@ -3,19 +3,16 @@
 import type { AppDb } from "@repo/app-db/collections/types";
 import { createMemoryAppDb } from "@repo/app-db/memory/create-memory-app-db";
 import { sampleLibrarySeed } from "@repo/app-db/memory/sample-library";
-import { System } from "@wailsio/runtime";
 import { openGoAppDb } from "./go/open-go-db";
+import { waitForWailsHost } from "./wails-host";
 
 let opening: Promise<AppDb> | null = null;
 let persists = false;
 
-/** The Wails host injects its environment; a plain browser has none. */
-function inWailsHost(): boolean {
-  return System.IsLinux() || System.IsMac() || System.IsWindows();
-}
-
 async function open(): Promise<AppDb> {
-  if (!inWailsHost()) {
+  // Awaited, not checked once: on Linux Wails injects its environment after
+  // the page loads, so a synchronous check could fall back to memory by mistake.
+  if (!(await waitForWailsHost())) {
     // Frontend dev in a plain browser: keep the UI usable on sample data.
     return createMemoryAppDb({
       clientId: "desktop",

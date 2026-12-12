@@ -140,6 +140,11 @@ export interface SyncTargetInfo {
      * the Cravfted sign-in is sent instead
      */
     "forwardAuth": boolean;
+
+    /**
+     * the Cravfted events URL used when no custom one is set; "" when this build has none
+     */
+    "defaultUrl": string;
 }
 
 /**

@@ -19,6 +19,28 @@ export type ChangelogRelease = {
 
 export const CHANGELOG: ChangelogRelease[] = [
   {
+    id: "2026-12-12-sync-server",
+    label: "Preview",
+    date: "2026-12-12",
+    headline: "Sync with your own server",
+    groups: [
+      {
+        title: "Added",
+        items: [
+          "Settings → Sync server: keep Cravfted cloud, or sync with your own server instead.",
+          "Your own server can use its own access token, kept in your system keychain, or your Cravfted sign-in.",
+          "Switching servers backs up your library first, then moves it across.",
+          "Changes the server refused are listed on the events page, where you can retry or discard them.",
+          "Install scripts for Linux, macOS and Windows.",
+        ],
+      },
+      {
+        title: "Fixed",
+        items: ["On Linux, the app could start on sample data instead of your library."],
+      },
+    ],
+  },
+  {
     id: "2026-12-12",
     label: "Preview",
     date: "2026-12-12",

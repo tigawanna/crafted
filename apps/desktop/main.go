@@ -44,6 +44,8 @@ func main() {
 	logger, _, logFile := applog.Open("CraVfted")
 	defer logFile.Close()
 
+	// `wails3 dev` only: apps/desktop/.env can set CRAVFTED_API_URL and friends.
+	loadDevEnv(".env")
 	authConfig := auth.LoadConfig()
 	authService := auth.NewService(authConfig, logger)
 
