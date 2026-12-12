@@ -6,6 +6,7 @@ import { AiCard } from "./-components/AiCard";
 import { ColorsCard } from "./-components/ColorsCard";
 import { LocalBackupCard } from "./-components/LocalBackupCard";
 import { SyncCard } from "./-components/SyncCard";
+import { SyncServerCard } from "./-components/SyncServerCard";
 import { ScaleCard } from "./-components/ScaleCard";
 import { ThemeModeCard } from "./-components/ThemeModeCard";
 
@@ -40,6 +41,7 @@ function SettingsPage() {
       <ColorsCard />
       <AiCard />
       <SyncCard />
+      <SyncServerCard />
       <LocalBackupCard />
     </div>
   );

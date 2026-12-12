@@ -21,7 +21,9 @@ import (
 type Service struct {
 	// Set once in NewService / ServiceStartup, then only read.
 	path      string
-	transport es.Transport // an interface: nil means "no sync configured"
+	transport es.Transport     // an interface: nil means "no sync configured"
+	target    *targetTransport // the same value as transport (nil with it); picks the server
+	secrets   secretStore      // the custom server's token (OS keychain)
 	log       *slog.Logger
 	emit      func(es.Change) // function-typed field: a callback
 	emitState func(es.SyncStatus)
@@ -34,6 +36,9 @@ type Service struct {
 	unsub   func()
 	closed  bool
 	canSync func() bool
+	// switching is true while SetSyncTarget moves the library to another
+	// server; the gate stays shut and Sync refuses so nothing runs mid-move.
+	switching bool
 
 	// background counts maintenance goroutines so shutdown can wait for
 	// them (see onSyncComplete). It is not guarded by mu: a WaitGroup is
@@ -43,8 +48,16 @@ type Service struct {
 
 // NewService stores the database at path. transport may be nil (no sync).
 // Go has no constructors; a New... function returning a pointer is the idiom.
+//
+// A non-nil transport is wrapped in a targetTransport, so Settings can later
+// point sync at a custom server without reopening the engine.
 func NewService(path string, transport es.Transport, log *slog.Logger) *Service {
-	return &Service{path: path, transport: transport, log: log}
+	s := &Service{path: path, log: log, secrets: keychainSecrets{}}
+	if transport != nil {
+		s.target = &targetTransport{official: transport}
+		s.transport = s.target
+	}
+	return s
 }
 
 // ServiceStartup is a Wails lifecycle hook, called once when the app starts.
@@ -119,6 +132,11 @@ func (s *Service) Open(specs []CollectionSpec) error {
 		return err
 	}
 	s.db = db
+	if err := s.loadTarget(db); err != nil && s.log != nil {
+		// A broken saved target falls back to the official server rather
+		// than leaving the library unable to open.
+		s.log.Warn("store: custom sync target not loaded", "error", err)
+	}
 	// The func literal is a closure: it captures s and reads s.emit when it
 	// runs, not when it is created.
 	unsubChanges := db.engine.SubscribeChanges(func(change es.Change) {

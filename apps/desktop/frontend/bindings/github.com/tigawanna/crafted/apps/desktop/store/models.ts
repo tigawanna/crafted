@@ -87,6 +87,21 @@ export interface ResetResult {
 }
 
 /**
+ * SwitchResult reports a server change.
+ */
+export interface SwitchResult {
+    /**
+     * rows queued for the new server
+     */
+    "uploaded": number;
+
+    /**
+     * the library as it was before the move
+     */
+    "backupPath": string;
+}
+
+/**
  * SyncSummary is the frontend's view of one sync run. Errors are strings, not
  * error values, because the error interface does not serialize to JSON.
  */
@@ -99,4 +114,55 @@ export interface SyncSummary {
      */
     "deferred": boolean;
     "errors": string[] | null;
+}
+
+/**
+ * SyncTargetInfo is what Settings shows. The token itself never goes back to
+ * the frontend; HasToken only says one is saved.
+ */
+export interface SyncTargetInfo {
+    /**
+     * the custom events URL, "" for the official server
+     */
+    "url": string;
+
+    /**
+     * true when URL is set
+     */
+    "custom": boolean;
+
+    /**
+     * a pasted token is saved
+     */
+    "hasToken": boolean;
+
+    /**
+     * the Cravfted sign-in is sent instead
+     */
+    "forwardAuth": boolean;
+}
+
+/**
+ * SyncTargetInput is what Settings sends to SetSyncTarget.
+ */
+export interface SyncTargetInput {
+    /**
+     * "" = the official server
+     */
+    "url": string;
+
+    /**
+     * pasted Bearer token, may be ""
+     */
+    "token": string;
+
+    /**
+     * reuse the saved token when Token is ""
+     */
+    "keepToken": boolean;
+
+    /**
+     * send the Cravfted sign-in instead of Token
+     */
+    "forwardAuth": boolean;
 }

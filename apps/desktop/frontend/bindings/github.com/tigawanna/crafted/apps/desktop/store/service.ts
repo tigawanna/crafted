@@ -164,6 +164,24 @@ export function SetSyncEnabled(enabled: boolean): $CancellablePromise<void> {
 }
 
 /**
+ * SetSyncTarget points sync at input.URL ("" = the official server).
+ * 
+ * Changing the server moves the library rather than losing it:
+ *  1. every synced row is written to a JSON backup in the data folder;
+ *  2. the replica is reset without events (pull cursor and server identity
+ *     too, so the new server is not mistaken for a rebuilt old one);
+ *  3. the transport switches;
+ *  4. every row is inserted again in one write. That authors one insert event
+ *     per row, so the next sync uploads the whole library, then pulls what the
+ *     new server already holds.
+ * 
+ * Changing only the token or the forward setting (same URL) skips all of that.
+ */
+export function SetSyncTarget(input: $models.SyncTargetInput): $CancellablePromise<$models.SwitchResult> {
+    return $Call.ByID(340670449, input);
+}
+
+/**
  * Similar returns the rows closest to vector, nearest first, in one query:
  * the JOIN fetches each row's columns and drops embeddings of deleted rows.
  * It scans every embedding of the collection (no vector index), which is
@@ -195,4 +213,11 @@ export function Sync(manual: boolean): $CancellablePromise<$models.SyncSummary> 
  */
 export function SyncNow(): $CancellablePromise<$models.SyncSummary> {
     return $Call.ByID(2656366614);
+}
+
+/**
+ * SyncTarget returns the server this device syncs with.
+ */
+export function SyncTarget(): $CancellablePromise<$models.SyncTargetInfo> {
+    return $Call.ByID(866505319);
 }

@@ -26,6 +26,10 @@ never creates them.
 | `autosync.go`   | Background sync loop, the sign-in gate, `SyncNow`.                                         |
 | `deadletter.go` | `DeadLetters`, `RetryDeadLetter`, `DiscardDeadLetter` for the events page.                 |
 | `transport.go`  | HTTP transport to Nest, adding the Firebase ID token to every request.                     |
+| `target.go`     | Per-request server choice (official or custom), URL check, keychain token store.           |
+| `target_store.go` | `SyncTarget`: the saved custom URL (`desktop_sync_target`) and token.                      |
+| `target_switch.go` | `SetSyncTarget`: backup, quiet reset, re-insert, so the library moves servers.             |
+| `reset.go`      | `ResetLocalData` (no events) and `DiscardPending` (drop unpushed events).                  |
 | `vectors.go`    | Embeddings: `PutEmbedding`, `Similar` (nearest rows), pruning of orphaned vectors.         |
 
 ### `tables/`: the schema

@@ -16,5 +16,8 @@ export type {
     Match,
     Op,
     ResetResult,
-    SyncSummary
+    SwitchResult,
+    SyncSummary,
+    SyncTargetInfo,
+    SyncTargetInput
 } from "./models.js";

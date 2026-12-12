@@ -6,8 +6,7 @@ import { desktopDbPersists } from "@/data-access-layer/app-db/open-desktop-db";
 import { goStoreClient } from "@/data-access-layer/app-db/go/store-client";
 import { STORE_STATUS_KEY, storeStatusQueryOptions } from "@/modules/sync/store-status";
 import { setManagedSync } from "@/data-access-layer/app-db/go/sync-preference";
-import { Status } from "@/services/auth/desktop-auth";
-import { useDesktopAuth } from "@/services/auth/use-desktop-auth";
+import { useCanSync } from "@/modules/sync/sync-target";
 import { useAppDb } from "@repo/app-db/react";
 import { APP_SETTINGS_ID } from "@repo/app-db/settings/app-settings-rows";
 import { formatLocaleDateTime } from "@repo/utils/date-helpers";
@@ -22,8 +21,7 @@ import { SettingsCard } from "./SettingsCard";
 
 function SyncControls() {
   const db = useAppDb();
-  const session = useDesktopAuth();
-  const signedIn = session.status === Status.StatusAuthenticated;
+  const { canSync } = useCanSync();
   const { data: settingsRows } = useLiveQuery(
     (q) => q.from({ row: db.collections.settings }).where(({ row }) => eq(row.id, APP_SETTINGS_ID)),
     [],
@@ -68,7 +66,7 @@ function SyncControls() {
         />
       </div>
       <p className="text-sm text-base-content/70" data-test="desktop-sync-status">
-        {signedIn ? null : "Sign in to sync. "}
+        {canSync ? null : "Sign in to sync. "}
         {status.data
           ? `${status.data.pendingCount} change(s) waiting · last sync ${lastSync}`
           : null}
@@ -78,7 +76,7 @@ function SyncControls() {
         <Button
           variant="outline"
           size="sm"
-          disabled={!signedIn || !enabled || syncNow.isPending}
+          disabled={!canSync || !enabled || syncNow.isPending}
           onClick={() => syncNow.mutate()}
           data-test="desktop-sync-now"
         >

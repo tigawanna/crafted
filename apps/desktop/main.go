@@ -56,6 +56,11 @@ func main() {
 		}),
 		logger,
 	)
+	// Only for a custom server the user explicitly lets us forward the
+	// sign-in to (Settings → Sync server); otherwise it never leaves for one.
+	store.SetIDTokenSource(storeService, func() (string, error) {
+		return authService.GetIdToken(false)
+	})
 	// Background sync only while signed in; managed sync must also be on.
 	store.SetSyncGate(storeService, func() bool {
 		return authService.Session().Status == auth.StatusAuthenticated

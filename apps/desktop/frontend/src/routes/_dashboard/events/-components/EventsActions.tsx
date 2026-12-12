@@ -5,8 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { goStoreClient } from "@/data-access-layer/app-db/go/store-client";
 import { STORE_STATUS_KEY, storeStatusQueryOptions } from "@/modules/sync/store-status";
-import { Status } from "@/services/auth/desktop-auth";
-import { useDesktopAuth } from "@/services/auth/use-desktop-auth";
+import { useCanSync } from "@/modules/sync/sync-target";
 import { useAppDb } from "@repo/app-db/react";
 import { unwrapUnknownError } from "@repo/utils/errors";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -15,8 +14,7 @@ import { toast } from "sonner";
 import { useDeadLetterActions } from "./use-dead-letter-actions";
 
 export function SyncStatusActions() {
-  const session = useDesktopAuth();
-  const signedIn = session.status === Status.StatusAuthenticated;
+  const { canSync, reason } = useCanSync();
   const { data: status } = useQuery(storeStatusQueryOptions);
   const syncNow = useMutation({
     mutationFn: () => goStoreClient.syncNow(),
@@ -50,8 +48,8 @@ export function SyncStatusActions() {
         type="button"
         variant="outline"
         size="sm"
-        disabled={!signedIn || syncing}
-        title={signedIn ? undefined : "Sign in to sync"}
+        disabled={!canSync || syncing}
+        title={canSync ? undefined : reason}
         onClick={() => syncNow.mutate()}
         data-test="events-sync-now-btn"
       >

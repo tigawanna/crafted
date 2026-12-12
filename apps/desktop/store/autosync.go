@@ -32,8 +32,18 @@ func SetSyncGate(s *Service, canSync func() bool) {
 // ever calls back into the service it would wait on the lock forever.
 func (s *Service) gateOpen() bool {
 	s.mu.Lock()
-	canSync := s.canSync
+	canSync, switching := s.canSync, s.switching
 	s.mu.Unlock()
+	if switching {
+		return false
+	}
+	// A custom server with its own token needs no Cravfted sign-in; one the
+	// user lets us forward the sign-in to does, like the official server.
+	if s.target != nil {
+		if custom, forward := s.target.mode(); custom && !forward {
+			return true
+		}
+	}
 	return canSync != nil && canSync() // && short-circuits: no call when nil
 }
 

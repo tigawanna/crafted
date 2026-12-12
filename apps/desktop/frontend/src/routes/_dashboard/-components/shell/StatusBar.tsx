@@ -1,6 +1,7 @@
 /* Slim editor-style footer: sync state on the left, the account on the right. */
 import { desktopDbPersists } from "@/data-access-layer/app-db/open-desktop-db";
 import { storeStatusQueryOptions } from "@/modules/sync/store-status";
+import { useCanSync } from "@/modules/sync/sync-target";
 import { desktopAuth, Status } from "@/services/auth/desktop-auth";
 import { useDesktopAuth } from "@/services/auth/use-desktop-auth";
 import { formatLocaleDateTime } from "@repo/utils/date-helpers";
@@ -59,6 +60,10 @@ function SyncItem() {
 
 function AccountItem() {
   const session = useDesktopAuth();
+  // A custom sync server has its own token, so signing in is not about sync then.
+  const { custom } = useCanSync();
+  let signInLabel = custom ? "Sign in" : "Sign in to sync";
+  if (session.pending) signInLabel = "Finish in your browser…";
   if (session.status === Status.StatusAuthenticated) {
     return (
       <span className="inline-flex items-center gap-1.5 px-1.5" title="Signed in">
@@ -76,7 +81,7 @@ function AccountItem() {
       onClick={() => void desktopAuth.startSignIn({ useLoopback: false }).catch(() => undefined)}
     >
       <KeyRound className="size-3" aria-hidden />
-      <span>{session.pending ? "Finish in your browser…" : "Sign in to sync"}</span>
+      <span>{signInLabel}</span>
     </button>
   );
 }

@@ -10,6 +10,12 @@ import (
 // Sync pushes then pulls. With no transport it returns an error.
 // manual also replays inbox events left unresolved, even with sync disabled.
 func (s *Service) Sync(manual bool) (SyncSummary, error) {
+	s.mu.Lock()
+	switching := s.switching
+	s.mu.Unlock()
+	if switching {
+		return SyncSummary{}, errSwitching
+	}
 	db, err := s.current()
 	if err != nil {
 		return SyncSummary{}, err

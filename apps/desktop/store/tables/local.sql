@@ -20,3 +20,19 @@ CREATE TABLE IF NOT EXISTS store_embeddings (
   embedding     BLOB NOT NULL,
   PRIMARY KEY (collection_id, row_key)
 );
+--> statement-breakpoint
+
+-- desktop_sync_target never shipped (it lacked forward_auth); a dev database
+-- may still have it. Safe to repeat, and removable once no dev copy remains.
+DROP TABLE IF EXISTS desktop_sync_target;
+--> statement-breakpoint
+
+-- The sync server this device uses when it is not the Cravfted one. One row at
+-- most; no row means the official server. forward_auth = 1 sends the Cravfted
+-- sign-in (Firebase ID token) to it instead of a pasted token. The pasted
+-- token is not here: it is a secret, so it lives in the OS keychain.
+CREATE TABLE IF NOT EXISTS desktop_sync_server (
+  id           INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
+  url          TEXT NOT NULL,
+  forward_auth INTEGER NOT NULL DEFAULT 0
+);
