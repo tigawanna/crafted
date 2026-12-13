@@ -36,6 +36,7 @@ type Service struct {
 	unsub   func()
 	closed  bool
 	canSync func() bool
+	access  *AccessCheck // the official server's sync preflight; nil: none
 	// switching is true while SetSyncTarget moves the library to another
 	// server; the gate stays shut and Sync refuses so nothing runs mid-move.
 	switching bool

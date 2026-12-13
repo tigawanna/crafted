@@ -1,7 +1,6 @@
 import { hasPremium } from "@/modules/credits/access";
 import { AuthSnapshot } from "@/services/auth/types";
 import { KeyRound, Layers3, Mailbox, Sparkles } from "lucide-react";
-import { ProfileCreditsRow } from "./ProfileCreditsRow";
 import { ProfileGroup, ProfileRow } from "./ProfileFields";
 import { ProfileWaitlistInvite } from "./ProfileWaitlistInvite";
 
@@ -23,7 +22,7 @@ export function ProfilePlanCard({ auth, plan }: { auth: AuthSnapshot; plan: stri
 
   return (
     <>
-      <ProfileGroup icon={Sparkles} title="Plan & credits">
+      <ProfileGroup icon={Sparkles} title="Plan">
         <ProfileRow icon={Sparkles} label="Plan" value={plan} />
         <ProfileRow
           icon={KeyRound}
@@ -36,7 +35,6 @@ export function ProfilePlanCard({ auth, plan }: { auth: AuthSnapshot; plan: stri
           label="Waitlist"
           value={waitlistLabel({ waitlisted: auth.claims.waitlist, premium })}
         />
-        <ProfileCreditsRow auth={auth} />
       </ProfileGroup>
       {showWaitlist ? (
         <ProfileWaitlistInvite emailVerified={auth.user?.emailVerified === true} />

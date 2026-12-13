@@ -18,6 +18,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertCircle, Building2, ChevronRight, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { AiAssistantSection } from "./-components/AiAssistantSection";
+import { CreditsSection } from "./-components/credits/CreditsSection";
 import { LocalBackupSection } from "./-components/LocalBackupSection";
 import { ManagedSyncSection } from "./-components/ManagedSyncSection";
 import { SettingsSection } from "./-components/SettingsSection";
@@ -54,7 +55,7 @@ function SettingsPage() {
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
         <p className="text-muted-foreground text-sm">
-          Account, AI, sync, and local backup for this workspace.
+          Account, credits, AI, sync, and local backup for this workspace.
         </p>
       </header>
 
@@ -126,6 +127,7 @@ function SettingsPage() {
           </SettingsSection>
         )}
 
+        <CreditsSection />
         <AiAssistantSection />
         <ManagedSyncSection />
         <LocalBackupSection />

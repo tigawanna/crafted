@@ -6,6 +6,7 @@ import { desktopDbPersists } from "@/data-access-layer/app-db/open-desktop-db";
 import { goStoreClient } from "@/data-access-layer/app-db/go/store-client";
 import { STORE_STATUS_KEY, storeStatusQueryOptions } from "@/modules/sync/store-status";
 import { setManagedSync } from "@/data-access-layer/app-db/go/sync-preference";
+import { syncScheduleQueryOptions } from "@/modules/sync/next-sync/use-next-sync";
 import { useCanSync } from "@/modules/sync/sync-target";
 import { useAppDb } from "@repo/app-db/react";
 import { APP_SETTINGS_ID } from "@repo/app-db/settings/app-settings-rows";
@@ -28,6 +29,8 @@ function SyncControls() {
   );
   const enabled = settingsRows?.[0]?.syncEnabled ?? false;
   const status = useQuery(storeStatusQueryOptions);
+  // The server's last sync preflight answer (cached in Go; this never asks the server).
+  const paused = useQuery(syncScheduleQueryOptions).data?.paused;
   const toggle = useMutation({
     mutationFn: (next: boolean) => setManagedSync({ db, client: goStoreClient, enabled: next }),
     onError(err: unknown) {
@@ -72,6 +75,16 @@ function SyncControls() {
           : null}
         {status.data?.lastError ? ` · ${status.data.lastError}` : null}
       </p>
+      {paused ? (
+        <p
+          role="status"
+          className="rounded-box border border-warning/40 bg-warning/10 px-3 py-2 text-sm"
+          data-test="desktop-sync-paused"
+        >
+          Sync is paused. {paused} Your changes stay on this computer and upload once sync is
+          allowed.
+        </p>
+      ) : null}
       <div className="flex items-center gap-2">
         <Button
           variant="outline"

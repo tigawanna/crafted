@@ -3,7 +3,6 @@ import { ArrowRight } from "lucide-react";
 
 import { BRAND, HERO_STEPS } from "./content";
 import { CareerGraph } from "./CareerGraph";
-import { CopyInstallButton } from "./desktop-install/CopyInstallButton";
 import { Section } from "./primitives";
 
 export function LandingHero() {
@@ -27,10 +26,9 @@ export function LandingHero() {
           </h1>
 
           <p className="max-w-[50ch] text-pretty text-lg leading-relaxed text-muted-foreground md:text-xl">
-            Your experience is a network of skills, projects, decisions and accomplishments. {BRAND}{" "}
-            understands how they connect, finds the parts that matter for each opportunity, and
-            brings them together into a story that fits. Every application builds on what came
-            before.
+            A harness for your career and your résumés. {BRAND} keeps your whole history (skills,
+            projects, decisions, wins) in one place, and its AI finds what matters for each
+            opportunity and tailors the story to fit. Every application builds on the last.
           </p>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -47,19 +45,18 @@ export function LandingHero() {
             >
               See how it works
             </a>
-            <CopyInstallButton dataTest="landing-hero-copy-install" />
+            <a
+              href="#desktop"
+              data-test="landing-hero-try-desktop"
+              title="Linux, macOS and Windows"
+              className="group flex items-center gap-2 border border-border/60 px-6 py-3 font-mono text-sm text-base-content transition-colors hover:border-primary/40 hover:text-primary"
+            >
+              <span className="bg-primary/10 px-1.5 py-0.5 text-[10px] tracking-[0.2em] text-primary uppercase ring-1 ring-primary/40">
+                New
+              </span>
+              Try the desktop app
+            </a>
           </div>
-
-          <a
-            href="#desktop"
-            className="group -mt-4 flex w-fit items-center gap-2 font-mono text-xs text-muted-foreground transition-colors hover:text-primary"
-          >
-            <span className="bg-primary/10 px-1.5 py-0.5 text-[10px] tracking-[0.2em] text-primary uppercase ring-1 ring-primary/40">
-              New
-            </span>
-            The desktop app is out for Linux, macOS and Windows
-            <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
-          </a>
 
           <p className="font-mono text-[11px] text-muted-foreground">
             Free for developers · ATS-friendly PDF · MIT licensed · No account required

@@ -1,41 +1,58 @@
 import { Button } from "../ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "../ui/sheet";
 import { useAppDb } from "@repo/app-db/react";
-import { skillExcerpt } from "@repo/app-db/rows/assistant-skills/assistant-skill-markdown";
 import { ensureBuiltinAssistantSkills } from "@repo/app-db/rows/assistant-skills/assistant-skill-rows";
-import type { AssistantSkill, AssistantSkillScope } from "@repo/app-db/schemas";
-import { cn } from "../lib/utils";
-import { useLiveQuery } from "@tanstack/react-db";
-import { Plus } from "lucide-react";
+import { createSortableColumns } from "@repo/libs/tanstack/db/sortable-columns";
+import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
+import { eq, useLiveQuery } from "@tanstack/react-db";
+import { getRouteApi } from "@tanstack/react-router";
+import { Plus, Sparkles } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import { EntityViewToggle } from "../library/EntityViewToggle";
+import { EventSourcedListScaffold } from "../library/EventSourcedListScaffold";
+import { EventSourcedSortToolbar } from "../library/EventSourcedSortToolbar";
+import { LibraryEmpty } from "../library/LibraryEmpty";
+import { usePersistedListTablePrefs } from "../library/use-persisted-list-table-prefs";
 import { AssistantSkillEditor } from "./AssistantSkillEditor";
+import { SkillCards } from "./list/SkillCards";
+import { SkillTable } from "./list/SkillTable";
+import { SKILL_DEFAULT_SORT, useSkillPage } from "./list/use-skill-page";
 
-const SCOPE_LABEL: Record<AssistantSkillScope, string> = {
-  resume: "Résumé",
-  experience: "Experience",
-  dashboard: "Dashboard",
-};
+/** Hosts mount this list at the same path, so the route id resolves in web and desktop. */
+const Route = getRouteApi("/_dashboard/assistant-skills/");
+
+const ROUTE_ID = "/_dashboard/assistant-skills/" as const;
+const TITLE = "Assistant skills";
+const DESCRIPTION =
+  "Instructions the assistants follow when they rewrite bullets or tailor a résumé. A default skill loads on every chat you pick; attach any skill from the composer for one message.";
 
 type SkillDraft = { kind: "new" } | { kind: "edit"; id: string };
 
+/** The library list pattern (search, sort, cards or table, pages), editing in a side drawer. */
 export function AssistantSkillPage() {
   const db = useAppDb();
+  const search = Route.useSearch();
+  const { page = 1, q = "", sortBy, sortDirection } = search;
+  const view = search.view === "table" ? "table" : "cards";
+  usePersistedListTablePrefs(db, "assistant-skills", search);
   const [editing, setEditing] = useState<SkillDraft | null>(null);
 
   useEffect(() => {
     ensureBuiltinAssistantSkills(db);
   }, [db]);
 
-  const { data } = useLiveQuery(
-    (query) => query.from({ skill: db.collections.assistantSkill }),
-    [db],
+  const list = useSkillPage({ q, page, sortBy, sortDirection });
+  // The drawer reads its skill on its own, so it stays open across pages and searches.
+  const editingId = editing?.kind === "edit" ? editing.id : "";
+  const { data: editingRows } = useLiveQuery(
+    (query) =>
+      query
+        .from({ skill: db.collections.assistantSkill })
+        .where(({ skill }) => eq(skill.id, editingId)),
+    [editingId],
   );
-  const skills = [...(data ?? [])].sort((a, b) => {
-    if (Boolean(a.builtinKey) !== Boolean(b.builtinKey)) return a.builtinKey ? -1 : 1;
-    return a.name.localeCompare(b.name);
-  });
-  const selected =
-    editing?.kind === "edit" ? (skills.find((skill) => skill.id === editing.id) ?? null) : null;
+  const selected = editingRows?.[0] ?? null;
+  const openSkill = (id: string) => setEditing({ kind: "edit", id });
 
   let editor: ReactNode = null;
   if (editing?.kind === "new") {
@@ -58,38 +75,66 @@ export function AssistantSkillPage() {
     );
   }
 
-  return (
-    <div
-      className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 md:px-6"
-      data-test="assistant-skills-page"
+  const actions = (
+    <Button
+      variant="outline"
+      size="sm"
+      onClick={() => setEditing({ kind: "new" })}
+      data-test="assistant-skill-create"
     >
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex max-w-2xl flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Assistant skills</h1>
-          <p className="text-sm text-muted-foreground">
-            Instructions the assistants follow when they rewrite bullets or tailor a résumé. A
-            default skill loads on every chat you pick. Attach any skill from the composer when you
-            want it for one message.
-          </p>
-        </div>
-        <Button
-          type="button"
-          onClick={() => setEditing({ kind: "new" })}
-          data-test="assistant-skill-create"
-        >
-          <Plus className="size-4" />
-          New skill
-        </Button>
-      </div>
+      <Plus className="mr-1 size-4" /> New skill
+    </Button>
+  );
 
-      <ul className="flex flex-col gap-2" data-test="assistant-skill-list">
-        {skills.map((skill) => (
-          <li key={skill.id}>
-            <SkillRow skill={skill} onSelect={() => setEditing({ kind: "edit", id: skill.id })} />
-          </li>
-        ))}
-      </ul>
+  const filters = (
+    <>
+      <EventSourcedSortToolbar
+        collection={db.collections.assistantSkill}
+        sortableColumns={createSortableColumns(db.collections.assistantSkill, [
+          { value: "name", label: "Name" },
+          { value: "updatedAt", label: "Updated" },
+          { value: "createdAt", label: "Created" },
+        ])}
+        defaultSortBy={SKILL_DEFAULT_SORT.sortBy}
+        defaultSortDirection={SKILL_DEFAULT_SORT.direction}
+      />
+      <EntityViewToggle dataTest="assistant-skills-view-toggle" />
+    </>
+  );
 
+  let body: ReactNode;
+  if (list.isLoading) {
+    body = <RouterPendingComponent />;
+  } else if (list.skills.length === 0) {
+    body = (
+      <LibraryEmpty
+        icon={Sparkles}
+        title="No assistant skills yet"
+        description="Write instructions the assistants should follow, like your tone or how to phrase results."
+        actionLabel="New skill"
+        onAction={() => setEditing({ kind: "new" })}
+        hasSearch={list.hasSearch}
+        dataTest="assistant-skills-empty"
+      />
+    );
+  } else if (view === "cards") {
+    body = <SkillCards skills={list.skills} onOpen={openSkill} />;
+  } else {
+    body = <SkillTable skills={list.skills} onOpen={openSkill} />;
+  }
+
+  return (
+    <EventSourcedListScaffold
+      routeID={ROUTE_ID}
+      title={TITLE}
+      description={DESCRIPTION}
+      searchPlaceholder="Search skills…"
+      totalPages={list.isLoading ? 0 : list.totalPages}
+      actions={actions}
+      filters={filters}
+      dataTest="assistant-skills-page"
+    >
+      {body}
       <Sheet
         open={editing !== null}
         onOpenChange={(open) => {
@@ -110,46 +155,6 @@ export function AssistantSkillPage() {
           <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">{editor}</div>
         </SheetContent>
       </Sheet>
-    </div>
-  );
-}
-
-function SkillRow({ skill, onSelect }: { skill: AssistantSkill; onSelect: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onSelect}
-      className={cn(
-        "flex w-full flex-col gap-2 rounded-xl border border-base-content/10 px-3 py-3 text-left transition-colors hover:bg-base-200/60",
-      )}
-      data-test={`assistant-skill-row-${skill.id}`}
-    >
-      <span className="flex items-center gap-2">
-        <span className="font-medium">{skill.name}</span>
-        {skill.builtinKey ? (
-          <span className="rounded-full bg-base-200 px-2 py-0.5 text-[10px] tracking-wide text-muted-foreground uppercase">
-            Shipped
-          </span>
-        ) : null}
-        {skill.isDefault ? (
-          <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] text-primary">
-            Default
-          </span>
-        ) : null}
-      </span>
-      <span className="line-clamp-2 text-xs leading-5 text-muted-foreground">
-        {skillExcerpt(skill)}
-      </span>
-      <span className="flex flex-wrap gap-1">
-        {skill.scopes.map((scope) => (
-          <span
-            key={scope}
-            className="rounded-full border border-base-content/10 px-2 py-0.5 text-[10px]"
-          >
-            {SCOPE_LABEL[scope]}
-          </span>
-        ))}
-      </span>
-    </button>
+    </EventSourcedListScaffold>
   );
 }

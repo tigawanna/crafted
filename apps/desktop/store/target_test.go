@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"sync"
+	"sync/atomic"
 	"testing"
 
 	es "github.com/tigawanna/locally-first/packages/event-sourced-go"
@@ -135,8 +136,10 @@ func TestForwardAuthSendsTheSignInAndNeedsIt(t *testing.T) {
 	service, _, _ := openTargetService(t)
 	custom := newCustomServer(t)
 	SetIDTokenSource(service, func() (string, error) { return "firebase-id-token", nil })
-	signedIn := false
-	SetSyncGate(service, func() bool { return signedIn })
+	// atomic.Bool, not a plain bool: the auto-sync goroutine reads the gate
+	// while this test flips it, and the race detector flags a plain bool.
+	var signedIn atomic.Bool
+	SetSyncGate(service, signedIn.Load)
 	writeSkills(t, service, "s1")
 
 	_, err := service.SetSyncTarget(SyncTargetInput{
@@ -151,7 +154,7 @@ func TestForwardAuthSendsTheSignInAndNeedsIt(t *testing.T) {
 	if service.gateOpen() {
 		t.Fatal("forwarding the sign-in must need a sign-in")
 	}
-	signedIn = true
+	signedIn.Store(true)
 	if !service.gateOpen() {
 		t.Fatal("signed in: the gate should open")
 	}

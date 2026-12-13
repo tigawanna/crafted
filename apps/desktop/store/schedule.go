@@ -13,7 +13,10 @@ import (
 type SyncSchedule struct {
 	SlotSeconds   int  `json:"slotSeconds"`   // 900: runs at :00, :15, :30, :45 UTC
 	JitterSeconds int  `json:"jitterSeconds"` // each run starts up to this long after its slot
-	Active        bool `json:"active"`        // false: no slot run will happen (signed out, sync off, no server)
+	Active        bool `json:"active"`        // false: no slot run will happen (signed out, sync off, no server, refused)
+	// Paused says why the server refused sync at the last check ("" when it
+	// didn't). Read from the cached answer: this poll never asks the server.
+	Paused string `json:"paused"`
 }
 
 // SyncSchedule is an exported method on a registered Wails service, so Wails
@@ -33,5 +36,11 @@ func (s *Service) SyncSchedule() SyncSchedule {
 	// The user's managed-sync switch: with it off, a slot wakes up but sends nothing.
 	enabled, err := db.engine.SyncEnabled(context.Background())
 	schedule.Active = err == nil && enabled
+	if check := s.usesAccessCheck(); check != nil && schedule.Active {
+		if access := check.snapshot(); access.Checked && !access.Allowed {
+			schedule.Active = false
+			schedule.Paused = access.Message
+		}
+	}
 	return schedule
 }

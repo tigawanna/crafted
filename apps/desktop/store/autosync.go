@@ -48,7 +48,8 @@ func (s *Service) gateOpen() bool {
 }
 
 // startAutoSync runs Sync once at start, on every slot, and on SyncNow, but
-// only while the gate is open. Local edits wait for the next slot; "Sync now"
+// only while the gate is open and the server's sync preflight allows it
+// (mayRun, in access.go). Local edits wait for the next slot; "Sync now"
 // and the sync after signing in stay immediate. The engine's own SyncEnabled flag
 // (the user's managed-sync preference) still decides whether a run pushes and
 // pulls.
@@ -62,7 +63,7 @@ func (s *Service) startAutoSync(db *opened) {
 	auto, err := db.engine.StartAutoSync(context.Background(), es.AutoSyncOptions{
 		Align:       syncSlot,
 		AlignJitter: syncJitter,
-		IsOnline:    s.gateOpen, // passes the method itself, not its result
+		IsOnline:    s.mayRun, // a method value: passes the method itself, not its result
 		OnError: func(result es.SyncResult) {
 			if s.log != nil {
 				s.log.Warn("store: background sync failed", "errors", len(result.Errors))
@@ -114,6 +115,12 @@ func (s *Service) SyncNow() (SyncSummary, error) {
 	}
 	if db.auto == nil || !s.gateOpen() {
 		return s.Sync(false)
+	}
+	// Ask the server first (not the cached answer: the user may have just
+	// upgraded). A refusal is a summary error, not a Go error, so the UI
+	// shows the reason the way it shows any failed sync.
+	if reason := s.refusal(); reason != "" {
+		return SyncSummary{Errors: []string{reason}}, nil
 	}
 	result, err := db.auto.SyncNow(context.Background())
 	return summarize(result), err

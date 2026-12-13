@@ -10,11 +10,13 @@ import {
   setManagedSyncEnabled,
 } from "@/data-access-layer/event-sourced/app-settings";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
+import { resetSyncAccess } from "@/modules/sync/client/access/sync-access";
 import { useEventSourcedSyncStatus } from "@/modules/sync/client/use-sync-status";
 import { unwrapUnknownError } from "@repo/utils/errors";
 import { Link } from "@tanstack/react-router";
 import { RefreshCw } from "lucide-react";
 import { ResetLocalCopyButton } from "./ResetLocalCopyButton";
+import { SyncAccessNotice } from "./SyncAccessNotice";
 import { SyncBatchSizeControl } from "./SyncBatchSizeControl";
 import { SyncTransferProgress } from "./SyncTransferProgress";
 import { useId, useState } from "react";
@@ -69,6 +71,8 @@ export function ManagedSyncControls({
         });
         return;
       }
+      // Ask the server again: the user may have just upgraded or verified.
+      resetSyncAccess();
       const result = await runManagedSync(db, "manual");
       // manualSync does not throw on transport/server failures — check the result.
       if (result.deferred) {
@@ -128,6 +132,7 @@ export function ManagedSyncControls({
           data-test="managed-sync-toggle"
         />
       </div>
+      {isAuthenticated && settings.syncEnabled ? <SyncAccessNotice /> : null}
       {isSyncing ? (
         <SyncTransferProgress />
       ) : (

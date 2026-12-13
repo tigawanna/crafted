@@ -5,7 +5,7 @@ needs to answer, and the queue in order. Plans hold the detail. Keep "Where
 things stand" under 15 lines. At the end of each session, move finished
 queue items there in a line or less, or drop them.
 
-## Where things stand (as of 2026-12-12)
+## Where things stand (as of 2026-12-13)
 
 - AI runs in the page (TanStack `chat()` in `@repo/ai-chat`) with the user's own OpenRouter key; Nest's AI module is deleted.
 - AI code is shared: tools and chat logic in `@repo/ai-chat`, UI and hooks in `@repo/ui/src/ai`; web keeps only publishing.
@@ -17,7 +17,8 @@ queue items there in a line or less, or drop them.
 - Sync slots (D11) built in both packages; desktop syncs at :00/:15/:30/:45 UTC. Published: `event-sourced-go` v0.1.0 (desktop uses it, no `replace`) and `event-sourced-collection` 0.0.17 (catalog bumped; web syncs on the same slots through `startAutoSync`).
 - Desktop can sync with a custom server (Settings → Sync server: token in the OS keychain or forwarded sign-in; switching backs up, resets, re-inserts). Dead-letter retry/discard and a next-slot countdown (`SyncSchedule()`) on the events page. Desktop `desktop-v0.1.0` released (Linux, macOS, Windows); the landing page has `#desktop`, "Copy install script" buttons and real GitHub links.
 - `wails3 dev` reads `apps/desktop/.env` (see `.env.example`); the frontend now waits for the Wails host, so Linux no longer falls back to sample data.
-- The dashboard credits card is removed (it fetched the wallet on every dashboard visit); Profile still shows credits until queue item 3 moves them.
+- Sync preflight: `GET /api/sync/access` (premium + verified, not overdrawn); push/compact enforce it; web and desktop ask once per slot and send nothing when refused. Credits live in Settings only. Not deployed yet.
+- 2026-12-13: desktop dashboard drops Library counts; landing has "Try the desktop app" + harness copy; answers and skills lists are on the shared list pattern; the view toggle is one button.
 - `output.json` holds an OpenRouter key the owner will revoke; keep it out of git.
 
 ## Owner input needed
@@ -39,147 +40,75 @@ Fill in the last column; the next session acts on it and clears answered rows.
 
 ## Queue (in order)
 
-Plan for 2026-12-13 (owner): the small fixes first (items 1–4) so the product
-feels coherent, then the RAG system (item 5).
+Small fixes (former items 1–4) are done; RAG is next. Owner inputs #4–#11
+are answered above: record them in 04-03 before the spikes.
 
-1. **Tomorrow: remove the Library counts from the desktop dashboard**
-
-   (owner, 2026-12-12, with screenshot). Web dropped them as noisy, and the
-    counts don't help anyone; desktop should match web, with less on the page.
-   - `apps/desktop/frontend/src/routes/_dashboard/-components/DashboardHome.tsx`:
-   drop the "Library" section (`LibraryQuickLinks`). The sidebar already
-   links every collection.
-   - Nothing else uses `packages/ui/src/dashboard-home/LibraryQuickLinks.tsx`
-   or `library-links.ts`; delete them and their story in
-   `packages/ui/stories/dashboard-home/DashboardHome.stories.tsx`.
-   - Bring desktop closer to web's home (`apps/web/src/routes/_dashboard/dashboard.tsx`):
-   pass `onStartFromJob` / `onCreateFromScratch` to `RecentResumes` so the
-   empty state has the same two actions. Ask the owner before moving or
-   dropping `AccountCard`.
-   - Suggestions, for the owner to accept or skip (don't build unasked):
-   **search beside the heading** like web's `DashboardSearch`, which becomes
-   the entry point for item 5's search; **recent jobs** with their
-   application status, as a second short list next to Recent résumés.
-2. **Tomorrow: landing hero and positioning** (owner, 2026-12-12).
-   - **"Try the desktop app" button** in the hero
-    (`apps/web/src/routes/-components/landing/LandingHero.tsx`) that
-    smooth-scrolls to `#desktop` (`LandingDesktop.tsx`; sections already have
-    `scroll-mt-14`). The hero already has three buttons (Open the editor,
-    See how it works, Copy install script) plus a small "New: the desktop
-    app is out" link to `#desktop`. Make the new button replace the hero's
-    `CopyInstallButton` (the desktop section has its own) and fold in the
-    "New" link, so the row stays at three.
-   - **Wording: "a harness for your career and your résumés."** Position
-   Cravfted as an AI tool, subtly, while saying it's a work tool you use
-   every day. Put it in:
-     - the hero paragraph under the headline (keep the headline);
-     - the meta tags: `description` in `apps/web/src/routes/index.tsx`
-     (feeds `og:` and `twitter:` too, and the JSON-LD), and
-     `AppConfig.description` in `apps/web/src/utils/system.tsx`, which is
-     older JSON-to-PDF wording and out of date anyway.
-   - Draft meta description to show the owner (keep under ~160 chars):
-   "CraVfted is a harness for your career and your résumés: AI that knows
-   your whole history and tailors each application, every day."
-   Get the owner's sign-off on copy before shipping.
-3. **Tomorrow: ask before syncing, and move credits into Settings** (owner,
-
-   2026-12-12; server and AI credits are nearly used up). The server should
-    only be hit when a sync is due and the user is allowed to sync.
-   - **Today's gap:** `POST /api/sync/events` checks only sign-in and bans
-   (`apps/nest/src/sync/sync.controller.ts`). Nothing checks the
-   premium/waitlist claim or credits before a whole batch is uploaded, so
-   a refused user still costs us the upload.
-   - **Preflight:** add a tiny Nest endpoint (e.g. `GET /api/sync/access`)
-   that answers `{ allowed, reason }` from the claim and credits, with no
-   body to upload. Web (`startAutoSync`) and desktop (`event-sourced-go`
-   transport, or a gate in `store/autosync.go`) call it once before a push
-   and only push on `allowed`. Cache the answer until the next slot. Also
-   enforce the same check on push itself, since clients can skip it.
-   - **Credits UI:** no wallet fetch on page load anywhere. Show credits in
-   Settings (Profile row stays until then), fetched when that page opens.
-   When a sync is refused for credits or claim, show the reason in
-   Settings and the sync status, not a toast on every slot.
-   - Read [firebase.md](../firebase.md) first: claims are set by Nest,
-   enforcement stays in Nest, Postgres is the source of truth.
-4. **Tomorrow: make every list page look and behave like Résumés** (owner,
-
-   2026-12-12, with screenshots). Load the `paginated-list-pattern` and
-    `web-ui` skills first. The model: title and Add button on one row; search
-    bar below with sort and filters beside it; grid/table switch; column
-    picker in table view; page numbers. Résumés, Jobs, Cover letters, Sync
-    events and Settings already fit (`EventSourcedListScaffold`).
-   - **Grid/table switch:** one button, like the theme toggle. It shows the
-   icon of the _other_ view, and a click switches to it
-   (`packages/ui/src/library/EntityViewToggle.tsx`, now a two-button
-   segment). Every list gets it.
-   - **Column picker** in table view on every list
-   (`library/ResponsiveEntityTable.tsx`).
-   - **Application answers** (`application-answers/ApplicationAnswerList.tsx`):
-   groups by job and isn't paginated. Bring it onto the same pattern:
-   paginated, sort/filter, grid/table; keep "by job" as a filter or sort,
-   not a separate layout.
-   - **Assistant skills** (`assistant-skills/AssistantSkillPage.tsx`): built
-   outside the pattern entirely (centred column, no search, no paging).
-   Rebuild it on `EventSourcedListScaffold` like the others.
-   - Same shared components on web and desktop; check both.
-5. **Tomorrow, after 1–4: the RAG system (embeddings and search)** (owner,
+1. **Next: the RAG system (embeddings and search)** (owner,
 
    2026-12-12: "bang it out tomorrow"). Spike 1 (Go tokenizer + ONNX) and
-    spike 2 (FTS5 on tursogo), then keyword search before embeddings
-    ([04-03 → Order of work](04-03-embeddings-and-search.md#order-of-work)).
-    Inputs #4–#11 are needed before step 5 of that plan: ask the owner to
-    fill them at the start of the session, so the spikes aren't blocked.
-6. **Then: tools for the page assistant** (the floating
+   spike 2 (FTS5 on tursogo), then keyword search before embeddings
+   ([04-03 → Order of work](04-03-embeddings-and-search.md#order-of-work)).
+   Inputs #4–#11 are needed before step 5 of that plan: ask the owner to
+   fill them at the start of the session, so the spikes aren't blocked.
+
+2. **Then: tools for the page assistant** (the floating
 
    dashboard assistant; owner's request, 2026-12-12). Go through every
-    dashboard page and Settings section and list what a user could ask there,
-    then decide the tools each page's pack should expose. Most pages need only
-    `query_collection` / `mutate_collection`, which already exist; look for
-    the places where a dedicated tool does more. Starting ideas:
+   dashboard page and Settings section and list what a user could ask there,
+   then decide the tools each page's pack should expose. Most pages need only
+   `query_collection` / `mutate_collection`, which already exist; look for
+   the places where a dedicated tool does more. Starting ideas:
    - **Settings:** change theme, colours, size and other saved settings in
-   plain language (they are already rows, so a typed tool over them).
+     plain language (they are already rows, so a typed tool over them).
    - **Sync events:** explain what's pending, failed or in the dead letter,
-   when the next sync runs (`SyncSchedule()`), and offer retry or discard.
+     when the next sync runs (`SyncSchedule()`), and offer retry or discard.
    - Every other page: what's missing from collection read/write alone.
 
-    Write the result as a per-page table (page → questions → tools → new or
-    existing) in [04-02](04-02-ai-tools.md) as a new section, keeping packs
-    near the 8-tool target (input #2). Build only after the owner reviews it.
-7. **Desktop AI in the real app** (needs the owner's key). Run `task dev` in
+   Write the result as a per-page table (page → questions → tools → new or
+   existing) in [04-02](04-02-ai-tools.md) as a new section, keeping packs
+   near the 8-tool target (input #2). Build only after the owner reviews it.
+
+3. **Desktop AI in the real app** (needs the owner's key). Run `task dev` in
 
    `apps/desktop`, add a key in Settings → AI, run `edit_resume` on the AI
-    tab, and check the chat history survives a restart
-    ([04-01 exit gate](04-01-local-ai-in-browser.md#exit-gate)).
-8. **Check web live** (now on `main` and deployed):
+   tab, and check the chat history survives a restart
+   ([04-01 exit gate](04-01-local-ai-in-browser.md#exit-gate)).
+
+4. **Check web live** (now on `main` and deployed):
    - The assistant calls `openrouter.ai`.
    - A `mutate_collection` approval shows the diff card.
    - Sync still pushes.
    - The console shows the tool numbers.
-9. **Sync slots live check (D11):** web and desktop both run
+5. **Sync slots live check (D11):** web and desktop both run
 
    `align` now. With sync on, watch the Nest log (or the sidebar status) for
-    runs at :00/:15/:30/:45 plus up to 30 s, and check a web edit reaches
-    desktop by the next slot. Web Playwright: `resume-editor-sync` and
-    `resumes-list` fail before any sync code ("Could not find test user" from
-    the Auth Emulator fixture; workbench never opens), with or without this
-    change; fix the fixture first.
-10. **AI tools: live baseline.** A few real conversations per pack; record
+   runs at :00/:15/:30/:45 plus up to 30 s, and check a web edit reaches
+   desktop by the next slot. Web Playwright: `resume-editor-sync` and
+   `resumes-list` fail before any sync code ("Could not find test user" from
+   the Auth Emulator fixture; workbench never opens), with or without this
+   change; fix the fixture first.
 
-    discovery, undiscovered and error calls in
-     [04-02 §1](04-02-ai-tools.md#1-measure-first). Then act on input #2.
-11. **Résumé chat:** look at the `replace_resume_document` diff card on a real
+6. **AI tools: live baseline.** A few real conversations per pack; record
 
-    run, then consider `edit_resume_section` (31 eager tools, 24.7 KB a call)
-     ([04-02 §4](04-02-ai-tools.md#4-résumé-chat)).
-12. **Custom sync server live check:** point Settings → Sync server at a
+   discovery, undiscovered and error calls in
+   [04-02 §1](04-02-ai-tools.md#1-measure-first). Then act on input #2.
 
-    local Nest (`.env` → `CRAVFTED_API_URL`), try both auth modes, switch
-     back to Cravfted cloud, and confirm the backup and re-insert. Watch the
-     events-page countdown reach 0 and the outbox empty within 30 s. Split
-     `SyncServerCard.tsx` (427 lines, over the 200 ceiling) by responsibility.
-13. **Phase 3 gaps:** the real-app exit gate on Turso, then pull from remote
+7. **Résumé chat:** look at the `replace_resume_document` diff card on a real
 
-    ([03 → Remaining work](03-local-persistence.md#remaining-work-start-here)).
-14. **MCP on desktop:** spike first
+   run, then consider `edit_resume_section` (31 eager tools, 24.7 KB a call)
+   ([04-02 §4](04-02-ai-tools.md#4-résumé-chat)).
+
+8. **Custom sync server live check:** point Settings → Sync server at a
+
+   local Nest (`.env` → `CRAVFTED_API_URL`), try both auth modes, switch
+   back to Cravfted cloud, and confirm the backup and re-insert. Watch the
+   events-page countdown reach 0 and the outbox empty within 30 s. Split
+   `SyncServerCard.tsx` (427 lines, over the 200 ceiling) by responsibility.
+
+9. **Phase 3 gaps:** the real-app exit gate on Turso, then pull from remote
+
+   ([03 → Remaining work](03-local-persistence.md#remaining-work-start-here)).
+
+10. **MCP on desktop:** spike first
 
     ([05-mcp → Order of work](05-mcp.md#order-of-work)).

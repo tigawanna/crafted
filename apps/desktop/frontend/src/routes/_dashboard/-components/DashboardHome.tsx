@@ -1,5 +1,5 @@
-/* Desktop dashboard home: shared résumé and library widgets over the desktop AppDb. */
-import { LibraryQuickLinks } from "@/components/dashboard-home/LibraryQuickLinks";
+/* Desktop dashboard home: the shared recent-résumés widget over the desktop AppDb, matching web's home. */
+import { openDashboardAssistant } from "@/components/ai/hooks/use-dashboard-assistant";
 import { RecentResumes } from "@/components/dashboard-home/RecentResumes";
 import { desktopDbPersists } from "@/data-access-layer/app-db/open-desktop-db";
 import { AccountCard } from "./AccountCard";
@@ -14,11 +14,17 @@ export function DashboardHome() {
           Desktop data lives in memory for now and is cleared when you quit.
         </p>
       )}
-      <RecentResumes />
-      <section className="flex flex-col gap-3">
-        <h2 className="text-base font-semibold tracking-tight">Library</h2>
-        <LibraryQuickLinks />
-      </section>
+      <RecentResumes
+        onStartFromJob={() => openDashboardAssistant({ fresh: true })}
+        onCreateFromScratch={() =>
+          openDashboardAssistant({
+            fresh: true,
+            send: true,
+            prompt:
+              "I have no résumé here yet. Make a starter résumé now, then ask me how to improve it.",
+          })
+        }
+      />
     </div>
   );
 }

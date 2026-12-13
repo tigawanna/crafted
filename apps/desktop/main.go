@@ -67,6 +67,11 @@ func main() {
 	store.SetSyncGate(storeService, func() bool {
 		return authService.Session().Status == auth.StatusAuthenticated
 	})
+	// And only while Nest allows this user to sync (premium, not overdrawn):
+	// asked once per slot, so a refused user never uploads a batch.
+	store.SetSyncAccess(storeService, store.NewAccessCheck(authConfig.APIBaseURL, func() (string, error) {
+		return authService.GetIdToken(false)
+	}))
 	// Loopback sign-ins finish without an OS event; bring the window forward,
 	// then sync what changed while signed out.
 	auth.OnSignedIn(authService, func() {

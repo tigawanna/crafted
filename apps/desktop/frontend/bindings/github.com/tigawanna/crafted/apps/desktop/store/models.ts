@@ -120,9 +120,15 @@ export interface SyncSchedule {
     "jitterSeconds": number;
 
     /**
-     * false: no slot run will happen (signed out, sync off, no server)
+     * false: no slot run will happen (signed out, sync off, no server, refused)
      */
     "active": boolean;
+
+    /**
+     * Paused says why the server refused sync at the last check ("" when it
+     * didn't). Read from the cached answer: this poll never asks the server.
+     */
+    "paused": string;
 }
 
 /**

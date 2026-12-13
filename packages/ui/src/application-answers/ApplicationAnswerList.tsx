@@ -1,27 +1,28 @@
-import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import {
   applicationAnswersText,
-  compareApplicationAnswers,
   insertApplicationAnswer,
 } from "@repo/app-db/rows/application-answer-rows";
-import { jobListLabel } from "@repo/app-db/rows/jobs/job-rows";
 import { useAppDb, useAppDbUserId } from "@repo/app-db/react";
-import type { ApplicationAnswer, Job } from "@repo/app-db/schemas";
-import { CopyTextButton } from "../custom-ui/CopyTextButton";
+import { createSortableColumns } from "@repo/libs/tanstack/db/sortable-columns";
 import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import { unwrapUnknownError } from "@repo/utils/errors";
-import { eq, useLiveQuery } from "@tanstack/react-db";
-import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
-import { MessageSquareText, Plus, X } from "lucide-react";
+import { getRouteApi } from "@tanstack/react-router";
+import { MessageSquareText, Plus } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
+import { CopyTextButton } from "../custom-ui/CopyTextButton";
+import { EntityViewToggle } from "../library/EntityViewToggle";
 import { EventSourcedListScaffold } from "../library/EventSourcedListScaffold";
+import { EventSourcedSortToolbar } from "../library/EventSourcedSortToolbar";
 import { LibraryEmpty } from "../library/LibraryEmpty";
 import { useResumeFilter } from "../library/resume-filter/use-resume-filter";
-import { orIlike, writtenForResumes } from "@repo/app-db/query/list-query";
+import { usePersistedListTablePrefs } from "../library/use-persisted-list-table-prefs";
 import { AddQuestionsDialog } from "./AddQuestionsDialog";
-import { ApplicationAnswerEditor } from "./ApplicationAnswerEditor";
+import { AnswerCards } from "./list/AnswerCards";
+import { AnswerTable } from "./list/AnswerTable";
+import { JobFilterBadge } from "./list/JobFilterBadge";
+import { answerDefaultSort, useAnswerPage } from "./list/use-answer-page";
 
 /** Hosts mount this list at the same path, so the route id resolves in web and desktop. */
 const Route = getRouteApi("/_dashboard/application-answers/");
@@ -31,115 +32,103 @@ const TITLE = "Application answers";
 const DESCRIPTION =
   "Questions from job application forms and your answers. The résumé assistant reuses these stories next time.";
 
-type AnswerGroup = { jobId: string | null; job: Job | undefined; rows: ApplicationAnswer[] };
-
-/** One group per job, the most recently edited application first. */
-function groupByJob(rows: ReadonlyArray<ApplicationAnswer>, jobs: ReadonlyArray<Job>) {
-  const groups = new Map<string | null, ApplicationAnswer[]>();
-  for (const row of rows) {
-    const key = row.jobId ?? null;
-    groups.set(key, [...(groups.get(key) ?? []), row]);
-  }
-  const latest = (group: ApplicationAnswer[]) => Math.max(...group.map((row) => row.updatedAt));
-  return [...groups.entries()]
-    .map(([jobId, group]): AnswerGroup => ({
-      jobId,
-      job: jobId ? jobs.find((job) => job.id === jobId) : undefined,
-      rows: [...group].sort(compareApplicationAnswers),
-    }))
-    .sort((a, b) => latest(b.rows) - latest(a.rows));
-}
-
+/**
+ * Same pattern as every library list: paginated, searchable, sortable, cards
+ * or table. "By job" is the `jobId` filter (job names link to it), which also
+ * switches the default sort to the form's own order.
+ */
 export function ApplicationAnswerList() {
   const db = useAppDb();
   const viewerId = useAppDbUserId();
-  // Plain useNavigate with `to: "."`: the route-scoped one types search as `never` without a registered router.
-  const navigate = useNavigate();
-  const { q = "", jobId } = Route.useSearch();
+  const search = Route.useSearch();
+  const { page = 1, q = "", jobId, sortBy, sortDirection } = search;
+  const view = search.view === "table" ? "table" : "cards";
   const resumeFilter = useResumeFilter(ROUTE_ID);
-  const { resumeIds, jobIds } = resumeFilter;
-  const scopeKey = resumeFilter.active ? `${resumeIds.join(",")}|${jobIds.join(",")}` : "";
+  usePersistedListTablePrefs(db, "application-answers", search);
   const [addOpen, setAddOpen] = useState(false);
-  const keyword = q.trim();
 
-  const { data: rows, isLoading } = useLiveQuery(
-    (query) => {
-      let base = query.from({ row: db.collections.applicationAnswer });
-      if (jobId) base = base.where(({ row }) => eq(row.jobId, jobId));
-      if (resumeFilter.active) {
-        base = base.where(({ row }) =>
-          writtenForResumes(row.resumeId, row.jobId, resumeIds, jobIds),
-        );
-      }
-      return keyword ? base.where(({ row }) => orIlike(keyword, row.question, row.answer)) : base;
-    },
-    [keyword, jobId, scopeKey],
-  );
-  const { data: jobs } = useLiveQuery((query) => query.from({ job: db.collections.job }), []);
+  const answers = useAnswerPage({ q, page, jobId, sortBy, sortDirection, resumeFilter });
+  const fallback = answerDefaultSort({ jobId });
+  const filterJob = jobId ? answers.jobById.get(jobId) : undefined;
 
-  const groups = groupByJob(rows ?? [], jobs ?? []);
-  const filterJob = jobId ? jobs?.find((job) => job.id === jobId) : undefined;
-
-  function addBlankQuestion(groupJobId: string | null) {
+  function addBlankQuestion() {
     try {
-      insertApplicationAnswer(db, viewerId ?? undefined, { jobId: groupJobId, question: "" });
+      insertApplicationAnswer(db, viewerId ?? undefined, { jobId: jobId ?? null, question: "" });
     } catch (err: unknown) {
       toast.error("Failed to add question", { description: unwrapUnknownError(err).message });
     }
   }
 
   const actions = (
-    <Button
-      variant="outline"
-      size="sm"
-      onClick={() => setAddOpen(true)}
-      data-test="add-questions-btn"
-    >
-      <Plus className="mr-1 size-4" /> Add questions
-    </Button>
+    <>
+      {jobId && answers.jobRows.length > 0 ? (
+        <CopyTextButton
+          text={applicationAnswersText(answers.jobRows)}
+          label="Copy all"
+          copiedMessage="Questions and answers copied"
+          dataTest="answers-job-copy"
+        />
+      ) : null}
+      {jobId ? (
+        <Button variant="outline" size="sm" onClick={addBlankQuestion} data-test="answers-job-add">
+          <Plus className="size-4" /> Question
+        </Button>
+      ) : null}
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => setAddOpen(true)}
+        data-test="add-questions-btn"
+      >
+        <Plus className="mr-1 size-4" /> Add questions
+      </Button>
+    </>
   );
 
-  const scaffold = (children: ReactNode) => (
+  const filters = (
+    <>
+      {jobId ? <JobFilterBadge job={filterJob} /> : null}
+      <EventSourcedSortToolbar
+        collection={db.collections.applicationAnswer}
+        sortableColumns={createSortableColumns(db.collections.applicationAnswer, [
+          { value: "updatedAt", label: "Updated" },
+          { value: "createdAt", label: "Created" },
+          { value: "question", label: "Question" },
+          { value: "sortOrder", label: "Form order" },
+        ])}
+        defaultSortBy={fallback.sortBy}
+        defaultSortDirection={fallback.direction}
+      />
+      <EntityViewToggle dataTest="application-answers-view-toggle" />
+    </>
+  );
+
+  const scaffold = (children: ReactNode, totalPages = 0) => (
     <EventSourcedListScaffold
       routeID={ROUTE_ID}
       resumeFilter
       title={TITLE}
       description={DESCRIPTION}
       searchPlaceholder="Search questions and answers…"
+      totalPages={totalPages}
       actions={actions}
-      filters={
-        jobId ? (
-          <Badge variant="secondary" className="gap-1 py-1" data-test="answers-job-filter">
-            {filterJob ? jobListLabel(filterJob) : "One job"}
-            <button
-              type="button"
-              aria-label="Show answers for every job"
-              onClick={() =>
-                void navigate({
-                  to: ".",
-                  search: (prev: Record<string, unknown>) => ({ ...prev, jobId: undefined }),
-                })
-              }
-            >
-              <X className="size-3" />
-            </button>
-          </Badge>
-        ) : null
-      }
+      filters={filters}
       dataTest="application-answers-page"
     >
       {children}
       <AddQuestionsDialog
         open={addOpen}
         onOpenChange={setAddOpen}
-        defaultJobId={jobId ?? (jobIds.length === 1 ? jobIds[0] : null) ?? null}
+        defaultJobId={
+          jobId ?? (resumeFilter.jobIds.length === 1 ? resumeFilter.jobIds[0] : null) ?? null
+        }
       />
     </EventSourcedListScaffold>
   );
 
-  if (isLoading) return scaffold(<RouterPendingComponent />);
+  if (answers.isLoading) return scaffold(<RouterPendingComponent />);
 
-  if (groups.length === 0) {
+  if (answers.rows.length === 0) {
     return scaffold(
       <LibraryEmpty
         icon={MessageSquareText}
@@ -147,7 +136,7 @@ export function ApplicationAnswerList() {
         description="Paste an application's questions into the résumé assistant (try /answer-questions) for starting points, or add them here."
         actionLabel="Add questions"
         onAction={() => setAddOpen(true)}
-        hasSearch={keyword.length > 0 || resumeFilter.active}
+        hasSearch={answers.hasSearch}
         onClearSearch={resumeFilter.clearAll}
         dataTest="application-answers-empty"
       />,
@@ -155,53 +144,21 @@ export function ApplicationAnswerList() {
   }
 
   return scaffold(
-    <div className="flex flex-col gap-8">
-      {groups.map((group) => (
-        <section
-          key={group.jobId ?? "none"}
-          className="flex flex-col gap-3"
-          aria-label={group.job ? jobListLabel(group.job) : "Answers without a job"}
-          data-test={`answers-group-${group.jobId ?? "none"}`}
-        >
-          <header className="flex flex-wrap items-center gap-2">
-            <h2 className="min-w-0 flex-1 truncate text-lg font-semibold">
-              {group.job ? (
-                <Link
-                  to="/application-answers"
-                  search={{ jobId: group.job.id }}
-                  className="hover:underline"
-                >
-                  {jobListLabel(group.job)}
-                </Link>
-              ) : (
-                "No job linked"
-              )}
-              <span className="text-muted-foreground ml-2 text-sm font-normal">
-                {group.rows.length} {group.rows.length === 1 ? "question" : "questions"}
-              </span>
-            </h2>
-            <CopyTextButton
-              text={applicationAnswersText(group.rows)}
-              label="Copy all"
-              copiedMessage="Questions and answers copied"
-              dataTest="answers-group-copy"
-            />
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => addBlankQuestion(group.jobId)}
-              data-test="answers-group-add"
-            >
-              <Plus className="size-4" /> Question
-            </Button>
-          </header>
-          <div className="flex flex-col gap-3">
-            {group.rows.map((row, index) => (
-              <ApplicationAnswerEditor key={row.id} row={row} number={index + 1} />
-            ))}
-          </div>
-        </section>
-      ))}
-    </div>,
+    view === "cards" ? (
+      <AnswerCards
+        rows={answers.rows}
+        jobById={answers.jobById}
+        showJob={!jobId}
+        numberFrom={answers.formOrder ? answers.offset + 1 : null}
+      />
+    ) : (
+      <AnswerTable
+        rows={answers.rows}
+        jobById={answers.jobById}
+        defaultSortBy={fallback.sortBy}
+        defaultSortDirection={fallback.direction}
+      />
+    ),
+    answers.totalPages,
   );
 }

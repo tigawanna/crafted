@@ -1,6 +1,9 @@
 import { Module } from "@nestjs/common";
+import { EntitlementsModule } from "../auth/entitlements/entitlements.module.js";
 import { CreditsModule } from "../credits/credits.module.js";
 import { DatabaseModule } from "../database/database.module.js";
+import { SyncAccessGuard } from "./access/sync-access.guard.js";
+import { SyncAccessService } from "./access/sync-access.service.js";
 import { EventLogHarvester } from "./event-log-harvester.js";
 import { EventLogProjectionService } from "./event-log-projection.service.js";
 import { ProjectionWorker } from "./projection.worker.js";
@@ -11,7 +14,7 @@ import { SyncPullService } from "./sync-pull.service.js";
 import { SyncPushService } from "./sync-push.service.js";
 
 @Module({
-  imports: [DatabaseModule, CreditsModule],
+  imports: [DatabaseModule, CreditsModule, EntitlementsModule],
   controllers: [SyncController],
   providers: [
     EventLogHarvester,
@@ -21,6 +24,8 @@ import { SyncPushService } from "./sync-push.service.js";
     SyncPushService,
     SyncPullService,
     SyncCompactionService,
+    SyncAccessService,
+    SyncAccessGuard,
   ],
   exports: [EventLogProjectionService],
 })

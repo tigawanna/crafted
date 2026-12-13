@@ -12,6 +12,19 @@ export function NextSyncCountdown({ syncing }: { syncing: boolean }) {
   // A run in progress already shows "Syncing…" beside this.
   if (next.state === "loading" || syncing) return null;
 
+  if (next.state === "refused") {
+    return (
+      <span
+        className="text-warning flex items-center gap-1.5 text-sm whitespace-nowrap"
+        title={`${next.reason} Your changes stay on this computer and upload once sync is allowed.`}
+        data-test="events-next-sync"
+      >
+        <Clock className="size-4" />
+        Sync paused: {next.reason}
+      </span>
+    );
+  }
+
   if (next.state === "off") {
     return (
       <span

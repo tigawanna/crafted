@@ -1,4 +1,4 @@
-/* Cookie-authenticated HTTP sync transport against /api/sync/events, plus compaction upload. */
+/* Cookie-authenticated HTTP sync transport against /api/sync/events, plus compaction upload, behind the access preflight. */
 import { NEST_API_ORIGIN } from "@/lib/env/client-env";
 import type {
   CompactionOutcome,
@@ -12,6 +12,7 @@ import type {
   SyncTransport,
 } from "event-sourced-collection";
 import { SyncPushError } from "event-sourced-collection";
+import { ensureSyncAllowed } from "./access/sync-access";
 import { syncAuthHeaders } from "./sync-jwt";
 import {
   beginDownloadPage,
@@ -35,6 +36,7 @@ function parseCompactionOutcome(value: unknown): CompactionOutcome {
 
 /** Sends a planned library compaction; the server appends it unless the log moved on. */
 export async function proposeCompaction(proposal: CompactionProposal): Promise<CompactionOutcome> {
+  await ensureSyncAllowed();
   const response = await fetch(COMPACT_URL, {
     method: "POST",
     credentials: "include",
@@ -113,6 +115,8 @@ function parsePushResponse(value: unknown): PushResponse {
 export function createCookieSyncTransport(): SyncTransport {
   return {
     async push(events) {
+      // Preflight first: a refused user never uploads the batch.
+      await ensureSyncAllowed();
       const body = JSON.stringify(events);
       const bytes = new TextEncoder().encode(body).length;
       noteUploadChunk(events.length, bytes);
@@ -140,6 +144,7 @@ export function createCookieSyncTransport(): SyncTransport {
       return result;
     },
     async pull(since) {
+      await ensureSyncAllowed();
       beginDownloadPage();
       const url = `${SYNC_URL}?since=${encodeURIComponent(String(since))}`;
       const response = await fetch(url, {

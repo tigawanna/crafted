@@ -17,7 +17,7 @@ export const AppConfig = {
   brief:
     "Turn your résumé into JSON, tailor it with any LLM using a job description, and export a clean PDF—without pasting prose back into a doc.",
   description:
-    "A free résumé builder for developers. Keep your history as structured JSON, tailor it to a posting, and export an ATS-friendly PDF.",
+    "CraVfted is a harness for your career and your résumés: AI that knows your whole history and tailors each application, every day.",
   logo: {
     src: "/logo.png",
     alt: "CraVfted",

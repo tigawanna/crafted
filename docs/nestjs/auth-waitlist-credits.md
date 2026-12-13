@@ -174,7 +174,17 @@ rejects reserved reset markers. Response: `{ confirmed, failed? }`.
 including cursor/hasMore/backendId. `POST /api/sync/compact` accepts a proposal
 only when the log has not advanced past `baseSeq`; otherwise it is stale.
 
-All three routes require authentication and reject banned users. Sync sends a
+All three routes require authentication and reject banned users. Push and
+compact also need sync access (`SyncAccessGuard`, 403 with `code`): a verified
+email, an active premium entitlement, and not overdrawn. Overdrawn means
+`CREDITS_ENABLED=true`, this month's wallet at 0, and a `resume_overdraft`
+ledger row this month; a new month or a bonus clears it. Pull stays open so
+users can always download their data. `GET /api/sync/access` returns
+`{ allowed, reason }` with no side effects. Web (`ensureSyncAllowed` in the
+transport) and desktop (`store/access.go`, the auto-sync gate) ask once per
+15-minute slot and send nothing when refused. Web refuses locally with an error
+that has no HTTP status, and desktop skips the run, so a refused outbox keeps
+its retry budget and waits. Sync sends a
 Firebase bearer token through an identity-keyed cache; cookie-only sync is not a
 fallback. Weekly compaction is a Cloud Run Job, not a public HTTP route.
 See [Event log](../event-log.md).

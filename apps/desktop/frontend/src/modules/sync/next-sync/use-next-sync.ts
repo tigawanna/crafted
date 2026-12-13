@@ -22,6 +22,8 @@ export const syncScheduleQueryOptions = queryOptions({
 export type NextSync =
   | { state: "loading" }
   | { state: "off" }
+  /** The server refused sync at the last check; `reason` is a sentence for the UI. */
+  | { state: "refused"; reason: string }
   | ({ state: "scheduled"; slotMs: number; jitterMs: number } & SlotPosition);
 
 export function useNextSync(): NextSync {
@@ -36,6 +38,7 @@ export function useNextSync(): NextSync {
   }, [active]);
 
   if (!schedule) return { state: "loading" };
+  if (schedule.paused) return { state: "refused", reason: schedule.paused };
   if (!active) return { state: "off" };
   const slotMs = schedule.slotSeconds * 1000;
   const jitterMs = schedule.jitterSeconds * 1000;

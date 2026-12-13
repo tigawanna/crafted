@@ -7,7 +7,7 @@ const siteUrl = AppConfig.url;
 const ogImage = `${siteUrl}/og.png`;
 const title = "CraVfted | One career. A thousand ways to tell it.";
 const description =
-  "Your experience is a network of skills, projects and accomplishments. CraVfted finds the parts that matter for each opportunity and assembles a résumé that fits. Every application builds on what came before.";
+  "CraVfted is a harness for your career and your résumés: AI that knows your whole history and tailors each application, every day.";
 
 export const Route = createFileRoute("/")({
   // Prerendered at build time for SEO; the rest of the app is client-only.

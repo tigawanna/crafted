@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { sampleLibrarySeed } from "@repo/app-db/memory/sample-library";
 import { appDbLoader, withAppDb } from "../../.storybook/decorators/app-db";
 import { withDashboardRoute } from "../../.storybook/decorators/router";
-import { LibraryQuickLinks } from "../../src/dashboard-home/LibraryQuickLinks";
 import { RecentResumes } from "../../src/dashboard-home/RecentResumes";
 
 const meta = {
@@ -31,8 +30,4 @@ export const EmptyLibrary: Story = {
 
 export const WithoutAssistant: Story = {
   args: {},
-};
-
-export const Library: Story = {
-  render: () => <LibraryQuickLinks />,
 };
