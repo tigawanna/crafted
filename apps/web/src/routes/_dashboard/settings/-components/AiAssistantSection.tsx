@@ -1,4 +1,4 @@
-import { AiSettingsLauncher } from "@/components/ai/settings/AiSettingsLauncher";
+import { AiSettingsInline } from "@/components/ai/settings/AiSettingsInline";
 import { Sparkles } from "lucide-react";
 import { SettingsSection } from "./SettingsSection";
 
@@ -8,10 +8,10 @@ export function AiAssistantSection() {
       id="ai"
       icon={Sparkles}
       title="AI assistants"
-      description="One setup for the dashboard assistant and the résumé editor."
+      description="Key, model, provider routing and system prompt: one setup for the dashboard assistant and the résumé editor."
       testId="settings-ai-section"
     >
-      <AiSettingsLauncher />
+      <AiSettingsInline />
     </SettingsSection>
   );
 }

@@ -107,7 +107,6 @@ function SyncControls() {
 export function SyncCard() {
   return (
     <SettingsCard
-      eyebrow="Data"
       title="Sync"
       description="Keep this device and the web app in step through your account. Off by default."
       id="sync"

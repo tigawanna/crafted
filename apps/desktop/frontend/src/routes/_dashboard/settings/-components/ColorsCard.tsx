@@ -32,7 +32,6 @@ export function ColorsCard() {
   return (
     <SettingsCard
       id="settings-custom-themes"
-      eyebrow="Identity"
       title="Colors"
       description="Accent tints badges and highlights. Primary fills action buttons and picks readable text automatically. Background and text reshape the rest of the palette."
     >

@@ -83,7 +83,7 @@ export function ScaleCard() {
   const appearance = useAppearance();
   return (
     <SettingsCard
-      eyebrow="Readability"
+      id="size"
       title="Size"
       description="Scale the whole interface, or grow text without changing the layout around it."
     >

@@ -128,9 +128,11 @@ function SyncServerFormBody({ target }: { target: SyncTargetInfo }) {
           }}
         >
           <header className="flex items-start gap-3 border-b border-border bg-base-200/60 px-5 py-4">
-            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/15 text-primary">
-              <Server className="size-4" aria-hidden />
-            </span>
+            <Server
+              className="mt-0.5 size-5 shrink-0 text-primary"
+              strokeWidth={1.75}
+              aria-hidden
+            />
             <span className="flex flex-col gap-0.5">
               <span className="font-semibold">
                 {target.custom ? "Your server" : "Connect your server"}
@@ -410,7 +412,6 @@ function ActiveStatus() {
 export function SyncServerCard() {
   return (
     <SettingsCard
-      eyebrow="Data"
       title="Sync server"
       description="Sync with Cravfted, or with your own server that speaks the same sync contract."
       id="sync-server"

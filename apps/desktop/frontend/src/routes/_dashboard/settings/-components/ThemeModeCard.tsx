@@ -26,7 +26,7 @@ export function ThemeModeCard() {
 
   return (
     <SettingsCard
-      eyebrow="Appearance"
+      id="theme"
       title="Theme"
       description="System follows your device and updates live."
     >

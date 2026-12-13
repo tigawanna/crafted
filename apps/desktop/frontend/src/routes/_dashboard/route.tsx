@@ -71,10 +71,11 @@ function DesktopChrome() {
   );
 }
 
-/** The résumé AI tab fills the page edge to edge (chat and preview scroll on their own). */
+/** The résumé AI tab and settings fill the page edge to edge (their panes scroll on their own). */
 function DashboardMain() {
   const fullBleed = useLocation({
     select: (location) => {
+      if (/^\/settings\/?$/.test(location.pathname)) return true;
       if (!/^\/resumes\/[^/]+\/?$/.test(location.pathname)) return false;
       const search: unknown = location.search;
       return (

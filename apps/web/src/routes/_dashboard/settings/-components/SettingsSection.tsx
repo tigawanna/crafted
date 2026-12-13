@@ -28,15 +28,11 @@ export function SettingsSection({
       className="relative scroll-mt-20 px-5 py-5 before:absolute before:inset-x-5 before:bottom-0 before:h-px before:bg-base-content/10 last:before:hidden"
     >
       <header className="flex items-start gap-3">
-        <span
+        <Icon
           aria-hidden
-          className={cn(
-            "grid size-9 shrink-0 place-items-center rounded-lg",
-            accent ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary",
-          )}
-        >
-          <Icon className="size-4" />
-        </span>
+          strokeWidth={1.75}
+          className={cn("mt-0.5 size-5 shrink-0", accent ? "text-destructive" : "text-primary")}
+        />
         <div className="min-w-0 flex-1">
           <h2 className={cn("text-sm font-semibold", accent && "text-destructive")}>{title}</h2>
           <p className="text-muted-foreground mt-0.5 text-sm leading-relaxed">{description}</p>
