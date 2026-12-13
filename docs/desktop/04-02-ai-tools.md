@@ -120,6 +120,7 @@ picking from a dozen near-identical tools.
 - Stop stacking packs (`resume-list` ⊃ `job` ⊃ `library`). Each page gets the
   collection pair plus only its domain tools.
 - Target: no dashboard pack over 8 tools.
+- Owner (2026-12-13): `job` (9 tools) and `resume-list` (10) are accepted as they are.
 
 **Done (2026-12-12).** Packs are written out in full in
 `page-assistant-packs.ts`: the collection pair plus domain tools. The

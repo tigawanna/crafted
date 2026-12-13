@@ -8,6 +8,41 @@ gets every matching row (talks, projects, jobs, résumés…), and one click
 opens that row. Embeddings make it search by meaning; keyword search is the
 fallback and what web gets.
 
+## Owner decisions (2026-12-13)
+
+These answer the open questions further down; where a section below still
+says "owner question", this list wins.
+
+- **Models (picker, not a fixed default):** a dropdown of every ONNX build of
+  EmbeddingGemma 1 and 2 on Hugging Face, all quantizations, with the
+  smallest preselected. "Good enough" recall beats perfect: a 100–200 MB
+  model is better than keyword search alone. Several models may be installed
+  at once; the page shows each one's path and size on disk so the user can
+  delete the ones they don't want.
+- **EmbeddingGemma 2:** offer it when an ONNX build exists. The model list
+  decides it, not a rule here.
+- **Own settings page:** Settings → Embeddings is desktop-only and separate
+  from the general settings; it shows the runtime (ONNX Runtime) and the
+  installed models.
+- **Remote embeddings:** the Go worker may read the OpenRouter key from the
+  local settings row, only when the user picks the OpenRouter source. Remote
+  uses the same EmbeddingGemma model as local, so switching sources needs no
+  re-embed. If EmbeddingGemma isn't in `GET /api/v1/embeddings/models`, the
+  remote source is off.
+- **Queue:** the owner meant [liustack/sqlite](https://github.com/liustack/sqlite#background-jobs-in-your-sqlite-file)
+  ("FluStack"). Check it in spike 2 against our own `embedding_jobs` table;
+  it must run on tursogo in the same database.
+- **Vector size (delegated): 256 dims.** A personal library is thousands of
+  rows at most and search is for recall, so a third of the disk and faster
+  scans outweigh the small quality cost. `dims` is stored per vector, so this
+  can change later with a re-index.
+- **Re-index (delegated): every 14 days**, plus on change and a button. The
+  same model on the same text gives the same vectors, so it mostly repairs.
+- **`open=<id>`: yes.** Rows with a detail route link to it. List-only pages
+  get an `open=<id>` param that opens the row's sheet (or scrolls it into
+  view); opening a row by hand sets it and closing clears it, so search only
+  has to build the URL.
+
 ## The shape
 
 ```text

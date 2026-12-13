@@ -118,8 +118,9 @@ When picked up:
 **Built 2026-12-12; not yet run in the app with a real key.**
 
 - The résumé workbench has the AI tab (full-height, same as web); the
-  dashboard assistant is mounted in the shell; Settings has an AI card that
-  opens the same AI settings sheet (`/settings#ai`).
+  dashboard assistant is mounted in the shell; Settings → AI shows the AI
+  settings form inline (web and desktop, 2026-12-13); the assistants open the
+  same form in a side sheet.
 - Desktop mirrors `/cover-letters`, `/cover-letters/$coverLetterId`,
   `/application-answers`, `/assistant-skills` and `/assistant-skills/$skillId`
   and lists them in the sidebar.
