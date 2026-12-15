@@ -68,12 +68,12 @@ func TestIndexerEmbedsSkipsUnchangedAndForgetsDeleted(t *testing.T) {
 	model := &fakeEmbedder{}
 	ix := NewIndexer(IndexerOptions{Store: s, Models: model})
 
-	ix.pass(ctx, collectionIDs(), false)
+	ix.pass(ctx, collectionIDs(), false, ReasonEdits)
 	if got := model.calls.Load(); got != 2 {
 		t.Fatalf("first pass embedded %d rows, want 2", got)
 	}
 	// Nothing changed: a second pass only hashes.
-	ix.pass(ctx, collectionIDs(), false)
+	ix.pass(ctx, collectionIDs(), false, ReasonEdits)
 	if got := model.calls.Load(); got != 2 {
 		t.Fatalf("unchanged pass embedded %d more", got-2)
 	}
@@ -90,7 +90,7 @@ func TestIndexerEmbedsSkipsUnchangedAndForgetsDeleted(t *testing.T) {
 	apply(t, s, store.Op{Type: store.OpUpdate, Collection: "resumeProject", Key: "p1", Row: map[string]any{
 		"id": "p1", "name": "Garden planner", "description": "offline sync for gardens"}})
 	apply(t, s, store.Op{Type: store.OpDelete, Collection: "job", Key: "j1"})
-	ix.pass(ctx, collectionIDs(), false)
+	ix.pass(ctx, collectionIDs(), false, ReasonEdits)
 	if got := model.calls.Load(); got != 3 {
 		t.Fatalf("after edit embedded %d rows in total, want 3", got)
 	}
@@ -112,12 +112,24 @@ func TestIndexerEmbedsSkipsUnchangedAndForgetsDeleted(t *testing.T) {
 	}
 
 	// A forced pass re-embeds everything and records the full run.
-	ix.pass(ctx, collectionIDs(), true)
+	ix.pass(ctx, collectionIDs(), true, ReasonManual)
 	if got := model.calls.Load(); got != 4 {
 		t.Fatalf("forced pass: %d embeds in total, want 4", got)
 	}
 	if ix.Status().LastFullRun == 0 || ix.due() {
 		t.Fatalf("status after full run = %+v", ix.Status())
+	}
+
+	// Every pass that embedded something is in the history, newest first;
+	// the second pass above found nothing to do, so it is not.
+	history := ix.History()
+	if len(history) == 0 || history[0].Reason != ReasonManual || history[0].Embedded != history[0].Total {
+		t.Fatalf("history = %+v", history)
+	}
+	for _, run := range history {
+		if run.Total == 0 && run.Error == "" {
+			t.Fatalf("an empty pass was recorded: %+v", run)
+		}
 	}
 }
 

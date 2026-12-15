@@ -40,6 +40,32 @@ export interface EmbeddingModelStatus {
      */
     "removable": boolean;
     "active": boolean;
+
+    /**
+     * SharedWith names other apps that have this model active (from the
+     * shared folder's apps/ registry), so deleting it can warn first.
+     */
+    "sharedWith": string[] | null;
+}
+
+/**
+ * IndexRun is one finished pass, for Settings → Embeddings → Activity.
+ */
+export interface IndexRun {
+    "reason": string;
+
+    /**
+     * StartedAt and FinishedAt are Unix milliseconds.
+     */
+    "startedAt": number;
+    "finishedAt": number;
+
+    /**
+     * Embedded rows out of Total planned; fewer means it stopped early.
+     */
+    "embedded": number;
+    "total": number;
+    "error"?: string;
 }
 
 /**
@@ -50,6 +76,12 @@ export interface IndexStatus {
     "done": number;
     "total": number;
     "error"?: string;
+
+    /**
+     * Reason and StartedAt describe the pass in progress (see ReasonEdits).
+     */
+    "reason"?: string;
+    "startedAt"?: number;
 
     /**
      * LastFullRun is when every row was last re-embedded (Unix ms, 0: never).

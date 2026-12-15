@@ -11,6 +11,7 @@ import * as Embeddings from "../../../bindings/github.com/tigawanna/crafted/apps
 export type {
   CollectionCount,
   EmbeddingModelStatus,
+  IndexRun,
   IndexStatus,
   Progress,
   SearchHit,
@@ -24,7 +25,10 @@ export const embeddingsClient = {
   downloadModel: ({ id }: { id: string }) => Embeddings.DownloadModel(id),
   selectModel: ({ id }: { id: string }) => Embeddings.SelectModel(id),
   deleteModel: ({ id }: { id: string }) => Embeddings.DeleteModel(id),
+  /** Opens the system file manager on the model (or the shared models folder). */
+  revealModel: ({ id }: { id: string }) => Embeddings.RevealModel(id),
   indexStatus: () => Embeddings.IndexStatus(),
+  indexHistory: async () => (await Embeddings.IndexHistory()) ?? [],
   counts: async () => (await Embeddings.Counts()) ?? [],
   reindex: () => Embeddings.Reindex(),
   deleteEmbeddings: () => Embeddings.DeleteEmbeddings(),

@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"time"
 )
 
 // EmbeddingGemma 2 bundles. All three share the same text tower (verified: the
@@ -65,14 +66,21 @@ type EmbeddingModelStatus struct {
 	// from CRAVFTED_EMBEDDING_MODEL): Delete never touches the user's files.
 	Removable bool `json:"removable"`
 	Active    bool `json:"active"`
+	// SharedWith names other apps that have this model active (from the
+	// shared folder's apps/ registry), so deleting it can warn first.
+	SharedWith []string `json:"sharedWith"`
 }
 
 // EmbeddingModelManagerOptions configures the manager.
 type EmbeddingModelManagerOptions struct {
 	// Catalog is the selectable set. Empty uses DefaultEmbeddingModelCatalog.
 	Catalog []EmbeddingModelDescriptor
-	// ModelsDir caches downloaded bundles and extracted .tflite files.
+	// ModelsDir caches downloaded bundles and extracted .tflite files. Apps
+	// pass SharedModelsDir(), so every app on the machine shares one copy.
 	ModelsDir string
+	// AppName is how this app signs its entry in ModelsDir/apps, which lets
+	// other apps warn that a shared model is in use before deleting it.
+	AppName string
 	// PreferencesPath persists the active model (JSON). Empty does not persist.
 	PreferencesPath string
 	// SequenceLength is forwarded to EmbeddingGemmaModel.
@@ -123,6 +131,10 @@ func NewEmbeddingModelManager(opts EmbeddingModelManagerOptions) *EmbeddingModel
 	manager.activeID = manager.loadActiveID()
 	if manager.activeID == "" && len(opts.Catalog) > 0 {
 		manager.activeID = opts.Catalog[0].ID
+	}
+	if opts.ModelsDir != "" {
+		sweepPartFiles(opts.ModelsDir, 24*time.Hour)
+		_ = recordModelUse(opts.ModelsDir, opts.AppName, manager.activeID)
 	}
 	if descriptor, ok := manager.descriptor(manager.activeID); ok && manager.downloaded(descriptor) {
 		if runtime, err := manager.newRuntime(descriptor); err == nil {
@@ -203,6 +215,7 @@ func (m *EmbeddingModelManager) Models() ([]EmbeddingModelStatus, error) {
 			Path:        m.localPath(descriptor),
 			Removable:   remote,
 			Active:      descriptor.ID == active,
+			SharedWith:  otherModelUsers(m.opts.ModelsDir, m.opts.AppName, descriptor.ID),
 		}
 		if info, err := os.Stat(status.Path); err == nil && info.Size() > 0 {
 			status.Downloaded = true
@@ -270,6 +283,7 @@ func (m *EmbeddingModelManager) SelectModel(ctx context.Context, id string) erro
 	if previous != nil {
 		_ = previous.Close()
 	}
+	_ = recordModelUse(m.opts.ModelsDir, m.opts.AppName, id)
 	return m.saveActiveID(id)
 }
 
@@ -292,9 +306,7 @@ func (m *EmbeddingModelManager) Prepare(ctx context.Context) error {
 // a downloaded active model it returns ErrNotReady, which the indexer treats
 // as "nothing to do yet", not a failure.
 func (m *EmbeddingModelManager) Embed(ctx context.Context, text string) ([]float32, error) {
-	m.mu.Lock()
-	runtime := m.runtime
-	m.mu.Unlock()
+	runtime := m.activeRuntime()
 	if runtime == nil {
 		return nil, ErrNotReady
 	}
@@ -310,9 +322,7 @@ func (m *EmbeddingModelManager) Embed(ctx context.Context, text string) ([]float
 // EmbedQuery delegates a search query to the active runtime, same as Embed:
 // the runtime knows whether its model wants a query-side prompt.
 func (m *EmbeddingModelManager) EmbedQuery(ctx context.Context, text string) ([]float32, error) {
-	m.mu.Lock()
-	runtime := m.runtime
-	m.mu.Unlock()
+	runtime := m.activeRuntime()
 	if runtime == nil {
 		return nil, ErrNotReady
 	}
@@ -370,6 +380,28 @@ func (m *EmbeddingModelManager) emit(p Progress) {
 	if m.opts.OnProgress != nil {
 		m.opts.OnProgress(p)
 	}
+}
+
+// activeRuntime returns the active model's runtime, creating it when the
+// file has appeared since: another app sharing ModelsDir may have downloaded
+// it while this one was running. nil means "not downloaded yet".
+//
+// It holds mu only for a stat and a struct allocation (newRuntime loads
+// nothing; engines open on the first Prepare or Embed), so it stays brief.
+func (m *EmbeddingModelManager) activeRuntime() EmbeddingRuntime {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.runtime != nil {
+		return m.runtime
+	}
+	descriptor, ok := m.descriptor(m.activeID)
+	if !ok || !m.downloaded(descriptor) {
+		return nil
+	}
+	if runtime, err := m.newRuntime(descriptor); err == nil {
+		m.runtime = runtime
+	}
+	return m.runtime
 }
 
 // ensureActiveRuntime downloads the active model if needed and creates its

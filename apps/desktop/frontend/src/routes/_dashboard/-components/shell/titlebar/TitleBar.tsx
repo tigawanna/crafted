@@ -1,5 +1,6 @@
 /* The slim top bar: a small app icon in the corner, the File / Edit / View /
-   Go / Help menus, and a sidebar toggle. The empty space drags the window. */
+   Go / Help menus, the search field in the middle, and a sidebar toggle. The
+   empty space drags the window. */
 import { WhiskersIcon } from "@/components/icon/WhiskersIcon";
 import { Menubar } from "@/components/ui/menubar";
 import { useSidebar } from "@/components/ui/sidebar";
@@ -7,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { isMac } from "@/modules/desktop-shell/edit-commands";
 import { PanelLeft } from "lucide-react";
 import type { ShellCommands } from "../hooks/use-shell-commands";
+import { PaletteTrigger } from "../palette/PaletteTrigger";
 import { EditMenu, FileMenu, MOD } from "./FileEditMenus";
 import { GoMenu, HelpMenu, ViewMenu } from "./ViewGoHelpMenus";
 
@@ -36,9 +38,13 @@ export function TitleBar({
         <GoMenu commands={commands} />
         <HelpMenu commands={commands} onShowShortcuts={onShowShortcuts} />
       </Menubar>
+      {/* The flex-1 space either side still drags the window. */}
+      <div className="flex flex-1 justify-center px-4">
+        <PaletteTrigger />
+      </div>
       <button
         type="button"
-        className="ml-auto grid h-6 w-7 place-items-center rounded hover:bg-base-content/10 hover:text-base-content [--wails-draggable:no-drag]"
+        className="grid h-6 w-7 place-items-center rounded hover:bg-base-content/10 hover:text-base-content [--wails-draggable:no-drag]"
         aria-label="Toggle sidebar"
         aria-pressed={open}
         title={`Toggle sidebar (${MOD}B)`}

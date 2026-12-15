@@ -9,6 +9,7 @@ export {
 export type {
     CollectionCount,
     EmbeddingModelStatus,
+    IndexRun,
     IndexStatus,
     Progress,
     SearchHit

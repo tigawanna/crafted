@@ -1,4 +1,5 @@
-/* Slim editor-style footer: sync state on the left, the account on the right. */
+/* Slim editor-style footer: sync state and background work on the left, the
+   account on the right. Items are quiet until they have something to say. */
 import { desktopDbPersists } from "@/data-access-layer/app-db/open-desktop-db";
 import { storeStatusQueryOptions } from "@/modules/sync/store-status";
 import { useCanSync } from "@/modules/sync/sync-target";
@@ -8,6 +9,7 @@ import { formatLocaleDateTime } from "@repo/utils/date-helpers";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { CircleAlert, CloudCheck, CloudOff, KeyRound, RefreshCw, UserRound } from "lucide-react";
+import { BackgroundTasksItem } from "./BackgroundTasksItem";
 
 const itemClass =
   "inline-flex h-5 items-center gap-1.5 rounded-sm px-1.5 whitespace-nowrap hover:bg-base-content/10 hover:text-base-content";
@@ -96,6 +98,7 @@ export function StatusBar() {
     >
       <div className="flex min-w-0 items-center gap-0.5">
         {desktop ? <SyncItem /> : <span className="px-1.5">Browser preview · in-memory data</span>}
+        {desktop ? <BackgroundTasksItem itemClass={itemClass} /> : null}
       </div>
       <div className="flex min-w-0 items-center gap-0.5">{desktop ? <AccountItem /> : null}</div>
     </footer>

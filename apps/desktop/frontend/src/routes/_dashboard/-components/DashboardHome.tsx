@@ -1,20 +1,25 @@
-/* Desktop dashboard home: the shared recent-résumés widget and library search over the desktop AppDb, matching web's home. */
+/* Desktop dashboard home: the shared recent-résumés widget, and a search
+   button that opens the app-wide Ctrl+K palette (words and meaning). */
 import { openDashboardAssistant } from "@/components/ai/hooks/use-dashboard-assistant";
 import { RecentResumes } from "@/components/dashboard-home/RecentResumes";
-import { DashboardSearch } from "@/components/dashboard-home/search/DashboardSearch";
 import { desktopDbPersists } from "@/data-access-layer/app-db/open-desktop-db";
+import { openPalette } from "@/modules/global-search/palette-store";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
-import { embeddingsReadyQueryOptions } from "@/modules/embeddings/queries";
-import { useQuery } from "@tanstack/react-query";
+import { Search } from "lucide-react";
+import { useEffect } from "react";
 import { AccountCard } from "./AccountCard";
-import { SemanticHits } from "./semantic-search/SemanticHits";
 
 const routeApi = getRouteApi("/_dashboard/");
 
 export function DashboardHome() {
   const { q } = routeApi.useSearch();
   const navigate = useNavigate();
-  const { data: semanticReady = false } = useQuery(embeddingsReadyQueryOptions);
+  // Old links (and web habits) put the query in ?q=: hand it to the palette.
+  useEffect(() => {
+    if (q === undefined) return;
+    openPalette({ query: q });
+    void navigate({ to: "/", search: {}, replace: true });
+  }, [q, navigate]);
   return (
     <div
       className="flex h-full w-full flex-col items-center justify-center gap-8 px-[5%]"
@@ -22,18 +27,15 @@ export function DashboardHome() {
     >
       <div className="flex items-center justify-center gap-3">
         <h1 className="text-3xl text-muted-foreground">Let's get crafting</h1>
-        <DashboardSearch
-          query={q}
-          onQueryChange={({ query }) => {
-            void navigate({
-              to: "/",
-              search: query === undefined ? {} : { q: query },
-              replace: true,
-            });
-          }}
-          extra={({ query, onNavigate }) => <SemanticHits query={query} onNavigate={onNavigate} />}
-          placeholder={semanticReady ? "Search in natural language…" : undefined}
-        />
+        <button
+          type="button"
+          onClick={() => openPalette()}
+          className="flex size-9 shrink-0 items-center justify-center rounded-full border border-base-content/15 bg-primary/10 text-muted-foreground shadow-sm"
+          aria-label="Search across your library"
+          data-test="dashboard-search-trigger"
+        >
+          <Search className="size-5" aria-hidden />
+        </button>
       </div>
       <AccountCard />
       {desktopDbPersists() ? null : (

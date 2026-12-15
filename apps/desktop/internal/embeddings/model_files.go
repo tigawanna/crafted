@@ -9,7 +9,10 @@ import (
 )
 
 // DeleteModel removes a downloaded model: the bundle and the .tflite files
-// extracted from it. Deleting the active model closes its runtime; the choice
+// extracted from it. ModelsDir is shared, so this deletes it for every app
+// using it (the settings page warns, from SharedWith); an app that has it
+// open keeps working until it closes it on Linux and macOS, and on Windows
+// the delete fails while another app has the file open. Deleting the active model closes its runtime; the choice
 // stays, so the next Prepare downloads it again. Local files named by
 // CRAVFTED_EMBEDDING_MODEL are never deleted.
 func (m *EmbeddingModelManager) DeleteModel(id string) error {
@@ -46,6 +49,15 @@ func (m *EmbeddingModelManager) DeleteModel(id string) error {
 	return nil
 }
 
+// revealPath is what RevealModel shows: the model file when it exists (the
+// file manager selects it), otherwise the folder it would go in.
+func (m *EmbeddingModelManager) revealPath(id string) string {
+	if descriptor, ok := m.descriptor(id); ok && m.downloaded(descriptor) {
+		return m.localPath(descriptor)
+	}
+	return m.opts.ModelsDir
+}
+
 // ModelsDir is where downloaded models live.
 func (m *EmbeddingModelManager) ModelsDir() string { return m.opts.ModelsDir }
 
@@ -76,7 +88,5 @@ func dirSize(dir string) int64 {
 // Ready reports whether the active model is downloaded and has a runtime,
 // so Embed won't return ErrNotReady.
 func (m *EmbeddingModelManager) Ready() bool {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	return m.runtime != nil
+	return m.activeRuntime() != nil
 }

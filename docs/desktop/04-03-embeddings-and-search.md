@@ -15,9 +15,9 @@ Ported from Tangerine (`apps/wails-desktop/internal/embeddings`):
   on first use into litert-go's shared cache (`~/.cache/litert-go`).
   ONNX Runtime (section 1 below) is dropped.
 - **Models:** the EmbeddingGemma 2 `.litertlm` bundles on Hugging Face
-  (270M text, 440M text+vision, 740M), downloaded on demand into
-  `$XDG_DATA_HOME/CraVfted/embeddings`. All three share one text tower, so
-  their vectors share one space. The active choice is in
+  (270M text, 440M text+vision, 740M), downloaded on demand into the
+  **shared models folder** (below). All three share one text tower, so
+  their vectors share one space, and switching between them keeps the index. The active choice is in
   `$XDG_CONFIG_HOME/CraVfted/embeddings.json`. `CRAVFTED_EMBEDDING_MODEL`
   adds a custom bundle or `.tflite` for development.
 - **Go:** `internal/embeddings`: `EmbeddingModelManager` (catalog, download,
@@ -31,17 +31,40 @@ Ported from Tangerine (`apps/wails-desktop/internal/embeddings`):
 - **When:** on change (`store.OnChange`, debounced 2 s), a full re-index every
   14 days (`embeddings-index.json`), on **Re-index now**, and after switching
   models. Each pass skips rows whose hash and model match.
-- **Settings → Embeddings** (desktop category): models with path, size,
-  Download / Use / Delete and progress; per-collection counts, the last full
-  run, **Re-index now** and **Delete embeddings**.
-- **Search:** the dashboard search shows "Closest in meaning" above the
-  keyword hits once a model is ready. Hits link to a detail page or to a list
+- **Shared models folder** (`internal/embeddings/shared_models.go`):
+  `os.UserCacheDir()/litert-models` (`~/.cache/litert-models` on Linux),
+  the same for every app that follows the convention (Tangerine too), so a
+  model downloads once per machine. Bundles sit at the top, the extracted
+  `.tflite` files in a folder named after the bundle, and
+  `apps/<App>.json` records each app's active model, which the delete
+  confirmation uses to warn "Tangerine also uses it". Every write goes
+  through a private `.part` file and an atomic rename, so two apps can
+  download the same model at once. On start, `AdoptModels` moves models
+  from the old per-app folder in. A model another app downloads while this
+  one runs is picked up on the next embed (`activeRuntime`).
+- **Settings → Embeddings** (desktop category), three tabs in the URL hash:
+  **Models** (size, show in folder, delete with confirmation, a switch for
+  the active one, inline download progress), **Index** (per-collection
+  coverage, last and next full run, **Re-index**, **Rebuild from scratch**)
+  and **Activity** (what runs now, the indexer's recent passes:
+  `IndexHistory`, in memory, last 30).
+- **Background work in the status bar:** model downloads and index passes
+  show as one item while they run (nothing when idle); clicking lists them
+  with progress and links to Activity (`modules/background-tasks`).
+- **Search: the Ctrl+K palette** (title bar, any page; `shell/palette`).
+  Keyword hits from the AppDb appear as you type; 250 ms after typing
+  stops, Go embeds the query and the semantic hits are merged by reciprocal
+  rank fusion (`modules/global-search/hybrid-rank.ts`), with a spinner in
+  the input meanwhile. `>` (or Ctrl+Shift+P) switches it to commands. Hits link to a detail page or to a list
   with `open=<id>` (`useOpenRow` in `packages/ui/src/library/open-row`, used by
   every list-only library page, web included); application answers, edited
   inline, link with `q=<question>`.
-- **Measured** (270M, Linux desktop CPU, 512-token encoder): about 1.8 s per
-  row and per query. A first full index of a few hundred rows takes minutes in
-  the background. Queries could use the 128-token signature to be faster.
+- **Measured** (270M, Linux desktop CPU): each embed runs the shortest
+  encoder signature (128, 256 or 512 tokens) its text fits; the input mask
+  makes the result identical to the padded 512 run (cosine 1.000000,
+  `TestRealModelShortEncoderMatchesLong`). A query went from 2.35 s to
+  0.57 s, and a first index from about 1.9 s to 0.7 s per row. The SQL side
+  is a few milliseconds.
 
 Goal: the user types what they remember ("the talk about offline sync") and
 gets every matching row (talks, projects, jobs, résumés…), and one click

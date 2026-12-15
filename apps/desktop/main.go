@@ -2,6 +2,7 @@ package main
 
 import (
 	"embed"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -96,12 +97,22 @@ func main() {
 
 	// Local embeddings (docs/desktop/04-03): EmbeddingGemma on LiteRT. The
 	// runtime library and the models are downloaded on demand from Settings →
-	// Embeddings; nothing native is linked into the binary. Models live under
-	// $XDG_DATA_HOME/CraVfted/embeddings, the chosen model and the re-index
-	// schedule under $XDG_CONFIG_HOME/CraVfted.
+	// Embeddings; nothing native is linked into the binary. The chosen model
+	// and the re-index schedule live under $XDG_CONFIG_HOME/CraVfted.
+	// Models live in the folder every app on this machine shares (see
+	// embeddings.SharedModelsDir), so a model Tangerine downloaded is already
+	// here. Copies older versions kept under $XDG_DATA_HOME/CraVfted move in.
+	modelsDir, modelsDirErr := embeddings.SharedModelsDir()
+	if modelsDirErr != nil {
+		modelsDir = filepath.Join(xdg.CacheHome, "litert-models")
+	}
+	embeddings.AdoptModels(modelsDir, []string{filepath.Join(xdg.DataHome, "CraVfted", "embeddings")}, func(format string, args ...any) {
+		logger.Info(fmt.Sprintf(format, args...))
+	})
 	embeddingModels := embeddings.NewEmbeddingModelManager(embeddings.EmbeddingModelManagerOptions{
 		Catalog:         embeddingCatalog(),
-		ModelsDir:       filepath.Join(xdg.DataHome, "CraVfted", "embeddings"),
+		ModelsDir:       modelsDir,
+		AppName:         buildinfo.Name,
 		PreferencesPath: filepath.Join(xdg.ConfigHome, "CraVfted", "embeddings.json"),
 		SequenceLength:  embeddingSequenceLength(),
 		OnProgress: func(p embeddings.Progress) {

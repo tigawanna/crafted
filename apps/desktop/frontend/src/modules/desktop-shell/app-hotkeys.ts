@@ -38,6 +38,15 @@ const windowHotkeys = defineAppHotkeys({
   "help.open": { hotkey: "F1", meta: { name: "Help", group: "Help" } },
 });
 
+/** One palette, two ways in: library search, or ">" for every command. */
+const paletteHotkeys = defineAppHotkeys({
+  "palette.search": { hotkey: "Mod+K", meta: { name: "Search the library", group: "Search" } },
+  "palette.commands": {
+    hotkey: "Mod+Shift+P",
+    meta: { name: "Run a command", group: "Search" },
+  },
+});
+
 /** "G then a letter" jumps, as in Gmail and GitHub. */
 const goHotkeys = defineAppHotkeys({
   "go.dashboard": { hotkey: ["G", "D"], meta: { name: "Dashboard", group: "Go to" } },
@@ -53,7 +62,12 @@ const goHotkeys = defineAppHotkeys({
   "go.feedback": { hotkey: ["G", "F"], meta: { name: "Feedback", group: "Go to" } },
 });
 
-export const appHotkeys = defineAppHotkeys({ ...tabHotkeys, ...windowHotkeys, ...goHotkeys });
+export const appHotkeys = defineAppHotkeys({
+  ...paletteHotkeys,
+  ...tabHotkeys,
+  ...windowHotkeys,
+  ...goHotkeys,
+});
 
 /** Where each "Go to" shortcut leads. */
 export const GO_TARGETS = [

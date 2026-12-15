@@ -14,7 +14,9 @@ import { useShellCommands } from "./-components/shell/hooks/use-shell-commands";
 import { useShellShortcuts } from "./-components/shell/hooks/use-shell-shortcuts";
 import { useTabSync } from "./-components/shell/hooks/use-tab-sync";
 import { KeepAliveTabs } from "./-components/shell/keep-alive/KeepAliveTabs";
+import { CommandPalette } from "./-components/shell/palette/CommandPalette";
 import { StatusBar } from "./-components/shell/StatusBar";
+import { useEmbeddingsLive } from "@/modules/embeddings/use-embeddings-live";
 import { TabStrip } from "./-components/shell/tabs/TabStrip";
 import { ShortcutsDialog } from "./-components/shell/titlebar/ShortcutsDialog";
 import { TitleBar } from "./-components/shell/titlebar/TitleBar";
@@ -55,6 +57,8 @@ function DesktopChrome() {
   const commands = useShellCommands();
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   useTabSync();
+  // Go's embeddings events feed the status bar, settings and search from here.
+  useEmbeddingsLive();
   useShellShortcuts({ commands, onShowShortcuts: () => setShortcutsOpen(true) });
   useEffect(() => trackEditFocus({ ignoreSelector: ".desktop-titlebar, [role=menu]" }), []);
 
@@ -70,6 +74,7 @@ function DesktopChrome() {
       </div>
       <StatusBar />
       <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
+      <CommandPalette commands={commands} onShowShortcuts={() => setShortcutsOpen(true)} />
     </>
   );
 }

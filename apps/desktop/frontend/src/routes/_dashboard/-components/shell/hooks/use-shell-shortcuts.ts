@@ -2,6 +2,7 @@
    shell's actions. Ctrl+B stays with the shared SidebarProvider, which already
    listens for it; registering it here too would toggle the sidebar twice. */
 import { GO_TARGETS } from "@/modules/desktop-shell/app-hotkeys";
+import { openPalette } from "@/modules/global-search/palette-store";
 import { useAppHotkeys, useHotkeys, type UseHotkeyDefinition } from "@tanstack/react-hotkeys";
 import type { ShellCommands } from "./use-shell-commands";
 
@@ -19,6 +20,8 @@ export function useShellShortcuts({
   }));
 
   useHotkeys([
+    { hotkey: hotkeys["palette.search"], callback: () => openPalette() },
+    { hotkey: hotkeys["palette.commands"], callback: () => openPalette({ query: ">" }) },
     { hotkey: hotkeys["tabs.close"], callback: commands.closeActive },
     { hotkey: hotkeys["tabs.reopen"], callback: commands.reopenClosed },
     { hotkey: hotkeys["tabs.next"], callback: commands.nextTab },

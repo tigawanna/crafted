@@ -2,9 +2,12 @@ package embeddings
 
 import (
 	"context"
+	"os"
 	"sync"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
+
+	"github.com/tigawanna/crafted/apps/desktop/internal/reveal"
 )
 
 // EmbeddingRuntime is one usable local embedding backend: LiteRTRuntime runs
@@ -90,18 +93,33 @@ func (s *Service) DownloadModel(id string) error {
 	return nil
 }
 
-// SelectModel makes a downloaded model the active one. Its vectors live in a
-// different space, so the indexer re-embeds everything right away.
+// SelectModel makes a downloaded model the active one. A model from another
+// family embeds into a different space, so the indexer re-embeds everything
+// right away; the EmbeddingGemma 2 bundles share one text encoder (and one
+// store key), so switching between them keeps the index as it is.
 func (s *Service) SelectModel(id string) error {
+	before := s.models.Model()
 	if err := s.models.SelectModel(context.Background(), id); err != nil {
 		return err
 	}
-	s.indexer.Reindex()
+	if s.models.Model() != before {
+		s.indexer.Reindex()
+	}
 	return nil
 }
 
-// DeleteModel removes a downloaded model from disk.
+// DeleteModel removes a downloaded model from disk, for every app sharing it.
 func (s *Service) DeleteModel(id string) error { return s.models.DeleteModel(id) }
+
+// RevealModel opens the system file manager on a model: the bundle selected
+// when it is downloaded, otherwise the shared models folder.
+func (s *Service) RevealModel(id string) error {
+	path := s.models.revealPath(id)
+	if err := os.MkdirAll(s.models.ModelsDir(), 0o755); err != nil {
+		return err
+	}
+	return reveal.Path(path)
+}
 
 // Prepare stages the LiteRT runtime and loads the active model, so the first
 // search doesn't pay for it.
@@ -109,6 +127,9 @@ func (s *Service) Prepare() error { return s.models.Prepare(context.Background()
 
 // IndexStatus reports the indexer's progress and last full run.
 func (s *Service) IndexStatus() IndexStatus { return s.indexer.Status() }
+
+// IndexHistory lists the indexer's recent passes, newest first.
+func (s *Service) IndexHistory() []IndexRun { return s.indexer.History() }
 
 // Reindex re-embeds every row now (the page's button).
 func (s *Service) Reindex() { s.indexer.Reindex() }

@@ -41,7 +41,7 @@ export function DeleteEmbeddings(): $CancellablePromise<void> {
 }
 
 /**
- * DeleteModel removes a downloaded model from disk.
+ * DeleteModel removes a downloaded model from disk, for every app sharing it.
  */
 export function DeleteModel(id: string): $CancellablePromise<void> {
     return $Call.ByID(256965602, id);
@@ -54,6 +54,13 @@ export function DeleteModel(id: string): $CancellablePromise<void> {
  */
 export function DownloadModel(id: string): $CancellablePromise<void> {
     return $Call.ByID(3706032895, id);
+}
+
+/**
+ * IndexHistory lists the indexer's recent passes, newest first.
+ */
+export function IndexHistory(): $CancellablePromise<$models.IndexRun[] | null> {
+    return $Call.ByID(2627171630);
 }
 
 /**
@@ -97,6 +104,16 @@ export function Ready(): $CancellablePromise<boolean> {
  */
 export function Reindex(): $CancellablePromise<void> {
     return $Call.ByID(3461045733);
+}
+
+/**
+ * RevealModel opens the system file manager on a model: the bundle selected
+ * when it is downloaded, otherwise the shared models folder. It goes through
+ * app.Env, Wails' handle on OS features, which runs the call on the main
+ * thread as file managers and portals require.
+ */
+export function RevealModel(id: string): $CancellablePromise<void> {
+    return $Call.ByID(4221299716, id);
 }
 
 /**

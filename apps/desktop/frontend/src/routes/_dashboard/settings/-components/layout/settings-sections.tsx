@@ -4,8 +4,7 @@ import { Brain, Database, Palette, RefreshCw, Sparkles, type LucideIcon } from "
 import type { ComponentType } from "react";
 import { AiCard } from "../AiCard";
 import { ColorsCard } from "../ColorsCard";
-import { EmbeddingIndexCard } from "../embeddings/EmbeddingIndexCard";
-import { EmbeddingModelsCard } from "../embeddings/EmbeddingModelsCard";
+import { EmbeddingsPanel, EMBEDDINGS_TABS } from "../embeddings/EmbeddingsPanel";
 import { LocalBackupCard } from "../LocalBackupCard";
 import { ScaleCard } from "../ScaleCard";
 import { SyncCard } from "../SyncCard";
@@ -28,6 +27,8 @@ export type SettingsSection = {
   title: string;
   keywords: string;
   Component: ComponentType;
+  /** Other hashes that open this section, such as the tabs inside it. */
+  aliases?: readonly string[];
 };
 
 export const SETTINGS_CATEGORIES: SettingsCategory[] = [
@@ -83,18 +84,13 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
     Component: AiCard,
   },
   {
-    id: "embedding-models",
+    id: "embeddings",
     category: "embeddings",
-    title: "Embedding models",
-    keywords: "embeddinggemma litert local semantic search download model",
-    Component: EmbeddingModelsCard,
-  },
-  {
-    id: "embedding-index",
-    category: "embeddings",
-    title: "Embedding index",
-    keywords: "re-index vectors semantic search",
-    Component: EmbeddingIndexCard,
+    title: "Embeddings",
+    keywords:
+      "embeddinggemma litert local semantic search download model folder shared index re-index vectors activity",
+    Component: EmbeddingsPanel,
+    aliases: EMBEDDINGS_TABS.map((tab) => tab.value),
   },
   {
     id: "sync",
@@ -123,7 +119,8 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
 export function categoryForHash({ hash }: { hash: string }): SettingsCategoryId {
   const category = SETTINGS_CATEGORIES.find((c) => c.id === hash);
   if (category) return category.id;
-  return SETTINGS_SECTIONS.find((s) => s.id === hash)?.category ?? "appearance";
+  const section = SETTINGS_SECTIONS.find((s) => s.id === hash || s.aliases?.includes(hash));
+  return section?.category ?? "appearance";
 }
 
 /** Sections whose title or keywords contain every word of `query`. */

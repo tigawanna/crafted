@@ -10,6 +10,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 
@@ -83,9 +84,14 @@ type EmbeddingGemmaModel struct {
 	embedder          *litert.Engine
 	embedderSignature TFLiteSignature
 	encoder           *litert.Engine
-	encoderSignature  TFLiteSignature
-	encoderSequence   int
-	embeddingWidth    int
+	// encoderLengths are the text encoder's signatures up to SequenceLength,
+	// shortest first. Each embed runs the shortest one its tokens fit in:
+	// attention cost grows with the padded length, so a 12-token query on
+	// the 128 signature is several times faster than on 512, and the input
+	// mask makes the padding invisible either way.
+	encoderLengths  []encoderLength
+	encoderSequence int // the longest length, where documents get cut off
+	embeddingWidth  int
 
 	// progressMu guards last only. It is a separate lock so Status answers
 	// at once while mu is held through a long download or embed.
@@ -255,7 +261,7 @@ func (m *EmbeddingGemmaModel) prepareLocked(ctx context.Context) error {
 		m.emit(Progress{Phase: PhaseFailed})
 		return fmt.Errorf("embeddings: EmbeddingGemma embedder: %w", err)
 	}
-	encoderSignature, sequence, width, err := selectEncoderSignature(encoderInfo, m.opts.SequenceLength)
+	encoderLengths, width, err := selectEncoderSignatures(encoderInfo, m.opts.SequenceLength)
 	if err != nil {
 		m.emit(Progress{Phase: PhaseFailed})
 		return err
@@ -308,8 +314,8 @@ func (m *EmbeddingGemmaModel) prepareLocked(ctx context.Context) error {
 	m.embedder = embedder
 	m.embedderSignature = embedderSignature
 	m.encoder = encoder
-	m.encoderSignature = encoderSignature
-	m.encoderSequence = sequence
+	m.encoderLengths = encoderLengths
+	m.encoderSequence = encoderLengths[len(encoderLengths)-1].sequence
 	m.embeddingWidth = width
 	m.ready = true
 	m.emit(Progress{Phase: PhaseReady, File: filepath.Base(bundlePath)})
@@ -398,7 +404,8 @@ func (m *EmbeddingGemmaModel) embedLocked(ctx context.Context, text string, quer
 	}
 
 	width := m.embeddingWidth
-	embeddings := make([]float32, m.encoderSequence*width)
+	encoder := m.encoderFor(len(tokenIDs))
+	embeddings := make([]float32, encoder.sequence*width)
 	for i, tokenID := range tokenIDs {
 		outputs, err := m.embedder.Run(ctx,
 			litert.Inputs{m.embedderSignature.Inputs[0].Name: []int32{tokenID}},
@@ -417,14 +424,14 @@ func (m *EmbeddingGemmaModel) embedLocked(ctx context.Context, text string, quer
 		copy(embeddings[i*width:], vector)
 	}
 
-	inputMask := make([]float32, m.encoderSequence)
+	inputMask := make([]float32, encoder.sequence)
 	for i := range tokenIDs {
 		inputMask[i] = 1
 	}
 	outputs, err := m.encoder.Run(ctx, litert.Inputs{
-		m.encoderSignature.Inputs[0].Name: embeddings,
-		m.encoderSignature.Inputs[1].Name: inputMask,
-	}, litert.WithSignature(m.encoderSignature.Key))
+		encoder.signature.Inputs[0].Name: embeddings,
+		encoder.signature.Inputs[1].Name: inputMask,
+	}, litert.WithSignature(encoder.signature.Key))
 	if err != nil {
 		return nil, fmt.Errorf("embeddings: EmbeddingGemma text encoder: %w", err)
 	}
@@ -462,14 +469,29 @@ func firstTFLiteSignature(info *TFLiteModelInfo) (TFLiteSignature, error) {
 	return info.Signatures[0], nil
 }
 
-// selectEncoderSignature picks the "encoder_1xN" signature for maxSequence
-// (or the largest one that fits when that exact length is missing) and
-// returns its sequence length and embedding width.
-func selectEncoderSignature(info *TFLiteModelInfo, maxSequence int) (TFLiteSignature, int, int, error) {
+// encoderLength is one "encoder_1xN" signature of the text encoder.
+type encoderLength struct {
+	signature TFLiteSignature
+	sequence  int
+}
+
+// encoderFor returns the shortest encoder signature that holds tokens.
+// tokens never exceeds the longest one: embedLocked cuts documents there.
+func (m *EmbeddingGemmaModel) encoderFor(tokens int) encoderLength {
+	for _, length := range m.encoderLengths {
+		if length.sequence >= tokens {
+			return length
+		}
+	}
+	return m.encoderLengths[len(m.encoderLengths)-1]
+}
+
+// selectEncoderSignatures returns the "encoder_1xN" signatures up to
+// maxSequence, shortest first, and the embedding width they take.
+func selectEncoderSignatures(info *TFLiteModelInfo, maxSequence int) ([]encoderLength, int, error) {
 	var (
-		best      TFLiteSignature
-		bestSeq   int
-		bestWidth int
+		lengths []encoderLength
+		width   int
 	)
 	for _, signature := range info.Signatures {
 		if len(signature.Inputs) < 2 {
@@ -480,18 +502,23 @@ func selectEncoderSignature(info *TFLiteModelInfo, maxSequence int) (TFLiteSigna
 			continue
 		}
 		sequence := int(shape[1])
-		width := int(shape[2])
-		if sequence <= 0 || width <= 0 || sequence > maxSequence {
+		signatureWidth := int(shape[2])
+		if sequence <= 0 || signatureWidth <= 0 || sequence > maxSequence {
 			continue
 		}
-		if bestSeq == 0 || sequence > bestSeq {
-			best, bestSeq, bestWidth = signature, sequence, width
+		if width != 0 && signatureWidth != width {
+			return nil, 0, fmt.Errorf("embeddings: EmbeddingGemma encoder signatures disagree on width (%d vs %d)", width, signatureWidth)
 		}
+		width = signatureWidth
+		lengths = append(lengths, encoderLength{signature: signature, sequence: sequence})
 	}
-	if bestSeq == 0 {
-		return TFLiteSignature{}, 0, 0, fmt.Errorf("embeddings: EmbeddingGemma text encoder has no signature up to %d tokens", maxSequence)
+	if len(lengths) == 0 {
+		return nil, 0, fmt.Errorf("embeddings: EmbeddingGemma text encoder has no signature up to %d tokens", maxSequence)
 	}
-	return best, bestSeq, bestWidth, nil
+	// slices.SortFunc sorts in place with a comparison func (negative: a
+	// first). Shortest first is what encoderFor's linear scan relies on.
+	slices.SortFunc(lengths, func(a, b encoderLength) int { return a.sequence - b.sequence })
+	return lengths, width, nil
 }
 
 // lastShapeDim returns the last dimension of a shape (0 when unknown).
@@ -511,11 +538,11 @@ func writeSectionIfNeeded(bundle *LitertLMBundle, section LitertLMSection, desti
 	if err := os.MkdirAll(filepath.Dir(destination), 0o755); err != nil {
 		return err
 	}
-	temporary := destination + ".part"
-	file, err := os.Create(temporary)
+	file, err := createPartFile(destination)
 	if err != nil {
 		return err
 	}
+	temporary := file.Name()
 	writeErr := bundle.WriteSection(file, section)
 	closeErr := file.Close()
 	if writeErr != nil {
@@ -530,7 +557,8 @@ func writeSectionIfNeeded(bundle *LitertLMBundle, section LitertLMSection, desti
 }
 
 // downloadToFile fetches url into destination, reporting bytes as they
-// arrive. The .part suffix keeps a half download from looking complete.
+// arrive. It writes a private .part file and renames it into place, so a half
+// download never looks complete (see createPartFile).
 func downloadToFile(ctx context.Context, rawURL, destination string, emit func(Progress)) error {
 	if err := os.MkdirAll(filepath.Dir(destination), 0o755); err != nil {
 		return err
@@ -547,11 +575,11 @@ func downloadToFile(ctx context.Context, rawURL, destination string, emit func(P
 	if response.StatusCode != http.StatusOK {
 		return fmt.Errorf("embeddings: download %s: %s", rawURL, response.Status)
 	}
-	temporary := destination + ".part"
-	file, err := os.Create(temporary)
+	file, err := createPartFile(destination)
 	if err != nil {
 		return err
 	}
+	temporary := file.Name()
 	body := &progressBody{
 		ReadCloser: response.Body,
 		file:       filepath.Base(destination),
@@ -571,4 +599,15 @@ func downloadToFile(ctx context.Context, rawURL, destination string, emit func(P
 		return closeErr
 	}
 	return os.Rename(temporary, destination)
+}
+
+// createPartFile opens a new, uniquely named temporary file next to
+// destination. Models live in a folder other apps share (SharedModelsDir), so
+// two processes may write the same model at once: a fixed "name.part" would
+// let them truncate and interleave each other's bytes. With one file each,
+// both finish whole and the second os.Rename just replaces identical bytes,
+// because a rename within one folder is atomic.
+func createPartFile(destination string) (*os.File, error) {
+	// CreateTemp swaps the "*" for a random string.
+	return os.CreateTemp(filepath.Dir(destination), filepath.Base(destination)+".*.part")
 }

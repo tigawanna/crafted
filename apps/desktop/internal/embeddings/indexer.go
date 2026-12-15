@@ -39,6 +39,9 @@ type IndexStatus struct {
 	Done    int    `json:"done"`
 	Total   int    `json:"total"`
 	Error   string `json:"error,omitempty"`
+	// Reason and StartedAt describe the pass in progress (see ReasonEdits).
+	Reason    string `json:"reason,omitempty"`
+	StartedAt int64  `json:"startedAt,omitempty"`
 	// LastFullRun is when every row was last re-embedded (Unix ms, 0: never).
 	LastFullRun int64 `json:"lastFullRun"`
 }
@@ -83,10 +86,11 @@ type Indexer struct {
 	cancel context.CancelFunc
 	wg     sync.WaitGroup
 
-	// mu guards status. Held only to copy or update it, never across an
-	// embed or a store call, so Status() answers at once mid-pass.
-	mu     sync.Mutex
-	status IndexStatus
+	// mu guards status and history. Held only to copy or update them, never
+	// across an embed or a store call, so Status() answers at once mid-pass.
+	mu      sync.Mutex
+	status  IndexStatus
+	history []IndexRun
 }
 
 // NewIndexer builds an indexer. Nothing runs until Start.
@@ -161,7 +165,11 @@ func (ix *Indexer) run(ctx context.Context) {
 	if !ix.waitForOpen(ctx) {
 		return
 	}
-	ix.pass(ctx, collectionIDs(), ix.due())
+	if ix.due() {
+		ix.pass(ctx, collectionIDs(), true, ReasonSchedule)
+	} else {
+		ix.pass(ctx, collectionIDs(), false, ReasonStartup)
+	}
 
 	pending := map[string]bool{} // collections changed since the last pass
 	// A stopped timer whose channel is drained: it only fires after Reset.
@@ -185,12 +193,12 @@ func (ix *Indexer) run(ctx context.Context) {
 				ids = append(ids, id)
 			}
 			pending = map[string]bool{}
-			ix.pass(ctx, ids, false)
+			ix.pass(ctx, ids, false, ReasonEdits)
 		case <-ix.reindex:
-			ix.pass(ctx, collectionIDs(), true)
+			ix.pass(ctx, collectionIDs(), true, ReasonManual)
 		case <-schedule.C:
 			if ix.due() {
-				ix.pass(ctx, collectionIDs(), true)
+				ix.pass(ctx, collectionIDs(), true, ReasonSchedule)
 			}
 		}
 	}
@@ -219,12 +227,15 @@ func (ix *Indexer) due() bool {
 
 // pass embeds what changed in these collections; force re-embeds every row.
 // Without a downloaded model it does nothing: ErrNotReady is not a failure.
-func (ix *Indexer) pass(ctx context.Context, ids []string, force bool) {
+func (ix *Indexer) pass(ctx context.Context, ids []string, force bool, reason string) {
 	model := ix.modelKey()
 	if model == "" || len(ids) == 0 {
 		return
 	}
-	ix.setStatus(func(s *IndexStatus) { *s = IndexStatus{Running: true, LastFullRun: s.LastFullRun} })
+	started := nowMillis()
+	ix.setStatus(func(s *IndexStatus) {
+		*s = IndexStatus{Running: true, Reason: reason, StartedAt: started, LastFullRun: s.LastFullRun}
+	})
 	err := ix.embedCollections(ctx, ids, model, force)
 	if ctx.Err() != nil {
 		// Stopped (app exit). LiteRT reports an interrupted run as a
@@ -246,6 +257,11 @@ func (ix *Indexer) pass(ctx context.Context, ids []string, force bool) {
 	if force && err == nil && len(ids) == len(searchables) {
 		saveLastFullRun(ix.opts.SchedulePath, finished)
 	}
+	final := ix.Status()
+	ix.recordRun(IndexRun{
+		Reason: reason, StartedAt: started, FinishedAt: finished,
+		Embedded: final.Done, Total: final.Total, Error: final.Error,
+	})
 	if err != nil && ix.opts.Log != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, ErrNotReady) {
 		ix.opts.Log.Warn("embeddings: index pass stopped", "error", err)
 	}
