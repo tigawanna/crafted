@@ -15,12 +15,9 @@ export function useOpenRow<T extends { id: string }>({ collection }: OpenRowOpti
   const navigate = useNavigate();
   const openId = typeof search.open === "string" ? search.open : "";
 
+  // Ids are unique, so this matches one row at most (none while openId is "").
   const { data: rows } = useLiveQuery(
-    (query) =>
-      query
-        .from({ row: collection })
-        .where(({ row }) => eq(row.id, openId))
-        .limit(openId ? 1 : 0),
+    (query) => query.from({ row: collection }).where(({ row }) => eq(row.id, openId)),
     [openId],
   );
 
