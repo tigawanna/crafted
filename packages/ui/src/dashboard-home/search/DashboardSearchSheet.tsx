@@ -16,7 +16,12 @@ import { SearchEmptyState } from "./SearchEmptyState";
 import { SearchResults } from "./SearchResults";
 import { useLibrarySearch } from "./use-library-search";
 
-export function DashboardSearchSheet({ query: q, onQueryChange }: DashboardSearchProps) {
+export function DashboardSearchSheet({
+  query: q,
+  onQueryChange,
+  extra,
+  placeholder = "Search across your library...",
+}: DashboardSearchProps) {
   const open = q !== undefined;
   const [query, setQuery] = useState(q ?? "");
   const [selected, setSelected] = useState<SearchCollectionKey[]>(DEFAULT_SEARCH_SELECTED);
@@ -83,7 +88,7 @@ export function DashboardSearchSheet({ query: q, onQueryChange }: DashboardSearc
                   setQuery(e.target.value);
                   onQueryChange({ query: e.target.value });
                 }}
-                placeholder="Search across your library..."
+                placeholder={placeholder}
                 className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
                 data-test="dashboard-search-input"
               />
@@ -126,7 +131,10 @@ export function DashboardSearchSheet({ query: q, onQueryChange }: DashboardSearc
             {terms.length === 0 ? (
               <SearchEmptyState />
             ) : (
-              <SearchResults results={results} onNavigate={close} />
+              <div className="flex flex-col gap-4">
+                {extra?.({ query, onNavigate: close })}
+                <SearchResults results={results} onNavigate={close} />
+              </div>
             )}
           </div>
         </div>

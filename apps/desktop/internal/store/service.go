@@ -27,6 +27,9 @@ type Service struct {
 	log       *slog.Logger
 	emit      func(es.Change) // function-typed field: a callback
 	emitState func(es.SyncStatus)
+	// onChange is Go's own view of every change (OnChange), for the
+	// embeddings indexer. Set once from main.go before the app runs.
+	onChange func(es.Change)
 
 	// mu guards every field below it. Wails calls methods from many goroutines
 	// at once, so shared state needs a lock. A sync.Mutex works from its zero
@@ -143,6 +146,9 @@ func (s *Service) Open(specs []CollectionSpec) error {
 	unsubChanges := db.engine.SubscribeChanges(func(change es.Change) {
 		if s.emit != nil {
 			s.emit(change)
+		}
+		if s.onChange != nil {
+			s.onChange(change)
 		}
 	})
 	unsubStatus := db.engine.SubscribeSyncStatus(func(status es.SyncStatus) {

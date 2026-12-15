@@ -1,16 +1,18 @@
 /* The settings map: categories in the left rail, and the sections each one shows.
    Titles and keywords here only drive the rail and the search box; each section renders its own copy. */
-import { Database, Palette, RefreshCw, Sparkles, type LucideIcon } from "lucide-react";
+import { Brain, Database, Palette, RefreshCw, Sparkles, type LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 import { AiCard } from "../AiCard";
 import { ColorsCard } from "../ColorsCard";
+import { EmbeddingIndexCard } from "../embeddings/EmbeddingIndexCard";
+import { EmbeddingModelsCard } from "../embeddings/EmbeddingModelsCard";
 import { LocalBackupCard } from "../LocalBackupCard";
 import { ScaleCard } from "../ScaleCard";
 import { SyncCard } from "../SyncCard";
 import { SyncServerCard } from "../SyncServerCard";
 import { ThemeModeCard } from "../ThemeModeCard";
 
-export type SettingsCategoryId = "appearance" | "ai" | "sync" | "backup";
+export type SettingsCategoryId = "appearance" | "ai" | "embeddings" | "sync" | "backup";
 
 export type SettingsCategory = {
   id: SettingsCategoryId;
@@ -36,6 +38,12 @@ export const SETTINGS_CATEGORIES: SettingsCategory[] = [
     icon: Palette,
   },
   { id: "ai", label: "AI", description: "Assistant key, model and prompt", icon: Sparkles },
+  {
+    id: "embeddings",
+    label: "Embeddings",
+    description: "Search by meaning, on this device",
+    icon: Brain,
+  },
   {
     id: "sync",
     label: "Sync",
@@ -73,6 +81,20 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
     title: "AI assistants",
     keywords: "openrouter key model prompt",
     Component: AiCard,
+  },
+  {
+    id: "embedding-models",
+    category: "embeddings",
+    title: "Embedding models",
+    keywords: "embeddinggemma litert local semantic search download model",
+    Component: EmbeddingModelsCard,
+  },
+  {
+    id: "embedding-index",
+    category: "embeddings",
+    title: "Embedding index",
+    keywords: "re-index vectors semantic search",
+    Component: EmbeddingIndexCard,
   },
   {
     id: "sync",

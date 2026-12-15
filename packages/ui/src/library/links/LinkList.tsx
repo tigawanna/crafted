@@ -11,7 +11,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { ResumeLink } from "@repo/app-db/schemas";
 import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import type { InitialQueryBuilder } from "@tanstack/db";
 import { count, inArray, useLiveQuery } from "@tanstack/react-db";
@@ -35,6 +34,7 @@ import { LinkCreateForm } from "./LinkCreateForm";
 import { LinkEditForm } from "./LinkEditForm";
 import { LinkListItems } from "./LinkListItems";
 import { LibraryListActions } from "../LibraryListActions";
+import { useOpenRow } from "../open-row/use-open-row";
 
 const ROUTE_ID = "/_dashboard/links/" as const;
 const routeApi = getRouteApi(ROUTE_ID);
@@ -46,7 +46,7 @@ export function LinkList({ extraActions }: { extraActions?: ReactNode }) {
   const resumeFilter = useResumeFilter(ROUTE_ID);
   const libraryIds = resumeFilter.libraryIds("links");
   const [createOpen, setCreateOpen] = useState(false);
-  const [editing, setEditing] = useState<ResumeLink | null>(null);
+  const { editing, setEditing } = useOpenRow({ collection: db.collections.resumeLink });
 
   const keyword = q.trim();
   const offset = listOffset(page);

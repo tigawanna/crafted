@@ -2,7 +2,9 @@ package main
 
 import (
 	"embed"
+	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"log"
@@ -12,6 +14,7 @@ import (
 	"github.com/tigawanna/crafted/apps/desktop/internal/applog"
 	"github.com/tigawanna/crafted/apps/desktop/internal/auth"
 	"github.com/tigawanna/crafted/apps/desktop/internal/devenv"
+	"github.com/tigawanna/crafted/apps/desktop/internal/embeddings"
 	"github.com/tigawanna/crafted/apps/desktop/internal/store"
 	es "github.com/tigawanna/locally-first/packages/event-sourced-go"
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -34,6 +37,10 @@ func init() {
 	application.RegisterEvent[auth.SessionInfo](auth.ChangedEvent)
 	application.RegisterEvent[es.Change](store.ChangedEvent)
 	application.RegisterEvent[es.SyncStatus](store.StatusEvent)
+	// Model and runtime downloads, and the indexer's progress, for
+	// Settings → Embeddings.
+	application.RegisterEvent[embeddings.Progress](embeddings.ProgressEvent)
+	application.RegisterEvent[embeddings.IndexStatus](embeddings.IndexEvent)
 }
 
 // main function serves as the application's entry point. It initializes the application, creates a window,
@@ -80,6 +87,37 @@ func main() {
 		go func() { _, _ = storeService.SyncNow() }()
 	})
 
+	// Local embeddings (docs/desktop/04-03): EmbeddingGemma on LiteRT. The
+	// runtime library and the models are downloaded on demand from Settings →
+	// Embeddings; nothing native is linked into the binary. Models live under
+	// $XDG_DATA_HOME/CraVfted/embeddings, the chosen model and the re-index
+	// schedule under $XDG_CONFIG_HOME/CraVfted.
+	embeddingModels := embeddings.NewEmbeddingModelManager(embeddings.EmbeddingModelManagerOptions{
+		Catalog:         embeddingCatalog(),
+		ModelsDir:       filepath.Join(xdg.DataHome, "CraVfted", "embeddings"),
+		PreferencesPath: filepath.Join(xdg.ConfigHome, "CraVfted", "embeddings.json"),
+		SequenceLength:  embeddingSequenceLength(),
+		OnProgress: func(p embeddings.Progress) {
+			if app := application.Get(); app != nil {
+				app.Event.Emit(embeddings.ProgressEvent, p)
+			}
+		},
+	})
+	// The indexer keeps store_embeddings in step with the rows: on change,
+	// every 14 days, and from the page's button. The embeddings service
+	// starts it in ServiceStartup and stops it in ServiceShutdown.
+	embeddingIndexer := embeddings.NewIndexer(embeddings.IndexerOptions{
+		Store:        storeService,
+		Models:       embeddingModels,
+		SchedulePath: filepath.Join(xdg.ConfigHome, "CraVfted", "embeddings-index.json"),
+		Log:          logger,
+		OnStatus: func(status embeddings.IndexStatus) {
+			if app := application.Get(); app != nil {
+				app.Event.Emit(embeddings.IndexEvent, status)
+			}
+		},
+	})
+
 	// Create a new Wails application by providing the necessary options.
 	// Variables 'Name' and 'Description' are for application metadata.
 	// 'Assets' configures the asset server with the 'FS' variable pointing to the frontend files.
@@ -91,7 +129,11 @@ func main() {
 		Description: "CraVfted desktop",
 		Services: []application.Service{
 			application.NewService(authService),
+			// Listed after the store: Wails starts services in this order
+			// and shuts them down in reverse, so the indexer stops before
+			// the database closes under it.
 			application.NewService(storeService),
+			application.NewService(embeddings.NewService(embeddingModels, embeddingIndexer)),
 		},
 		// Linux and Windows start a new process per deep-link open; forward its
 		// URL to the running instance instead of opening a second window.
@@ -162,6 +204,27 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+}
+
+// embeddingCatalog is the built-in model list, with CRAVFTED_EMBEDDING_MODEL
+// (any bundle URL or path, or a plain .tflite) first when set, for
+// development.
+func embeddingCatalog() []embeddings.EmbeddingModelDescriptor {
+	catalog := embeddings.DefaultEmbeddingModelCatalog()
+	if source := os.Getenv(embeddings.ModelEnvVar); source != "" {
+		custom := embeddings.CustomEmbeddingModelDescriptor(source)
+		catalog = append([]embeddings.EmbeddingModelDescriptor{custom}, catalog...)
+	}
+	return catalog
+}
+
+// embeddingSequenceLength reads CRAVFTED_EMBEDDING_SEQUENCE_LENGTH (0: the
+// model's default).
+func embeddingSequenceLength() int {
+	if parsed, err := strconv.Atoi(os.Getenv(embeddings.EmbeddingGemmaSequenceLengthEnvVar)); err == nil {
+		return parsed
+	}
+	return 0
 }
 
 // focusMainWindow brings the app forward after the browser hands back.

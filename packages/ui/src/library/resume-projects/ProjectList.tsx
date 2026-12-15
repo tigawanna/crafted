@@ -11,7 +11,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { ResumeProject } from "@repo/app-db/schemas";
 import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import type { InitialQueryBuilder } from "@tanstack/db";
 import { count, inArray, useLiveQuery } from "@tanstack/react-db";
@@ -36,6 +35,7 @@ import { ProjectCreateForm } from "./ProjectCreateForm";
 import { ProjectEditForm } from "./ProjectEditForm";
 import { ProjectListItems } from "./ProjectListItems";
 import { LibraryListActions } from "../LibraryListActions";
+import { useOpenRow } from "../open-row/use-open-row";
 
 const ROUTE_ID = "/_dashboard/resume-projects/" as const;
 const routeApi = getRouteApi(ROUTE_ID);
@@ -52,7 +52,7 @@ export function ProjectList({ extraActions }: { extraActions?: ReactNode }) {
   const resumeFilter = useResumeFilter(ROUTE_ID);
   const libraryIds = resumeFilter.libraryIds("projects");
   const [createOpen, setCreateOpen] = useState(false);
-  const [editing, setEditing] = useState<ResumeProject | null>(null);
+  const { editing, setEditing } = useOpenRow({ collection: db.collections.resumeProject });
 
   const keyword = q.trim();
   const offset = listOffset(page);

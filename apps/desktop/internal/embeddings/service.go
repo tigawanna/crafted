@@ -1,0 +1,141 @@
+package embeddings
+
+import (
+	"context"
+	"sync"
+
+	"github.com/wailsapp/wails/v3/pkg/application"
+)
+
+// EmbeddingRuntime is one usable local embedding backend: LiteRTRuntime runs
+// a single .tflite model, EmbeddingGemmaModel runs a .litertlm bundle. The
+// EmbeddingModelManager holds whichever is active behind this interface.
+type EmbeddingRuntime interface {
+	Model() string
+	Configured() bool
+	Prepare(ctx context.Context) error
+	Embed(ctx context.Context, text string) ([]float32, error)
+	// EmbedQuery embeds search-query text: same space, query-side prompt.
+	EmbedQuery(ctx context.Context, text string) ([]float32, error)
+	Status() Progress
+	Close() error
+}
+
+// Service is the WebView's handle on local embeddings: the Settings →
+// Embeddings page and semantic search. Wails binds every exported method of
+// a registered service and generates a TypeScript function for it, so this
+// wrapper is what limits the surface: the manager's Embed and Close, and
+// the indexer's Start and Stop, stay out of reach of the frontend.
+type Service struct {
+	models  *EmbeddingModelManager
+	indexer *Indexer
+
+	// searchMu guards cancelSearch, the cancel func of the search in
+	// flight. A new search cancels the previous one, so fast typing never
+	// queues up embeds; the lock is held only to swap the func.
+	searchMu     sync.Mutex
+	cancelSearch context.CancelFunc
+}
+
+// NewService wraps the manager and indexer for application.NewService.
+func NewService(models *EmbeddingModelManager, indexer *Indexer) *Service {
+	return &Service{models: models, indexer: indexer}
+}
+
+// ServiceStartup is a Wails lifecycle hook: it starts the indexer goroutine
+// once the app runs.
+func (s *Service) ServiceStartup(_ context.Context, _ application.ServiceOptions) error {
+	s.indexer.Start()
+	return nil
+}
+
+// ServiceShutdown is the Wails hook for app exit. Stop first (it waits for
+// the indexer goroutine, which may be mid-embed), then free the model.
+func (s *Service) ServiceShutdown() error {
+	s.indexer.Stop()
+	return s.models.Close()
+}
+
+// Status reports the latest download or preparation progress. The page calls
+// it when it opens, to catch work that started before it subscribed.
+func (s *Service) Status() Progress { return s.models.Status() }
+
+// Models lists every catalog model with its path, size and state.
+func (s *Service) Models() ([]EmbeddingModelStatus, error) { return s.models.Models() }
+
+// ModelsDir is the folder downloaded models live in.
+func (s *Service) ModelsDir() string { return s.models.ModelsDir() }
+
+// ActiveModel is the id of the model in use.
+func (s *Service) ActiveModel() string { return s.models.ActiveModel() }
+
+// Ready reports whether the active model is downloaded, so search can run.
+func (s *Service) Ready() bool { return s.models.Ready() }
+
+// DownloadModel fetches one catalog model. Progress arrives through
+// ProgressEvent; the call returns when the file is complete. No request
+// context: a bound method has none, and a cold download takes minutes.
+func (s *Service) DownloadModel(id string) error {
+	if err := s.models.DownloadModel(context.Background(), id); err != nil {
+		return err
+	}
+	// The first download of the active model: load it and index the
+	// library, so search works without another click.
+	if id == s.models.ActiveModel() && !s.models.Ready() {
+		if err := s.models.Prepare(context.Background()); err != nil {
+			return err
+		}
+		s.indexer.Reindex()
+	}
+	return nil
+}
+
+// SelectModel makes a downloaded model the active one. Its vectors live in a
+// different space, so the indexer re-embeds everything right away.
+func (s *Service) SelectModel(id string) error {
+	if err := s.models.SelectModel(context.Background(), id); err != nil {
+		return err
+	}
+	s.indexer.Reindex()
+	return nil
+}
+
+// DeleteModel removes a downloaded model from disk.
+func (s *Service) DeleteModel(id string) error { return s.models.DeleteModel(id) }
+
+// Prepare stages the LiteRT runtime and loads the active model, so the first
+// search doesn't pay for it.
+func (s *Service) Prepare() error { return s.models.Prepare(context.Background()) }
+
+// IndexStatus reports the indexer's progress and last full run.
+func (s *Service) IndexStatus() IndexStatus { return s.indexer.Status() }
+
+// Reindex re-embeds every row now (the page's button).
+func (s *Service) Reindex() { s.indexer.Reindex() }
+
+// Counts returns how many rows of each searchable collection have a vector
+// for the active model, next to how many rows there are.
+func (s *Service) Counts() ([]CollectionCount, error) {
+	return s.indexer.counts(context.Background())
+}
+
+// DeleteEmbeddings drops every stored vector. The next pass rebuilds them.
+func (s *Service) DeleteEmbeddings() error {
+	return s.indexer.forgetAll(context.Background())
+}
+
+// Search finds the rows nearest in meaning to query, across every searchable
+// collection, nearest first. A newer call cancels this one, which then
+// returns context.Canceled; the frontend ignores results of old queries.
+func (s *Service) Search(query string, limit int) ([]SearchHit, error) {
+	ctx, cancel := context.WithCancel(context.Background())
+	s.searchMu.Lock()
+	if s.cancelSearch != nil {
+		s.cancelSearch() // stop the previous search's embed
+	}
+	s.cancelSearch = cancel
+	s.searchMu.Unlock()
+	// The search runs outside searchMu, so the next call can cancel it.
+	defer cancel() // releases the context's resources once we return
+	return s.indexer.search(ctx, query, limit)
+}

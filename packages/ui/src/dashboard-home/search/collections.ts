@@ -24,6 +24,11 @@ type CollectionConfig = {
   href?: (row: SearchRow) => string;
 };
 
+/** A list-only page opened on one row: the list reads `open` and shows that row's edit sheet. */
+function openIn(path: string) {
+  return (r: SearchRow) => `${path}?open=${encodeURIComponent(text(r.id))}`;
+}
+
 /** Joins the present values as text; missing fields are skipped. */
 function text(...values: unknown[]) {
   return values
@@ -62,12 +67,14 @@ export const SEARCH_COLLECTIONS: CollectionConfig[] = [
     label: "Bullets",
     fields: (r) => text(r.text, r.searchableText),
     title: (r) => text(r.text || r.id),
+    href: (r) => (r.experienceId ? `/experiences/${text(r.experienceId)}` : "/experiences"),
   },
   {
     key: "resumeProject",
     label: "Projects",
     fields: (r) => text(r.name, r.description, r.searchableText),
     title: (r) => text(r.name || r.id),
+    href: openIn("/resume-projects"),
   },
   {
     key: "resumeEducation",
@@ -75,18 +82,21 @@ export const SEARCH_COLLECTIONS: CollectionConfig[] = [
     fields: (r) => text(r.school, r.degree, r.field, r.searchableText),
     title: (r) => text(r.degree || r.school || r.id),
     subtitle: (r) => text(r.school),
+    href: openIn("/education"),
   },
   {
     key: "resumeSkillGroup",
     label: "Skill groups",
     fields: (r) => text(r.name, r.searchableText),
     title: (r) => text(r.name || r.id),
+    href: openIn("/skill-groups"),
   },
   {
     key: "resumeSummary",
     label: "Summaries",
     fields: (r) => text(r.text, r.searchableText),
     title: (r) => text(r.text || r.id).slice(0, 80),
+    href: openIn("/summaries"),
   },
   {
     key: "savedProject",
@@ -99,12 +109,15 @@ export const SEARCH_COLLECTIONS: CollectionConfig[] = [
     label: "Cover letters",
     fields: (r) => text(r.title, r.body, r.searchableText),
     title: (r) => text(r.title || r.id),
+    href: (r) => `/cover-letters/${text(r.id)}`,
   },
   {
     key: "applicationAnswer",
     label: "Application answers",
     fields: (r) => text(r.question, r.answer, r.searchableText),
     title: (r) => text(r.question || r.id),
+    // Answers are edited inline, so the hit filters the page to its question.
+    href: (r) => `/application-answers?q=${encodeURIComponent(text(r.question).slice(0, 60))}`,
   },
 ];
 

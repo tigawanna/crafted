@@ -1,7 +1,47 @@
 # Phase 4.3: Embeddings and search (desktop)
 
-**Status:** planned, not started. Lower priority than 04-02 and the phase 3
-gaps (owner, 2026-12-12). Replaces the earlier in-page proposal in 04-01.
+**Status:** local embeddings and semantic search built (2026-12-15), on
+**LiteRT**, not ONNX Runtime (owner, 2026-12-15). Not built yet: the
+OpenRouter source, `search_documents` + FTS5 keyword search in Go, index
+generations, and the `semantic_search` assistant tool. Replaces the earlier
+in-page proposal in 04-01.
+
+## Built (2026-12-15)
+
+Ported from Tangerine (`apps/wails-desktop/internal/embeddings`):
+
+- **Runtime: LiteRT** through `vladimirvivien/litert-go`, which loads
+  `libLiteRt` at run time through purego (no cgo). The library is downloaded
+  on first use into litert-go's shared cache (`~/.cache/litert-go`).
+  ONNX Runtime (section 1 below) is dropped.
+- **Models:** the EmbeddingGemma 2 `.litertlm` bundles on Hugging Face
+  (270M text, 440M text+vision, 740M), downloaded on demand into
+  `$XDG_DATA_HOME/CraVfted/embeddings`. All three share one text tower, so
+  their vectors share one space. The active choice is in
+  `$XDG_CONFIG_HOME/CraVfted/embeddings.json`. `CRAVFTED_EMBEDDING_MODEL`
+  adds a custom bundle or `.tflite` for development.
+- **Go:** `internal/embeddings`: `EmbeddingModelManager` (catalog, download,
+  delete, active model), `EmbeddingGemmaModel` (SentencePiece tokenizer,
+  FlatBuffer parsing, embedder + text encoder), `Indexer` (one goroutine)
+  and `Service`, the only type bound to the WebView.
+- **Vectors:** cut to **256 dims** (Matryoshka) and re-normalized, in
+  `store_embeddings` via `vec_f32`. `store_embedding_state` (`local.sql`)
+  records each vector's model and content hash, so only changed rows are
+  re-embedded; the model key is `embeddinggemma-2@256`.
+- **When:** on change (`store.OnChange`, debounced 2 s), a full re-index every
+  14 days (`embeddings-index.json`), on **Re-index now**, and after switching
+  models. Each pass skips rows whose hash and model match.
+- **Settings → Embeddings** (desktop category): models with path, size,
+  Download / Use / Delete and progress; per-collection counts, the last full
+  run, **Re-index now** and **Delete embeddings**.
+- **Search:** the dashboard search shows "Closest in meaning" above the
+  keyword hits once a model is ready. Hits link to a detail page or to a list
+  with `open=<id>` (`useOpenRow` in `packages/ui/src/library/open-row`, used by
+  every list-only library page, web included); application answers, edited
+  inline, link with `q=<question>`.
+- **Measured** (270M, Linux desktop CPU, 512-token encoder): about 1.8 s per
+  row and per query. A first full index of a few hundred rows takes minutes in
+  the background. Queries could use the 128-token signature to be faster.
 
 Goal: the user types what they remember ("the talk about offline sync") and
 gets every matching row (talks, projects, jobs, résumés…), and one click
@@ -13,17 +53,14 @@ fallback and what web gets.
 These answer the open questions further down; where a section below still
 says "owner question", this list wins.
 
-- **Models (picker, not a fixed default):** a dropdown of every ONNX build of
-  EmbeddingGemma 1 and 2 on Hugging Face, all quantizations, with the
-  smallest preselected. "Good enough" recall beats perfect: a 100–200 MB
+- **Models (picker, not a fixed default):** EmbeddingGemma 2 LiteRT bundles
+  (see Built), with the smallest preselected. (Was: every ONNX build.) "Good enough" recall beats perfect: a 100–200 MB
   model is better than keyword search alone. Several models may be installed
   at once; the page shows each one's path and size on disk so the user can
   delete the ones they don't want.
-- **EmbeddingGemma 2:** offer it when an ONNX build exists. The model list
-  decides it, not a rule here.
+- **EmbeddingGemma 2:** offered as LiteRT-LM bundles.
 - **Own settings page:** Settings → Embeddings is desktop-only and separate
-  from the general settings; it shows the runtime (ONNX Runtime) and the
-  installed models.
+  from the general settings; it shows the installed models (LiteRT runtime).
 - **Remote embeddings:** the Go worker may read the OpenRouter key from the
   local settings row, only when the user picks the OpenRouter source. Remote
   uses the same EmbeddingGemma model as local, so switching sources needs no
@@ -51,7 +88,7 @@ says "owner question", this list wins.
                                   (one row per                │
                                    searchable entity)         ▼
                                                      worker goroutine (Go)
-                                                     ├─ local: ONNX Runtime + EmbeddingGemma
+                                                     ├─ local: LiteRT + EmbeddingGemma
                                                      └─ remote: OpenRouter /embeddings
                                                               │
  search bar ──► SearchService (Go) ──► FTS / keyword hits ────┤──► Wails events ──► dropdown
@@ -67,7 +104,7 @@ in local tables outside the event log).
 The user picks one on the Embeddings settings page: **Local**, **OpenRouter**
 or **Off**.
 
-### Local: ONNX Runtime + EmbeddingGemma
+### ~~Local: ONNX Runtime + EmbeddingGemma~~ (superseded by LiteRT, see Built)
 
 - **Binding:** [`yalue/onnxruntime_go`](https://github.com/yalue/onnxruntime_go).
   It opens the ONNX Runtime shared library at run time

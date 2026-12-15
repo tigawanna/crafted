@@ -14,6 +14,16 @@ import "../github.com/wailsapp/wails/v3/internal/eventcreate.js";
 export const AuthChanged = "auth:changed";
 
 /**
+ * Name of the custom event "embeddings:index".
+ */
+export const EmbeddingsIndex = "embeddings:index";
+
+/**
+ * Name of the custom event "embeddings:runtime".
+ */
+export const EmbeddingsRuntime = "embeddings:runtime";
+
+/**
  * Name of the custom event "store:changed".
  */
 export const StoreChanged = "store:changed";

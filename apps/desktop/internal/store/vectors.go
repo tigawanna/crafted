@@ -123,6 +123,12 @@ WHERE collection_id = ? AND NOT EXISTS
 		if err != nil {
 			return fmt.Errorf("store: prune embeddings of %s: %w", id, err)
 		}
+		_, err = db.pool.ExecContext(ctx, `DELETE FROM `+embeddingStateTable+`
+WHERE collection_id = ? AND NOT EXISTS
+  (SELECT 1 FROM `+quoteIdent(table.SQLName())+` r WHERE r.`+quoteIdent(table.KeySQL())+` = `+embeddingStateTable+`.row_key)`, id)
+		if err != nil {
+			return fmt.Errorf("store: prune embedding state of %s: %w", id, err)
+		}
 	}
 	return nil
 }

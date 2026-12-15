@@ -4,13 +4,17 @@ import { RecentResumes } from "@/components/dashboard-home/RecentResumes";
 import { DashboardSearch } from "@/components/dashboard-home/search/DashboardSearch";
 import { desktopDbPersists } from "@/data-access-layer/app-db/open-desktop-db";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
+import { embeddingsReadyQueryOptions } from "@/modules/embeddings/queries";
+import { useQuery } from "@tanstack/react-query";
 import { AccountCard } from "./AccountCard";
+import { SemanticHits } from "./semantic-search/SemanticHits";
 
 const routeApi = getRouteApi("/_dashboard/");
 
 export function DashboardHome() {
   const { q } = routeApi.useSearch();
   const navigate = useNavigate();
+  const { data: semanticReady = false } = useQuery(embeddingsReadyQueryOptions);
   return (
     <div
       className="flex h-full w-full flex-col items-center justify-center gap-8 px-[5%]"
@@ -27,6 +31,8 @@ export function DashboardHome() {
               replace: true,
             });
           }}
+          extra={({ query, onNavigate }) => <SemanticHits query={query} onNavigate={onNavigate} />}
+          placeholder={semanticReady ? "Search in natural language…" : undefined}
         />
       </div>
       <AccountCard />

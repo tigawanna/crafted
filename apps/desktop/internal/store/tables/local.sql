@@ -22,6 +22,20 @@ CREATE TABLE IF NOT EXISTS store_embeddings (
 );
 --> statement-breakpoint
 
+-- What each stored embedding was made from, so the indexer re-embeds a row
+-- only when its text (content_hash) or the model changed. Kept apart from
+-- store_embeddings because local.sql can only add tables, not columns, to a
+-- file that already exists.
+CREATE TABLE IF NOT EXISTS store_embedding_state (
+  collection_id TEXT NOT NULL,
+  row_key       TEXT NOT NULL,
+  model         TEXT NOT NULL,
+  content_hash  TEXT NOT NULL,
+  embedded_at   INTEGER NOT NULL,
+  PRIMARY KEY (collection_id, row_key)
+);
+--> statement-breakpoint
+
 -- desktop_sync_target never shipped (it lacked forward_auth); a dev database
 -- may still have it. Safe to repeat, and removable once no dev copy remains.
 DROP TABLE IF EXISTS desktop_sync_target;

@@ -13,6 +13,8 @@ export const eventSourcedListSearchSchema = z.object({
   sortDirection: z.enum(["asc", "desc"]).optional(),
   /** Comma-separated `ResponsiveColumn.id` values to hide. */
   hidden: z.string().optional(),
+  /** Id of the row whose edit sheet is open. Search links set it; closing the sheet clears it. */
+  open: z.string().optional(),
 });
 
 export type EventSourcedListSearch = z.infer<typeof eventSourcedListSearchSchema>;

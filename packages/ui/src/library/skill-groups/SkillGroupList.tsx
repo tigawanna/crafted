@@ -34,6 +34,7 @@ import { SkillGroupCreateForm } from "./SkillGroupCreateForm";
 import { SkillGroupEditForm } from "./SkillGroupEditForm";
 import { SkillGroupListItems, type SkillGroupRow } from "./SkillGroupListItems";
 import { LibraryListActions } from "../LibraryListActions";
+import { useOpenRow } from "../open-row/use-open-row";
 
 const ROUTE_ID = "/_dashboard/skill-groups/" as const;
 const routeApi = getRouteApi(ROUTE_ID);
@@ -45,7 +46,8 @@ export function SkillGroupList({ extraActions }: { extraActions?: ReactNode }) {
   const resumeFilter = useResumeFilter(ROUTE_ID);
   const libraryIds = resumeFilter.libraryIds("skillGroups");
   const [createOpen, setCreateOpen] = useState(false);
-  const [editing, setEditing] = useState<SkillGroupRow | null>(null);
+  const openRow = useOpenRow({ collection: db.collections.resumeSkillGroup });
+  const setEditing = openRow.setEditing;
 
   const keyword = q.trim();
   const offset = listOffset(page);
@@ -91,6 +93,13 @@ export function SkillGroupList({ extraActions }: { extraActions?: ReactNode }) {
     ...group,
     skills: skillsUsedUnderGroup(group.id, resumeRows, skillRows),
   }));
+  // The open group may be on another page, so its skills are worked out here too.
+  const editing: SkillGroupRow | null = openRow.editing
+    ? {
+        ...openRow.editing,
+        skills: skillsUsedUnderGroup(openRow.editing.id, resumeRows, skillRows),
+      }
+    : null;
 
   const { data: totals } = useLiveQuery(
     (query) => {

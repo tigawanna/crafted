@@ -9,7 +9,6 @@ import {
 } from "@repo/app-db/query/list-query";
 import { useAppDb } from "@repo/app-db/react";
 import { deleteWithReferences } from "@repo/app-db/rows/library-resolve";
-import type { ResumeNote } from "@repo/app-db/schemas";
 import { createSortableColumns } from "@repo/libs/tanstack/db/sortable-columns";
 import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import { unwrapUnknownError } from "@repo/utils/errors";
@@ -36,6 +35,7 @@ import { useResumeFilter } from "../resume-filter/use-resume-filter";
 import { NoteCreateFormDialog } from "./NoteCreateForm";
 import { NoteEditForm } from "./NoteEditForm";
 import { NoteListItems } from "./NoteListItems";
+import { useOpenRow } from "../open-row/use-open-row";
 
 /** Web and desktop both mount this list at `/_dashboard/notes/`. */
 const ROUTE_ID = "/_dashboard/notes/" as const;
@@ -53,7 +53,7 @@ export function NoteList({ extraActions }: NoteListProps) {
   const resumeFilter = useResumeFilter(ROUTE_ID);
   const libraryIds = resumeFilter.libraryIds("notes");
   const [createOpen, setCreateOpen] = useState(false);
-  const [editing, setEditing] = useState<ResumeNote | null>(null);
+  const { editing, setEditing } = useOpenRow({ collection: db.collections.resumeNote });
 
   const keyword = q.trim();
   const offset = listOffset(page);

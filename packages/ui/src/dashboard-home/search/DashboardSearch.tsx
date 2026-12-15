@@ -2,16 +2,25 @@
    The host owns where the query lives (web and desktop keep it in the `q` search param),
    so this works on any route that passes `query` and `onQueryChange`. */
 import { Search } from "lucide-react";
-import { Activity } from "react";
+import { Activity, type ReactNode } from "react";
 import { DashboardSearchSheet } from "./DashboardSearchSheet";
 
 export type DashboardSearchProps = {
   /** Current query; `undefined` means the sheet is closed, `""` means open and empty. */
   query: string | undefined;
   onQueryChange: (next: { query: string | undefined }) => void;
+  /** Host-only results shown above the keyword hits (desktop: search by meaning). */
+  extra?: (args: { query: string; onNavigate: () => void }) => ReactNode;
+  /** Input placeholder; defaults to keyword-search wording. */
+  placeholder?: string;
 };
 
-export function DashboardSearch({ query, onQueryChange }: DashboardSearchProps) {
+export function DashboardSearch({
+  query,
+  onQueryChange,
+  extra,
+  placeholder,
+}: DashboardSearchProps) {
   const open = query !== undefined;
   return (
     <>
@@ -25,7 +34,12 @@ export function DashboardSearch({ query, onQueryChange }: DashboardSearchProps) 
         <Search className="size-6" />
       </button>
       <Activity mode={open ? "visible" : "hidden"} name="dashboard-search">
-        <DashboardSearchSheet query={query} onQueryChange={onQueryChange} />
+        <DashboardSearchSheet
+          query={query}
+          onQueryChange={onQueryChange}
+          extra={extra}
+          placeholder={placeholder}
+        />
       </Activity>
     </>
   );

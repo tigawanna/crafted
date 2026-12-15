@@ -1,0 +1,363 @@
+package embeddings
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"log/slog"
+	"strconv"
+	"sync"
+	"time"
+
+	"github.com/tigawanna/crafted/apps/desktop/internal/store"
+	es "github.com/tigawanna/locally-first/packages/event-sourced-go"
+)
+
+// IndexEvent carries IndexStatus to the settings page while a pass runs.
+const IndexEvent = "embeddings:index"
+
+// ReindexEvery is how often everything is re-embedded (owner decision,
+// 04-03). The same model on the same text gives the same vector, so this
+// mostly repairs; changes are picked up as they happen.
+const ReindexEvery = 14 * 24 * time.Hour
+
+const (
+	// changeDebounce batches a burst of writes (a sync pull, an import)
+	// into one pass instead of one per row.
+	changeDebounce = 2 * time.Second
+	// openPoll is how often the loop checks whether the library is open
+	// yet: the frontend opens it after the window loads.
+	openPoll = 2 * time.Second
+	// scheduleCheck is how often the loop asks "is a re-index due?".
+	scheduleCheck = time.Hour
+)
+
+// IndexStatus is what the settings page shows about the index.
+type IndexStatus struct {
+	Running bool   `json:"running"`
+	Done    int    `json:"done"`
+	Total   int    `json:"total"`
+	Error   string `json:"error,omitempty"`
+	// LastFullRun is when every row was last re-embedded (Unix ms, 0: never).
+	LastFullRun int64 `json:"lastFullRun"`
+}
+
+// Embedder is what the indexer needs from a model: the space's name and the
+// two embed calls. *EmbeddingModelManager has these methods, so it satisfies
+// the interface implicitly; tests pass a fake.
+type Embedder interface {
+	Model() string
+	Embed(ctx context.Context, text string) ([]float32, error)
+	EmbedQuery(ctx context.Context, text string) ([]float32, error)
+}
+
+// IndexerOptions configures an Indexer.
+type IndexerOptions struct {
+	Store  *store.Service
+	Models Embedder
+	// SchedulePath persists LastFullRun (JSON). Empty does not persist.
+	SchedulePath string
+	Log          *slog.Logger
+	// OnStatus receives every status change, from the indexer's goroutine.
+	OnStatus func(IndexStatus)
+}
+
+// Indexer keeps store_embeddings in step with the rows. One goroutine (run)
+// does all the work; everything else only sends it messages over channels,
+// so the index itself is never touched by two goroutines at once.
+type Indexer struct {
+	opts IndexerOptions
+
+	// changes carries the collection of every committed write. Buffered, so
+	// the store's callback almost never waits; when the buffer is full the
+	// send is dropped (see noteChange), which is safe because the next
+	// catch-up pass hashes every row anyway.
+	changes chan string
+	// reindex asks for a full pass. Capacity 1: a second click while one is
+	// queued changes nothing, so it is dropped too.
+	reindex chan struct{}
+
+	// cancel stops run; wg lets Stop wait until run has returned. Both are
+	// set in Start, before the goroutine exists, and only read after.
+	cancel context.CancelFunc
+	wg     sync.WaitGroup
+
+	// mu guards status. Held only to copy or update it, never across an
+	// embed or a store call, so Status() answers at once mid-pass.
+	mu     sync.Mutex
+	status IndexStatus
+}
+
+// NewIndexer builds an indexer. Nothing runs until Start.
+func NewIndexer(opts IndexerOptions) *Indexer {
+	return &Indexer{
+		opts:    opts,
+		changes: make(chan string, 256),
+		reindex: make(chan struct{}, 1),
+		status:  IndexStatus{LastFullRun: loadLastFullRun(opts.SchedulePath)},
+	}
+}
+
+// Start launches the indexer goroutine and hooks it to the store's changes.
+// Call it once; Stop ends it.
+func (ix *Indexer) Start() {
+	ctx, cancel := context.WithCancel(context.Background())
+	ix.cancel = cancel
+	store.OnChange(ix.opts.Store, ix.noteChange) // a method value as callback
+	// Add before `go`: if the goroutine were started first, a Stop racing
+	// with it could reach wg.Wait while the count is still 0 and return
+	// before run has even begun.
+	ix.wg.Add(1)
+	go func() {
+		defer ix.wg.Done() // runs however run returns, even on panic
+		ix.run(ctx)
+	}()
+}
+
+// Stop cancels the goroutine and waits for it. An embed in flight sees the
+// cancelled context and returns, so this takes at most one batch.
+func (ix *Indexer) Stop() {
+	if ix.cancel == nil {
+		return // never started
+	}
+	ix.cancel()
+	ix.wg.Wait()
+}
+
+// Reindex asks for a full pass now (the settings page's button).
+func (ix *Indexer) Reindex() {
+	// select with a default never blocks: if the buffer already holds a
+	// request, this one is dropped.
+	select {
+	case ix.reindex <- struct{}{}:
+	default:
+	}
+}
+
+// Status returns a copy of the current status.
+func (ix *Indexer) Status() IndexStatus {
+	ix.mu.Lock()
+	defer ix.mu.Unlock()
+	return ix.status // a struct is copied on return, so callers can't race us
+}
+
+// noteChange runs on the store engine's goroutine after each write. It must
+// not block the engine, hence the non-blocking send.
+func (ix *Indexer) noteChange(change es.Change) {
+	if _, ok := searchableByID(change.Collection); !ok {
+		return
+	}
+	select {
+	case ix.changes <- change.Collection:
+	default:
+	}
+}
+
+// run is the indexer's only goroutine. It waits for the library to open,
+// catches up once, then reacts to changes, the button and the schedule
+// until ctx is cancelled.
+func (ix *Indexer) run(ctx context.Context) {
+	if !ix.waitForOpen(ctx) {
+		return
+	}
+	ix.pass(ctx, collectionIDs(), ix.due())
+
+	pending := map[string]bool{} // collections changed since the last pass
+	// A stopped timer whose channel is drained: it only fires after Reset.
+	debounce := time.NewTimer(time.Hour)
+	debounce.Stop()
+	schedule := time.NewTicker(scheduleCheck)
+	defer schedule.Stop()
+	for {
+		// select waits on several channels and runs the case of whichever
+		// is ready first. ctx.Done() closes when Stop cancels the context.
+		select {
+		case <-ctx.Done():
+			debounce.Stop()
+			return
+		case collection := <-ix.changes:
+			pending[collection] = true
+			debounce.Reset(changeDebounce)
+		case <-debounce.C:
+			ids := make([]string, 0, len(pending))
+			for id := range pending {
+				ids = append(ids, id)
+			}
+			pending = map[string]bool{}
+			ix.pass(ctx, ids, false)
+		case <-ix.reindex:
+			ix.pass(ctx, collectionIDs(), true)
+		case <-schedule.C:
+			if ix.due() {
+				ix.pass(ctx, collectionIDs(), true)
+			}
+		}
+	}
+}
+
+// waitForOpen polls until the frontend has opened the library. It returns
+// false if ctx ends first.
+func (ix *Indexer) waitForOpen(ctx context.Context) bool {
+	ticker := time.NewTicker(openPoll)
+	defer ticker.Stop()
+	for !store.IsOpen(ix.opts.Store) {
+		select {
+		case <-ctx.Done():
+			return false
+		case <-ticker.C:
+		}
+	}
+	return true
+}
+
+// due reports whether the 14-day re-index is owed.
+func (ix *Indexer) due() bool {
+	last := ix.Status().LastFullRun
+	return last == 0 || time.Since(time.UnixMilli(last)) >= ReindexEvery
+}
+
+// pass embeds what changed in these collections; force re-embeds every row.
+// Without a downloaded model it does nothing: ErrNotReady is not a failure.
+func (ix *Indexer) pass(ctx context.Context, ids []string, force bool) {
+	model := ix.modelKey()
+	if model == "" || len(ids) == 0 {
+		return
+	}
+	ix.setStatus(func(s *IndexStatus) { *s = IndexStatus{Running: true, LastFullRun: s.LastFullRun} })
+	err := ix.embedCollections(ctx, ids, model, force)
+	if ctx.Err() != nil {
+		// Stopped (app exit). LiteRT reports an interrupted run as a
+		// runtime failure, not as the context's error, so report the cause.
+		err = ctx.Err()
+	}
+	finished := time.Now().UnixMilli()
+	ix.setStatus(func(s *IndexStatus) {
+		s.Running = false
+		s.Error = ""
+		if err != nil && !errors.Is(err, ErrNotReady) && !errors.Is(err, context.Canceled) {
+			s.Error = err.Error()
+		}
+		// A forced pass over everything that finished is the 14-day run.
+		if force && err == nil && len(ids) == len(searchables) {
+			s.LastFullRun = finished
+		}
+	})
+	if force && err == nil && len(ids) == len(searchables) {
+		saveLastFullRun(ix.opts.SchedulePath, finished)
+	}
+	if err != nil && ix.opts.Log != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, ErrNotReady) {
+		ix.opts.Log.Warn("embeddings: index pass stopped", "error", err)
+	}
+}
+
+// work is one row to embed.
+type work struct {
+	collection, key, text, hash string
+}
+
+// embedCollections plans the pass (cheap: hashes only), then embeds.
+func (ix *Indexer) embedCollections(ctx context.Context, ids []string, model string, force bool) error {
+	var todo []work
+	for _, id := range ids {
+		if !store.Searchable(ix.opts.Store, id) {
+			continue
+		}
+		planned, err := ix.plan(ctx, id, model, force)
+		if err != nil {
+			return err
+		}
+		todo = append(todo, planned...) // `planned...` spreads a slice into append
+	}
+	ix.setStatus(func(s *IndexStatus) { s.Total = len(todo) })
+	for index, item := range todo {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		vector, err := ix.opts.Models.Embed(ctx, item.text)
+		if err != nil {
+			return err
+		}
+		state := store.EmbeddingState{Model: model, ContentHash: item.hash}
+		if err := store.SaveEmbedding(ctx, ix.opts.Store, item.collection, item.key, state, vector); err != nil {
+			return err
+		}
+		ix.setStatus(func(s *IndexStatus) { s.Done = index + 1 })
+	}
+	return nil
+}
+
+// plan lists one collection's rows that need a vector, and forgets the
+// vectors of rows that are gone or now have no text.
+func (ix *Indexer) plan(ctx context.Context, id, model string, force bool) ([]work, error) {
+	config, _ := searchableByID(id) // ids come from searchables, so it's found
+	rows, err := ix.opts.Store.List(id)
+	if err != nil {
+		return nil, err
+	}
+	states, err := store.EmbeddingStates(ctx, ix.opts.Store, id)
+	if err != nil {
+		return nil, err
+	}
+	var todo []work
+	seen := make(map[string]bool, len(rows))
+	for _, row := range rows {
+		key := field2text(row["id"])
+		text := config.text(row)
+		if key == "" || text == "" {
+			continue
+		}
+		seen[key] = true
+		hash := contentHash(text)
+		state, ok := states[key]
+		if !force && ok && state.Model == model && state.ContentHash == hash {
+			continue
+		}
+		todo = append(todo, work{collection: id, key: key, text: text, hash: hash})
+	}
+	for key := range states {
+		if !seen[key] {
+			if err := store.ForgetEmbedding(ctx, ix.opts.Store, id, key); err != nil {
+				return nil, err
+			}
+		}
+	}
+	return todo, nil
+}
+
+// modelKey names the vector space: the model family plus the cut, so a
+// change of either re-embeds everything. "" while no model is chosen.
+func (ix *Indexer) modelKey() string {
+	model := ix.opts.Models.Model()
+	if model == "" {
+		return ""
+	}
+	return model + "@" + strconv.Itoa(Dims)
+}
+
+// setStatus applies change under mu, then reports the new status outside
+// it: OnStatus emits a Wails event, and nothing slow runs while mu is held.
+func (ix *Indexer) setStatus(change func(*IndexStatus)) {
+	ix.mu.Lock()
+	change(&ix.status)
+	snapshot := ix.status
+	ix.mu.Unlock()
+	if ix.opts.OnStatus != nil {
+		ix.opts.OnStatus(snapshot)
+	}
+}
+
+// contentHash fingerprints a row's text, so an unchanged row is skipped.
+func contentHash(text string) string {
+	sum := sha256.Sum256([]byte(text)) // a [32]byte array, not a slice
+	return hex.EncodeToString(sum[:])  // sum[:] makes a slice over it
+}
+
+// collectionIDs lists every searchable collection.
+func collectionIDs() []string {
+	ids := make([]string, len(searchables))
+	for index, item := range searchables {
+		ids[index] = item.ID
+	}
+	return ids
+}
