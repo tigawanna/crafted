@@ -4,6 +4,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { DesktopDbProvider } from "@/data-access-layer/app-db/DesktopDbProvider";
 import { cn } from "@/lib/utils";
 import { appHotkeys } from "@/modules/desktop-shell/app-hotkeys";
+import { tabKey } from "@/modules/desktop-shell/tabs-state";
+import { useTabs } from "@/modules/desktop-shell/tabs-store";
 import { trackEditFocus } from "@/modules/desktop-shell/edit-commands";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
@@ -11,6 +13,7 @@ import { useEffect, useState } from "react";
 import { useShellCommands } from "./-components/shell/hooks/use-shell-commands";
 import { useShellShortcuts } from "./-components/shell/hooks/use-shell-shortcuts";
 import { useTabSync } from "./-components/shell/hooks/use-tab-sync";
+import { KeepAliveTabs } from "./-components/shell/keep-alive/KeepAliveTabs";
 import { StatusBar } from "./-components/shell/StatusBar";
 import { TabStrip } from "./-components/shell/tabs/TabStrip";
 import { ShortcutsDialog } from "./-components/shell/titlebar/ShortcutsDialog";
@@ -71,8 +74,12 @@ function DesktopChrome() {
   );
 }
 
-/** The résumé AI tab and settings fill the page edge to edge (their panes scroll on their own). */
+/** The résumé AI tab and settings fill the page edge to edge (their panes scroll on their own).
+    The 5 most recently used tabs stay mounted in <Activity>, so switching back keeps their state.
+    <main> is the one scroll container, so scroll position is shared between tabs. */
 function DashboardMain() {
+  const { tabs } = useTabs();
+  const openKeys = new Set(tabs.map((tab) => tabKey({ path: tab.path })));
   const fullBleed = useLocation({
     select: (location) => {
       if (/^\/settings\/?$/.test(location.pathname)) return true;
@@ -90,7 +97,9 @@ function DashboardMain() {
         fullBleed ? "overflow-hidden" : "overflow-auto p-6",
       )}
     >
-      <Outlet />
+      <KeepAliveTabs openKeys={openKeys}>
+        <Outlet />
+      </KeepAliveTabs>
     </main>
   );
 }
