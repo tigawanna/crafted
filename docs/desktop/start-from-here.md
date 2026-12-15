@@ -7,13 +7,13 @@ into one line below) and move answered owner rows into the plan they belong to.
 
 ## Where things stand (as of 2026-12-15)
 
-- Only `main` deploys; pushing `feat/desktop` is safe. `main` is 18 commits behind `feat/desktop` (last merge 2026-12-12); `origin/feat/desktop` lacks the 2 newest local commits (c9920e5d, 56a3b9e1).
+- Only `main` deploys; pushing `feat/desktop` is safe. `main` = `feat/desktop` as of 2026-12-15 (fast-forward to f8946d58; web Hosting and GCP deployed).
 - The 2026-12-15 cleanup handoff is done and archived ([do-not-reference/desktop](../do-not-reference/desktop/handoff-2026-12-15-desktop-cleanup.md)): Go under `internal/`, SQLite on liustack (Turso gone), React `<Activity>` tabs, app icon, in-app updater.
 - Search by meaning runs on device: EmbeddingGemma 2 on LiteRT, models in the machine-wide `~/.cache/litert-models` shared with Tangerine ([04-03 → Built](04-03-embeddings-and-search.md#built-2026-12-15)). Ctrl+K palette fuses keyword and semantic hits; Settings → Embeddings has Models / Index / Activity tabs; background work shows in the status bar with Stop and Pause.
 - Owner has run the app with the embeddings work (2026-12-15); the palette with real merged results and Stop/Pause haven't been checked there yet.
 - The updater ships unsigned: `internal/updater/updater-public-key.txt` is empty. `desktop-v0.1.0` (pre-liustack, no updater) is the only release, so its users reinstall once.
 - AI runs in the page with the user's OpenRouter key; desktop has every AI surface but hasn't run with a real key. The assistant has no semantic search tool yet.
-- Sync preflight (`GET /api/sync/access`) is built on web, desktop and Nest but **not deployed**.
+- Sync preflight (`GET /api/sync/access`) is deployed (2026-12-15): the gateway answers 401 without a token. Not yet tried with a signed-in account.
 
 ## Owner input needed
 
@@ -21,9 +21,8 @@ Fill in the last column; the next session acts on it and clears answered rows.
 
 | #   | Question                                                          | Context                                                                                                                                                                                                      | Your answer |
 | --- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
-| 1   | Merge `feat/desktop` into `main` to ship the sync preflight?      | Merging deploys web and Nest. Preflight blocks pushes from unverified accounts.                                                                                                                              |             |
-| 2   | Run the desktop AI check (queue 7)? It needs your OpenRouter key. | Add the key yourself in Settings → AI; the session never sees it.                                                                                                                                            |             |
-| 3   | Sign updates before the next release?                             | `go run ./cmd/release-sign keygen`, add `UPDATER_SIGNING_KEY` as a repo secret, commit the public key ([install.md](../../apps/desktop/docs/install.md)). Unsigned still checks the release's checksum file. |             |
+| 1   | Run the desktop AI check (queue 7)? It needs your OpenRouter key. | Add the key yourself in Settings → AI; the session never sees it.                                                                                                                                            |             |
+| 2   | Sign updates before the next release?                             | `go run ./cmd/release-sign keygen`, add `UPDATER_SIGNING_KEY` as a repo secret, commit the public key ([install.md](../../apps/desktop/docs/install.md)). Unsigned still checks the release's checksum file. |             |
 
 ## Queue (in order)
 
@@ -48,7 +47,7 @@ Fill in the last column; the next session acts on it and clears answered rows.
    key, title and route so answers can link rows. Then the OpenRouter
    embedding source (step 5) for users who don't want a local model.
 
-4. **Release desktop-v0.2.0** (after owner input #3): the first release
+4. **Release desktop-v0.2.0** (after owner input #2): the first release
    with the updater. Build and launch on macOS and Windows first: liustack
    has only run on Linux, and LiteRT's downloaded library may need
    Gatekeeper / DLL search-path care
@@ -66,11 +65,13 @@ Fill in the last column; the next session acts on it and clears answered rows.
    create / edit / reorder / delete with and without network, quit during a
    sync, delete `local.db*` for a clean app, and server → desktop pull.
 
-7. **Desktop AI with a key** (owner input #2): `edit_resume` on the AI
+7. **Desktop AI with a key** (owner input #1): `edit_resume` on the AI
    tab, and chat history survives a restart
    ([04-01 exit gate](04-01-local-ai-in-browser.md#exit-gate)).
 
-8. **Live checks** (after the next deploy):
+8. **Live checks** (deployed 2026-12-15):
+   - Sync preflight: a verified account syncs; an unverified one is told
+     why before any push.
    - Web: assistant calls `openrouter.ai`, `mutate_collection` shows the diff
      card, sync still pushes.
    - Sync slots: runs at :00/:15/:30/:45 (+≤30 s); a web edit reaches
