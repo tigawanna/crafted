@@ -114,10 +114,12 @@ type EmbeddingModelManager struct {
 	activeID string
 	runtime  EmbeddingRuntime
 
-	// progressMu guards last. It is separate from mu so Status() answers
-	// while a long download is under way.
+	// progressMu guards last and cancelDownload. It is separate from mu so
+	// Status() and CancelDownload answer while a long download is under way.
 	progressMu sync.Mutex
 	last       Progress
+	// cancelDownload stops the download in flight (nil when none).
+	cancelDownload context.CancelFunc
 }
 
 // NewEmbeddingModelManager builds the manager and restores the active model.
@@ -255,7 +257,36 @@ func (m *EmbeddingModelManager) DownloadModel(ctx context.Context, id string) er
 	if info, err := os.Stat(destination); err == nil && info.Size() > 0 {
 		return nil
 	}
-	return downloadToFile(ctx, descriptor.Source, destination, m.emit)
+	// A cancellable context for just this download, so CancelDownload can
+	// stop it. downloadToFile removes its part file when it fails.
+	ctx, cancel := context.WithCancel(ctx)
+	m.progressMu.Lock()
+	m.cancelDownload = cancel
+	m.progressMu.Unlock()
+	defer func() {
+		m.progressMu.Lock()
+		m.cancelDownload = nil
+		m.progressMu.Unlock()
+		cancel()
+	}()
+	err := downloadToFile(ctx, descriptor.Source, destination, m.emit)
+	if ctx.Err() != nil {
+		// Cancelled: say so, instead of leaving "downloading 40%" or a
+		// "failed" the user didn't cause.
+		m.emit(Progress{Phase: "cancelled", File: descriptor.FileName})
+		return context.Canceled
+	}
+	return err
+}
+
+// CancelDownload stops the download in flight, if any.
+func (m *EmbeddingModelManager) CancelDownload() {
+	m.progressMu.Lock()
+	cancel := m.cancelDownload
+	m.progressMu.Unlock()
+	if cancel != nil {
+		cancel()
+	}
 }
 
 // SelectModel makes id the active model and persists the choice. The model

@@ -35,4 +35,13 @@ describe("backgroundTasks", () => {
     ]);
     expect(tasks[0]).toMatchObject({ detail: "50.0 MB of 200.0 MB", percent: 25 });
   });
+
+  it("shows a pause in place of the idle index, and drops it once over", () => {
+    const now = new Date(2026, 11, 15, 15, 0).getTime();
+    const index = { ...idle, pausedUntil: now + 30 * 60_000 };
+    const [task] = backgroundTasks({ progress: undefined, index, now });
+    expect(task).toMatchObject({ title: "Indexing paused", state: "paused", kind: "index" });
+    expect(task?.detail).toContain("Edits wait until");
+    expect(backgroundTasks({ progress: undefined, index, now: now + 31 * 60_000 })).toEqual([]);
+  });
 });

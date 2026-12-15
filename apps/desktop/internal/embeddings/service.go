@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"sync"
+	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
@@ -130,6 +131,22 @@ func (s *Service) IndexStatus() IndexStatus { return s.indexer.Status() }
 
 // IndexHistory lists the indexer's recent passes, newest first.
 func (s *Service) IndexHistory() []IndexRun { return s.indexer.History() }
+
+// CancelIndexing stops the index pass in flight.
+func (s *Service) CancelIndexing() { s.indexer.Cancel() }
+
+// PauseIndexing stops the pass in flight and holds background indexing for
+// the given minutes (0 resumes now); a catch-up pass runs when it ends.
+func (s *Service) PauseIndexing(minutes int) {
+	s.indexer.Pause(time.Duration(minutes) * time.Minute)
+}
+
+// ResumeIndexing ends a pause early.
+func (s *Service) ResumeIndexing() { s.indexer.Resume() }
+
+// CancelDownload stops the model download in flight; its part file is
+// removed and a later Download starts over.
+func (s *Service) CancelDownload() { s.models.CancelDownload() }
 
 // Reindex re-embeds every row now (the page's button).
 func (s *Service) Reindex() { s.indexer.Reindex() }

@@ -24,6 +24,8 @@ type IndexRun struct {
 	Embedded int    `json:"embedded"`
 	Total    int    `json:"total"`
 	Error    string `json:"error,omitempty"`
+	// Cancelled is true when the user stopped it (Cancel or Pause).
+	Cancelled bool `json:"cancelled,omitempty"`
 }
 
 // maxIndexRuns bounds the history kept in memory. It is not persisted: it
@@ -34,7 +36,7 @@ const maxIndexRuns = 30
 // to embed and did not fail are left out, or every launch would add one.
 // The caller must not hold ix.mu; recordRun takes it briefly.
 func (ix *Indexer) recordRun(run IndexRun) {
-	if run.Total == 0 && run.Error == "" {
+	if run.Total == 0 && run.Error == "" && !run.Cancelled {
 		return
 	}
 	ix.mu.Lock()

@@ -51,6 +51,12 @@ Ported from Tangerine (`apps/wails-desktop/internal/embeddings`):
 - **Background work in the status bar:** model downloads and index passes
   show as one item while they run (nothing when idle); clicking lists them
   with progress and links to Activity (`modules/background-tasks`).
+- **Stop and pause:** the status bar popover and the Index tab share
+  `IndexingControls`. Stop cancels the pass in flight (`Indexer.Cancel`);
+  Pause holds indexing for 15 min to 4 h (capped at 8 h in Go), shows in the
+  status bar while on, and ends with one catch-up pass over everything, so
+  no edit made meanwhile is skipped (`indexer_control.go`). A download has
+  its own cancel (`CancelDownload`), and "Stop all" stops both.
 - **Search: the Ctrl+K palette** (title bar, any page; `shell/palette`).
   Keyword hits from the AppDb appear as you type; 250 ms after typing
   stops, Go embeds the query and the semantic hits are merged by reciprocal

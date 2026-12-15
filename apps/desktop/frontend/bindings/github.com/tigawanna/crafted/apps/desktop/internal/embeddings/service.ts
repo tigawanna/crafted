@@ -26,6 +26,21 @@ export function ActiveModel(): $CancellablePromise<string> {
 }
 
 /**
+ * CancelDownload stops the model download in flight; its part file is
+ * removed and a later Download starts over.
+ */
+export function CancelDownload(): $CancellablePromise<void> {
+    return $Call.ByID(1735636240);
+}
+
+/**
+ * CancelIndexing stops the index pass in flight.
+ */
+export function CancelIndexing(): $CancellablePromise<void> {
+    return $Call.ByID(3574009916);
+}
+
+/**
  * Counts returns how many rows of each searchable collection have a vector
  * for the active model, next to how many rows there are.
  */
@@ -85,6 +100,14 @@ export function ModelsDir(): $CancellablePromise<string> {
 }
 
 /**
+ * PauseIndexing stops the pass in flight and holds background indexing for
+ * the given minutes (0 resumes now); a catch-up pass runs when it ends.
+ */
+export function PauseIndexing(minutes: number): $CancellablePromise<void> {
+    return $Call.ByID(1765123352, minutes);
+}
+
+/**
  * Prepare stages the LiteRT runtime and loads the active model, so the first
  * search doesn't pay for it.
  */
@@ -107,10 +130,15 @@ export function Reindex(): $CancellablePromise<void> {
 }
 
 /**
+ * ResumeIndexing ends a pause early.
+ */
+export function ResumeIndexing(): $CancellablePromise<void> {
+    return $Call.ByID(2461121525);
+}
+
+/**
  * RevealModel opens the system file manager on a model: the bundle selected
- * when it is downloaded, otherwise the shared models folder. It goes through
- * app.Env, Wails' handle on OS features, which runs the call on the main
- * thread as file managers and portals require.
+ * when it is downloaded, otherwise the shared models folder.
  */
 export function RevealModel(id: string): $CancellablePromise<void> {
     return $Call.ByID(4221299716, id);
@@ -126,8 +154,10 @@ export function Search(query: string, limit: number): $CancellablePromise<$model
 }
 
 /**
- * SelectModel makes a downloaded model the active one. Its vectors live in a
- * different space, so the indexer re-embeds everything right away.
+ * SelectModel makes a downloaded model the active one. A model from another
+ * family embeds into a different space, so the indexer re-embeds everything
+ * right away; the EmbeddingGemma 2 bundles share one text encoder (and one
+ * store key), so switching between them keeps the index as it is.
  */
 export function SelectModel(id: string): $CancellablePromise<void> {
     return $Call.ByID(254672551, id);

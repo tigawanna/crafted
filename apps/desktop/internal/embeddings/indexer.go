@@ -44,6 +44,8 @@ type IndexStatus struct {
 	StartedAt int64  `json:"startedAt,omitempty"`
 	// LastFullRun is when every row was last re-embedded (Unix ms, 0: never).
 	LastFullRun int64 `json:"lastFullRun"`
+	// PausedUntil is when a pause ends (Unix ms, 0: not paused).
+	PausedUntil int64 `json:"pausedUntil,omitempty"`
 }
 
 // Embedder is what the indexer needs from a model: the space's name and the
@@ -80,17 +82,23 @@ type Indexer struct {
 	// reindex asks for a full pass. Capacity 1: a second click while one is
 	// queued changes nothing, so it is dropped too.
 	reindex chan struct{}
+	// control wakes the loop when a pause starts or ends (see poke).
+	control chan struct{}
 
 	// cancel stops run; wg lets Stop wait until run has returned. Both are
 	// set in Start, before the goroutine exists, and only read after.
 	cancel context.CancelFunc
 	wg     sync.WaitGroup
 
-	// mu guards status and history. Held only to copy or update them, never
-	// across an embed or a store call, so Status() answers at once mid-pass.
+	// mu guards status, history and passCancel. Held only to copy or update
+	// them, never across an embed or a store call, so Status() answers at
+	// once mid-pass.
 	mu      sync.Mutex
 	status  IndexStatus
 	history []IndexRun
+	// passCancel stops the pass in flight (nil between passes); see
+	// passContext in indexer_control.go.
+	passCancel context.CancelFunc
 }
 
 // NewIndexer builds an indexer. Nothing runs until Start.
@@ -99,6 +107,7 @@ func NewIndexer(opts IndexerOptions) *Indexer {
 		opts:    opts,
 		changes: make(chan string, 256),
 		reindex: make(chan struct{}, 1),
+		control: make(chan struct{}, 1),
 		status:  IndexStatus{LastFullRun: loadLastFullRun(opts.SchedulePath)},
 	}
 }
@@ -172,21 +181,30 @@ func (ix *Indexer) run(ctx context.Context) {
 	}
 
 	pending := map[string]bool{} // collections changed since the last pass
-	// A stopped timer whose channel is drained: it only fires after Reset.
+	// Stopped timers whose channels are drained: they only fire after Reset.
 	debounce := time.NewTimer(time.Hour)
 	debounce.Stop()
+	resume := time.NewTimer(time.Hour)
+	resume.Stop()
 	schedule := time.NewTicker(scheduleCheck)
 	defer schedule.Stop()
+	// While paused, work is only remembered: owed collects what to do when
+	// the pause ends, so nothing is lost and nothing runs twice.
+	paused := false
+	owedForce := false
 	for {
 		// select waits on several channels and runs the case of whichever
 		// is ready first. ctx.Done() closes when Stop cancels the context.
 		select {
 		case <-ctx.Done():
 			debounce.Stop()
+			resume.Stop()
 			return
 		case collection := <-ix.changes:
 			pending[collection] = true
-			debounce.Reset(changeDebounce)
+			if !paused {
+				debounce.Reset(changeDebounce)
+			}
 		case <-debounce.C:
 			ids := make([]string, 0, len(pending))
 			for id := range pending {
@@ -195,13 +213,49 @@ func (ix *Indexer) run(ctx context.Context) {
 			pending = map[string]bool{}
 			ix.pass(ctx, ids, false, ReasonEdits)
 		case <-ix.reindex:
+			if paused {
+				owedForce = true
+				continue
+			}
 			ix.pass(ctx, collectionIDs(), true, ReasonManual)
 		case <-schedule.C:
-			if ix.due() {
+			if !paused && ix.due() {
 				ix.pass(ctx, collectionIDs(), true, ReasonSchedule)
 			}
+		case <-ix.control:
+			left := ix.pausedFor()
+			if left > 0 {
+				paused = true
+				debounce.Stop()
+				resume.Reset(left)
+				continue
+			}
+			resume.Stop()
+			if paused {
+				paused = false
+				owedForce = ix.catchUp(ctx, owedForce)
+				pending = map[string]bool{}
+			}
+		case <-resume.C:
+			ix.setStatus(func(s *IndexStatus) { s.PausedUntil = 0 })
+			paused = false
+			owedForce = ix.catchUp(ctx, owedForce)
+			pending = map[string]bool{}
 		}
 	}
+}
+
+// catchUp runs after a pause: one pass over every collection, forced when a
+// re-index was asked for meanwhile. A pass skips rows whose hash and model
+// match, so an unforced pass over everything is cheap and misses nothing.
+// It returns the new "re-index owed" flag, which is always false.
+func (ix *Indexer) catchUp(ctx context.Context, force bool) bool {
+	if force {
+		ix.pass(ctx, collectionIDs(), true, ReasonManual)
+		return false
+	}
+	ix.pass(ctx, collectionIDs(), false, ReasonResume)
+	return false
 }
 
 // waitForOpen polls until the frontend has opened the library. It returns
@@ -232,15 +286,26 @@ func (ix *Indexer) pass(ctx context.Context, ids []string, force bool, reason st
 	if model == "" || len(ids) == 0 {
 		return
 	}
+	if ix.pausedFor() > 0 {
+		return
+	}
 	started := nowMillis()
 	ix.setStatus(func(s *IndexStatus) {
-		*s = IndexStatus{Running: true, Reason: reason, StartedAt: started, LastFullRun: s.LastFullRun}
+		*s = IndexStatus{Running: true, Reason: reason, StartedAt: started, LastFullRun: s.LastFullRun, PausedUntil: s.PausedUntil}
 	})
-	err := ix.embedCollections(ctx, ids, model, force)
-	if ctx.Err() != nil {
-		// Stopped (app exit). LiteRT reports an interrupted run as a
-		// runtime failure, not as the context's error, so report the cause.
-		err = ctx.Err()
+	passCtx, done := ix.passContext(ctx)
+	err := ix.embedCollections(passCtx, ids, model, force)
+	// Read the context's state before done(): done cancels it, after which
+	// Err() is always non-nil.
+	stopped := passCtx.Err()
+	done()
+	cancelled := false
+	if stopped != nil {
+		// Stopped: app exit, Cancel or Pause. LiteRT reports an interrupted
+		// run as a runtime failure, not as the context's error, so report
+		// the cause instead.
+		err = stopped
+		cancelled = ctx.Err() == nil // the loop still runs: the user stopped it
 	}
 	finished := time.Now().UnixMilli()
 	ix.setStatus(func(s *IndexStatus) {
@@ -261,6 +326,7 @@ func (ix *Indexer) pass(ctx context.Context, ids []string, force bool, reason st
 	ix.recordRun(IndexRun{
 		Reason: reason, StartedAt: started, FinishedAt: finished,
 		Embedded: final.Done, Total: final.Total, Error: final.Error,
+		Cancelled: cancelled,
 	})
 	if err != nil && ix.opts.Log != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, ErrNotReady) {
 		ix.opts.Log.Warn("embeddings: index pass stopped", "error", err)

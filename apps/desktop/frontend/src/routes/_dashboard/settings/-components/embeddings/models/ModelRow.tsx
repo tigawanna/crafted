@@ -1,6 +1,11 @@
 /* One model: name, size and what it is for, then its controls on the right.
-   Downloaded: show in folder, delete, and a switch to make it the active one.
-   Not downloaded: one Download button, and a progress bar while it runs. */
+   Downloaded: show in folder, delete, and a switch to make it the active one
+   (clicking anywhere on the row does the same). Not downloaded: one Download
+   button, and a progress bar while it runs.
+
+   Three looks, so the state reads at a glance: the active model has a solid
+   primary border and tint; a downloaded one a plain raised card; one not on
+   disk a dashed outline. Every row lifts on hover. */
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
@@ -55,18 +60,28 @@ export function ModelRow({ model }: { model: EmbeddingModelStatus }) {
     ? `${formatBytes({ bytes: model.onDiskBytes || model.approxBytes })} on disk`
     : `${formatBytes({ bytes: model.approxBytes })} to download`;
   const sharedWith = model.sharedWith ?? [];
+  // A downloaded model that isn't in use switches on a click anywhere.
+  const switchable = model.downloaded && !model.active && !select.isPending;
 
   return (
     <li
       className={cn(
-        "flex items-center gap-4 rounded-lg border px-4 py-3 transition-colors",
-        model.active ? "border-primary/40 bg-primary/5" : "border-base-content/10",
+        "group flex items-center gap-4 rounded-lg border px-4 py-3 transition-colors",
+        rowLook({ active: model.active, downloaded: model.downloaded }),
+        switchable && "cursor-pointer",
       )}
+      onClick={switchable ? () => select.mutate() : undefined}
+      data-active={model.active}
       data-test={`embedding-model-${model.id}`}
     >
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex flex-wrap items-baseline gap-x-2">
           <h3 className="text-sm font-medium">{model.name}</h3>
+          {model.active ? (
+            <span className="rounded-sm bg-primary/15 px-1.5 py-px text-[10px] font-medium tracking-wide text-primary uppercase">
+              In use
+            </span>
+          ) : null}
           <span className="text-xs tabular-nums text-muted-foreground">
             {downloading && percent !== undefined ? `${percent}% downloaded` : size}
           </span>
@@ -82,7 +97,12 @@ export function ModelRow({ model }: { model: EmbeddingModelStatus }) {
           />
         ) : null}
       </div>
-      <div className="flex shrink-0 items-center gap-1">
+      {/* Clicks on the controls stay theirs: without stopPropagation a
+          click on Delete would also bubble up and switch models. */}
+      <div
+        className="flex shrink-0 items-center gap-1"
+        onClick={(event) => event.stopPropagation()}
+      >
         {model.downloaded ? (
           <>
             <IconAction
@@ -121,6 +141,14 @@ export function ModelRow({ model }: { model: EmbeddingModelStatus }) {
       </div>
     </li>
   );
+}
+
+function rowLook({ active, downloaded }: { active: boolean; downloaded: boolean }) {
+  if (active) return "border-primary/70 bg-primary/10 hover:border-primary";
+  if (downloaded) {
+    return "border-base-content/15 bg-base-200/60 hover:border-base-content/35 hover:bg-base-200";
+  }
+  return "border-dashed border-base-content/20 hover:border-base-content/40 hover:bg-base-200/40";
 }
 
 export function IconAction({

@@ -10,7 +10,9 @@ import {
 import { formatLocaleDateTime } from "@repo/utils/date-helpers";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
+import { IndexingControls } from "../../../../-components/indexing-controls/IndexingControls";
 import { ForgetVectorsButton } from "./ForgetVectorsButton";
+import { RunningPass } from "./RunningPass";
 
 /** Go re-indexes everything this often (indexer.go ReindexEvery). */
 const REINDEX_EVERY_MS = 14 * 24 * 60 * 60 * 1000;
@@ -27,26 +29,29 @@ export function IndexTab() {
 
   return (
     <section className="flex flex-col gap-4" data-test="embedding-index">
-      <div className="flex items-center justify-between gap-4">
-        <p className="text-sm text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p className="min-w-64 flex-1 text-sm text-muted-foreground">
           <span className="tabular-nums text-base-content">{embedded}</span> of{" "}
           <span className="tabular-nums">{total}</span> rows searchable by meaning. Vectors stay on
           this device and never sync.
         </p>
         <div className="flex shrink-0 items-center gap-1">
           <ForgetVectorsButton disabled={running} />
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={running}
-            onClick={() => reindex.mutate()}
-            data-test="embedding-reindex"
-          >
-            <RefreshCw className={running ? "size-4 animate-spin" : "size-4"} aria-hidden />
-            {running ? "Indexing…" : "Re-index"}
-          </Button>
+          {running ? null : (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => reindex.mutate()}
+              data-test="embedding-reindex"
+            >
+              <RefreshCw className="size-4" aria-hidden />
+              Re-index
+            </Button>
+          )}
+          <IndexingControls status={status} />
         </div>
       </div>
+      {running ? <RunningPass status={status} /> : null}
       <table className="w-full text-sm" data-test="embedding-counts">
         <thead className="text-xs text-muted-foreground">
           <tr className="border-b border-base-content/10">

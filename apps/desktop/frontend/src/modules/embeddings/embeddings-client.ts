@@ -31,6 +31,12 @@ export const embeddingsClient = {
   indexHistory: async () => (await Embeddings.IndexHistory()) ?? [],
   counts: async () => (await Embeddings.Counts()) ?? [],
   reindex: () => Embeddings.Reindex(),
+  /** Stops the index pass in flight; the next edit or start picks up the rest. */
+  cancelIndexing: () => Embeddings.CancelIndexing(),
+  /** Holds background indexing for `minutes`; a catch-up pass runs after. */
+  pauseIndexing: ({ minutes }: { minutes: number }) => Embeddings.PauseIndexing(minutes),
+  resumeIndexing: () => Embeddings.ResumeIndexing(),
+  cancelDownload: () => Embeddings.CancelDownload(),
   deleteEmbeddings: () => Embeddings.DeleteEmbeddings(),
   search: async ({ query, limit = 12 }: { query: string; limit?: number }) =>
     (await Embeddings.Search(query, limit)) ?? [],

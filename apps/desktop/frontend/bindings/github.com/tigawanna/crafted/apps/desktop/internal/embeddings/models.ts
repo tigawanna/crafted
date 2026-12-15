@@ -66,6 +66,11 @@ export interface IndexRun {
     "embedded": number;
     "total": number;
     "error"?: string;
+
+    /**
+     * Cancelled is true when the user stopped it (Cancel or Pause).
+     */
+    "cancelled"?: boolean;
 }
 
 /**
@@ -87,6 +92,11 @@ export interface IndexStatus {
      * LastFullRun is when every row was last re-embedded (Unix ms, 0: never).
      */
     "lastFullRun": number;
+
+    /**
+     * PausedUntil is when a pause ends (Unix ms, 0: not paused).
+     */
+    "pausedUntil"?: number;
 }
 
 /**
