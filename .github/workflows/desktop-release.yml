@@ -7,6 +7,9 @@
 # or run it by hand from the Actions tab with main selected. Tags on feature
 # branches, and manual runs from any other branch, stop at the first job.
 #
+# Repository secret, once updater-public-key.txt has a key:
+#   UPDATER_SIGNING_KEY  base64 Ed25519 seed from `go run ./cmd/release-sign keygen`
+#
 # Repository variables (Settings → Secrets and variables → Actions → Variables),
 # public values baked into the binary:
 #   DESKTOP_API_URL  API Gateway (or Nest) URL the app signs in and syncs with
@@ -74,7 +77,9 @@ jobs:
             exit 1
           fi
           pkg=github.com/tigawanna/crafted/apps/desktop/internal/auth
-          echo "ldflags=-X $pkg.apiBaseURL=$API_URL -X $pkg.webBaseURL=$WEB_URL -X $pkg.callbackScheme=cravfted" >> "$GITHUB_OUTPUT"
+          # The updater compares this with the newest release (internal/buildinfo).
+          version="-X github.com/tigawanna/crafted/apps/desktop/internal/buildinfo.Version=${RELEASE_TAG#desktop-v}"
+          echo "ldflags=-X $pkg.apiBaseURL=$API_URL -X $pkg.webBaseURL=$WEB_URL -X $pkg.callbackScheme=cravfted $version" >> "$GITHUB_OUTPUT"
 
   quality:
     name: Desktop checks
@@ -183,10 +188,45 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: apps/desktop/go.mod
+          cache-dependency-path: |
+            apps/desktop/go.sum
+            go.work.sum
+
       - uses: actions/download-artifact@v7
         with:
           path: dist
           merge-multiple: true
+
+      # Installed apps built with a key in
+      # apps/desktop/internal/updater/updater-public-key.txt reject unsigned
+      # releases, so once that file has a key a missing secret stops the
+      # release here rather than publish something no copy can update to.
+      # Setup: apps/desktop/docs/install.md ("Signing updates").
+      - name: Sign artifacts for the updater
+        env:
+          UPDATER_SIGNING_KEY: ${{ secrets.UPDATER_SIGNING_KEY }}
+        run: |
+          dist="$PWD/dist"
+          for file in cravfted-linux-amd64 cravfted-windows-amd64.exe cravfted-darwin-universal.zip; do
+            test -f "dist/$file" || { echo "::error::dist/$file is missing"; exit 1; }
+          done
+          if [ ! -s apps/desktop/internal/updater/updater-public-key.txt ]; then
+            echo "::warning::No updater public key committed; this release is only checksum-verified."
+            exit 0
+          fi
+          if [ -z "$UPDATER_SIGNING_KEY" ]; then
+            echo "::error::Set the UPDATER_SIGNING_KEY repository secret."
+            exit 1
+          fi
+          (cd apps/desktop && go run ./cmd/release-sign sign \
+            "$dist/cravfted-linux-amd64" \
+            "$dist/cravfted-windows-amd64.exe" \
+            "$dist/cravfted-darwin-universal.zip")
 
       - name: Generate checksums
         working-directory: dist
@@ -203,8 +243,6 @@ jobs:
           make_latest: ${{ !(contains(env.RELEASE_TAG, '-rc') || contains(env.RELEASE_TAG, '-beta')) }}
           fail_on_unmatched_files: true
           overwrite_files: true
-          files: |
-            dist/cravfted-linux-amd64
-            dist/cravfted-windows-amd64.exe
-            dist/cravfted-darwin-universal.zip
-            dist/SHA256SUMS
+          # The three artifacts (checked above), their .sig files when signed,
+          # and SHA256SUMS.
+          files: dist/*

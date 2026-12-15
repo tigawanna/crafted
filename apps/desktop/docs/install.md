@@ -58,7 +58,8 @@ Each GitHub release on `tigawanna/crafted` must contain:
 - `cravfted-linux-amd64`: the raw binary
 - `cravfted-darwin-universal.zip`: a zip containing `cravfted.app`
 - `cravfted-windows-amd64.exe`
-- `SHA256SUMS`: the output of `sha256sum *` over the three files above
+- `SHA256SUMS`: the output of `sha256sum *` over the files above
+- `<file>.sig` for each of the three apps, once updates are signed (below)
 
 The scripts download from `releases/latest`, so the newest release on the repo
 must be a desktop release.
@@ -81,3 +82,32 @@ Before the first release, set two repository variables (Settings → Secrets and
 variables → Actions → Variables): `DESKTOP_API_URL` and `DESKTOP_WEB_URL`. They
 are compiled into the app as its production sign-in and sync endpoints. They
 are public values, not secrets.
+
+## In-app updates
+
+Release builds (`-tags production`) check `releases/latest` on launch and every
+6 hours (`internal/updater`). When a newer `desktop-v*` release exists they open
+the built-in Wails updater window, download the asset for the platform, verify
+it and swap it in. Dev builds never check. The workflow stamps the version from
+the tag (`desktop-v0.2.0` → `0.2.0`) into `internal/buildinfo.Version`.
+
+### Signing updates
+
+Without a key the updater only checks the download against `SHA256SUMS`, which
+comes from the same release. With a key, every release must carry Ed25519
+signatures made with a secret that never leaves GitHub. To turn it on once:
+
+```bash
+cd apps/desktop
+go run ./cmd/release-sign keygen internal/updater/updater-public-key.txt ~/cravfted-updater.key
+```
+
+1. Add the contents of `~/cravfted-updater.key` as the repository secret
+   `UPDATER_SIGNING_KEY` (Settings → Secrets and variables → Actions → Secrets),
+   then delete the file or keep it in a password manager.
+2. Commit `internal/updater/updater-public-key.txt`.
+
+From then on the release workflow refuses to publish without the secret, and
+every app built with the key rejects unsigned releases. Losing the secret means
+installed copies can no longer update themselves; they would need a manual
+reinstall from a release signed with a new key.

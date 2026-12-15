@@ -8,14 +8,15 @@ import (
 	"strings"
 
 	"log"
-	"time"
 
 	"github.com/adrg/xdg"
 	"github.com/tigawanna/crafted/apps/desktop/internal/applog"
 	"github.com/tigawanna/crafted/apps/desktop/internal/auth"
+	"github.com/tigawanna/crafted/apps/desktop/internal/buildinfo"
 	"github.com/tigawanna/crafted/apps/desktop/internal/devenv"
 	"github.com/tigawanna/crafted/apps/desktop/internal/embeddings"
 	"github.com/tigawanna/crafted/apps/desktop/internal/store"
+	"github.com/tigawanna/crafted/apps/desktop/internal/updater"
 	es "github.com/tigawanna/locally-first/packages/event-sourced-go"
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -30,10 +31,8 @@ import (
 var assets embed.FS
 
 func init() {
-	// Register a custom event whose associated data type is string.
-	// This is not required, but the binding generator will pick up registered events
-	// and provide a strongly typed JS/TS API for them.
-	application.RegisterEvent[string]("time")
+	// RegisterEvent ties an event name to its payload type. It is optional, but
+	// the binding generator reads these and gives the frontend typed events.
 	application.RegisterEvent[auth.SessionInfo](auth.ChangedEvent)
 	application.RegisterEvent[es.Change](store.ChangedEvent)
 	application.RegisterEvent[es.SyncStatus](store.StatusEvent)
@@ -51,6 +50,7 @@ func main() {
 	// (~/.local/state/... on Linux). CRAVFTED_LOG_LEVEL=debug for more.
 	logger, _, logFile := applog.Open("CraVfted")
 	defer logFile.Close()
+	logger.Info("starting "+buildinfo.Name, "version", buildinfo.Version)
 
 	// `wails3 dev` only: apps/desktop/.env can set CRAVFTED_API_URL and friends.
 	devenv.Load(".env")
@@ -187,15 +187,13 @@ func main() {
 		URL:              "/",
 	})
 
-	// Create a goroutine that emits an event containing the current time every second.
-	// The frontend can listen to this event and update the UI accordingly.
-	go func() {
-		for {
-			now := time.Now().Format(time.RFC1123)
-			app.Event.Emit("time", now)
-			time.Sleep(time.Second)
-		}
-	}()
+	// Release builds check GitHub Releases on launch and every 6 hours, and
+	// open the built-in updater window when a newer desktop-v* release exists.
+	// Other builds get the no-op stand-ins in internal/updater/updater_dev.go.
+	if err := updater.Init(app, logger); err != nil {
+		logger.Error("updater unavailable", "error", err)
+	}
+	updater.CheckOnLaunch(app, logger)
 
 	// Run the application. This blocks until the application has been exited.
 	err := app.Run()

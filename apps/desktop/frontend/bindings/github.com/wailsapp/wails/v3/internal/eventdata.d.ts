@@ -23,7 +23,6 @@ declare module "@wailsio/runtime" {
             "embeddings:runtime": embeddings$0.Progress;
             "store:changed": eventsourced$0.Change;
             "store:status": eventsourced$0.SyncStatus;
-            "time": string;
         }
     }
 }

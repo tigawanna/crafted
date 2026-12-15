@@ -33,8 +33,3 @@ export const StoreChanged = "store:changed";
  */
 export const StoreStatus = "store:status";
 
-/**
- * Name of the custom event "time".
- */
-export const Time = "time";
-
