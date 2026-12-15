@@ -1,3 +1,7 @@
+> **DO NOT REFERENCE — ARCHIVED.** Every item in this handoff was done on
+> 2026-12-15 (commits 80893860 to 456b4e3e on `feat/desktop`). For the
+> current state and next steps, use `docs/desktop/start-from-here.md`.
+
 # Handoff: Cravfted desktop cleanup (2026-12-15)
 
 The owner asked for the same treatment Assets Toolbox got, plus a database

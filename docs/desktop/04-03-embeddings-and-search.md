@@ -311,23 +311,26 @@ Each statement is `IF NOT EXISTS`, since `local.sql` runs on every start.
 
 Each step ends with Go tests (`go test -race`) or a frontend test.
 
-1. **Spike: tokenizer + ONNX in Go.** Load a downloaded runtime, run
-   EmbeddingGemma q4 on one sentence, and compare the vector with the
-   reference (Transformers.js or Python). Record the run time and memory.
-   If no Go tokenizer works, stop and re-plan (fallbacks: OpenRouter only, or
-   tokenizing in the page).
-2. ~~Spike: FTS5 on tursogo.~~ Answered: liustack has FTS5 built in.
-3. `search_documents`, the row → text functions and the write hook (no
-   embeddings yet), plus keyword `SearchService` and the search bar.
-   Useful on its own.
-4. The worker goroutine on liustack's `queue`, and `catch_up`.
-5. OpenRouter source (no downloads, so it lands first), then generations and
-   the hot swap.
-6. Runtime and model managers: catalog, resumable verified downloads,
-   progress events, install, reload and delete.
-7. Settings → Embeddings page.
-8. Semantic search merged into the bar, the `open=<id>` params, and the
-   `semantic_search` tool.
+Done (2026-12-15), not always as first planned:
+
+- ~~1. Spike: tokenizer + ONNX.~~ LiteRT instead, with a pure-Go
+  SentencePiece tokenizer (see Built).
+- ~~2. Spike: FTS5 on tursogo.~~ liustack has FTS5 built in; not used yet.
+- ~~3. Keyword search and the search bar.~~ Keyword hits come from the
+  AppDb (`useLibrarySearch`, ilike across fields) in the Ctrl+K palette; no
+  `search_documents` table was needed.
+- ~~4. The worker.~~ One indexer goroutine (`indexer.go`) instead of the
+  queue, with stop and pause (`indexer_control.go`).
+- ~~6. Runtime and model managers.~~ ~~7. Settings → Embeddings page.~~
+- 8, first half: semantic search merged into the palette (RRF) and the
+  `open=<id>` params.
+
+Left:
+
+5. OpenRouter source (no downloads), then generations and the hot swap.
+6. The assistant's `semantic_search` tool over `Service.Search`.
+7. Show the licence link before a model download (Risks below).
+8. Build and run on macOS and Windows (Risks below).
 
 ## Risks
 
