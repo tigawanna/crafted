@@ -30,6 +30,13 @@ import (
 //go:embed all:frontend/dist
 var assets embed.FS
 
+// appIcon is the window and About-box icon. It is rendered from appicon.svg by
+// scripts/generate-appicon.mjs; the .ico and .icns come from the same PNG.
+// Embedding into a []byte (not embed.FS) gives the file's bytes directly.
+//
+//go:embed build/appicon.png
+var appIcon []byte
+
 func init() {
 	// RegisterEvent ties an event name to its payload type. It is optional, but
 	// the binding generator reads these and gives the frontend typed events.
@@ -127,6 +134,7 @@ func main() {
 		Name:        "CraVfted",
 		Logger:      logger,
 		Description: "CraVfted desktop",
+		Icon:        appIcon,
 		Services: []application.Service{
 			application.NewService(authService),
 			// Listed after the store: Wails starts services in this order
