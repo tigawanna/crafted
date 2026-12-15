@@ -2,6 +2,12 @@
 # GitHub release in the shape scripts/install.sh and install.ps1 expect
 # (apps/desktop/docs/install.md).
 #
+# The Linux + Windows release is published as soon as those two builds pass.
+# macOS builds in parallel and attaches to the same release afterwards, so a
+# slow or unavailable macOS runner never holds up (or fails) the release the
+# other two platforms already got. Retry macOS with "Re-run failed jobs": it
+# re-runs the macOS job and the job that attaches it, nothing else.
+#
 # Releases come from main only:
 #   git tag desktop-v0.1.0 && git push origin desktop-v0.1.0   (commit must be on main)
 # or run it by hand from the Actions tab with main selected. Tags on feature
@@ -123,11 +129,18 @@ jobs:
         run: |
           go build -tags gtk3,production -trimpath -buildvcs=false \
             -ldflags "-s -w $LDFLAGS" -o build/bin/cravfted-linux-amd64 .
+      - name: Package the .deb
+        working-directory: apps/desktop
+        run: ../../scripts/package-linux-deb.sh build/bin/cravfted-linux-amd64 "${RELEASE_TAG#desktop-v}"
       - uses: actions/upload-artifact@v6
         with:
           name: linux-amd64
-          path: apps/desktop/build/bin/cravfted-linux-amd64
+          path: |
+            apps/desktop/build/bin/cravfted-linux-amd64
+            apps/desktop/build/bin/cravfted_*_amd64.deb
           if-no-files-found: error
+          # A workflow re-run uploads this artifact name again.
+          overwrite: true
 
   windows:
     name: Windows (amd64)
@@ -156,6 +169,7 @@ jobs:
           name: windows-amd64
           path: apps/desktop/build/bin/cravfted-windows-amd64.exe
           if-no-files-found: error
+          overwrite: true
 
   macos:
     name: macOS (universal)
@@ -180,10 +194,13 @@ jobs:
           name: darwin-universal
           path: cravfted-darwin-universal.zip
           if-no-files-found: error
+          overwrite: true
 
   release:
     name: Publish GitHub release
-    needs: [linux, windows, macos]
+    # Deliberately not waiting for macOS: this is the release Linux and
+    # Windows users update from, and it must not wait on a macOS runner.
+    needs: [linux, windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -212,7 +229,7 @@ jobs:
           UPDATER_SIGNING_KEY: ${{ secrets.UPDATER_SIGNING_KEY }}
         run: |
           dist="$PWD/dist"
-          for file in cravfted-linux-amd64 cravfted-windows-amd64.exe cravfted-darwin-universal.zip; do
+          for file in cravfted-linux-amd64 cravfted-windows-amd64.exe; do
             test -f "dist/$file" || { echo "::error::dist/$file is missing"; exit 1; }
           done
           if [ ! -s apps/desktop/internal/updater/updater-public-key.txt ]; then
@@ -225,8 +242,7 @@ jobs:
           fi
           (cd apps/desktop && go run ./cmd/release-sign sign \
             "$dist/cravfted-linux-amd64" \
-            "$dist/cravfted-windows-amd64.exe" \
-            "$dist/cravfted-darwin-universal.zip")
+            "$dist/cravfted-windows-amd64.exe")
 
       - name: Generate checksums
         working-directory: dist
@@ -243,6 +259,75 @@ jobs:
           make_latest: ${{ !(contains(env.RELEASE_TAG, '-rc') || contains(env.RELEASE_TAG, '-beta')) }}
           fail_on_unmatched_files: true
           overwrite_files: true
-          # The three artifacts (checked above), their .sig files when signed,
-          # and SHA256SUMS.
+          # The two artifacts (checked above), their .sig files when signed,
+          # and SHA256SUMS. The macOS job adds its zip, signature and the
+          # matching SHA256SUMS lines to this same release afterwards.
           files: dist/*
+
+  release-macos:
+    name: Attach macOS build to the release
+    # Runs only when both succeeded. If macOS failed, this job is skipped and
+    # "Re-run failed jobs" re-runs macOS and this job together; the published
+    # release is not touched.
+    needs: [macos, release]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: apps/desktop/go.mod
+          cache-dependency-path: |
+            apps/desktop/go.sum
+            go.work.sum
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: darwin-universal
+          path: dist
+
+      - name: Download the release checksums
+        working-directory: dist
+        run: gh release download "$RELEASE_TAG" --pattern SHA256SUMS --clobber
+
+      - name: Sign the macOS build
+        env:
+          UPDATER_SIGNING_KEY: ${{ secrets.UPDATER_SIGNING_KEY }}
+        run: |
+          if [ ! -s apps/desktop/internal/updater/updater-public-key.txt ]; then
+            echo "::warning::No updater public key committed; the macOS asset stays unsigned."
+            exit 0
+          fi
+          if [ -z "$UPDATER_SIGNING_KEY" ]; then
+            echo "::error::Set the UPDATER_SIGNING_KEY repository secret."
+            exit 1
+          fi
+          (cd apps/desktop && go run ./cmd/release-sign sign \
+            "$GITHUB_WORKSPACE/dist/cravfted-darwin-universal.zip")
+
+      - name: Add the macOS lines to SHA256SUMS
+        working-directory: dist
+        run: |
+          # Idempotent: a re-run replaces the darwin lines instead of
+          # duplicating them. Order does not matter; consumers look up by name.
+          grep -v 'cravfted-darwin-universal.zip' SHA256SUMS > SHA256SUMS.tmp || true
+          mv SHA256SUMS.tmp SHA256SUMS
+          sha256sum cravfted-darwin-universal.zip >> SHA256SUMS
+          if [ -f cravfted-darwin-universal.zip.sig ]; then
+            sha256sum cravfted-darwin-universal.zip.sig >> SHA256SUMS
+          fi
+
+      - name: Upload the macOS build
+        working-directory: dist
+        run: |
+          # Artifacts first, checksums last: a downloader must never see a
+          # SHA256SUMS line for a file that is not on the release yet.
+          gh release upload "$RELEASE_TAG" cravfted-darwin-universal.zip --clobber
+          if [ -f cravfted-darwin-universal.zip.sig ]; then
+            gh release upload "$RELEASE_TAG" cravfted-darwin-universal.zip.sig --clobber
+          fi
+          gh release upload "$RELEASE_TAG" SHA256SUMS --clobber

@@ -1,7 +1,8 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, CircleHelp } from "lucide-react";
 
 import { CopyTextButton } from "@/components/custom-ui/CopyTextButton";
 import { Laptop } from "@/components/ui/hairline";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 import { DESKTOP_REPO, INSTALL_COMMANDS } from "./desktop-install/commands";
 import { FigureSplit, SectionIntro } from "./primitives";
@@ -77,7 +78,7 @@ export function LandingDesktop() {
         ))}
       </div>
 
-      <div className="mt-6 flex flex-wrap gap-3">
+      <div className="mt-6 flex flex-wrap items-center gap-3">
         <a
           href={`${REPO}/releases`}
           target="_blank"
@@ -96,6 +97,24 @@ export function LandingDesktop() {
         >
           Install guide <ArrowUpRight className="size-4" />
         </a>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                aria-label="Install commands versus direct downloads"
+                className="flex size-11 items-center justify-center border border-border/60 text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                data-test="landing-desktop-install-help"
+              >
+                <CircleHelp className="size-4" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent className="max-w-64">
+              The install commands put the app where it can update itself. Direct downloads from the
+              releases page (like the .deb) install fine, but a system install does not auto-update.
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
       </div>
     </FigureSplit>
   );

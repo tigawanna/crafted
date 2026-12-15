@@ -26,6 +26,11 @@ curl -fsSL https://raw.githubusercontent.com/tigawanna/crafted/main/scripts/inst
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/tigawanna/crafted/main/scripts/install.ps1))) desktop-v0.1.0
 ```
 
+`install.sh` downloads from the newest release. When that release has no build
+for your platform yet (the macOS build attaches after the release is
+published), it stops and prints the command that installs the newest release
+that does.
+
 ## What the scripts do
 
 |                             | Linux (amd64)                                                                | macOS (universal)                                             | Windows (amd64)                                              |
@@ -61,13 +66,22 @@ Each GitHub release on `tigawanna/crafted` must contain:
 - `SHA256SUMS`: the output of `sha256sum *` over the files above
 - `<file>.sig` for each of the three apps, once updates are signed (below)
 
+The Linux build also publishes `cravfted_<version>_amd64.deb` for Debian and
+Ubuntu. The install scripts do not use it: a `.deb` lives in root-owned
+`/usr/bin`, where the app's updater cannot replace it, so `.deb` installs
+update through the package manager.
+
 The scripts download from `releases/latest`, so the newest release on the repo
 must be a desktop release.
 
 ## Publishing a release
 
-`.github/workflows/desktop-release.yml` builds all three platforms and
-publishes the release. It only runs for commits on `main`:
+`.github/workflows/desktop-release.yml` builds all three platforms for one
+tag. The Linux and Windows builds publish the GitHub release as soon as they
+pass; macOS builds in parallel and attaches its bundle, signature and
+`SHA256SUMS` lines to the same release when it finishes. Linux and Windows
+users get the release immediately, and a slow or unavailable macOS runner
+cannot hold it up. It only runs for commits on `main`:
 
 ```bash
 git checkout main && git pull
@@ -77,6 +91,11 @@ git push origin desktop-v0.1.0
 
 You can also start it from the Actions tab with `main` selected. A tag pushed
 from a feature branch fails at the first job.
+
+If the macOS job fails (no runner, a flaky build), use **Re-run failed jobs**
+on the run: it re-runs macOS and the job that attaches it, without rebuilding
+or republishing Linux and Windows. Until macOS attaches, the release has no
+macOS asset, so macOS installs and updates fail and retry later.
 
 Before the first release, set two repository variables (Settings → Secrets and
 variables → Actions → Variables): `DESKTOP_API_URL` and `DESKTOP_WEB_URL`. They

@@ -25,6 +25,43 @@ else
   asset="cravfted-darwin-universal.zip"
 fi
 
+# Prints the newest desktop release that has this platform's asset (its
+# SHA256SUMS line is written after the file uploads, so a line means the file
+# is there), skipping the newest release: that is the one that just failed.
+previous_release_with_asset() {
+  tags=$(curl -fsSL "https://api.github.com/repos/$REPO/releases?per_page=30" 2>/dev/null |
+    sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' |
+    grep '^desktop-v' | grep -v -e '-rc' -e '-beta' || true)
+  first=1
+  for tag in $tags; do
+    if [ "$first" = 1 ]; then
+      first=0
+      continue
+    fi
+    if curl -fsSL "https://github.com/$REPO/releases/download/$tag/SHA256SUMS" 2>/dev/null |
+      awk -v name="$asset" '$2 == name { found = 1 } END { exit !found }'; then
+      echo "$tag"
+      return 0
+    fi
+  done
+  return 1
+}
+
+# The Linux + Windows release is published before the macOS build attaches,
+# so "latest" can briefly (or, when the macOS job failed, for good) lack this
+# platform's asset.
+no_asset_for_latest() {
+  echo "The latest release has no $asset yet." >&2
+  echo "It may still be publishing, or its macOS build failed to attach." >&2
+  if previous=$(previous_release_with_asset); then
+    echo "Install the newest release that has it instead:" >&2
+    echo "  curl -fsSL https://raw.githubusercontent.com/$REPO/main/scripts/install.sh | sh -s -- $previous" >&2
+  else
+    echo "Pick an older release at https://github.com/$REPO/releases" >&2
+  fi
+  exit 1
+}
+
 if [ "$VERSION" = latest ]; then
   base="https://github.com/$REPO/releases/latest/download"
 else
@@ -35,13 +72,22 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT INT TERM
 
 echo "Downloading $asset ($VERSION)..."
-curl -fsSL "$base/$asset" -o "$tmp/$asset"
+if ! curl -fsSL "$base/$asset" -o "$tmp/$asset"; then
+  if [ "$VERSION" = latest ]; then
+    no_asset_for_latest
+  fi
+  echo "Could not download $asset from $base" >&2
+  exit 1
+fi
 curl -fsSL "$base/SHA256SUMS" -o "$tmp/SHA256SUMS"
 
 # Refuse to install anything whose hash doesn't match the release's SHA256SUMS.
 expected=$(awk -v name="$asset" '$2 == name { print $1 }' "$tmp/SHA256SUMS")
 if [ -z "$expected" ]; then
-  echo "No checksum found for $asset" >&2
+  if [ "$VERSION" = latest ]; then
+    no_asset_for_latest
+  fi
+  echo "No checksum found for $asset in $VERSION" >&2
   exit 1
 fi
 if command -v sha256sum >/dev/null 2>&1; then
