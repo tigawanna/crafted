@@ -8,5 +8,5 @@ import { defineConfig } from "drizzle-kit";
 export default defineConfig({
   dialect: "sqlite",
   schema: "./src/sqlite/desktop.ts",
-  out: "../../apps/desktop/store/tables/migrations",
+  out: "../../apps/desktop/internal/store/tables/migrations",
 });

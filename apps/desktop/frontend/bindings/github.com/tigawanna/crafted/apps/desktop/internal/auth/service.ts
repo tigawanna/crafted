@@ -19,7 +19,7 @@ import * as $models from "./models.js";
  * CancelSignIn abandons an in-flight browser sign-in.
  */
 export function CancelSignIn(): $CancellablePromise<void> {
-    return $Call.ByID(1486323106);
+    return $Call.ByID(159155510);
 }
 
 /**
@@ -27,21 +27,21 @@ export function CancelSignIn(): $CancellablePromise<void> {
  * signed out. force refreshes even if the cached token is still valid.
  */
 export function GetIdToken(force: boolean): $CancellablePromise<string> {
-    return $Call.ByID(3057170640, force);
+    return $Call.ByID(3932065476, force);
 }
 
 /**
  * Session returns the current state without network calls.
  */
 export function Session(): $CancellablePromise<$models.SessionInfo> {
-    return $Call.ByID(2806222758);
+    return $Call.ByID(467148858);
 }
 
 /**
  * SignOut forgets the session. Local data on the device is kept.
  */
 export function SignOut(): $CancellablePromise<void> {
-    return $Call.ByID(2732406337);
+    return $Call.ByID(3178327845);
 }
 
 /**
@@ -50,5 +50,5 @@ export function SignOut(): $CancellablePromise<void> {
  * scheme, CRAVFTED_AUTH_LOOPBACK=1); otherwise the cravfted:// deep link.
  */
 export function StartSignIn(useLoopback: boolean): $CancellablePromise<void> {
-    return $Call.ByID(3251958092, useLoopback);
+    return $Call.ByID(3219509440, useLoopback);
 }

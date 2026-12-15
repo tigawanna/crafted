@@ -3,7 +3,7 @@
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
-import * as eventsourced$0 from "../../../../locally-first/packages/event-sourced-go/models.js";
+import * as eventsourced$0 from "../../../../../locally-first/packages/event-sourced-go/models.js";
 
 /**
  * CollectionSpec is one app collection, as the frontend's collection configs

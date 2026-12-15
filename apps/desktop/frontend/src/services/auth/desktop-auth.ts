@@ -4,8 +4,8 @@ import { AuthChanged } from "../../../bindings/events";
 import {
   type SessionInfo,
   Status,
-} from "../../../bindings/github.com/tigawanna/crafted/apps/desktop/auth/models";
-import * as AuthService from "../../../bindings/github.com/tigawanna/crafted/apps/desktop/auth/service";
+} from "../../../bindings/github.com/tigawanna/crafted/apps/desktop/internal/auth/models";
+import * as AuthService from "../../../bindings/github.com/tigawanna/crafted/apps/desktop/internal/auth/service";
 
 export type { SessionInfo };
 export { Status };

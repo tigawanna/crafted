@@ -1,5 +1,5 @@
 /**
- * Writes `apps/desktop/store/models/models_gen.go`: one Go row struct per
+ * Writes `apps/desktop/internal/store/models/models_gen.go`: one Go row struct per
  * desktop table, plus a `<Name>Cols` value naming its SQL columns. Concrete
  * read queries in the Go store scan into these structs (with pocketbase/dbx),
  * so a renamed or dropped column breaks the Go build instead of a query at
@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import { describeDesktopTables, type DesktopColumn, type DesktopTable } from "./columns.ts";
 
 const outFile = fileURLToPath(
-  new URL("../../../../apps/desktop/store/models/models_gen.go", import.meta.url),
+  new URL("../../../../apps/desktop/internal/store/models/models_gen.go", import.meta.url),
 );
 
 /** Go style spells initialisms in one case: UserID, HomepageURL, ResumeAIChat. */

@@ -10,7 +10,7 @@ The owner chose to run desktop sync in Go with
 (`locally-first` repo, branch `feat/event-sourced-go`) instead of the driver
 swap below, so the engine matures into a reusable package. What was built is
 in [backlog](backlog.md#phase-3-go-owned-sqlite-with-event-sourced-go) and the
-data flow in [`apps/desktop/store/README.md`](../../apps/desktop/store/README.md).
+data flow in [`apps/desktop/internal/store/README.md`](../../apps/desktop/internal/store/README.md).
 
 - Database: `turso.tech/database/tursogo` (driver `"turso"`; Turso's Rust
   engine through purego, so still no cgo) — decision D5. Chosen over
@@ -29,7 +29,7 @@ strings hard to maintain.
 - **Schema source:** `packages/db/src/sqlite/desktop.ts` re-exports the 24
   synced tables from the Drizzle SQLite schema, keyed by collection id.
   `drizzle.desktop.config.ts` writes migrations straight into
-  `apps/desktop/store/tables/migrations/`. `scripts/desktop-schema/manifest.ts`
+  `apps/desktop/internal/store/tables/migrations/`. `scripts/desktop-schema/manifest.ts`
   writes `manifest.json` (payload field → column → kind). Regenerate both with
   `task generate:schema` in `apps/desktop` (= `pnpm --filter @repo/db
   db:generate:desktop`).
@@ -140,7 +140,7 @@ every 15 minutes at :00, :15, :30, :45 (12:00, 12:15, 12:30, 12:45, 13:00…).
 
 **Status (2026-12-12):** built and tested in both packages. Desktop uses it
 (`Align: 15 * time.Minute`, `AlignJitter: 30 * time.Second` in
-`apps/desktop/store/autosync.go`), and so does web (0.0.17,
+`apps/desktop/internal/store/autosync.go`), and so does web (0.0.17,
 `sync/background-sync.ts`). Decisions
 taken from the proposals below: 0–30 s jitter, app start and sign-in sync at
 once, 15 minutes on both clients. Beyond the plan: a slot inside a server
@@ -192,7 +192,7 @@ Both packages have an auto-sync controller with a plain repeating interval:
    bypass, `batchHold` interaction.
 
 6. Adopt it:
-   - Desktop: `startAutoSync` in `apps/desktop/store/autosync.go` passes
+   - Desktop: `startAutoSync` in `apps/desktop/internal/store/autosync.go` passes
      `Align: 15 * time.Minute` instead of the 2-minute interval.
    - Web: move from the one-shot `kickManagedSync` to the package's
      `startAutoSync` with the same `align`, keeping the mount and enable
@@ -233,7 +233,7 @@ Rejected for now: reimplementing the event log in Go. It doubles the domain
 logic (event shapes, outbox, replay) in a second language. Revisit only if the
 binding round trip proves too slow after batching.
 
-### Go side (`apps/desktop/store/`)
+### Go side (`apps/desktop/internal/store/`)
 
 - File: `xdg.DataHome/CraVfted/cravfted.sqlite` via `github.com/adrg/xdg`
   (already an indirect dependency). One file per signed-in Firebase UID, plus

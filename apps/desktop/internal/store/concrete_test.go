@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/pocketbase/dbx"
-	"github.com/tigawanna/crafted/apps/desktop/store/models"
+	"github.com/tigawanna/crafted/apps/desktop/internal/store/models"
 )
 
 // Rows go in through the engine (events) and come back through dbx into the

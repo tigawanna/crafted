@@ -87,7 +87,7 @@ if [ "$os" = linux ]; then
   if mkdir -p "$applications" 2>/dev/null; then
     # MimeType + %u make this launcher the handler for cravfted:// links, so
     # browser sign-in can hand the session back to the app. Without it the app
-    # falls back to a localhost callback (see apps/desktop/auth/deeplink_linux.go).
+    # falls back to a localhost callback (see apps/desktop/internal/auth/deeplink_linux.go).
     cat > "$applications/$app_id.desktop" <<EOF
 [Desktop Entry]
 Type=Application

@@ -46,8 +46,8 @@ Bindings are generated under `frontend/bindings/` from the Go module path. After
 wails3 generate bindings -ts -i -clean=true
 ```
 
-Then import them as:
+Go code lives under `internal/` (`auth`, `store`, `applog`, `devenv`); `main.go` keeps the Wails setup. Import a service's bindings as:
 
 ```ts
-import { GreetService } from "../bindings/github.com/tigawanna/crafted/apps/desktop";
+import * as AuthService from "../bindings/github.com/tigawanna/crafted/apps/desktop/internal/auth/service";
 ```

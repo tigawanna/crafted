@@ -1,4 +1,4 @@
-package main
+package devenv
 
 import (
 	"os"
@@ -32,13 +32,13 @@ not a pair
 
 	// Not a dev run: nothing is read.
 	t.Setenv("FRONTEND_DEVSERVER_URL", "")
-	loadDevEnv(path)
+	Load(path)
 	if _, set := os.LookupEnv("CRAVFTED_TEST_A"); set {
 		t.Fatal("release build read .env")
 	}
 
 	t.Setenv("FRONTEND_DEVSERVER_URL", "http://localhost:6274")
-	loadDevEnv(path)
+	Load(path)
 	want := map[string]string{
 		"CRAVFTED_TEST_A":     "https://api.example.com",
 		"CRAVFTED_TEST_B":     "https://web.example.com",

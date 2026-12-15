@@ -9,9 +9,10 @@ import (
 	"time"
 
 	"github.com/adrg/xdg"
-	"github.com/tigawanna/crafted/apps/desktop/applog"
-	"github.com/tigawanna/crafted/apps/desktop/auth"
-	"github.com/tigawanna/crafted/apps/desktop/store"
+	"github.com/tigawanna/crafted/apps/desktop/internal/applog"
+	"github.com/tigawanna/crafted/apps/desktop/internal/auth"
+	"github.com/tigawanna/crafted/apps/desktop/internal/devenv"
+	"github.com/tigawanna/crafted/apps/desktop/internal/store"
 	es "github.com/tigawanna/locally-first/packages/event-sourced-go"
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -45,7 +46,7 @@ func main() {
 	defer logFile.Close()
 
 	// `wails3 dev` only: apps/desktop/.env can set CRAVFTED_API_URL and friends.
-	loadDevEnv(".env")
+	devenv.Load(".env")
 	authConfig := auth.LoadConfig()
 	authService := auth.NewService(authConfig, logger)
 
@@ -89,7 +90,6 @@ func main() {
 		Logger:      logger,
 		Description: "CraVfted desktop",
 		Services: []application.Service{
-			application.NewService(&GreetService{}),
 			application.NewService(authService),
 			application.NewService(storeService),
 		},

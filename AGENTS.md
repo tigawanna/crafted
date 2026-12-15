@@ -61,7 +61,7 @@ React 19 (compiler; no `useMemo` / `useCallback`), Tailwind CSS v4, TanStack Rou
 
 ## Desktop (`apps/desktop`)
 
-Go + Wails v3. Plans and decisions live in `docs/desktop/`; the store's data flow is in `apps/desktop/store/README.md`.
+Go + Wails v3. Plans and decisions live in `docs/desktop/`; the store's data flow is in `apps/desktop/internal/store/README.md`.
 
 - The local database is Turso: `turso.tech/database/tursogo`, driver `"turso"`, under `event-sourced-go` (decision D5). Do not switch back to `modernc.org/sqlite` or add a second SQLite driver. Turso features are why it was chosen: vector columns are in use (`store/vectors.go`); CDC is available (Beta) but the event log already records every write, so reach for it only with a reason the outbox can't cover.
 - Turso refuses `WITHOUT ROWID` tables (experimental flag). Don't create them.

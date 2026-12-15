@@ -11,7 +11,7 @@ Status:
 | Gateway policy + runtime SA `signBlob` | **Done in code**, not deployed                   |
 | Shared contract (`@repo/isomorphic`)   | **Done** (`auth/desktop-handoff.ts`)             |
 | Web `/auth/desktop` page               | **Done**                                         |
-| Desktop Go auth service + keychain     | **Done** (`apps/desktop/auth/`)                  |
+| Desktop Go auth service + keychain     | **Done** (`apps/desktop/internal/auth/`)                  |
 | Wails protocol + single instance       | **Done** (see note on ignored `build/`)          |
 | Desktop sign-in card                   | **Done** (minimal, on the home route)            |
 | Manual spike on real devices           | **Not done** — checklist at the end              |
@@ -128,7 +128,7 @@ Nest DTOs, the web page, and tests all import it, so the allowlist cannot drift.
 - Client regenerated with `NEST_OPENAPI_URL=../infra/gcp/nest.openapi.json pnpm gen:api`
   (after `pnpm --dir apps/nest build` exports the spec).
 
-### Desktop Go (`apps/desktop/auth/`) — done
+### Desktop Go (`apps/desktop/internal/auth/`) — done
 
 | File          | Role                                                                                                                         |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -167,7 +167,7 @@ Nest DTOs, the web page, and tests all import it, so the allowlist cannot drift.
 | `CRAVFTED_CALLBACK_SCHEME`    | `cravfted-dev`          | `cravfted` for production builds   |
 | `CRAVFTED_AUTH_LOOPBACK`      | unset                   | `1` forces loopback on this device |
 
-Logs (`apps/desktop/applog/`): JSON lines in
+Logs (`apps/desktop/internal/applog/`): JSON lines in
 `$XDG_STATE_HOME/CraVfted/logs/desktop.log` (`~/.local/state/…` on Linux,
 `~/Library/Application Support/…` on macOS, `%LOCALAPPDATA%\…` on Windows),
 plus text on stderr. Wails system messages go there too. `CRAVFTED_LOG_LEVEL`
@@ -176,7 +176,7 @@ the endpoint, status, and the server's `code`/`message`, never tokens, codes, or
 verifiers. The UI shows only a short message pointing at the log.
 
 Production builds set the defaults with
-`-ldflags "-X github.com/tigawanna/crafted/apps/desktop/auth.apiBaseURL=… -X ….callbackScheme=cravfted"`.
+`-ldflags "-X github.com/tigawanna/crafted/apps/desktop/internal/auth.apiBaseURL=… -X ….callbackScheme=cravfted"`.
 
 ### Desktop frontend — done (minimal)
 

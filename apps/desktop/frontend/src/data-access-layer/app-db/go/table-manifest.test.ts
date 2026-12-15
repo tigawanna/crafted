@@ -1,8 +1,8 @@
-/* Guards the desktop's typed tables (apps/desktop/store/tables/manifest.json,
+/* Guards the desktop's typed tables (apps/desktop/internal/store/tables/manifest.json,
    generated from packages/db) against drift from the app's row contracts. */
 import { appCollectionSchemas } from "@repo/app-db/collections/schemas";
 import { describe, expect, it } from "vite-plus/test";
-import tableManifest from "../../../../../store/tables/manifest.json";
+import tableManifest from "../../../../../internal/store/tables/manifest.json";
 
 type ManifestTable = { columns: { field: string }[]; derived: string[] };
 

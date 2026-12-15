@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 
 	"github.com/pocketbase/dbx"
-	"github.com/tigawanna/crafted/apps/desktop/store/tables"
+	"github.com/tigawanna/crafted/apps/desktop/internal/store/tables"
 	es "github.com/tigawanna/locally-first/packages/event-sourced-go"
 	// A blank import (`_`) runs the package's init() without using its names.
 	// tursogo's init registers the "turso" driver with database/sql, which is

@@ -15,7 +15,7 @@ type ManifestColumn = { field: string; column: string; kind: ColumnKind };
 type ManifestTable = { table: string; key: string; columns: ManifestColumn[]; derived: string[] };
 
 const outFile = fileURLToPath(
-  new URL("../../../../apps/desktop/store/tables/manifest.json", import.meta.url),
+  new URL("../../../../apps/desktop/internal/store/tables/manifest.json", import.meta.url),
 );
 
 const manifest: Record<string, ManifestTable> = {};

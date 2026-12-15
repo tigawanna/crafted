@@ -6,7 +6,7 @@ import { desktopDbPersists } from "@/data-access-layer/app-db/open-desktop-db";
 import { goStoreClient } from "@/data-access-layer/app-db/go/store-client";
 import { STORE_STATUS_KEY, storeStatusQueryOptions } from "@/modules/sync/store-status";
 import { SYNC_TARGET_KEY, syncTargetQueryOptions } from "@/modules/sync/sync-target";
-import type { SyncTargetInfo } from "../../../../../bindings/github.com/tigawanna/crafted/apps/desktop/store/models";
+import type { SyncTargetInfo } from "../../../../../bindings/github.com/tigawanna/crafted/apps/desktop/internal/store/models";
 import { useAppForm } from "@repo/libs/tanstack/form";
 import { formatLocaleDateTime } from "@repo/utils/date-helpers";
 import { unwrapUnknownError } from "@repo/utils/errors";

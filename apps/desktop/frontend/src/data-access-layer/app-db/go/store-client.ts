@@ -24,8 +24,8 @@ import type {
   SyncSummary,
   SyncTargetInfo,
   SyncTargetInput,
-} from "../../../../bindings/github.com/tigawanna/crafted/apps/desktop/store/models";
-import * as Store from "../../../../bindings/github.com/tigawanna/crafted/apps/desktop/store/service";
+} from "../../../../bindings/github.com/tigawanna/crafted/apps/desktop/internal/store/models";
+import * as Store from "../../../../bindings/github.com/tigawanna/crafted/apps/desktop/internal/store/service";
 
 export type StoreQuery = Query;
 export type StoreFilter = Filter;

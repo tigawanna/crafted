@@ -3,7 +3,7 @@
 import type { AppCollectionName, AppRow } from "@repo/app-db/collections/types";
 import { createCollection, type Collection } from "@tanstack/db";
 import { FilterOp } from "../../../../bindings/github.com/tigawanna/locally-first/packages/event-sourced-go/models";
-import { OpType } from "../../../../bindings/github.com/tigawanna/crafted/apps/desktop/store/models";
+import { OpType } from "../../../../bindings/github.com/tigawanna/crafted/apps/desktop/internal/store/models";
 import { toStoreQuery } from "./query-spec";
 import type { StoreClient, StoreOp } from "./store-client";
 

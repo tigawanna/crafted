@@ -62,7 +62,7 @@ jobs:
           fi
 
       # Release builds talk to production and use the cravfted:// scheme; dev
-      # builds default to localhost and cravfted-dev (apps/desktop/auth/config.go).
+      # builds default to localhost and cravfted-dev (apps/desktop/internal/auth/config.go).
       - name: Resolve build settings
         id: config
         env:
@@ -73,7 +73,7 @@ jobs:
             echo "::error::Set the DESKTOP_API_URL and DESKTOP_WEB_URL repository variables."
             exit 1
           fi
-          pkg=github.com/tigawanna/crafted/apps/desktop/auth
+          pkg=github.com/tigawanna/crafted/apps/desktop/internal/auth
           echo "ldflags=-X $pkg.apiBaseURL=$API_URL -X $pkg.webBaseURL=$WEB_URL -X $pkg.callbackScheme=cravfted" >> "$GITHUB_OUTPUT"
 
   quality:

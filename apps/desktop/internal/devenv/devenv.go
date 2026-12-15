@@ -1,4 +1,8 @@
-package main
+// Package devenv loads apps/desktop/.env into the process environment during
+// `wails3 dev`. It lives under internal/: Go refuses imports of an internal
+// package from outside the module tree that contains it, so only this app can
+// use it.
+package devenv
 
 import (
 	"bufio"
@@ -6,11 +10,11 @@ import (
 	"strings"
 )
 
-// loadDevEnv reads KEY=value lines from path into the process environment,
+// Load reads KEY=value lines from path into the process environment,
 // for `wails3 dev` only: it sets FRONTEND_DEVSERVER_URL, and an installed
 // release must never pick up a stray .env from whatever folder it starts in.
 // Variables already set in the shell win over the file.
-func loadDevEnv(path string) {
+func Load(path string) {
 	if os.Getenv("FRONTEND_DEVSERVER_URL") == "" {
 		return
 	}
@@ -18,8 +22,11 @@ func loadDevEnv(path string) {
 	if err != nil {
 		return
 	}
+	// `defer` runs file.Close when Load returns, on every path out of it.
 	defer file.Close()
 	for key, value := range parseDotEnv(file) {
+		// "comma ok": LookupEnv's second result says whether the variable
+		// exists at all, which tells an unset variable from one set to "".
 		if _, set := os.LookupEnv(key); !set {
 			_ = os.Setenv(key, value)
 		}

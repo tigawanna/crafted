@@ -18,7 +18,7 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
-import * as eventsourced$0 from "../../../../locally-first/packages/event-sourced-go/models.js";
+import * as eventsourced$0 from "../../../../../locally-first/packages/event-sourced-go/models.js";
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -29,7 +29,7 @@ import * as $models from "./models.js";
  * If the callback returns an error the engine rolls the whole batch back.
  */
 export function Apply(ops: $models.Op[] | null): $CancellablePromise<void> {
-    return $Call.ByID(2629295631, ops);
+    return $Call.ByID(203627763, ops);
 }
 
 /**
@@ -37,14 +37,14 @@ export function Apply(ops: $models.Op[] | null): $CancellablePromise<void> {
  * where is a pointer so that "no filter" can be expressed as nil.
  */
 export function Count(collection: string, where: eventsourced$0.Filter | null): $CancellablePromise<number> {
-    return $Call.ByID(446780736, collection, where);
+    return $Call.ByID(1574297996, collection, where);
 }
 
 /**
  * DeadLetters returns every dead-lettered event, oldest first.
  */
 export function DeadLetters(): $CancellablePromise<eventsourced$0.DeadLetterEntry[] | null> {
-    return $Call.ByID(1099830588);
+    return $Call.ByID(4181702056);
 }
 
 /**
@@ -54,7 +54,7 @@ export function DeadLetters(): $CancellablePromise<eventsourced$0.DeadLetterEntr
  * reaches the server.
  */
 export function DiscardDeadLetter(eventID: string): $CancellablePromise<number> {
-    return $Call.ByID(1184345803, eventID);
+    return $Call.ByID(1394670679, eventID);
 }
 
 /**
@@ -69,7 +69,7 @@ export function DiscardDeadLetter(eventID: string): $CancellablePromise<number> 
  * an event that left in that push still reaches the server.
  */
 export function DiscardPending(eventIDs: string[] | null): $CancellablePromise<number> {
-    return $Call.ByID(3271165668, eventIDs);
+    return $Call.ByID(719456384, eventIDs);
 }
 
 /**
@@ -77,28 +77,28 @@ export function DiscardPending(eventIDs: string[] | null): $CancellablePromise<n
  * Events not yet pushed are kept (counted in ForgetResult.Skipped).
  */
 export function Forget(eventIDs: string[] | null): $CancellablePromise<eventsourced$0.ForgetResult> {
-    return $Call.ByID(3888261096, eventIDs);
+    return $Call.ByID(3320502116, eventIDs);
 }
 
 /**
  * Get returns one row, or nil when it does not exist.
  */
 export function Get(collection: string, key: string): $CancellablePromise<eventsourced$0.Payload> {
-    return $Call.ByID(3342405627, collection, key);
+    return $Call.ByID(3654484655, collection, key);
 }
 
 /**
  * History returns this device's outbox and inbox.
  */
 export function History(): $CancellablePromise<$models.History> {
-    return $Call.ByID(275414539);
+    return $Call.ByID(1070840471);
 }
 
 /**
  * List returns every row of a collection.
  */
 export function List(collection: string): $CancellablePromise<eventsourced$0.Payload[] | null> {
-    return $Call.ByID(3607967429, collection);
+    return $Call.ByID(2684741385, collection);
 }
 
 /**
@@ -106,14 +106,14 @@ export function List(collection: string): $CancellablePromise<eventsourced$0.Pay
  * app is a no-op.
  */
 export function Open(specs: $models.CollectionSpec[] | null): $CancellablePromise<void> {
-    return $Call.ByID(4030155685, specs);
+    return $Call.ByID(3945177137, specs);
 }
 
 /**
  * Path is where the database file lives.
  */
 export function Path(): $CancellablePromise<string> {
-    return $Call.ByID(1654641122);
+    return $Call.ByID(1830266862);
 }
 
 /**
@@ -122,7 +122,7 @@ export function Path(): $CancellablePromise<string> {
  * only returns embeddings whose row exists.
  */
 export function PutEmbedding(collection: string, key: string, vector: number[] | null): $CancellablePromise<void> {
-    return $Call.ByID(1230340151, collection, key, vector);
+    return $Call.ByID(3593200291, collection, key, vector);
 }
 
 /**
@@ -130,7 +130,7 @@ export function PutEmbedding(collection: string, key: string, vector: number[] |
  * filtered, sorted or paged read the frontend needs.
  */
 export function Query(collection: string, query: eventsourced$0.Query): $CancellablePromise<eventsourced$0.Payload[] | null> {
-    return $Call.ByID(242894191, collection, query);
+    return $Call.ByID(4183382827, collection, query);
 }
 
 /**
@@ -141,7 +141,7 @@ export function Query(collection: string, query: eventsourced$0.Query): $Cancell
  * LocalOnly collections (settings) are kept.
  */
 export function ResetLocalData(): $CancellablePromise<$models.ResetResult> {
-    return $Call.ByID(2607128583);
+    return $Call.ByID(31734715);
 }
 
 /**
@@ -153,14 +153,14 @@ export function ResetLocalData(): $CancellablePromise<$models.ResetResult> {
  * configured. Inbound events go back to the inbox and replay on the next sync.
  */
 export function RetryDeadLetter(eventID: string): $CancellablePromise<number> {
-    return $Call.ByID(3859248947, eventID);
+    return $Call.ByID(916139743, eventID);
 }
 
 /**
  * SetSyncEnabled persists the device's managed-sync preference.
  */
 export function SetSyncEnabled(enabled: boolean): $CancellablePromise<void> {
-    return $Call.ByID(1795276825, enabled);
+    return $Call.ByID(3765941981, enabled);
 }
 
 /**
@@ -178,7 +178,7 @@ export function SetSyncEnabled(enabled: boolean): $CancellablePromise<void> {
  * Changing only the token or the forward setting (same URL) skips all of that.
  */
 export function SetSyncTarget(input: $models.SyncTargetInput): $CancellablePromise<$models.SwitchResult> {
-    return $Call.ByID(340670449, input);
+    return $Call.ByID(2739611285, input);
 }
 
 /**
@@ -188,14 +188,14 @@ export function SetSyncTarget(input: $models.SyncTargetInput): $CancellablePromi
  * fine for the few thousand rows a desktop holds.
  */
 export function Similar(collection: string, vector: number[] | null, limit: number): $CancellablePromise<$models.Match[] | null> {
-    return $Call.ByID(1108364162, collection, vector, limit);
+    return $Call.ByID(3957112478, collection, vector, limit);
 }
 
 /**
  * Status is the durable sync state.
  */
 export function Status(): $CancellablePromise<eventsourced$0.SyncStatus> {
-    return $Call.ByID(275498171);
+    return $Call.ByID(1436734103);
 }
 
 /**
@@ -203,7 +203,7 @@ export function Status(): $CancellablePromise<eventsourced$0.SyncStatus> {
  * manual also replays inbox events left unresolved, even with sync disabled.
  */
 export function Sync(manual: boolean): $CancellablePromise<$models.SyncSummary> {
-    return $Call.ByID(2966929302, manual);
+    return $Call.ByID(3418779682, manual);
 }
 
 /**
@@ -212,7 +212,7 @@ export function Sync(manual: boolean): $CancellablePromise<$models.SyncSummary> 
  * already queued instead of racing it.
  */
 export function SyncNow(): $CancellablePromise<$models.SyncSummary> {
-    return $Call.ByID(2656366614);
+    return $Call.ByID(2093288306);
 }
 
 /**
@@ -221,12 +221,12 @@ export function SyncNow(): $CancellablePromise<$models.SyncSummary> {
  * error on purpose: "the database isn't open yet" is just "not active".
  */
 export function SyncSchedule(): $CancellablePromise<$models.SyncSchedule> {
-    return $Call.ByID(562660611);
+    return $Call.ByID(2741390599);
 }
 
 /**
  * SyncTarget returns the server this device syncs with.
  */
 export function SyncTarget(): $CancellablePromise<$models.SyncTargetInfo> {
-    return $Call.ByID(866505319);
+    return $Call.ByID(1475843491);
 }

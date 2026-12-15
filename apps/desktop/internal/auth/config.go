@@ -11,7 +11,7 @@ import (
 
 // Build-time defaults. Override per target with
 //
-//	-ldflags "-X github.com/tigawanna/crafted/apps/desktop/auth.apiBaseURL=https://..."
+//	-ldflags "-X github.com/tigawanna/crafted/apps/desktop/internal/auth.apiBaseURL=https://..."
 //
 // Values are public: the Firebase web API key ships in the web bundle too.
 var (
