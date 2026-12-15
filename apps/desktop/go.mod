@@ -6,7 +6,7 @@ require (
 	github.com/adrg/xdg v0.5.3
 	github.com/liustack/sqlite v0.9.0
 	github.com/pocketbase/dbx v1.12.0
-	github.com/tigawanna/locally-first/packages/event-sourced-go v0.1.0
+	github.com/tigawanna/locally-first/packages/event-sourced-go v0.1.1
 	github.com/wailsapp/wails/v3 v3.0.0
 	github.com/zalando/go-keyring v0.2.8
 )

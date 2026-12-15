@@ -136,7 +136,7 @@ phase 4 is the better use of a session; none of them blocks phase 4 code.
 3. **Clock-aligned sync** (done 2026-12-12): `Align` in `event-sourced-go`,
    `align` in `event-sourced-collection`; see the next section.
 4. **Publish the packages:**
-   - `event-sourced-go`: **published** as `packages/event-sourced-go/v0.1.0`
+   - `event-sourced-go`: **published** as `packages/event-sourced-go/v0.1.0`; v0.1.1 (2026-12-15) swaps its second test driver from Turso to liustack
      (2026-12-12, commit `45dbbc6` on `locally-first` `main`). Desktop's
      `go.mod` requires it directly; the local `replace` is gone, so CI and
      other machines build desktop.
