@@ -10,7 +10,7 @@ import (
 )
 
 // Rows go in through the engine (events) and come back through dbx into the
-// generated structs: this checks dbx's SQLite dialect works on Turso and that
+// generated structs: this checks dbx's SQLite dialect works on liustack and that
 // nullable, boolean and JSON columns scan into their Go types.
 func TestConcreteReadsScanIntoGeneratedStructs(t *testing.T) {
 	service := NewService(filepath.Join(t.TempDir(), "concrete.db"), nil, nil)

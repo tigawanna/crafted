@@ -6,12 +6,12 @@ runs the `event-sourced-go` engine on top of it, and exposes it to the React
 frontend as a Wails service. The engine records every write as an event and
 syncs those events with Nest at `/api/sync/events`.
 
-The database engine is [Turso](https://docs.turso.tech/sdk/go/quickstart)
-(`turso.tech/database/tursogo`, driver name `"turso"`): a Rust rewrite of
-SQLite that reads and writes the same file format and adds vector functions.
-The Go side calls it through `purego`, so the build needs no cgo. Turso treats
-`WITHOUT ROWID` tables as experimental and refuses them; `event-sourced-go`
-never creates them.
+The database driver is [liustack/sqlite](https://github.com/liustack/sqlite):
+SQLite in pure Go (no cgo), opened in `open.go` with `vec.Option()` so every
+connection has the `ext/vec` vector functions. It defaults to WAL,
+`BEGIN IMMEDIATE` and a 5 s `busy_timeout`. Decision D5a in
+[`docs/desktop/03-local-persistence.md`](../../../../docs/desktop/03-local-persistence.md)
+says why it replaced Turso.
 
 ## Files
 
@@ -153,7 +153,7 @@ concretely: a named function that builds the query with
 scans into the generated `models` structs, using `models.<Name>Cols` for column
 names. A renamed or dropped column then fails the Go build, not a query. These
 are reads only: writes always go through `Apply` so they become events.
-`concrete.go` has an example; `concrete_test.go` checks it on Turso.
+`concrete.go` has an example; `concrete_test.go` checks it on liustack.
 
 ## 4. Similar rows (vectors)
 
@@ -168,13 +168,13 @@ is unused: the manifest marks the field derived, so writes drop it.
 sequenceDiagram
   participant F as Frontend
   participant S as store.Service
-  participant DB as Turso
+  participant DB as SQLite (liustack)
 
   Note over F: an embedding model (local or server)<br/>turns row text into number[]
   F->>S: PutEmbedding(collection, key, vector)
-  S->>DB: upsert vector32('[...]') into store_embeddings
+  S->>DB: upsert vec_f32('[...]') into store_embeddings
   F->>S: Similar(collection, queryVector, limit)
-  S->>DB: JOIN collection table, ORDER BY vector_distance_cos
+  S->>DB: JOIN collection table, ORDER BY vec_distance_cosine
   DB-->>S: key, row columns, distance (nearest first)
   S-->>F: Match[] {key, distance, row}
 ```
@@ -182,7 +182,7 @@ sequenceDiagram
 - The store doesn't create embeddings; the caller sends the numbers.
 - The JOIN drops vectors whose row was deleted. `maintain` removes them later.
 - `dims` keeps vectors of different lengths apart (after a model change, for
-  example). Turso fails the whole query if lengths are mixed.
+  example), so a query never compares vectors of different lengths.
 - Only typed collections can be searched (not the `settings` JSON table).
 - Search is a full scan of one collection, with no vector index. That's
   milliseconds for the few thousand rows a desktop holds.

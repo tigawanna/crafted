@@ -12,13 +12,39 @@ swap below, so the engine matures into a reusable package. What was built is
 in [backlog](backlog.md#phase-3-go-owned-sqlite-with-event-sourced-go) and the
 data flow in [`apps/desktop/internal/store/README.md`](../../apps/desktop/internal/store/README.md).
 
-- Database: `turso.tech/database/tursogo` (driver `"turso"`; Turso's Rust
-  engine through purego, so still no cgo) — decision D5. Chosen over
-  `modernc.org/sqlite` for built-in vector functions (`vector32`,
-  `vector_distance_cos`), used by `store/vectors.go`. Same file format: an
-  existing `local.db` opens unchanged. `WITHOUT ROWID` tables are
-  experimental in Turso; `event-sourced-go` already avoids them.
+- Database: [`github.com/liustack/sqlite`](https://github.com/liustack/sqlite)
+  (pure Go, no cgo), opened with `sqlite.Open(path, vec.Option())` —
+  decision D5a below, which replaces D5.
+- ~~D5 (2026-12-08): `turso.tech/database/tursogo`, driver `"turso"`, chosen
+  over `modernc.org/sqlite` for its vector functions.~~ Superseded by D5a.
 - File: `$XDG_DATA_HOME/CraVfted/local.db`.
+
+### Decision D5a (2026-12-15): liustack instead of Turso
+
+The owner swapped the driver and nothing else. `pocketbase/dbx`, the
+Drizzle-generated schema and the migration runner (`store/tables/migrate.go`)
+stay.
+
+- **Why:** liustack has the vector functions Turso was chosen for (`ext/vec`:
+  `vec_f32`, `vec_distance_cosine`), background jobs on the same database
+  (`queue`, for the embeddings re-index in
+  [04-03](04-03-embeddings-and-search.md)), and a much smaller binary. The
+  Linux release build (`go build -tags production,gtk3 -trimpath -ldflags "-s -w"`)
+  went from 41.0 MB on Turso to 26.9 MB.
+- **Same file, same vectors:** a `local.db` Turso wrote opens unchanged
+  (`integrity_check` ok), and a vector `vector32` wrote reads back
+  byte-identical through `vec_f32`, with the same cosine distance.
+- **Opened directly, not through `es.OpenSQLPool`:** that helper finds a
+  driver by name, and `vec.Option()` only reaches a connector built by
+  `sqlite.Open` / `sqlite.NewConnector`. liustack's defaults (WAL,
+  `BEGIN IMMEDIATE`, 5 s `busy_timeout`) cover what the old PRAGMA list set;
+  `foreign_keys` is turned off in the DSN (`_pragma=foreign_keys(0)`).
+- **No sqlc, no goose.** `task generate:schema` already generates the row
+  structs dbx scans into; sqlc would need annotations in the Drizzle `.sql`
+  files. goose would need `-- +goose Up` lines in generated files or glue per
+  Drizzle file, a copy of the `desktop_migrations` rows into its own table on
+  first start, and about 1.5 MB, for no behaviour the runner lacks. Revisit
+  only if migrations stop coming from Drizzle.
 
 ## Decision (2026-12-10): typed tables from the Drizzle schema
 
@@ -81,7 +107,7 @@ phase 4 is the better use of a session; none of them blocks phase 4 code.
      pointers, JSON columns as `models.JSONText`, and `<Name>Cols` column
      names so a dropped column breaks the build.
    - **Verified:** `store/concrete_test.go` runs dbx's SQLite dialect on
-     Turso (nullable, boolean, JSON, `GROUP BY`).
+     liustack (nullable, boolean, JSON, `GROUP BY`).
    - **Zod stays on the TypeScript side.** The Go structs are for Go only;
      no Zod is generated from Go (`Hypersequent/zen` dropped). The frontend
      row contracts in `@repo/isomorphic` stay hand-written (enums, the layout
@@ -103,10 +129,9 @@ phase 4 is the better use of a session; none of them blocks phase 4 code.
    - [ ] Delete `~/.local/share/CraVfted/local.db*`: clean empty app.
    - [x] Desktop → server: the owner's test syncs arrived correctly (2026-12-09).
    - [ ] Server → desktop: an edit on web appears on desktop after a pull.
-2. **Cross-platform build check.** `tursogo` loads a prebuilt native library
-
-   per OS (`turso-go-platform-libs`). Only Linux has been built and run;
-   build and launch macOS and Windows.
+2. **Cross-platform build check.** liustack is pure Go but builds only for
+   amd64 and arm64 on Linux, macOS and Windows. Only Linux has been built and
+   run; build and launch macOS and Windows.
 
 3. **Clock-aligned sync** (done 2026-12-12): `Align` in `event-sourced-go`,
    `align` in `event-sourced-collection`; see the next section.
@@ -125,8 +150,7 @@ phase 4 is the better use of a session; none of them blocks phase 4 code.
 
 Not blocking: desktop compaction proposals (wait until web's
 `compactOnClient` stops being a stub); Wails IPC cost of the startup load
-(only measurable inside the app); Turso CDC (Beta), which duplicates the
-event log, so no use for it yet.
+(only measurable inside the app).
 
 ## Clock-aligned sync (package work)
 

@@ -7,15 +7,44 @@ import (
 	"os"
 	"path/filepath"
 
+	// liustack/sqlite is SQLite in pure Go (no cgo), and ext/vec adds the
+	// vec_* functions vectors.go uses. Its init also registers a "sqlite"
+	// driver with database/sql, which this file doesn't use: the vector
+	// functions come from an Option, and only a connector made with
+	// sqlite.Open / sqlite.NewConnector carries one.
+	"github.com/liustack/sqlite"
+	"github.com/liustack/sqlite/ext/vec"
 	"github.com/pocketbase/dbx"
 	"github.com/tigawanna/crafted/apps/desktop/internal/store/tables"
 	es "github.com/tigawanna/locally-first/packages/event-sourced-go"
-	// A blank import (`_`) runs the package's init() without using its names.
-	// tursogo's init registers the "turso" driver with database/sql, which is
-	// how es.OpenSQLPool can find Driver: "turso". It calls Turso's Rust
-	// engine through purego, so the build still needs no cgo.
-	_ "turso.tech/database/tursogo"
 )
+
+// maxOpenConns caps the pool. liustack queues this process's writers for the
+// one write lock itself, so more connections mostly mean more parallel reads.
+const maxOpenConns = 4
+
+// openPool opens the SQLite file with the vector functions. liustack already
+// defaults to what the store needs: WAL (readers don't block the writer),
+// BEGIN IMMEDIATE (a transaction takes the write lock up front, so it never
+// fails halfway when another writer got in first), and a 5 s busy_timeout.
+// Each `_pragma=name(value)` in the name runs on every new connection.
+func openPool(path string) (*sql.DB, error) {
+	// The Drizzle tables declare foreign keys (to a user table the desktop
+	// doesn't have, and parent → child cascades). Enforcing them would reject
+	// rows pulled before their parent and cascade deletes that write no
+	// events, so the replica would drift from the server. The event log is
+	// the integrity authority here. Off is SQLite's default; it's spelled out
+	// so nobody turns it on thinking it was forgotten.
+	pool, err := sqlite.Open(path+"?_pragma=foreign_keys(0)", vec.Option())
+	if err != nil {
+		return nil, fmt.Errorf("store: open %s: %w", path, err)
+	}
+	// sqlite.Open sizes the pool for a server (128 connections). A desktop
+	// needs far fewer, and each reading connection keeps up to 2 MB of cache.
+	pool.SetMaxOpenConns(maxOpenConns)
+	pool.SetMaxIdleConns(maxOpenConns)
+	return pool, nil
+}
 
 // reader is what Query, Count and Get need from a collection's table. Both
 // *tables.Table and *es.JSONTable have these methods, so both satisfy it
@@ -50,21 +79,7 @@ func openEngine(ctx context.Context, path string, specs []CollectionSpec, cfg es
 	if err != nil {
 		return nil, err
 	}
-	pool, err := es.OpenSQLPool(es.ConnOptions{
-		Driver: "turso",
-		DSN:    path,
-		Pragmas: []string{
-			"PRAGMA journal_mode = WAL", // readers don't block the writer
-			// The Drizzle tables declare foreign keys (to a user table the
-			// desktop doesn't have, and parent → child cascades). Enforcing
-			// them would reject rows pulled before their parent and cascade
-			// deletes that write no events, so the replica would drift from
-			// the server. The event log is the integrity authority here.
-			"PRAGMA foreign_keys = OFF",
-			"PRAGMA busy_timeout = 5000", // wait up to 5s for a lock, don't fail at once
-		},
-		MaxOpenConns: 4,
-	})
+	pool, err := openPool(path)
 	if err != nil {
 		return nil, err
 	}
@@ -92,9 +107,8 @@ func prepare(ctx context.Context, pool *sql.DB, catalog *tables.Catalog, specs [
 	// len(specs) items, so append never has to grow it.
 	db := &opened{
 		pool: pool,
-		// dbx wraps the same pool (no second connection). "sqlite" picks its
-		// SQLite dialect; Turso speaks SQLite, and the driver name "turso"
-		// is unknown to dbx.
+		// dbx wraps the same pool (no second connection). "sqlite" picks
+		// dbx's SQL dialect (quoting, LIMIT syntax); it names no driver.
 		builder: dbx.NewFromDB(pool, "sqlite"),
 		readers: make(map[string]reader, len(specs)),
 		typed:   make(map[string]*tables.Table, len(specs)),

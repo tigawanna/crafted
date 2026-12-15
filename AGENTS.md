@@ -63,13 +63,13 @@ React 19 (compiler; no `useMemo` / `useCallback`), Tailwind CSS v4, TanStack Rou
 
 Go + Wails v3. Plans and decisions live in `docs/desktop/`; the store's data flow is in `apps/desktop/internal/store/README.md`.
 
-- The local database is Turso: `turso.tech/database/tursogo`, driver `"turso"`, under `event-sourced-go` (decision D5). Do not switch back to `modernc.org/sqlite` or add a second SQLite driver. Turso features are why it was chosen: vector columns are in use (`store/vectors.go`); CDC is available (Beta) but the event log already records every write, so reach for it only with a reason the outbox can't cover.
-- Turso refuses `WITHOUT ROWID` tables (experimental flag). Don't create them.
+- The local database driver is `github.com/liustack/sqlite` (pure Go), opened with `sqlite.Open(path, vec.Option())` in `internal/store/open.go`, under `event-sourced-go` (decision D5a in `docs/desktop/03-local-persistence.md`, which replaced Turso / D5 on 2026-12-15). Do not switch back to Turso or `modernc.org/sqlite`, and do not add a second SQLite driver. Vectors use its `ext/vec` functions (`vec_f32`, `vec_distance_cosine`) in `internal/store/vectors.go`; background jobs belong on its `queue` package. Do not add sqlc or goose: dbx plus the Drizzle migration runner stay (D5a says why).
 - Derived data such as embeddings stays in local tables outside the event log and never syncs.
-- The local schema is generated, not written in Go: synced tables come from the Drizzle schema (`packages/db/src/sqlite/desktop.ts`) via `task generate:schema`, which writes `store/tables/migrations/`, `manifest.json` and the Go row structs in `store/models/models_gen.go`. Desktop-only tables go in `store/tables/local.sql`. Never hand-edit the generated files or add `CREATE TABLE` strings to Go.
-- Reads: the generic accessor (`Query` / `Count` / `Get` by collection name) is for collection-agnostic code (sync, frontend collection access). A feature-specific read (join, aggregate, report) is a named function using `pocketbase/dbx` (`s.builder(ctx)`) that scans into `store/models` structs and names columns via `models.<Name>Cols`. Writes always go through the engine (`Apply`), never dbx.
+- The local schema is generated, not written in Go: synced tables come from the Drizzle schema (`packages/db/src/sqlite/desktop.ts`) via `task generate:schema`, which writes `internal/store/tables/migrations/`, `manifest.json` and the Go row structs in `internal/store/models/models_gen.go`. Desktop-only tables go in `internal/store/tables/local.sql`. Never hand-edit the generated files or add `CREATE TABLE` strings to Go.
+- Reads: the generic accessor (`Query` / `Count` / `Get` by collection name) is for collection-agnostic code (sync, frontend collection access). A feature-specific read (join, aggregate, report) is a named function using `pocketbase/dbx` (`s.builder(ctx)`) that scans into `internal/store/models` structs and names columns via `models.<Name>Cols`. Writes always go through the engine (`Apply`), never dbx.
 - After changing an exported method on a bound service, regenerate bindings (`task generate:bindings` in `apps/desktop`) and commit `frontend/bindings`.
-- Verify with `go vet ./...` and `go test -race ./store` (and other touched packages) from `apps/desktop`.
+- Go code lives under `internal/`; `main.go` keeps the Wails setup (options, services, windows, lifecycle hooks). Anything `main.go` needs from a bound service is a package-level function, because Wails binds every exported method.
+- Verify with `go vet ./...` and `go test -race ./internal/store/...` (and other touched packages) from `apps/desktop`.
 
 ### Teaching comments in Go
 

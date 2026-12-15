@@ -145,7 +145,7 @@ func isStructured(value any) bool {
 	return false
 }
 
-// isDuplicate matches SQLite's and Turso's unique / primary key messages, not
+// isDuplicate matches SQLite's unique / primary key messages, not
 // other constraints (NOT NULL), which are real errors in the payload.
 func isDuplicate(err error) bool {
 	message := strings.ToLower(err.Error())

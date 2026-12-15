@@ -7,13 +7,15 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/liustack/sqlite"
 	es "github.com/tigawanna/locally-first/packages/event-sourced-go"
-	_ "turso.tech/database/tursogo" // registers the "turso" driver
 )
 
 func openDB(t *testing.T) *sql.DB {
 	t.Helper()
-	db, err := sql.Open("turso", filepath.Join(t.TempDir(), "local.db"))
+	// The store's driver, so the migrations run as they do in the app
+	// (BEGIN IMMEDIATE, WAL).
+	db, err := sqlite.Open(filepath.Join(t.TempDir(), "local.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

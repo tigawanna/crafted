@@ -30,8 +30,9 @@ says "owner question", this list wins.
   re-embed. If EmbeddingGemma isn't in `GET /api/v1/embeddings/models`, the
   remote source is off.
 - **Queue:** the owner meant [liustack/sqlite](https://github.com/liustack/sqlite#background-jobs-in-your-sqlite-file)
-  ("FluStack"). Check it in spike 2 against our own `embedding_jobs` table;
-  it must run on tursogo in the same database.
+  ("FluStack"). Since 2026-12-15 liustack is the store's driver (decision
+  D5a in [03](03-local-persistence.md)), so its `queue` package runs in the
+  same `local.db` and replaces the hand-written `embedding_jobs` table below.
 - **Vector size (delegated): 256 dims.** A personal library is thousands of
   rows at most and search is for recall, so a third of the disk and faster
   scans outweigh the small quality cost. `dims` is stored per vector, so this
@@ -57,7 +58,7 @@ says "owner question", this list wins.
                                    └─► query vector ─► store_embeddings (active generation)
 ```
 
-Everything runs in Go next to the Turso database. Nothing here syncs: it is
+Everything runs in Go next to the store's SQLite database (liustack). Nothing here syncs: it is
 all derived from rows each device already has (CLAUDE.md: derived data stays
 in local tables outside the event log).
 
@@ -72,7 +73,7 @@ or **Off**.
   It opens the ONNX Runtime shared library at run time
   (`SetSharedLibraryPath` before `InitializeEnvironment`), so the runtime is
   **not bundled** with the app. It needs cgo; the Wails build already uses cgo
-  on Linux and macOS, and only the binding needs it (Turso stays cgo-free).
+  on Linux and macOS, and only the binding needs it (the store stays cgo-free).
 - **Runtime download:** the official `microsoft/onnxruntime` GitHub release
   archive for the OS and architecture, pinned to the version the binding's
   headers target, checked against a pinned sha256, unpacked into
@@ -138,8 +139,7 @@ lands, so the page updates without polling.
 
 ## 3. Data (desktop-only tables in `store/tables/local.sql`)
 
-No `WITHOUT ROWID` (Turso refuses it). Each statement is `IF NOT EXISTS`,
-since `local.sql` runs on every start.
+Each statement is `IF NOT EXISTS`, since `local.sql` runs on every start.
 
 - **`search_documents`**: one row per searchable entity.
   - Columns: `collection_id`, `row_key`, `title`, `body`, `route`,
@@ -155,22 +155,24 @@ since `local.sql` runs on every start.
 - **`store_embeddings`**: gains `generation_id` and `content_hash`; the key
   becomes (`generation_id`, `collection_id`, `row_key`). A vector is current
   when its generation is active and its hash matches the document's.
-- **`embedding_jobs`**: the durable queue.
-  - Columns: `id`, `kind` (`embed_rows`, `catch_up`, `reindex`,
-    `delete_collection`, `download_model`, `install_runtime`), `payload` (JSON),
-    `state` (`queued`, `running`, `done`, `failed`), `attempts`, `run_after`,
-    `lease_until`, `error`, `created_at`, `updated_at`.
-  - **Claim:** one `UPDATE … RETURNING` that takes the oldest due job and sets
-    `lease_until`. A job whose lease ran out (the app crashed or was closed)
-    is claimable again, which is what makes the queue durable.
-  - **Retry:** exponential back-off; after 5 attempts the job is `failed` and
-    shown on the page.
-  - **Clean-up:** `done` jobs are deleted after a day.
-- **Why one database, not a sidecar queue:** the job and the document change
-  are written in the same transaction, so a crash can't leave one without the
-  other. A second SQLite file (or a broker library) would lose that, and one
-  user's queue is tiny. The owner mentioned a pure-Go SQLite queue project
-  ("FluStack"); which project that is, is a question in start-from-here.
+- **The queue: liustack's `queue` package** (`queue.New(ctx, pool,
+  "embeddings")`), not a table of our own. It keeps its messages in
+  `local.db`, so it needs no `local.sql` entry.
+  - Message kinds: `embed_rows`, `catch_up`, `reindex`, `delete_collection`,
+    `download_model`; the body is JSON.
+  - **Publish:** `PublishTx` in the same transaction as the document change,
+    so a crash can't leave one without the other.
+  - **Consume:** a handler that returns an error (or panics) gets the
+    message again later; one still running when the app quits is handed out
+    again on the next start, which is what makes the queue durable.
+  - **Clean-up:** the package deletes dead messages itself (7 days
+    undelivered, then 30 days). The page lists failures from it.
+  - Tangerine's `internal/worker` runs jobs on this package; copy its
+    lifecycle, not its tables (its package comment still says Turso, which
+    is out of date).
+- **Why one database, not a sidecar queue:** one transaction covers the job
+  and the document change. A second SQLite file (or a broker library) would
+  lose that, and one user's queue is tiny.
 
 ## 4. When work is queued
 
@@ -222,9 +224,8 @@ since `local.sql` runs on every start.
     piles up work. The page ignores events for an old `searchId`.
   - Hits are only references: collection, row key, title, a snippet, the
     route and a score. Rows are not copied through the collections.
-- **Keyword search:** FTS5 over `search_documents` if tursogo supports it
-  (spike 2). If not, `LIKE` on title and body, which is fine for a few
-  thousand rows in one local database.
+- **Keyword search:** FTS5 over `search_documents`. liustack builds FTS5 in,
+  so this needs nothing extra (it answered spike 2).
 - **Merging:** rank-fuse keyword and semantic hits, then group them by
   collection in the dropdown.
 - **UI:** a search bar on the dashboard landing page, also on Ctrl/Cmd+K.
@@ -249,12 +250,11 @@ Each step ends with Go tests (`go test -race`) or a frontend test.
    reference (Transformers.js or Python). Record the run time and memory.
    If no Go tokenizer works, stop and re-plan (fallbacks: OpenRouter only, or
    tokenizing in the page).
-2. **Spike: FTS5 on tursogo.** Yes or no; this picks the keyword search.
+2. ~~Spike: FTS5 on tursogo.~~ Answered: liustack has FTS5 built in.
 3. `search_documents`, the row → text functions and the write hook (no
    embeddings yet), plus keyword `SearchService` and the search bar.
    Useful on its own.
-4. `embedding_jobs` queue: claim, lease, retry, clean-up, the worker
-   goroutine, and `catch_up`.
+4. The worker goroutine on liustack's `queue`, and `catch_up`.
 5. OpenRouter source (no downloads, so it lands first), then generations and
    the hot swap.
 6. Runtime and model managers: catalog, resumable verified downloads,

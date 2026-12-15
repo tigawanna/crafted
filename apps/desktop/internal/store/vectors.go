@@ -10,10 +10,11 @@ import (
 	es "github.com/tigawanna/locally-first/packages/event-sourced-go"
 )
 
-// Embeddings use Turso's built-in vector functions: vector32('[...]') packs a
-// JSON array into a float32 BLOB (4 bytes per number) and vector_distance_cos
-// compares two of them. Plain SQLite has neither; this file is why the store
-// runs on tursogo.
+// Embeddings use liustack's ext/vec functions, which openPool adds to every
+// connection: vec_f32('[...]') packs a JSON array into a little-endian
+// float32 BLOB (4 bytes per number), and vec_distance_cosine compares two of
+// them. These are the bytes Turso's vector32 wrote too, so a local.db from
+// the Turso days keeps its vectors.
 //
 // Embeddings are derived data, so they live in their own local table and never
 // enter the event log or sync. Each device rebuilds them from the rows it has.
@@ -31,7 +32,7 @@ type Match struct {
 	Row      es.Payload `json:"row"`
 }
 
-// vectorText turns []float32 into the '[0.1,0.2]' text vector32() reads.
+// vectorText turns []float32 into the '[0.1,0.2]' text vec_f32() reads.
 // json.Marshal refuses NaN and ±Inf, which keeps junk out of the table.
 func vectorText(vector []float32) (string, error) {
 	if len(vector) == 0 {
@@ -57,7 +58,7 @@ func (s *Service) PutEmbedding(collection string, key string, vector []float32) 
 		return err
 	}
 	_, err = db.pool.ExecContext(context.Background(), `INSERT INTO `+embeddingsTable+`
-  (collection_id, row_key, dims, embedding) VALUES (?, ?, ?, vector32(?))
+  (collection_id, row_key, dims, embedding) VALUES (?, ?, ?, vec_f32(?))
   ON CONFLICT (collection_id, row_key) DO UPDATE
   SET dims = excluded.dims, embedding = excluded.embedding`,
 		collection, key, len(vector), text)
@@ -83,7 +84,7 @@ func (s *Service) Similar(collection string, vector []float32, limit int) ([]Mat
 	}
 	limit = min(max(limit, 1), maxSimilar) // min/max are builtins since Go 1.21
 	rows, err := db.pool.QueryContext(context.Background(), `SELECT e.row_key, `+table.SelectList("r")+`,
-  vector_distance_cos(e.embedding, vector32(?)) AS distance
+  vec_distance_cosine(e.embedding, vec_f32(?)) AS distance
 FROM `+embeddingsTable+` e JOIN `+quoteIdent(table.SQLName())+` r ON r.`+quoteIdent(table.KeySQL())+` = e.row_key
 WHERE e.collection_id = ? AND e.dims = ?
 ORDER BY distance LIMIT ?`, text, collection, len(vector), limit)
