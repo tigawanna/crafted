@@ -10,6 +10,7 @@ import { useBackgroundTasks } from "@/modules/background-tasks/use-background-ta
 import { embeddingsClient } from "@/modules/embeddings/embeddings-client";
 import { Link } from "@tanstack/react-router";
 import { CircleAlert, LoaderCircle, Pause, Square } from "lucide-react";
+import { useState } from "react";
 import { IndexingControls } from "../indexing-controls/IndexingControls";
 import { useQuery } from "@tanstack/react-query";
 import { embeddingIndexQueryOptions } from "@/modules/embeddings/queries";
@@ -33,13 +34,14 @@ function stopAll({ tasks }: { tasks: BackgroundTask[] }) {
 export function BackgroundTasksItem({ itemClass }: { itemClass: string }) {
   const tasks = useBackgroundTasks();
   const { data: index } = useQuery(embeddingIndexQueryOptions);
+  const [open, setOpen] = useState(false);
   const lead = tasks[0];
   if (!lead) return null;
   const running = tasks.filter((task) => task.state === "running");
   const more = tasks.length > 1 ? ` +${tasks.length - 1}` : "";
   const label = lead.percent === undefined ? lead.title : `${lead.title} ${lead.percent}%`;
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button type="button" className={itemClass} data-test="desktop-status-tasks">
           <LeadIcon task={lead} />
@@ -79,6 +81,7 @@ export function BackgroundTasksItem({ itemClass }: { itemClass: string }) {
             to="/settings"
             hash="embedding-activity"
             className="text-xs text-muted-foreground hover:text-base-content"
+            onClick={() => setOpen(false)}
           >
             Show activity
           </Link>
