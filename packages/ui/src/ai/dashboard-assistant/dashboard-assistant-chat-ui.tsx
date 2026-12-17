@@ -1,3 +1,4 @@
+import { DashboardMaintenanceTool } from "./MaintenanceApproval";
 import { createChatUI, type MessageProps, type ToolProps } from "@tanstack/ai-react/ui";
 import { cn } from "../../lib/utils";
 import { AskUserQuestionCard } from "../chat/AskUserQuestionCard";
@@ -73,5 +74,9 @@ export const DashboardAssistantChatUI = createChatUI(dashboardAssistantChatOptio
     move_experience_bullet: DashboardToolCall,
     delete_experience_bullet: DashboardToolCall,
     set_experience_title_bullets: DashboardToolCall,
+    get_app_status: DashboardToolCall,
+    set_appearance: DashboardToolCall,
+    edit_custom_theme: DashboardToolCall,
+    run_maintenance: DashboardMaintenanceTool,
   },
 });

@@ -21,6 +21,7 @@ import {
 } from "./definitions/job-definitions.ts";
 import { rankResumesForJobToolDefinition } from "./definitions/resume-definitions.ts";
 import { semanticSearchToolDefinition } from "./definitions/semantic-search-definitions.ts";
+import { settingsToolDefinitions } from "./definitions/settings-definitions.ts";
 
 /*
  * Each page gets the collection pair plus only its domain tools (plan 04-02
@@ -58,11 +59,15 @@ const coverLetterPack = libraryPack;
 
 const nonePack = [searchConversationsToolDefinition] as const;
 
+/** Settings: the app's own health and appearance, no library tools. */
+const settingsPack = [...settingsToolDefinitions, askUserToolDefinition] as const;
+
 /** Every definition the bubble can run. The server sends only the active pack. */
 export const pageAssistantToolDefinitions = [
   ...resumeListPack,
   searchConversationsToolDefinition,
   ...experienceToolDefinitions,
+  ...settingsToolDefinitions,
 ] as const;
 
 export function toolsForPack(pack: PageToolPack): ReadonlyArray<Tool> {
@@ -77,6 +82,8 @@ export function toolsForPack(pack: PageToolPack): ReadonlyArray<Tool> {
       return coverLetterPack;
     case "none":
       return nonePack;
+    case "settings":
+      return settingsPack;
     case "library":
       return libraryPack;
   }

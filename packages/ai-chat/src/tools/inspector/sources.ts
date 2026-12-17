@@ -6,9 +6,9 @@
 import { chatToolDefinitions } from "@repo/isomorphic/agentic/definitions/chat-tool-definitions";
 import {
   pageAssistantToolDefinitions,
-  toolsForPack,
   type PageToolPack,
 } from "@repo/isomorphic/agentic/page-assistant-packs";
+import { hostToolsForPack } from "../app-settings/host-tools.ts";
 import type { Tool } from "@tanstack/ai";
 import { eventSourcedResumeAiClientTools } from "../client-tools.ts";
 import { pageAssistantClientTools } from "../page-assistant-client-tools.ts";
@@ -38,7 +38,7 @@ export function dashboardInspectorSource({
   onAsk: InspectorSource["onAsk"];
 }): InspectorSource {
   const sent = [
-    ...toolsForPack(pack),
+    ...hostToolsForPack({ pack }),
     ...extraToolDefinitions({ pack, names: getAttachedTools() }),
   ];
   const sentNames = new Set(sent.map((tool) => tool.name));

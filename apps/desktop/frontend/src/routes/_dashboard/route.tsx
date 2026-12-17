@@ -1,3 +1,4 @@
+import { installAppSettingsProvider } from "@/modules/app-settings/settings-provider";
 import { DashboardAssistant } from "@/components/ai/dashboard-assistant/DashboardAssistant";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -62,6 +63,8 @@ function DesktopChrome() {
   useEmbeddingsLive();
   // CPU/RAM samples for the status bar and Settings → Performance.
   useTelemetryLive();
+  // The assistant's Settings tools read sync, embeddings, telemetry and themes through this.
+  useEffect(() => installAppSettingsProvider(), []);
   useShellShortcuts({ commands, onShowShortcuts: () => setShortcutsOpen(true) });
   useEffect(() => trackEditFocus({ ignoreSelector: ".desktop-titlebar, [role=menu]" }), []);
 

@@ -1,5 +1,6 @@
 import type { PageToolPack } from "../tools/tool-context";
 import type { QueryCollection } from "@repo/isomorphic/agentic/tool-schemas/assistant-data";
+import { SETTINGS_PAGE } from "./settings-page.ts";
 
 export type PageSuggestion = { label: string; prompt: string; send: boolean };
 
@@ -287,7 +288,7 @@ export const PAGE_CONTEXTS: Record<string, PageContext> = {
     "applicationAnswer",
   ),
   "/_dashboard/repos/": libraryPage("/_dashboard/repos/", "Repositories", "savedProject"),
-  "/_dashboard/settings/": nonePage("/_dashboard/settings/", "Settings"),
+  "/_dashboard/settings/": SETTINGS_PAGE,
   "/_dashboard/profile/": nonePage("/_dashboard/profile/", "Profile"),
   "/_dashboard/events/": nonePage("/_dashboard/events/", "Events"),
   "/_dashboard/admin/": nonePage("/_dashboard/admin/", "Admin"),

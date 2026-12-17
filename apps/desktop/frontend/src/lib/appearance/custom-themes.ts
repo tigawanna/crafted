@@ -76,6 +76,11 @@ export function deleteCustomTheme({ id }: { id: string }): void {
   publish({ next: themes.filter((theme) => theme.id !== id) });
 }
 
+/** Saved themes outside React (the assistant's settings tools). */
+export function getCustomThemes(): readonly CustomTheme[] {
+  return themes;
+}
+
 export function getCustomTheme({ id }: { id: string | null }): CustomTheme | undefined {
   return id === null ? undefined : themes.find((theme) => theme.id === id);
 }

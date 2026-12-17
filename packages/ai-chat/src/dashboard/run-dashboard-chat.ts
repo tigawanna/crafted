@@ -1,6 +1,5 @@
 /** The dashboard page assistant (route `dashboard-assistant`). */
 import type { PageToolPack } from "@repo/isomorphic/agentic/definitions/page-tool-pack";
-import { toolsForPack } from "@repo/isomorphic/agentic/page-assistant-packs";
 import {
   buildDashboardSystemPrompt,
   type DashboardPagePrompt,
@@ -8,6 +7,7 @@ import {
 import type { StreamChunk } from "@tanstack/ai";
 import { clearToolResults, composeStrategies, evictOldest } from "@tanstack/ai-compaction";
 import { runAgentChat, type AgentChatInput } from "../agent/run-agent-chat.ts";
+import { hostToolsForPack } from "../tools/app-settings/host-tools.ts";
 import { extraToolDefinitions } from "../tools/inspector/extra-tools.ts";
 import type { AgentModelSettings, ChatRunHost, ChatRunParams } from "../agent/types.ts";
 
@@ -37,7 +37,7 @@ export function dashboardAgentInput<Input extends DashboardChatInput>(input: Inp
       page: input.page,
     }),
     tools: [
-      ...toolsForPack(input.page.toolPack),
+      ...hostToolsForPack({ pack: input.page.toolPack }),
       ...extraToolDefinitions({ pack: input.page.toolPack, names: input.inspectorTools ?? [] }),
     ],
     maxIterations: MAX_AGENT_ITERATIONS,

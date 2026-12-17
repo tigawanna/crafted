@@ -181,6 +181,21 @@ returns it whole.
 - Return `total` and `nextOffset` everywhere (already true for
   `query_collection`).
 
+### 6. Settings page tools (done 2026-12-18)
+
+The Settings page has its own `settings` pack instead of `none`:
+
+| Tool | Kind | What it does |
+| --- | --- | --- |
+| `get_app_status` | read | Summary, issues and facts per area: sync, embeddings, performance, assistant tool calls, appearance (with theme and model ids) |
+| `set_appearance` | write, lazy | Built-in or saved theme, interface and text size; returns the previous values for undo |
+| `edit_custom_theme` | write, lazy | Create, update or delete a saved theme; returns WCAG contrast and warnings |
+| `run_maintenance` | approval, lazy | Sync now, reindex, pause/resume indexing, cool-down, switch embedding model, clear performance history |
+
+- Data comes from an `AppSettingsProvider` (`packages/ai-chat/src/tools/app-settings/provider.ts`). The desktop installs one in `apps/desktop/frontend/src/modules/app-settings/`; insights are computed in `ai-chat` so they are tested without Wails.
+- `hostToolsForPack` drops the settings tools a host cannot back, so the web (no provider) sends only `ask_user` there.
+- First call: 2951 bytes of tool schemas (3 tools); all schemas 5491 bytes.
+
 ## Exit gate
 
 - Baseline and after numbers recorded for every pack and the résumé chat.

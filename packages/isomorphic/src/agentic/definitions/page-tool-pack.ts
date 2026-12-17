@@ -4,6 +4,7 @@ export const pageToolPacks = [
   "job",
   "resume-list",
   "cover-letter",
+  "settings",
   "none",
 ] as const;
 

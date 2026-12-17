@@ -7,13 +7,13 @@ import {
 import { pageAssistantClientTools } from "@repo/ai-chat/tools/page-assistant-client-tools";
 
 describe("page assistant tools", () => {
-  it("asks before it changes a row or opens a résumé", () => {
+  it("asks before it changes a row, opens a résumé or runs upkeep", () => {
     const gated = pageAssistantClientTools
       .filter((tool) => tool.needsApproval)
       .map((tool) => tool.name)
       .sort();
 
-    expect(gated).toEqual(["mutate_collection", "start_resume_for_job"]);
+    expect(gated).toEqual(["mutate_collection", "run_maintenance", "start_resume_for_job"]);
   });
 
   it("keeps résumé document edits off the bubble", () => {

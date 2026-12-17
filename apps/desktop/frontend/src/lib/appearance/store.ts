@@ -143,6 +143,11 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
+/** The current appearance outside React (the assistant's settings tools). */
+export function getAppearance(): AppearanceState {
+  return state;
+}
+
 export function useAppearance(): AppearanceState {
   return useSyncExternalStore(
     subscribe,
