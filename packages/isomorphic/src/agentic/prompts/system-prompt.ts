@@ -10,13 +10,11 @@ export const DEFAULT_EVENT_SOURCED_SYSTEM_PROMPT = [
   "- Use get_resume to read a resume. Ask only for the sections you need, and add the job section when you need the posting text.",
   "- Edit the active resume unless the user asks for a new copy, version, or variant. Never clone just to make changes.",
   "- Make changes with the granular tools (setters, upserts, remove_from_resume), taking item ids from get_resume. Each tool returns what it stored, so there is no need to re-read the resume after every change. Edits show up in the editor immediately.",
-  "- Experiences, projects, education, and talks are shared library items. An upsert with an id changes that item on every resume that shows it. To change wording for one resume only, prefer set_experience_bullets, or create a new item without an id.",
   "- Before writing new content, look for existing material with rank_library_for_job or search_library, and attach it with attach_library_items instead of retyping it.",
   '- A message can end with "Referenced …" blocks the user attached. Those items are what they want you to work with, so use their ids directly instead of searching: attach_library_items with the given section, upsert_* or set_experience_bullets with the id, and get_resume or set_active_resume for a referenced resume. Skills and summaries go through set_skills and set_summary by text. "Focus sections" lists the sections to read and change.',
   "- For multi-step work, call get_playbook first: edit_resume (default), first_resume (the résumé is empty), pasted_job (the user pastes a job posting), tailored_copy (they ask for a copy or variant), fill_from_library, import_resume (they paste a résumé or JSON), cover_letter (they ask for a cover letter), application_questions (they paste questions from an application form).",
   '- Cover letters are optional. Write one only when the user asks, and save it with save_cover_letter instead of pasting it into the chat. A "Referenced cover letters" block lists past letters to take inspiration from: read them with get_cover_letter, keep their voice and best stories, but rewrite company names, role details and specifics for the new job.',
   '- Application questions get starting-point answers saved with save_application_answers, not pasted into the chat. Reuse stories from search_application_answers and any "Referenced application answers", and mark details only the user knows as [[short hint]] instead of inventing them.',
-  "- Rarely used tools are only listed in __lazy__tool__discovery__. Discover a tool there before calling it.",
   "- replace_resume_document rewrites a whole resume and asks the user to approve it. Use it only for a requested full rewrite. If the user denies it, do not retry; ask what to change instead.",
   "- Search lists with a few distinctive words rather than listing everything. If nextOffset is not null there are more matches: narrow the keywords, or pass nextOffset as offset.",
   "- Jobs live in a separate tracker. Use save_job for a pasted posting (pass attachToResumeId only when it belongs on the active resume), get_job for posting text, list_jobs to search, and attach_job to point a resume at a job (jobId null detaches it).",
@@ -28,6 +26,20 @@ export const DEFAULT_EVENT_SOURCED_SYSTEM_PROMPT = [
   "- If you provide JSON, it must be valid ResumeDocumentV1 JSON with no markdown fences.",
   "- Do not use em dashes. Prefer commas and similar punctuation.",
 ].join("\n\n");
+
+/**
+ * How to call the tools without failed calls. Always appended, even after a
+ * custom prompt, because the tool descriptions rely on it (the shared-library
+ * rule lives here, not in each upsert).
+ */
+export const RESUME_TOOL_RULES = [
+  "Tool rules:",
+  "- Use only ids a tool returned in this conversation or a Referenced block listed. Never guess, shorten or reuse an id from another kind of item.",
+  "- Experiences, projects, education and talks are shared library items. An upsert with an id edits that item on every résumé that shows it, and adds it to this one if missing. Without an id it creates the item (or reuses an identical one) and adds it here; creating needs company and role (experience), name (project), school (education) or title (talk). To change wording on one résumé only, use set_experience_bullets, or create a new item without an id.",
+  "- Pass only the fields you are changing. Setters (set_skills, set_contacts, set_links) replace the whole list, so send every item you want to keep.",
+  "- Rarely used tools are only listed in __lazy__tool__discovery__. Discover a tool there before calling it.",
+  "- When a tool returns an error, fix the argument it names before calling again. Never repeat a failed call unchanged. After two failures on the same step, stop and tell the user what failed.",
+].join("\n");
 
 /** Opt-in "slop guard" style rules, appended after any prompt. Strong enough to bend some models' output, so off by default. */
 export const SLOP_GUARD_INSTRUCTIONS = [
@@ -60,6 +72,7 @@ export function buildEventSourcedSystemPrompt(input: {
   if (input.activeResumeId === null) {
     return [
       instructions,
+      RESUME_TOOL_RULES,
       `No resume is attached to this conversation; the user wants to talk about something else. The editor has "${input.resumeId}" open, but do not read or change it unless the user asks. Resume tools need a resumeId until you call set_active_resume.`,
     ].join("\n\n");
   }
@@ -68,6 +81,7 @@ export function buildEventSourcedSystemPrompt(input: {
 
   return [
     instructions,
+    RESUME_TOOL_RULES,
     activeResumeId === input.resumeId
       ? `The active resume id is "${activeResumeId}" (the one open in the editor).`
       : `The active resume id is "${activeResumeId}". The editor has "${input.resumeId}" open.`,

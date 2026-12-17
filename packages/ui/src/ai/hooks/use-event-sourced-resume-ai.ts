@@ -29,6 +29,7 @@ import { snapshotResumeJson } from "@repo/ai-chat/chat/resume-json-diff";
 import { useAssistantSkillInstructions } from "./use-assistant-skill-instructions";
 import { useEventSourcedAiSettings } from "./use-event-sourced-ai-settings";
 import { useSendPastApprovals } from "./use-send-past-approvals";
+import { useResumeInspectorSource } from "../dashboard-assistant/tool-inspector/use-resume-inspector-source";
 
 export function useEventSourcedResumeAiChat(options?: {
   /** Dev chat lab: same client, a scripted endpoint instead of the model. */
@@ -110,6 +111,7 @@ export function useEventSourcedResumeAiChat(options?: {
     },
     changes: changesRef.current,
   };
+  useResumeInspectorSource({ context, composerRef });
 
   const chat = useChat({
     threadId: options?.connection ? `chat-lab:${resumeId}` : `event-sourced-resume-ai:${resumeId}`,

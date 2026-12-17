@@ -162,7 +162,19 @@ changed lines plus context, with a "+N −M lines" count. The full document is
 still one click away. Component: `ResumeAiTab/ResumeReplaceDiff.tsx`. Not yet
 seen on a real run.
 
+**Measured, not merged (2026-12-18).** The eager section editors are about
+7 KB of the résumé chat's 24.6 KB first call. One `edit_resume_section` would
+need a union of every section's fields, so it saves little and gives the model
+a harder schema to fill. Instead the shared-library note left the four upsert
+descriptions (the rule is now in `RESUME_TOOL_RULES`, appended even after a
+custom prompt): first call 25173 → 24597 bytes.
+
 ### 5. Results the model can use
+
+**Done (2026-12-18):** `query_collection` lists cut string fields over 400
+characters with a "read this row by id" marker (`capLongText` in
+`collection-query/query.ts`); a read by id, or naming the field in `fields`,
+returns it whole.
 
 - Cap long text fields in list results (first ~400 characters plus a
   `truncated` flag); full text comes from a read by `id`.

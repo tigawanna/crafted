@@ -1,7 +1,8 @@
 /**
- * What the inspector shows per tool: the definition the model is sent for
- * this page (name, description, JSON Schema) and the page-side executor that
- * runs it, if there is one.
+ * What the inspector shows per tool: the definition the model is sent
+ * (name, description, JSON Schema) and the page-side executor that runs it,
+ * if there is one. Executors come from the chat being inspected, because the
+ * dashboard and the résumé chat implement some same-named tools differently.
  */
 import {
   pageAssistantToolDefinitions,
@@ -50,14 +51,16 @@ function jsonSchema({ schema }: { schema: Tool["inputSchema"] }) {
   }
 }
 
-const executors: ReadonlyArray<AnyClientTool> = pageAssistantClientTools;
+const dashboardExecutors: ReadonlyArray<AnyClientTool> = pageAssistantClientTools;
 
 export function describeTool({
   tool,
   origin,
+  executors = dashboardExecutors,
 }: {
   tool: Tool;
   origin: InspectedTool["origin"];
+  executors?: ReadonlyArray<AnyClientTool>;
 }): InspectedTool {
   return {
     name: tool.name,
@@ -91,5 +94,29 @@ export function inspectPageTools({
     others: others.map((tool) =>
       describeTool({ tool, origin: attached.includes(tool.name) ? "attached" : "available" }),
     ),
+  };
+}
+
+/** The tools one chat sends, then the ones it could be given, described for the inspector. */
+export function inspectTools({
+  sent,
+  others,
+  executors,
+  attached,
+}: {
+  sent: ReadonlyArray<Tool>;
+  others: ReadonlyArray<Tool>;
+  executors: ReadonlyArray<AnyClientTool>;
+  attached: ReadonlyArray<string>;
+}) {
+  return {
+    page: sent.map((tool) =>
+      describeTool({
+        tool,
+        executors,
+        origin: attached.includes(tool.name) ? "attached" : "pack",
+      }),
+    ),
+    others: others.map((tool) => describeTool({ tool, executors, origin: "available" })),
   };
 }

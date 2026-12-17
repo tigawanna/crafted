@@ -14,7 +14,8 @@ import {
   useResumeWorkbench,
   useResumeWorkbenchActions,
 } from "../../resume/workbench/workbench-context";
-import { FileText, Settings, Trash2 } from "lucide-react";
+import { FileText, Settings, Trash2, Wrench } from "lucide-react";
+import { openToolInspector } from "../dashboard-assistant/tool-inspector/inspector-open-store";
 import { EventSourcedAiSettingsSheet } from "./EventSourcedAiSettingsSheet";
 
 interface EventSourcedAiChromeProps {
@@ -42,6 +43,20 @@ export function EventSourcedAiChrome({
         className="flex h-9 shrink-0 items-center justify-end gap-1 border-b border-border/60 px-2"
         data-test="event-sourced-ai-chrome"
       >
+        {import.meta.env.DEV ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            className="text-muted-foreground"
+            onClick={openToolInspector}
+            aria-label="Tool inspector (dev, Alt+P)"
+            title="Tool inspector (Alt+P)"
+            data-test="resume-ai-tool-inspector"
+          >
+            <Wrench className="size-4" />
+          </Button>
+        ) : null}
         <Button
           type="button"
           variant={previewOpen ? "secondary" : "ghost"}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_EVENT_SOURCED_SYSTEM_PROMPT,
+  RESUME_TOOL_RULES,
   SLOP_GUARD_INSTRUCTIONS,
   buildEventSourcedSystemPrompt,
 } from "./system-prompt";
@@ -19,6 +20,11 @@ describe("buildEventSourcedSystemPrompt", () => {
       slopGuard: true,
     });
     expect(prompt.startsWith(`Be brief.\n\n${SLOP_GUARD_INSTRUCTIONS}`)).toBe(true);
+  });
+
+  it("keeps the tool rules after a custom prompt", () => {
+    const prompt = buildEventSourcedSystemPrompt({ instructions: "Be brief.", resumeId: "cv" });
+    expect(prompt).toContain(`Be brief.\n\n${RESUME_TOOL_RULES}`);
   });
 
   it("places assistant skills after the base rules", () => {

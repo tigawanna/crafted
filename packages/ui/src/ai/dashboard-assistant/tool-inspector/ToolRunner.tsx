@@ -2,7 +2,6 @@ import { runToolByHand } from "@repo/ai-chat/tools/inspector/run-tool";
 import { seedToolInput } from "@repo/ai-chat/tools/inspector/seed-input";
 import type { InspectedTool } from "@repo/ai-chat/tools/inspector/tool-info";
 import type { ToolRun } from "@repo/ai-chat/tools/inspector/trace-store";
-import type { DashboardToolContext } from "@repo/ai-chat/tools/tool-context";
 import { Button } from "../../../ui/button";
 import { Textarea } from "../../../ui/textarea";
 import { Play, RotateCcw } from "lucide-react";
@@ -13,13 +12,7 @@ import { ToolRunItem } from "./ToolRunList";
  * Runs one tool by hand with the chat's live tool context. Key it by tool
  * name so switching tools reseeds the input.
  */
-export function ToolRunner({
-  tool,
-  context,
-}: {
-  tool: InspectedTool;
-  context: DashboardToolContext;
-}) {
+export function ToolRunner({ tool, context }: { tool: InspectedTool; context: unknown }) {
   const [inputText, setInputText] = useState(() => seedToolInput({ schema: tool.inputSchema }));
   const [running, setRunning] = useState(false);
   const [lastRun, setLastRun] = useState<ToolRun | null>(null);

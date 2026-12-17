@@ -6,6 +6,11 @@ import {
   getAttachedTools,
   subscribeAttachedTools,
 } from "@repo/ai-chat/tools/inspector/attached-tools";
+import {
+  getInspectorSource,
+  getInspectorSourceVersion,
+  subscribeInspectorSource,
+} from "@repo/ai-chat/tools/inspector/source-store";
 import { getToolRuns, subscribeToolRuns } from "@repo/ai-chat/tools/inspector/trace-store";
 import { useSyncExternalStore } from "react";
 
@@ -15,6 +20,16 @@ function subscribeRuns(listener: () => void) {
 
 function subscribeAttached(listener: () => void) {
   return subscribeAttachedTools({ listener });
+}
+
+function subscribeSource(listener: () => void) {
+  return subscribeInspectorSource({ listener });
+}
+
+/** The chat the inspector looks at; re-reads it whenever a source registers or changes. */
+export function useInspectorSource() {
+  useSyncExternalStore(subscribeSource, getInspectorSourceVersion, getInspectorSourceVersion);
+  return getInspectorSource();
 }
 
 export function useToolRuns() {

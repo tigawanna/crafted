@@ -1,9 +1,8 @@
 import type { InspectedTool } from "@repo/ai-chat/tools/inspector/tool-info";
 import type { ToolHint } from "@repo/ai-chat/tools/inspector/tool-hints";
 import type { ToolRun } from "@repo/ai-chat/tools/inspector/trace-store";
-import type { DashboardToolContext } from "@repo/ai-chat/tools/tool-context";
 import { Button } from "../../../ui/button";
-import { Link2, Link2Off } from "lucide-react";
+import { Link2, Link2Off, MessageSquarePlus } from "lucide-react";
 import type { ReactNode } from "react";
 import { JsonBlock } from "./JsonBlock";
 import { ToolHintList } from "./ToolHintList";
@@ -26,17 +25,20 @@ export function ToolDetail({
   tool,
   hints,
   runs,
-  attached,
+  attach,
   context,
-  onToggleAttach,
+  onAsk,
 }: {
   tool: InspectedTool;
   hints: ReadonlyArray<ToolHint>;
   runs: ReadonlyArray<ToolRun>;
-  attached: boolean;
-  context: DashboardToolContext;
-  onToggleAttach: () => void;
+  /** Null when this tool is always sent, so there is nothing to attach. */
+  attach: { attached: boolean; onToggle: () => void } | null;
+  context: unknown;
+  /** Closes the inspector and asks for the tool in the chat's composer. */
+  onAsk: () => void;
 }) {
+  const attached = attach?.attached === true;
   return (
     <div
       className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 p-3"
@@ -47,21 +49,35 @@ export function ToolDetail({
           <p className="font-mono text-sm font-semibold break-all">{tool.name}</p>
           {tool.title ? <p className="text-xs text-muted-foreground">{tool.title}</p> : null}
         </div>
+        {attach ? (
+          <Button
+            type="button"
+            size="xs"
+            variant={attached ? "secondary" : "outline"}
+            onClick={attach.onToggle}
+            data-test="tool-inspector-attach"
+          >
+            {attached ? <Link2Off /> : <Link2 />}
+            {attached ? "Detach" : "Attach"}
+          </Button>
+        ) : null}
         <Button
           type="button"
           size="xs"
-          variant={attached ? "secondary" : "outline"}
-          onClick={onToggleAttach}
-          data-test="tool-inspector-attach"
+          variant="outline"
+          onClick={onAsk}
+          disabled={tool.origin === "available"}
+          title={tool.origin === "available" ? "Attach it first: this page does not send it" : ""}
+          data-test="tool-inspector-ask"
         >
-          {attached ? <Link2Off /> : <Link2 />}
-          {attached ? "Detach" : "Attach to chat"}
+          <MessageSquarePlus />
+          Ask in chat
         </Button>
       </div>
       {attached ? (
         <p className="-mt-2 text-[0.7rem] text-muted-foreground">
-          Attached: sent to the model on every page, and its calls show here with timing. Ask for it
-          in the chat.
+          Attached: sent to the model on every page. Its calls show here and in the chat with
+          timing.
         </p>
       ) : null}
       <Section title="Improve">

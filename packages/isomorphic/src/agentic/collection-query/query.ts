@@ -85,3 +85,23 @@ export function pickFields({ row, fields }: { row: PublicRow; fields: ReadonlyAr
   for (const field of fields) if (field in row) out[field] = row[field] ?? null;
   return out;
 }
+
+/** Longest text a list row carries; a read by id returns the whole field. */
+export const LIST_TEXT_CAP = 400;
+export const CUT_MARKER = "… [cut: read this row by id for the full text]";
+
+/**
+ * Shortens long text fields in a list row so one page of postings or letters
+ * does not flood the model's context. The marker tells the model how to get
+ * the rest.
+ */
+export function capLongText({ row, cap = LIST_TEXT_CAP }: { row: PublicRow; cap?: number }) {
+  const out: PublicRow = {};
+  for (const [key, value] of Object.entries(row)) {
+    out[key] =
+      typeof value === "string" && value.length > cap
+        ? `${value.slice(0, cap).trimEnd()}${CUT_MARKER}`
+        : value;
+  }
+  return out;
+}

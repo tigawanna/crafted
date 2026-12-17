@@ -66,4 +66,17 @@ describe("assistant skills", () => {
       "Never silently delete a bullet.",
     );
   });
+
+  it("upgrades an untouched Pragmatic tailoring that pointed every chat at get_resume", () => {
+    ensureBuiltinAssistantSkills(db);
+    const current = db.collections.assistantSkill.get("builtin-pragmatic-tailoring")?.body ?? "";
+    expect(current).toContain("ids from the résumé you read");
+    db.collections.assistantSkill.update("builtin-pragmatic-tailoring", (row) => {
+      row.body = current.replace("ids from the résumé you read", "ids from get_resume");
+    });
+    ensureBuiltinAssistantSkills(db);
+    expect(db.collections.assistantSkill.get("builtin-pragmatic-tailoring")?.body).toContain(
+      "ids from the résumé you read",
+    );
+  });
 });

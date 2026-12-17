@@ -1,9 +1,8 @@
 import { toggleAttachedTool } from "@repo/ai-chat/tools/inspector/attached-tools";
-import { inspectPageTools, type InspectedTool } from "@repo/ai-chat/tools/inspector/tool-info";
+import type { InspectorSource } from "@repo/ai-chat/tools/inspector/source-store";
+import { inspectTools, type InspectedTool } from "@repo/ai-chat/tools/inspector/tool-info";
 import { toolHints } from "@repo/ai-chat/tools/inspector/tool-hints";
 import { clearToolRuns } from "@repo/ai-chat/tools/inspector/trace-store";
-import type { PageToolPack } from "@repo/isomorphic/agentic/page-assistant-packs";
-import type { DashboardToolContext } from "@repo/ai-chat/tools/tool-context";
 import { Button } from "../../../ui/button";
 import { cn } from "../../../lib/utils";
 import { Trash2 } from "lucide-react";
@@ -13,29 +12,39 @@ import { ToolDetail } from "./ToolDetail";
 import { hintsText } from "./ToolHintList";
 import { ToolListItem } from "./ToolListItem";
 import { ToolRunList } from "./ToolRunList";
-import { useAttachedTools, useToolRuns } from "./use-inspector-store";
+import { useAttachedTools, useInspectorSource, useToolRuns } from "./use-inspector-store";
 
 type View = "tools" | "calls";
 
 /**
- * Dev-only tool inspector body (shown in a modal): the tools the model gets
- * on this page beside the selected tool's detail, or a log of every call.
+ * Dev-only tool inspector body (shown in a modal): the tools the current
+ * chat sends beside the selected tool's detail, or a log of every call.
  */
 export function ToolInspector({
-  pack,
-  context,
-  onAttach,
+  onAsk,
 }: {
-  pack: PageToolPack;
-  context: DashboardToolContext;
-  /** Called after a tool is attached, so the host can prompt the model to use it. */
-  onAttach: (input: { name: string }) => void;
+  /** Asks for a tool in the chat (the host closes the modal first). */
+  onAsk: (input: { source: InspectorSource; name: string }) => void;
 }) {
   const [view, setView] = useState<View>("tools");
   const [selected, setSelected] = useState<string | null>(null);
   const runs = useToolRuns();
   const attached = useAttachedTools();
-  const { page, others } = inspectPageTools({ pack, attached });
+  // Read on every render, so attaching or navigating shows the tools sent now.
+  const source = useInspectorSource();
+  if (!source) {
+    return (
+      <p className="p-4 text-xs text-muted-foreground">
+        No assistant chat is open. Open a page with the assistant, or a résumé's AI tab.
+      </p>
+    );
+  }
+  const { page, others } = inspectTools({
+    sent: source.sent,
+    others: source.others,
+    executors: source.executors,
+    attached,
+  });
   const all = [...page, ...others];
   // The first page tool until one is picked, so the detail is never empty.
   const current = all.find((tool) => tool.name === selected) ?? page[0] ?? null;
@@ -47,11 +56,14 @@ export function ToolInspector({
     .map(({ tool, hints }) => hintsText({ toolName: tool.name, hints }))
     .join("\n\n");
 
-  function toggleAttach({ name }: { name: string }) {
-    const attaching = !attached.includes(name);
-    toggleAttachedTool({ name });
-    if (attaching) onAttach({ name });
-  }
+  // Pack tools are always sent; only the dashboard's other tools can be attached.
+  const attachFor = (tool: InspectedTool) =>
+    source.attachable && tool.origin !== "pack"
+      ? {
+          attached: attached.includes(tool.name),
+          onToggle: () => toggleAttachedTool({ name: tool.name }),
+        }
+      : null;
 
   function renderItem(tool: InspectedTool) {
     return (
@@ -114,13 +126,13 @@ export function ToolInspector({
             className="min-h-0 shrink-0 divide-y divide-border/40 overflow-y-auto border-border/60 max-md:max-h-[35%] max-md:border-b md:w-72 md:border-r"
             aria-label="Tools"
           >
-            <p className="px-3 py-2 text-[0.7rem] text-muted-foreground">
-              Sent to the model on this page:
-            </p>
+            <p className="px-3 py-2 text-[0.7rem] text-muted-foreground">Sent to the model here:</p>
             {page.map(renderItem)}
-            <p className="px-3 py-2 text-[0.7rem] text-muted-foreground">
-              Other pages' tools (attach one to send it here too):
-            </p>
+            {others.length > 0 ? (
+              <p className="px-3 py-2 text-[0.7rem] text-muted-foreground">
+                Other pages' tools (attach one to send it here too):
+              </p>
+            ) : null}
             {others.map(renderItem)}
           </nav>
           <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
@@ -129,9 +141,9 @@ export function ToolInspector({
                 tool={current}
                 hints={hintsFor(current)}
                 runs={runsFor(current.name)}
-                attached={attached.includes(current.name)}
-                context={context}
-                onToggleAttach={() => toggleAttach({ name: current.name })}
+                attach={attachFor(current)}
+                context={source.context}
+                onAsk={() => onAsk({ source, name: current.name })}
               />
             ) : (
               <p className="p-4 text-xs text-muted-foreground">No tools on this page.</p>

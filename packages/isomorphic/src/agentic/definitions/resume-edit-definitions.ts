@@ -30,8 +30,9 @@ import {
   upsertTalkToolOutputSchema,
 } from "../tool-schemas/resume/index.ts";
 
+/** The full shared-library rule is in the system prompt once; each upsert only points at it. */
 const SHARED_LIBRARY_NOTE =
-  "With an id, edits that library item everywhere it appears (every résumé that shows it) and adds it to this résumé if missing; without an id, creates it (or reuses an identical one) and adds it to this résumé. Only the fields you pass change.";
+  "A shared library item (see the library rule). Only the fields you pass change. Returns the stored item.";
 
 export const updateResumeDetailsToolDefinition = toolDefinition({
   name: "update_resume_details",

@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { applyOrder, applyWhere, assertFields, pickFields, type PublicRow } from "./query.ts";
+import {
+  applyOrder,
+  applyWhere,
+  assertFields,
+  capLongText,
+  CUT_MARKER,
+  pickFields,
+  type PublicRow,
+} from "./query.ts";
 
 const rows: PublicRow[] = [
   { id: "a", company: "Acme", status: "applied", payRate: 50, notes: null },
@@ -50,5 +58,17 @@ describe("assertFields", () => {
       /Unknown field salary on job\. Fields: company, id, notes, payRate, status\./,
     );
     expect(() => assertFields({ collection: "job", rows: [], fields: ["salary"] })).not.toThrow();
+  });
+});
+
+describe("capLongText", () => {
+  it("cuts long strings with a marker and leaves the rest alone", () => {
+    const row = capLongText({
+      row: { id: "a", description: "x".repeat(500), payRate: 50 },
+      cap: 10,
+    });
+    expect(row.description).toBe(`${"x".repeat(10)}${CUT_MARKER}`);
+    expect(row.id).toBe("a");
+    expect(row.payRate).toBe(50);
   });
 });

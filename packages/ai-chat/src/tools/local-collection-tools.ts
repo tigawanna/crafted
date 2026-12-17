@@ -4,6 +4,7 @@ import {
   applyOrder,
   applyWhere,
   assertFields,
+  capLongText,
   pickFields,
 } from "@repo/isomorphic/agentic/collection-query/query";
 import {
@@ -251,7 +252,10 @@ export function queryCollection(
   if (input.orderBy) found = applyOrder({ rows: found, orderBy: input.orderBy });
   const offset = input.offset ?? 0;
   const limit = input.limit ?? 20;
-  const page = found.slice(offset, offset + limit).map(shape);
+  // A list with no chosen columns cuts long text; asking for fields or an id returns it whole.
+  const listShape = (row: ReturnType<typeof publicFields>) =>
+    input.fields ? shape(row) : capLongText({ row });
+  const page = found.slice(offset, offset + limit).map(listShape);
   return {
     collection: input.collection,
     items: page,

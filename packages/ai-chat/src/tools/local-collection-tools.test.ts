@@ -40,6 +40,27 @@ function context(
 }
 
 describe("query_collection and mutate_collection", () => {
+  it("cuts long text in lists and returns it whole by id or by named field", () => {
+    const long = "Shipped invoices. ".repeat(40);
+    db.collections.resumeNote.insert({
+      id: "long",
+      label: "Billing",
+      text: long,
+      sortOrder: 0,
+      ...lib,
+    });
+    const list = queryCollection(context("library"), { collection: "resumeNote" });
+    expect(String(list.items[0]?.text)).toMatch(/\[cut: read this row by id/);
+    expect(String(list.items[0]?.text).length).toBeLessThan(long.length);
+    const one = queryCollection(context("library"), { collection: "resumeNote", id: "long" });
+    expect(one.items[0]?.text).toBe(long);
+    const picked = queryCollection(context("library"), {
+      collection: "resumeNote",
+      fields: ["text"],
+    });
+    expect(picked.items[0]?.text).toBe(long);
+  });
+
   it("pages keyword matches and reads one row by id", () => {
     db.collections.resumeNote.insert({
       id: "n1",

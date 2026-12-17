@@ -159,7 +159,8 @@ Unsupported: "Terraform", no IaC evidence → gap only.
 
 Brief conflict: brief puts "RAG" on a role that ended in 2016 with no generative-AI evidence → no edit; flag and ask. A "machine learning" line the user already wrote on that role stays.`;
 
-const PRAGMATIC_TAILORING_BODY = `# Rule
+/** Pointed the dashboard at get_resume, which only the résumé chat has. */
+const PREVIOUS_GET_RESUME_PRAGMATIC_BODY = `# Rule
 A requirement may be woven in only where the résumé already supports it. If nothing supports it, leave it out and report it as a gap.
 
 # Boundary with Developer bullets
@@ -220,6 +221,11 @@ Adjacent: "Kubernetes" ↔ "containerized services with Docker" → "Containeriz
 Unsupported: "Terraform", no IaC evidence → gap only.
 
 Brief conflict: brief puts "RAG" on a role that ended in 2016 with no generative-AI evidence → no edit; flag and ask. A "machine learning" line the user already wrote on that role stays.`;
+
+const PRAGMATIC_TAILORING_BODY = PREVIOUS_GET_RESUME_PRAGMATIC_BODY.replace(
+  "which experience (ids from get_resume, plus Other)",
+  "which experience (ids from the résumé you read, plus Other)",
+);
 
 /** The shipped Developer bullets file from just before the generative-AI cutoff. */
 const PREVIOUS_GENAI_DEV_BULLETS_DESCRIPTION =
@@ -518,6 +524,11 @@ function previousDocuments(skill: BuiltinAssistantSkill) {
       name: "Pragmatic tailoring",
       description: PRAGMATIC_TAILORING_DESCRIPTION,
       body: PREVIOUS_PLASTERED_PRAGMATIC_BODY,
+    }),
+    composeSkillMarkdown({
+      name: "Pragmatic tailoring",
+      description: PRAGMATIC_TAILORING_DESCRIPTION,
+      body: PREVIOUS_GET_RESUME_PRAGMATIC_BODY,
     }),
   ];
 }

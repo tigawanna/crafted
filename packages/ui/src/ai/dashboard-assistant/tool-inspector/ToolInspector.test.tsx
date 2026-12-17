@@ -1,5 +1,10 @@
 // @vitest-environment node
 import { toggleAttachedTool } from "@repo/ai-chat/tools/inspector/attached-tools";
+import { registerInspectorSource } from "@repo/ai-chat/tools/inspector/source-store";
+import {
+  dashboardInspectorSource,
+  resumeInspectorSource,
+} from "@repo/ai-chat/tools/inspector/sources";
 import { startToolRun } from "@repo/ai-chat/tools/inspector/trace-store";
 import { useLocalToolDb } from "@repo/ai-chat/tools/local-tool-fixtures";
 import { renderToString } from "react-dom/server";
@@ -21,17 +26,55 @@ function dashboardContext(): DashboardToolContext {
 }
 
 describe("ToolInspector", () => {
+  it("says so when no chat is open", () => {
+    expect(renderToString(<ToolInspector onAsk={() => {}} />)).toContain(
+      "No assistant chat is open",
+    );
+  });
+
   it("lists the page's tools and the attachable rest", () => {
     toggleAttachedTool({ name: "save_job" });
-    const html = renderToString(
-      <ToolInspector pack="library" context={dashboardContext()} onAttach={() => {}} />,
-    );
+    const unregister = registerInspectorSource({
+      id: "dashboard",
+      get: () =>
+        dashboardInspectorSource({
+          label: "Library",
+          pack: "library",
+          context: dashboardContext(),
+          onAsk: () => {},
+        }),
+    });
+    const html = renderToString(<ToolInspector onAsk={() => {}} />);
     expect(html).toContain("semantic_search");
     expect(html).toContain("query_collection");
-    expect(html).toContain("Tools (4)");
+    expect(html).toContain("Tools (5)");
     expect(html).toContain("save_job");
     expect(html).toContain("attached");
+    unregister();
     toggleAttachedTool({ name: "save_job" });
+  });
+
+  it("shows the résumé chat's tools while it is open, over the dashboard's", () => {
+    const offDashboard = registerInspectorSource({
+      id: "dashboard",
+      get: () =>
+        dashboardInspectorSource({
+          label: "Library",
+          pack: "library",
+          context: dashboardContext(),
+          onAsk: () => {},
+        }),
+    });
+    const offResume = registerInspectorSource({
+      id: "resume",
+      get: () => resumeInspectorSource({ context: context(), onAsk: () => {} }),
+    });
+    const html = renderToString(<ToolInspector onAsk={() => {}} />);
+    expect(html).toContain("get_resume");
+    expect(html).not.toContain("Other pages");
+    offResume();
+    expect(renderToString(<ToolInspector onAsk={() => {}} />)).not.toContain("get_resume");
+    offDashboard();
   });
 
   it("shows a recorded tool call's timing inline", () => {

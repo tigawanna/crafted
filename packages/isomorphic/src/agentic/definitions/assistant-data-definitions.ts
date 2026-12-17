@@ -33,7 +33,7 @@ const MUTATE_FIELDS = [
 export const queryCollectionToolDefinition = toolDefinition({
   name: "query_collection",
   description:
-    "Read rows from one library collection: one row by id, or filtered, sorted and paged rows. An unknown field name returns the valid ones. Views resumeView (a résumé with its sections) and jobView (a job with linked résumé ids) return one nested record. Returns items, total and nextOffset. Never invent rows that this tool did not return.",
+    "Read rows from one library collection: one row by id, or filtered, sorted and paged rows. An unknown field name returns the valid ones. Views resumeView (a résumé with its sections) and jobView (a job with linked résumé ids) return one nested record. Returns items, total and nextOffset. Lists cut text over 400 characters; read the row by id (or name it in fields) for all of it. Never invent rows that this tool did not return.",
   inputSchema: queryCollectionToolInputSchema,
   outputSchema: queryCollectionToolOutputSchema,
   metadata: { title: "Query Collection", annotations: { readOnlyHint: true } },

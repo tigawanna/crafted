@@ -4,7 +4,6 @@
  * `execute` with the live tool context, and records the run.
  */
 import { validateWithStandardSchema } from "@tanstack/ai";
-import type { DashboardToolContext } from "../tool-context.ts";
 import { INSPECTOR_RUN_FLAG } from "./instrument.ts";
 import type { InspectedTool } from "./tool-info.ts";
 import { errorText, startToolRun, type ToolRun } from "./trace-store.ts";
@@ -27,7 +26,8 @@ export async function runToolByHand({
 }: {
   tool: InspectedTool;
   inputText: string;
-  context: DashboardToolContext;
+  /** The chat's live tool context, handed to `execute` as the chat would. */
+  context: unknown;
 }): Promise<ToolRun> {
   manualCount += 1;
   const id = `manual-${Date.now()}-${manualCount}`;
