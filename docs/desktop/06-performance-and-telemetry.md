@@ -1,0 +1,136 @@
+# Phase 6: Performance and telemetry (desktop)
+
+**Status:** built 2026-12-17 on `feat/desktop`. Local only: nothing leaves
+the machine. An opt-in upload is a later step ([Later](#later-opt-in-upload-and-evals)).
+
+Why: agent tool calls fail on desktop and nobody can see which or why, and
+the fans spin up during embedding runs. Both need numbers, kept long enough
+to compare.
+
+## What runs
+
+- **Sampler** (`apps/desktop/internal/telemetry`, Go). Every 2 s it reads
+  CPU and resident memory of the Go process **and its child processes**
+  with gopsutil. On Linux, WebKitGTK runs the page in children
+  (WebKitWebProcess, WebKitNetworkProcess), so chat streaming, TanStack DB
+  queries and rendering count. On macOS WKWebView's processes belong to
+  launchd, so only the Go process is counted there. CPU is a share of the
+  whole machine (all cores = 100 %), split into app (Go) and page (WebView).
+  The Go heap comes from `runtime/metrics`, which doesn't stop the world.
+- **Minutes.** Each minute's samples become one row: median, p95 and max CPU,
+  median and max memory.
+- **Spikes.** A sample spikes when CPU is ≥ 25 % and ≥ 2× the median of the
+  last 5 calm minutes, or memory is ≥ 1.5× and ≥ 200 MB over its median.
+  A spike ends after 3 calm samples (or 2 minutes) and is stored with every
+  **activity** seen during it.
+- **Activities.** `telemetry.Begin("name")` returns the end func; spikes list
+  what was open or ended in the last 10 s. Marked today: an index pass
+  (`embeddings: index (reason)`), a semantic search, Sync now, and each
+  assistant run (`page: agent dashboard`, from the page through
+  `BeginActivity`).
+- **Agent run traces** (`packages/ai-chat/src/agent/trace`). A TanStack AI
+  middleware records each `chat()` run: tool calls with arguments, result,
+  error and duration, outcome, and the chat it started from trimmed to the
+  first and last tenth of messages (each cut to 600 chars). Tool calls are
+  read from TOOL_CALL_* chunks, not `onAfterToolCall`: the assistants' tools
+  are client tools whose results arrive in the next run, and only the stream
+  carries them. A call still waiting when a run ends carries over, so the
+  next run reports its full duration. `output-error` and a returned
+  `{ error }` both count as failures. The middleware is added only when the
+  host registered a sink; the desktop does, the web doesn't.
+
+### Why not OpenTelemetry (yet)
+
+TanStack AI ships `otelMiddleware` (`@tanstack/ai/middlewares/otel`), but it
+needs an OTel SDK and exporter in the page, and it records spans, not the
+trimmed chat and per-tool rows we want to query. Wails has no metrics API;
+its guide points at `pprof` and `runtime/trace` for profiling. The local
+store here is small and ours; if the opt-in upload goes ahead, mapping these
+rows to OTel spans then is straightforward.
+
+## Where the data lives
+
+| What                                                           | Where                                                                                                   |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Per-minute stats, spikes, agent run and tool-call summaries    | `$XDG_STATE_HOME/CraVfted/telemetry.db` (`~/.local/state/…`), schema in `internal/telemetry/schema.sql` |
+| Full agent traces (one JSON object per line, one file per day) | `$XDG_STATE_HOME/CraVfted/agent-runs/YYYY-MM-DD.jsonl`                                                  |
+| Settings (save history, save traces, retention)                | `$XDG_CONFIG_HOME/CraVfted/telemetry.json`                                                              |
+
+`telemetry.db` is separate from the library (`local.db`): it describes this
+install, survives sign-out and a library reset, and never syncs. Retention
+defaults to 7 days (owner, 2026-12-17) and prunes hourly. With "Save
+performance history" off, minutes and spikes stay in memory for the session.
+
+Reading traces:
+
+```bash
+jq -c 'select(.toolCalls[]?.ok == false) | {agent, model, outcome, failed: [.toolCalls[] | select(.ok == false) | {tool, error}]}' ~/.local/state/CraVfted/agent-runs/*.jsonl
+```
+
+```bash
+sqlite3 ~/.local/state/CraVfted/telemetry.db "SELECT tool, COUNT(*), SUM(ok = 0), AVG(duration_ms) FROM agent_tool_calls GROUP BY tool ORDER BY 3 DESC"
+```
+
+## UI
+
+- **Status bar:** `CPU % · memory`, tooltip with the app/page split and
+  what's running; click opens Settings → Performance.
+- **Settings → Performance:** Live (10 minutes, stacked app/page CPU, memory),
+  History (median and p95 per minute over 1 h / 24 h / 7 d, and a histogram
+  of minutes by median CPU), Spikes, Assistant tools (calls, failures, avg and
+  max duration, last error, and a button that opens the traces folder), and
+  Performance data (the two save switches, retention, clear history).
+
+## Embedding load (the fans)
+
+Measured 2026-12-17 on an i5-8365U (4 cores, 8 threads) with EmbeddingGemma
+2 270M, 40 documents of ~420 characters (`TestEmbeddingThreads` in
+`internal/embeddings/threads_bench_test.go`; set
+`CRAVFTED_EMBEDDING_BENCH_MODEL` to a bundle to rerun it):
+
+| Run                         | docs/s | ms/doc | CPU ms/doc | Cores busy |
+| --------------------------- | -----: | -----: | ---------: | ---------: |
+| threads=1                   |   2.64 |    379 |        380 |       1.00 |
+| threads=2                   |   4.58 |    219 |        433 |       1.98 |
+| threads=4                   |   7.23 |    138 |        533 |       3.86 |
+| threads=auto (what shipped) |   2.52 |    397 |        398 |       1.00 |
+| auto, 2 callers at once     |   2.53 |    396 |        397 |       1.00 |
+| auto, 4 callers at once     |   2.58 |    388 |        388 |       1.00 |
+
+What it says:
+
+- **Nothing fanned out.** LiteRT's default is one thread, and concurrent
+  callers are serialised by the runtime's mutex (the indexer is one
+  goroutine anyway). Sending more requests at once gains no throughput and
+  adds no load on CPU: batching wins come from GPUs and servers that run
+  requests together, which this runtime does not.
+- **More threads trade heat for speed.** 2 threads: 1.7× faster for 14 %
+  more CPU per document; 4 threads: 2.75× for 40 % more. Total heat for a
+  pass goes up with threads, it just arrives sooner.
+- **The fans** come from one core pinned at 100 % for the whole pass
+  (2 000 rows ≈ 13 minutes), which keeps the CPU in turbo.
+
+Change: background passes (startup, edits, the 14-day schedule, resume after
+a pause) now rest after each embed for as long as it took
+(`internal/embeddings/pacing.go`, 50 % duty, rest capped at 2 s). Manual
+passes (Re-index, a model switch or download) still run flat out, because
+the user is waiting on them. The thread count stays at LiteRT's default of
+one; `EmbeddingModelManagerOptions.Threads` exists for a later "index faster"
+switch or for searches. The Performance page's spikes should now show
+whether paced passes still trip the CPU rule; check after a startup
+catch-up.
+
+## Later: opt-in upload and evals
+
+Not built. When the local data has shown what is worth sending:
+
+1. A third switch, off by default: "Send anonymous performance and tool
+   reports". Nothing is sent without it.
+2. Anonymise before upload: drop `messages`, tool `args` and `result`; keep
+   tool names, error text with ids and quoted user text scrubbed, durations,
+   outcome, model, agent, app version and OS. Show the user one example of
+   what would be sent.
+3. Upload in daily batches to a Nest route; store apart from product data.
+4. Turn the commonest failures into an eval set: each failing trace becomes
+   a case (input messages, expected tool, expected arguments shape), run
+   against prompt and tool changes before they ship.

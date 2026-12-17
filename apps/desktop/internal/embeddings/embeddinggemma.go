@@ -51,6 +51,9 @@ type EmbeddingGemmaOptions struct {
 	// 2048 or 8192) and caps the tokens per document. Zero uses
 	// DefaultEmbeddingGemmaSequenceLength.
 	SequenceLength int
+	// Threads caps LiteRT's CPU (XNNPACK) thread pool for both models of the
+	// bundle; 0 lets LiteRT choose. See threads.go.
+	Threads int
 	// LibDir holds libLiteRt. Empty means: LITERT_LIB if set, otherwise the
 	// downloaded runtime in CacheDir.
 	LibDir string
@@ -290,20 +293,12 @@ func (m *EmbeddingGemmaModel) prepareLocked(ctx context.Context) error {
 		m.emit(Progress{Phase: PhaseFailed})
 		return err
 	}
-	embedder, err := litert.Open(ctx, embedderPath,
-		litert.WithLibDir(libDir),
-		litert.WithAccelerator(litert.AccelCPU),
-		litert.WithLogSeverity(litert.LogWarning),
-	)
+	embedder, err := litert.Open(ctx, embedderPath, openOptions(libDir, m.opts.Threads)...)
 	if err != nil {
 		m.emit(Progress{Phase: PhaseFailed})
 		return fmt.Errorf("embeddings: open EmbeddingGemma embedder: %w", err)
 	}
-	encoder, err := litert.Open(ctx, encoderPath,
-		litert.WithLibDir(libDir),
-		litert.WithAccelerator(litert.AccelCPU),
-		litert.WithLogSeverity(litert.LogWarning),
-	)
+	encoder, err := litert.Open(ctx, encoderPath, openOptions(libDir, m.opts.Threads)...)
 	if err != nil {
 		embedder.Close()
 		m.emit(Progress{Phase: PhaseFailed})

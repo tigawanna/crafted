@@ -12,7 +12,8 @@ into one line below) and move answered owner rows into the plan they belong to.
 - Search by meaning runs on device: EmbeddingGemma 2 on LiteRT, models in the machine-wide `~/.cache/litert-models` shared with Tangerine ([04-03 → Built](04-03-embeddings-and-search.md#built-2026-12-15)). Ctrl+K palette fuses keyword and semantic hits; Settings → Embeddings has Models / Index / Activity tabs; background work shows in the status bar with Stop and Pause.
 - Owner has run the app with the embeddings work (2026-12-15); the palette with real merged results and Stop/Pause haven't been checked there yet.
 - The updater ships unsigned: `internal/updater/updater-public-key.txt` is empty. `desktop-v0.1.0` (pre-liustack, no updater) is the only release, so its users reinstall once.
-- AI runs in the page with the user's OpenRouter key; desktop has every AI surface but hasn't run with a real key. The assistant has no semantic search tool yet.
+- AI runs in the page with the user's OpenRouter key; desktop has every AI surface but hasn't run with a real key. The page assistant has `semantic_search` (2026-12-17).
+- Performance and telemetry (2026-12-17, [06](06-performance-and-telemetry.md)): status bar CPU · memory, Settings → Performance, spikes with activities, agent tool-call traces in `~/.local/state/CraVfted/agent-runs`. Background index passes are paced to half a core; none of this has run in the real app yet.
 - Sync preflight (`GET /api/sync/access`) is deployed (2026-12-15): the gateway answers 401 without a token. Not yet tried with a signed-in account.
 
 ## Owner input needed
@@ -34,6 +35,11 @@ Fill in the last column; the next session acts on it and clears answered rows.
      file selected), delete warning names Tangerine.
    - Status bar: a re-index shows with %, the popover's Stop and Pause for
      15 min, the pause shows until it ends, Resume runs the catch-up pass.
+   - Performance (2026-12-17): the status bar's CPU · memory updates every
+     2 s; Settings → Performance charts fill in; a startup catch-up pass no
+     longer pins a core; an assistant run with a failing tool shows under
+     Assistant tools and in `agent-runs/*.jsonl`; `semantic_search` answers
+     with `mode: "hybrid"` once a model is ready.
 
 2. **Stamp owners before sync** (owner decision, 2026-12-13; nothing built
    yet). Desktop rows are created with `userId` null. Sync stays off until

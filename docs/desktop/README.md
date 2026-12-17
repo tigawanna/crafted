@@ -24,16 +24,17 @@ is done.
 Work is ordered by risk. Each phase has an exit gate; do not start the next
 phase's implementation until the gate passes (design reading ahead is fine).
 
-| Phase | Workstream                    | Why this order                                                 | Doc                                                           |
-| ----- | ----------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------- |
-| 0     | Discovery                     | Ground every later decision in the actual repo                 | [00-discovery](00-discovery.md)                               |
-| 1     | Desktop sign-in via deep link | No auth → no sync, no AI, no shared account → no product       | [01-auth](01-auth.md)                                         |
-| **2** | Shared dashboard components   | One dashboard UI for web, desktop, Storybook; DB via context   | [02-shared-resume](02-shared-resume.md)                       |
-| 3     | Go-owned local persistence    | Local-first foundation; replaces WebView OPFS with a real file | [03-local-persistence](03-local-persistence.md)               |
-| 4     | Desktop AI                    | Differentiator, but needs auth, data, and UI reuse first       | [04-01-local-ai-in-browser](04-01-local-ai-in-browser.md)     |
-| 4b    | AI tools clean-up             | Serve current users: fewer tools, clear approvals              | [04-02-ai-tools](04-02-ai-tools.md)                           |
-| 4c    | Embeddings and search         | Find anything by meaning; local ONNX or OpenRouter             | [04-03-embeddings-and-search](04-03-embeddings-and-search.md) |
-| 5     | MCP on desktop                | Outside agents use the same tools; after 04-02                 | [05-mcp](05-mcp.md)                                           |
+| Phase | Workstream                    | Why this order                                                 | Doc                                                             |
+| ----- | ----------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------- |
+| 0     | Discovery                     | Ground every later decision in the actual repo                 | [00-discovery](00-discovery.md)                                 |
+| 1     | Desktop sign-in via deep link | No auth → no sync, no AI, no shared account → no product       | [01-auth](01-auth.md)                                           |
+| **2** | Shared dashboard components   | One dashboard UI for web, desktop, Storybook; DB via context   | [02-shared-resume](02-shared-resume.md)                         |
+| 3     | Go-owned local persistence    | Local-first foundation; replaces WebView OPFS with a real file | [03-local-persistence](03-local-persistence.md)                 |
+| 4     | Desktop AI                    | Differentiator, but needs auth, data, and UI reuse first       | [04-01-local-ai-in-browser](04-01-local-ai-in-browser.md)       |
+| 4b    | AI tools clean-up             | Serve current users: fewer tools, clear approvals              | [04-02-ai-tools](04-02-ai-tools.md)                             |
+| 4c    | Embeddings and search         | Find anything by meaning; local ONNX or OpenRouter             | [04-03-embeddings-and-search](04-03-embeddings-and-search.md)   |
+| 5     | MCP on desktop                | Outside agents use the same tools; after 04-02                 | [05-mcp](05-mcp.md)                                             |
+| 6     | Performance and telemetry     | See what fails and what heats the machine; local, opt-in later | [06-performance-and-telemetry](06-performance-and-telemetry.md) |
 
 Principles:
 

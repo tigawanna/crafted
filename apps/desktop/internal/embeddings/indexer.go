@@ -298,7 +298,7 @@ func (ix *Indexer) pass(ctx context.Context, ids []string, force bool, reason st
 		*s = IndexStatus{Running: true, Reason: reason, StartedAt: started, LastFullRun: s.LastFullRun, PausedUntil: s.PausedUntil}
 	})
 	passCtx, done := ix.passContext(ctx)
-	err := ix.embedCollections(passCtx, ids, model, force)
+	err := ix.embedCollections(passCtx, ids, model, force, reason != ReasonManual)
 	// Read the context's state before done(): done cancels it, after which
 	// Err() is always non-nil.
 	stopped := passCtx.Err()
@@ -342,8 +342,10 @@ type work struct {
 	collection, key, text, hash string
 }
 
-// embedCollections plans the pass (cheap: hashes only), then embeds.
-func (ix *Indexer) embedCollections(ctx context.Context, ids []string, model string, force bool) error {
+// embedCollections plans the pass (cheap: hashes only), then embeds. With
+// pace set, it rests after each embed (see rest in pacing.go), so background
+// passes don't hold a core at 100 % for minutes.
+func (ix *Indexer) embedCollections(ctx context.Context, ids []string, model string, force, pace bool) error {
 	var todo []work
 	for _, id := range ids {
 		if !store.Searchable(ix.opts.Store, id) {
@@ -360,9 +362,15 @@ func (ix *Indexer) embedCollections(ctx context.Context, ids []string, model str
 		if err := ctx.Err(); err != nil {
 			return err
 		}
+		started := time.Now()
 		vector, err := ix.opts.Models.Embed(ctx, item.text)
 		if err != nil {
 			return err
+		}
+		if pace {
+			if err := rest(ctx, time.Since(started)); err != nil {
+				return err
+			}
 		}
 		state := store.EmbeddingState{Model: model, ContentHash: item.hash}
 		if err := store.SaveEmbedding(ctx, ix.opts.Store, item.collection, item.key, state, vector); err != nil {

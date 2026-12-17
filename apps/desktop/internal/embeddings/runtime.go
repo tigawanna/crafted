@@ -63,6 +63,8 @@ type Progress struct {
 type RuntimeOptions struct {
 	// ModelPath is the .tflite file to compile.
 	ModelPath string
+	// Threads caps LiteRT's CPU (XNNPACK) thread pool; 0 lets LiteRT choose.
+	Threads int
 	// LibDir is the directory holding libLiteRt. Empty means: LITERT_LIB if
 	// set, otherwise the downloaded runtime in CacheDir.
 	LibDir string
@@ -221,11 +223,7 @@ func (r *LiteRTRuntime) openLocked(ctx context.Context) (*litert.Engine, error) 
 	if err != nil {
 		return nil, err
 	}
-	engine, err := litert.Open(ctx, r.opts.ModelPath,
-		litert.WithLibDir(libDir),
-		litert.WithAccelerator(litert.AccelCPU),
-		litert.WithLogSeverity(litert.LogWarning),
-	)
+	engine, err := litert.Open(ctx, r.opts.ModelPath, openOptions(libDir, r.opts.Threads)...)
 	if err != nil {
 		return nil, fmt.Errorf("embeddings: open %q: %w", r.opts.ModelPath, err)
 	}

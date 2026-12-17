@@ -85,6 +85,9 @@ type EmbeddingModelManagerOptions struct {
 	PreferencesPath string
 	// SequenceLength is forwarded to EmbeddingGemmaModel.
 	SequenceLength int
+	// Threads caps LiteRT's CPU thread pool in every runtime it opens; 0
+	// lets LiteRT choose, which measured as one thread (see pacing.go).
+	Threads int
 	// LibDir and CacheDir are forwarded to the runtimes' LiteRT staging.
 	LibDir   string
 	CacheDir string
@@ -476,6 +479,7 @@ func (m *EmbeddingModelManager) newRuntime(descriptor EmbeddingModelDescriptor) 
 	if descriptor.Format == EmbeddingModelFormatTFLite {
 		return NewLiteRTRuntime(RuntimeOptions{
 			ModelPath:  source,
+			Threads:    m.opts.Threads,
 			LibDir:     m.opts.LibDir,
 			CacheDir:   m.opts.CacheDir,
 			Logf:       m.opts.Logf,
@@ -486,6 +490,7 @@ func (m *EmbeddingModelManager) newRuntime(descriptor EmbeddingModelDescriptor) 
 		ModelSource:    source,
 		WorkDir:        m.opts.ModelsDir,
 		SequenceLength: m.opts.SequenceLength,
+		Threads:        m.opts.Threads,
 		LibDir:         m.opts.LibDir,
 		CacheDir:       m.opts.CacheDir,
 		Logf:           m.opts.Logf,
