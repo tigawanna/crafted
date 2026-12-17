@@ -4,7 +4,7 @@
 //                                           and the Linux launcher icon scripts/install.sh fetches
 //   frontend/public/favicon.svg             the webview's favicon
 //   build/appicon.icon/Assets/glyph.svg     the macOS Icon Composer layer (logo only;
-//                                           icon.json supplies the cream background)
+//                                           icon.json supplies the dark green background)
 //
 // Run from anywhere, then regenerate the .ico / .icns:
 //   node apps/desktop/scripts/generate-appicon.mjs
