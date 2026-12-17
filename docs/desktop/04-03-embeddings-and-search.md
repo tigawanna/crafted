@@ -339,8 +339,8 @@ Done (2026-12-15), not always as first planned:
 Left:
 
 5. OpenRouter source (no downloads), then generations and the hot swap.
-7. Show the licence link before a model download (Risks below).
-8. Build and run on macOS and Windows (Risks below).
+6. Show the licence link before a model download (Risks below).
+7. Build and run on macOS and Windows (Risks below).
 
 ## Risks
 
