@@ -86,7 +86,7 @@ type EmbeddingModelManagerOptions struct {
 	// SequenceLength is forwarded to EmbeddingGemmaModel.
 	SequenceLength int
 	// Threads caps LiteRT's CPU thread pool in every runtime it opens; 0
-	// lets LiteRT choose, which measured as one thread (see pacing.go).
+	// lets LiteRT choose (one thread). main.go passes DefaultThreads().
 	Threads int
 	// LibDir and CacheDir are forwarded to the runtimes' LiteRT staging.
 	LibDir   string

@@ -111,14 +111,14 @@ What it says:
   (2 000 rows ≈ 13 minutes), which keeps the CPU in turbo.
 
 Change: background passes (startup, edits, the 14-day schedule, resume after
-a pause) now rest after each embed for as long as it took
-(`internal/embeddings/pacing.go`, 50 % duty, rest capped at 2 s). Manual
-passes (Re-index, a model switch or download) still run flat out, because
-the user is waiting on them. The thread count stays at LiteRT's default of
-one; `EmbeddingModelManagerOptions.Threads` exists for a later "index faster"
-switch or for searches. The Performance page's spikes should now show
-whether paced passes still trip the CPU rule; check after a startup
-catch-up.
+a pause) rest after each embed (`internal/embeddings/pacing.go`). Manual
+passes (Re-index, a model switch or download) run flat out, because the user
+is waiting on them. The rest depends on the CPU package temperature where
+Linux exposes it (`coretemp` or `k10temp`): busy half the time below 80 °C,
+a third up to 90 °C, a fifth above. macOS and Windows use the half-time
+rule. LiteRT gets a quarter of the logical CPUs as threads (1–4,
+`DefaultThreads` in `threads.go`; `CRAVFTED_EMBEDDING_THREADS` overrides), so
+larger machines index faster. The count applies to searches too.
 
 ### Machine load (2026-12-17)
 
@@ -148,6 +148,27 @@ treat small differences as noise.
   speed (154 vs 157 rows/min) at 79 °C instead of 98 °C, with the fan about
   700 rpm lower. Bursts still touch 99 °C briefly.
 - A second worker means a second model instance in memory (not measured here).
+
+### Heat-paced default (2026-12-17, second run)
+
+Same benchmark, 90 s per scenario, run back to back. Idle: 17 % CPU, 55 °C.
+
+| Scenario                                       | Rows/min | Machine % avg/max | Temp °C avg/max | MHz avg |
+| ---------------------------------------------- | -------: | ----------------: | --------------: | ------: |
+| 1 worker, 1 thread, unpaced (old)              |      157 |           20 / 40 |         98 / 99 |    3327 |
+| 1 worker, 1 thread, heat-paced                 |       38 |           16 / 43 |        83 / 100 |    2047 |
+| 1 worker, 2 threads, heat-paced (default here) |       65 |           10 / 46 |        90 / 100 |    1271 |
+
+- On this laptop the heat rule settles at its lowest duty: paced passes
+  still warm the package past 90 °C, so it rests four times as long as it
+  works. Machine CPU averages 10 % and the clock sits well below turbo;
+  the price is speed (65 rows/min, about 30 minutes for 2 000 rows).
+- Short bursts still reach 99–100 °C. Each embed briefly runs in turbo, and
+  this chassis heats fast; only fewer or smaller bursts avoid that.
+- Fan readings from `dell_smm` were 0 for the whole default run, which
+  doesn't match the temperature: treat the fan column as unreliable.
+- Temperatures differ by ±7 °C between runs of the same scenario (76 vs
+  83 °C for one paced thread), so only large gaps mean anything.
 
 ## Later: opt-in upload and evals
 

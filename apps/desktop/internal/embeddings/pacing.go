@@ -5,31 +5,42 @@ import (
 	"time"
 )
 
-// Background index passes are paced: after each embed the indexer rests for
-// as long as the embed took, so the core it uses is busy about half the
-// time instead of all of it.
+// Background index passes are paced: after each embed the indexer rests, so
+// the cores it uses are busy only part of the time, and it rests longer as
+// the CPU heats up.
 //
 // Measured 2026-12-17 on an i5-8365U with EmbeddingGemma 270M
-// (TestEmbeddingThreads in threads_bench_test.go, docs/desktop/06): LiteRT
-// runs one thread by default, so a pass never used more than one core. It
-// used that core flat out (about 0.4 s per row, back to back) for as long as
-// the pass lasted, which holds a laptop CPU in turbo and spins up the fans.
-// More threads finish sooner but cost more CPU per row (2 threads: 1.7×
-// faster for +14 % CPU; 4 threads: 2.75× for +40 %), so the cap stays at one
-// thread and the pacing does the cooling.
+// (load_bench_test.go, docs/desktop/06): any unpaced pass, even on one core,
+// held the package at its 98–99 °C limit, because one core in full turbo is
+// enough to get there. Spreading the work over more cores without rests
+// only went faster at the same heat. Rests are what cooled it: about 20 °C
+// lower on average, fans ~700 rpm slower.
 //
 // Manual passes (the Re-index button, a model switch or download) are not
 // paced: the user is waiting for those.
-const backgroundDuty = 0.5
 
 // maxRest bounds one rest, in case a single embed was unusually slow.
-const maxRest = 2 * time.Second
+const maxRest = 3 * time.Second
+
+// duty is the share of time the indexer may be busy, given the CPU package
+// temperature (ok false: the machine doesn't report one).
+func duty(tempC float64, ok bool) float64 {
+	switch {
+	case !ok || tempC < 80:
+		return 0.5 // busy as long as it rests
+	case tempC < 90:
+		return 1.0 / 3 // rests twice as long as it works
+	default:
+		return 0.2 // near the throttle point: rests four times as long
+	}
+}
 
 // rest waits off the remainder of the duty cycle after an embed that took
 // busy. It returns early with ctx's error when the pass is stopped, so Stop,
 // Pause and app exit never wait on a sleeping indexer.
 func rest(ctx context.Context, busy time.Duration) error {
-	pause := min(time.Duration(float64(busy)*(1-backgroundDuty)/backgroundDuty), maxRest)
+	share := duty(cpuTempC())
+	pause := min(time.Duration(float64(busy)*(1-share)/share), maxRest)
 	if pause <= 0 {
 		return nil
 	}

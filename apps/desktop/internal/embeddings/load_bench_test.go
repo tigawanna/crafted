@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -23,6 +25,8 @@ import (
 //	  go test ./internal/embeddings -run EmbeddingMachineLoad -v -timeout 40m
 //
 // Close other heavy apps first: the probe sees the whole machine.
+// CRAVFTED_EMBEDDING_BENCH_ONLY runs only scenarios whose name contains one
+// of its "|"-separated parts.
 func TestEmbeddingMachineLoad(t *testing.T) {
 	bundle := os.Getenv("CRAVFTED_EMBEDDING_BENCH_MODEL")
 	if bundle == "" {
@@ -40,15 +44,22 @@ func TestEmbeddingMachineLoad(t *testing.T) {
 		paced            bool
 	}{
 		{"1 worker, 1 thread (before today)", 1, 1, false},
-		{"1 worker, 1 thread, paced (now)", 1, 1, true},
+		{"1 worker, 1 thread, heat-paced", 1, 1, true},
 		{"2 workers, 1 thread each", 2, 1, false},
-		{"2 workers, 1 thread each, paced", 2, 1, true},
+		{"2 workers, 1 thread each, heat-paced", 2, 1, true},
 		{"1 worker, 2 threads", 1, 2, false},
 		{"4 workers, 1 thread each", 4, 1, false},
+		{fmt.Sprintf("1 worker, %d threads, heat-paced (default)", DefaultThreads()), 1, DefaultThreads(), true},
 	}
 	t.Logf("%-36s %8s %9s %13s %13s %13s %7s", "scenario", "rows/min", "cpu ms/row",
 		"machine % avg/max", "temp °C avg/max", "fan rpm avg/max", "MHz")
+	only := os.Getenv("CRAVFTED_EMBEDDING_BENCH_ONLY") // e.g. "default|before"
 	for _, sc := range scenarios {
+		if only != "" && !slices.ContainsFunc(strings.Split(only, "|"), func(part string) bool {
+			return strings.Contains(sc.name, part)
+		}) {
+			continue
+		}
 		coolDown(probe, idle.tempAvg+3, 2*time.Minute)
 		rows, cpuMs, stats := loadRun(t, bundle, sc.workers, sc.threads, sc.paced, duration, docs, probe)
 		t.Logf("%-36s %8.0f %9.0f %6.0f / %-5.0f %6.0f / %-5.0f %6.0f / %-5.0f %7.0f", sc.name,

@@ -119,6 +119,9 @@ func main() {
 		AppName:         buildinfo.Name,
 		PreferencesPath: filepath.Join(xdg.ConfigHome, "CraVfted", "embeddings.json"),
 		SequenceLength:  embeddingSequenceLength(),
+		// A quarter of the logical CPUs (1–4 threads); paced passes keep
+		// even that from running flat out. See internal/embeddings/threads.go.
+		Threads: embeddings.DefaultThreads(),
 		OnProgress: func(p embeddings.Progress) {
 			if app := application.Get(); app != nil {
 				app.Event.Emit(embeddings.ProgressEvent, p)
