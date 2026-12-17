@@ -1,7 +1,8 @@
 /* Sends each assistant run's trace to Go (Settings → Performance → Assistant
    tools; full traces in agent-runs/*.jsonl), and marks the run as an activity
    so a CPU spike during it names it. Failures here never reach the chat. */
-import { setAgentTraceSink, type AgentTraceSink } from "@/components/ai/telemetry/agent-trace-sink";
+import { setAgentTraceSink } from "@repo/ai-chat/agent/trace/sink";
+import type { AgentTraceSink } from "@repo/ai-chat/agent/trace/types";
 import { telemetryClient } from "./telemetry-client";
 
 const sink: AgentTraceSink = {

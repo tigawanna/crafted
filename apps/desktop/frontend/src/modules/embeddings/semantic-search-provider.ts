@@ -4,7 +4,7 @@
 import {
   setSemanticSearchProvider,
   type SemanticSearchProvider,
-} from "@/components/ai/semantic-search/semantic-search-provider";
+} from "@repo/ai-chat/tools/semantic-search/provider";
 import { embeddingsClient } from "./embeddings-client";
 
 const provider: SemanticSearchProvider = {
