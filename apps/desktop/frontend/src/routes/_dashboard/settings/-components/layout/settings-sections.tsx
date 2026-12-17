@@ -1,17 +1,36 @@
 /* The settings map: categories in the left rail, and the sections each one shows.
    Titles and keywords here only drive the rail and the search box; each section renders its own copy. */
-import { Brain, Database, Palette, RefreshCw, Sparkles, type LucideIcon } from "lucide-react";
+import {
+  Activity,
+  Brain,
+  Database,
+  Palette,
+  RefreshCw,
+  Sparkles,
+  type LucideIcon,
+} from "lucide-react";
 import type { ComponentType } from "react";
 import { AiCard } from "../AiCard";
 import { ColorsCard } from "../ColorsCard";
 import { EmbeddingsPanel, EMBEDDINGS_TABS } from "../embeddings/EmbeddingsPanel";
 import { LocalBackupCard } from "../LocalBackupCard";
+import { AgentHealthCard } from "../performance/AgentHealthCard";
+import { HistoryCard } from "../performance/HistoryCard";
+import { LiveCard } from "../performance/LiveCard";
+import { PerformanceDataCard } from "../performance/PerformanceDataCard";
+import { SpikesCard } from "../performance/SpikesCard";
 import { ScaleCard } from "../ScaleCard";
 import { SyncCard } from "../SyncCard";
 import { SyncServerCard } from "../SyncServerCard";
 import { ThemeModeCard } from "../ThemeModeCard";
 
-export type SettingsCategoryId = "appearance" | "ai" | "embeddings" | "sync" | "backup";
+export type SettingsCategoryId =
+  | "appearance"
+  | "ai"
+  | "embeddings"
+  | "sync"
+  | "backup"
+  | "performance";
 
 export type SettingsCategory = {
   id: SettingsCategoryId;
@@ -52,6 +71,12 @@ export const SETTINGS_CATEGORIES: SettingsCategory[] = [
     icon: RefreshCw,
   },
   { id: "backup", label: "Backup", description: "Back up, restore or start over", icon: Database },
+  {
+    id: "performance",
+    label: "Performance",
+    description: "CPU, memory and assistant tool health on this device",
+    icon: Activity,
+  },
 ];
 
 export const SETTINGS_SECTIONS: SettingsSection[] = [
@@ -112,6 +137,41 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
     title: "Local backup",
     keywords: "export import restore reset data",
     Component: LocalBackupCard,
+  },
+  {
+    id: "performance",
+    category: "performance",
+    title: "Live",
+    keywords: "cpu memory ram usage telemetry fans live",
+    Component: LiveCard,
+  },
+  {
+    id: "performance-history",
+    category: "performance",
+    title: "History",
+    keywords: "cpu memory median p95 histogram minutes",
+    Component: HistoryCard,
+  },
+  {
+    id: "performance-spikes",
+    category: "performance",
+    title: "Spikes",
+    keywords: "cpu memory spike jump slow",
+    Component: SpikesCard,
+  },
+  {
+    id: "performance-agent",
+    category: "performance",
+    title: "Assistant tools",
+    keywords: "agent tool calls errors failures traces timeout",
+    Component: AgentHealthCard,
+  },
+  {
+    id: "performance-data",
+    category: "performance",
+    title: "Performance data",
+    keywords: "telemetry history retention save clear privacy traces",
+    Component: PerformanceDataCard,
   },
 ];
 

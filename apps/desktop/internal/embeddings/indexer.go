@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/tigawanna/crafted/apps/desktop/internal/store"
+	"github.com/tigawanna/crafted/apps/desktop/internal/telemetry"
 	es "github.com/tigawanna/locally-first/packages/event-sourced-go"
 )
 
@@ -289,6 +290,9 @@ func (ix *Indexer) pass(ctx context.Context, ids []string, force bool, reason st
 	if ix.pausedFor() > 0 {
 		return
 	}
+	// Performance → spikes name this pass if it pushes CPU up. defer runs
+	// the end func however pass returns.
+	defer telemetry.Begin("embeddings: index (" + reason + ")")()
 	started := nowMillis()
 	ix.setStatus(func(s *IndexStatus) {
 		*s = IndexStatus{Running: true, Reason: reason, StartedAt: started, LastFullRun: s.LastFullRun, PausedUntil: s.PausedUntil}

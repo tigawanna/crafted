@@ -33,3 +33,13 @@ export const StoreChanged = "store:changed";
  */
 export const StoreStatus = "store:status";
 
+/**
+ * Name of the custom event "telemetry:sample".
+ */
+export const TelemetrySample = "telemetry:sample";
+
+/**
+ * Name of the custom event "telemetry:spike".
+ */
+export const TelemetrySpike = "telemetry:spike";
+

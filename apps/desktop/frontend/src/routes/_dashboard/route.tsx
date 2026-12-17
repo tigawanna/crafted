@@ -17,6 +17,7 @@ import { KeepAliveTabs } from "./-components/shell/keep-alive/KeepAliveTabs";
 import { CommandPalette } from "./-components/shell/palette/CommandPalette";
 import { StatusBar } from "./-components/shell/StatusBar";
 import { useEmbeddingsLive } from "@/modules/embeddings/use-embeddings-live";
+import { useTelemetryLive } from "@/modules/telemetry/use-telemetry-live";
 import { TabStrip } from "./-components/shell/tabs/TabStrip";
 import { ShortcutsDialog } from "./-components/shell/titlebar/ShortcutsDialog";
 import { TitleBar } from "./-components/shell/titlebar/TitleBar";
@@ -59,6 +60,8 @@ function DesktopChrome() {
   useTabSync();
   // Go's embeddings events feed the status bar, settings and search from here.
   useEmbeddingsLive();
+  // CPU/RAM samples for the status bar and Settings → Performance.
+  useTelemetryLive();
   useShellShortcuts({ commands, onShowShortcuts: () => setShortcutsOpen(true) });
   useEffect(() => trackEditFocus({ ignoreSelector: ".desktop-titlebar, [role=menu]" }), []);
 

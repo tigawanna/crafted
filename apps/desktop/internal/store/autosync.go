@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/tigawanna/crafted/apps/desktop/internal/telemetry"
 	es "github.com/tigawanna/locally-first/packages/event-sourced-go"
 )
 
@@ -109,6 +110,7 @@ func (s *Service) onSyncComplete(_ context.Context, _ es.SyncTrigger, result es.
 // It goes through the auto-sync loop when it can, so it merges with a run
 // already queued instead of racing it.
 func (s *Service) SyncNow() (SyncSummary, error) {
+	defer telemetry.Begin("sync: now")()
 	db, err := s.current()
 	if err != nil {
 		return SyncSummary{}, err

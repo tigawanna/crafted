@@ -13,6 +13,9 @@ import type * as auth$0 from "../../../../tigawanna/crafted/apps/desktop/interna
 import type * as embeddings$0 from "../../../../tigawanna/crafted/apps/desktop/internal/embeddings/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import type * as telemetry$0 from "../../../../tigawanna/crafted/apps/desktop/internal/telemetry/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import type * as eventsourced$0 from "../../../../tigawanna/locally-first/packages/event-sourced-go/models.js";
 
 declare module "@wailsio/runtime" {
@@ -23,6 +26,8 @@ declare module "@wailsio/runtime" {
             "embeddings:runtime": embeddings$0.Progress;
             "store:changed": eventsourced$0.Change;
             "store:status": eventsourced$0.SyncStatus;
+            "telemetry:sample": telemetry$0.Sample;
+            "telemetry:spike": telemetry$0.Spike;
         }
     }
 }

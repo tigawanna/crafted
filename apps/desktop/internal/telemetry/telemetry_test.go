@@ -1,0 +1,198 @@
+package telemetry
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+	"time"
+)
+
+func TestSummariseMinute(t *testing.T) {
+	samples := []Sample{
+		{CPUPercent: 1, RSSBytes: 100},
+		{CPUPercent: 3, RSSBytes: 300},
+		{CPUPercent: 2, RSSBytes: 200},
+		{CPUPercent: 50, RSSBytes: 900},
+	}
+	stats := summarise(time.UnixMilli(60_000), samples)
+	if stats.Samples != 4 || stats.CPUMax != 50 || stats.RSSMax != 900 {
+		t.Fatalf("unexpected stats %+v", stats)
+	}
+	if stats.CPUMedian != 2 {
+		t.Fatalf("median = %v, want 2", stats.CPUMedian)
+	}
+	if stats.Minute != 60_000 {
+		t.Fatalf("minute = %d", stats.Minute)
+	}
+}
+
+func TestSpikeDetectorRecordsActivitiesAndCloses(t *testing.T) {
+	var d spikeDetector
+	at := int64(0)
+	feed := func(cpu float64, names ...string) *Spike {
+		at += 2000
+		return d.observe(Sample{At: at, CPUPercent: cpu, RSSBytes: 300 << 20, Activities: names})
+	}
+	for range minBaseline {
+		if spike := feed(5); spike != nil {
+			t.Fatal("calm samples must not spike")
+		}
+	}
+	feed(60, "embeddings: index batch")
+	feed(80, "embeddings: index batch", "page: agent dashboard")
+	for range quietToClose - 1 {
+		if spike := feed(5); spike != nil {
+			t.Fatal("closed too early")
+		}
+	}
+	spike := feed(5)
+	if spike == nil {
+		t.Fatal("spike should close after calm samples")
+	}
+	if spike.Kind != "cpu" || spike.PeakCPU != 80 || spike.BaselineCPU != 5 {
+		t.Fatalf("unexpected spike %+v", spike)
+	}
+	want := []string{"embeddings: index batch", "page: agent dashboard"}
+	if !slices.Equal(spike.Activities, want) {
+		t.Fatalf("activities = %v, want %v", spike.Activities, want)
+	}
+}
+
+func TestSpikeDetectorIgnoresSteadyLoad(t *testing.T) {
+	var d spikeDetector
+	for i := range 200 {
+		if spike := d.observe(Sample{At: int64(i), CPUPercent: 40, RSSBytes: 1 << 30}); spike != nil || d.current != nil {
+			t.Fatalf("steady 40%% load counted as a spike at sample %d", i)
+		}
+	}
+}
+
+func TestSpikeDetectorMemory(t *testing.T) {
+	var d spikeDetector
+	for i := range minBaseline {
+		d.observe(Sample{At: int64(i), CPUPercent: 2, RSSBytes: 300 << 20})
+	}
+	d.observe(Sample{At: 100, CPUPercent: 2, RSSBytes: 900 << 20})
+	if d.current == nil || d.current.Kind != "memory" {
+		t.Fatalf("expected an open memory spike, got %+v", d.current)
+	}
+}
+
+func TestActivityNamesIncludeRecentlyEnded(t *testing.T) {
+	tr := &tracker{}
+	now := time.Now()
+	open := tr.begin("sync", now)
+	done := tr.begin("index", now)
+	tr.finish(done, now)
+	tr.finish(done, now) // twice is harmless
+	if got := tr.names(now.Add(time.Second)); !slices.Equal(got, []string{"sync", "index"}) {
+		t.Fatalf("names = %v", got)
+	}
+	if got := tr.names(now.Add(recentWindow + time.Second)); !slices.Equal(got, []string{"sync"}) {
+		t.Fatalf("after the window, names = %v", got)
+	}
+	tr.finish(open, now)
+}
+
+func TestDBRoundTrip(t *testing.T) {
+	ctx := context.Background()
+	store, err := openDB(filepath.Join(t.TempDir(), "telemetry.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// defer runs when the test function returns, in last-in-first-out order.
+	defer store.close()
+
+	now := time.Now()
+	if err := store.saveMinute(ctx, MinuteStats{Minute: now.UnixMilli(), Samples: 30, CPUMedian: 4}); err != nil {
+		t.Fatal(err)
+	}
+	minutes, err := store.minutesSince(ctx, now.Add(-time.Hour))
+	if err != nil || len(minutes) != 1 || minutes[0].CPUMedian != 4 {
+		t.Fatalf("minutes = %+v, err %v", minutes, err)
+	}
+
+	if _, err := store.saveSpike(ctx, Spike{At: now.UnixMilli(), Kind: "cpu", Activities: []string{"sync"}}); err != nil {
+		t.Fatal(err)
+	}
+	spikes, err := store.spikes(ctx, 10)
+	if err != nil || len(spikes) != 1 || !slices.Equal(spikes[0].Activities, []string{"sync"}) {
+		t.Fatalf("spikes = %+v, err %v", spikes, err)
+	}
+
+	run := AgentRun{RunID: "r1", Agent: "dashboard", Outcome: "finished", StartedAt: now.UnixMilli(),
+		ToolCalls: []AgentToolCall{
+			{ToolCallID: "a", Tool: "query_collection", OK: true, DurationMs: 10, At: now.UnixMilli()},
+			{ToolCallID: "b", Tool: "query_collection", OK: false, Error: "bad filter", DurationMs: 30, At: now.UnixMilli()},
+			{ToolCallID: "c", Tool: "mutate_collection", Pending: true, At: now.UnixMilli()},
+		}}
+	if err := store.saveRun(ctx, run); err != nil {
+		t.Fatal(err)
+	}
+	health, err := store.agentHealth(ctx, now.Add(-time.Hour))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if health.Runs != 1 || len(health.Tools) != 1 {
+		t.Fatalf("health = %+v", health)
+	}
+	tool := health.Tools[0]
+	if tool.Calls != 2 || tool.Errors != 1 || tool.MaxMs != 30 || tool.LastError != "bad filter" {
+		t.Fatalf("tool health = %+v", tool)
+	}
+
+	if err := store.prune(ctx, now.Add(time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	if minutes, _ := store.minutesSince(ctx, time.UnixMilli(0)); len(minutes) != 0 {
+		t.Fatalf("prune left %d minutes", len(minutes))
+	}
+}
+
+func TestRunFilesWriteAndPrune(t *testing.T) {
+	dir := t.TempDir()
+	old := time.Now().AddDate(0, 0, -30)
+	if err := writeRunFile(dir, AgentRun{RunID: "old", StartedAt: old.UnixMilli()}); err != nil {
+		t.Fatal(err)
+	}
+	if err := writeRunFile(dir, AgentRun{RunID: "new", StartedAt: time.Now().UnixMilli()}); err != nil {
+		t.Fatal(err)
+	}
+	if err := pruneRunFiles(dir, time.Now().AddDate(0, 0, -7)); err != nil {
+		t.Fatal(err)
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil || len(entries) != 1 {
+		t.Fatalf("entries = %v, err %v", entries, err)
+	}
+}
+
+func TestMonitorSamplesAndKeepsSessionHistoryWhenNotSaving(t *testing.T) {
+	dir := t.TempDir()
+	m := NewMonitor(Options{
+		DBPath:       filepath.Join(dir, "telemetry.db"),
+		RunsDir:      filepath.Join(dir, "runs"),
+		SettingsPath: filepath.Join(dir, "telemetry.json"),
+		Interval:     20 * time.Millisecond,
+	})
+	if _, err := m.SetSettings(Settings{KeepHistory: false, KeepAgentRuns: false, RetentionDays: 7}); err != nil {
+		t.Fatal(err)
+	}
+	m.Start()
+	deadline := time.Now().Add(2 * time.Second)
+	for len(m.Recent()) < 3 && time.Now().Before(deadline) {
+		time.Sleep(20 * time.Millisecond)
+	}
+	m.Stop()
+	if len(m.Recent()) < 3 {
+		t.Fatal("sampler produced no samples")
+	}
+	if err := m.RecordAgentRun(context.Background(), AgentRun{RunID: "x", StartedAt: time.Now().UnixMilli()}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "runs")); !os.IsNotExist(err) {
+		t.Fatal("agent runs were written although KeepAgentRuns is off")
+	}
+}

@@ -17,6 +17,7 @@ import (
 	"github.com/tigawanna/crafted/apps/desktop/internal/devenv"
 	"github.com/tigawanna/crafted/apps/desktop/internal/embeddings"
 	"github.com/tigawanna/crafted/apps/desktop/internal/store"
+	"github.com/tigawanna/crafted/apps/desktop/internal/telemetry"
 	"github.com/tigawanna/crafted/apps/desktop/internal/updater"
 	es "github.com/tigawanna/locally-first/packages/event-sourced-go"
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -48,6 +49,9 @@ func init() {
 	// Settings → Embeddings.
 	application.RegisterEvent[embeddings.Progress](embeddings.ProgressEvent)
 	application.RegisterEvent[embeddings.IndexStatus](embeddings.IndexEvent)
+	// CPU/RAM samples and spikes, for the status bar and Settings → Performance.
+	application.RegisterEvent[telemetry.Sample](telemetry.SampleEvent)
+	application.RegisterEvent[telemetry.Spike](telemetry.SpikeEvent)
 }
 
 // main function serves as the application's entry point. It initializes the application, creates a window,
@@ -136,6 +140,28 @@ func main() {
 		},
 	})
 
+	// The app's own health (internal/telemetry): CPU and memory of this
+	// process and its WebView every 2 s, spikes with what was running, and
+	// agent run traces from the page. History goes to telemetry.db under
+	// $XDG_STATE_HOME/CraVfted (not the library: it is about this install),
+	// agent traces to agent-runs/*.jsonl beside it. Nothing is uploaded.
+	telemetryMonitor := telemetry.NewMonitor(telemetry.Options{
+		DBPath:       filepath.Join(xdg.StateHome, "CraVfted", "telemetry.db"),
+		RunsDir:      filepath.Join(xdg.StateHome, "CraVfted", "agent-runs"),
+		SettingsPath: filepath.Join(xdg.ConfigHome, "CraVfted", "telemetry.json"),
+		Log:          logger,
+		OnSample: func(sample telemetry.Sample) {
+			if app := application.Get(); app != nil {
+				app.Event.Emit(telemetry.SampleEvent, sample)
+			}
+		},
+		OnSpike: func(spike telemetry.Spike) {
+			if app := application.Get(); app != nil {
+				app.Event.Emit(telemetry.SpikeEvent, spike)
+			}
+		},
+	})
+
 	// Create a new Wails application by providing the necessary options.
 	// Variables 'Name' and 'Description' are for application metadata.
 	// 'Assets' configures the asset server with the 'FS' variable pointing to the frontend files.
@@ -153,6 +179,7 @@ func main() {
 			// the database closes under it.
 			application.NewService(storeService),
 			application.NewService(embeddings.NewService(embeddingModels, embeddingIndexer)),
+			application.NewService(telemetry.NewService(telemetryMonitor)),
 		},
 		// Linux and Windows start a new process per deep-link open; forward its
 		// URL to the running instance instead of opening a second window.

@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/tigawanna/crafted/apps/desktop/internal/store"
+	"github.com/tigawanna/crafted/apps/desktop/internal/telemetry"
 )
 
 // maxHits caps one search across all collections.
@@ -33,6 +34,7 @@ func (ix *Indexer) search(ctx context.Context, query string, limit int) ([]Searc
 		return hits, nil
 	}
 	limit = min(max(limit, 1), maxHits)
+	defer telemetry.Begin("embeddings: search")()
 	vector, err := ix.opts.Models.EmbedQuery(ctx, query)
 	if err != nil {
 		return nil, err
