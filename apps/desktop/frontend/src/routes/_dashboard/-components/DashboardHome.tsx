@@ -2,6 +2,7 @@
    button that opens the app-wide Ctrl+K palette (words and meaning). */
 import { openDashboardAssistant } from "@/components/ai/hooks/use-dashboard-assistant";
 import { RecentResumes } from "@/components/dashboard-home/RecentResumes";
+import { WhiskersIcon } from "@/components/icon/WhiskersIcon";
 import { desktopDbPersists } from "@/data-access-layer/app-db/open-desktop-db";
 import { openPalette } from "@/modules/global-search/palette-store";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
@@ -26,6 +27,7 @@ export function DashboardHome() {
       data-test="desktop-dashboard"
     >
       <div className="flex items-center justify-center gap-3">
+        <WhiskersIcon className="size-9 shrink-0 text-primary" aria-hidden />
         <h1 className="text-3xl text-muted-foreground">Let's get crafting</h1>
         <button
           type="button"
