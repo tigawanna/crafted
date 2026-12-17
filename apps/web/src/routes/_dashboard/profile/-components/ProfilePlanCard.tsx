@@ -1,6 +1,7 @@
+import { CatIcon } from "@/components/icon/cat/CatIcon";
 import { hasPremium } from "@/modules/credits/access";
 import { AuthSnapshot } from "@/services/auth/types";
-import { KeyRound, Layers3, Mailbox, Sparkles } from "lucide-react";
+import { KeyRound, Layers3, Mailbox } from "lucide-react";
 import { ProfileGroup, ProfileRow } from "./ProfileFields";
 import { ProfileWaitlistInvite } from "./ProfileWaitlistInvite";
 
@@ -22,8 +23,8 @@ export function ProfilePlanCard({ auth, plan }: { auth: AuthSnapshot; plan: stri
 
   return (
     <>
-      <ProfileGroup icon={Sparkles} title="Plan">
-        <ProfileRow icon={Sparkles} label="Plan" value={plan} />
+      <ProfileGroup icon={CatIcon} title="Plan">
+        <ProfileRow icon={CatIcon} label="Plan" value={plan} />
         <ProfileRow
           icon={KeyRound}
           label="Premium source"

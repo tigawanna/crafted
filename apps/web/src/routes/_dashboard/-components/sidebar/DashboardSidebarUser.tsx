@@ -1,3 +1,4 @@
+import { CatIcon } from "@/components/icon/cat/CatIcon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -17,7 +18,7 @@ import {
 } from "@/components/ui/sidebar";
 import { useViewer } from "@/data-access-layer/auth/viewer";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { ChevronsUpDown, LogOut, RefreshCwOff, Settings, Sparkles } from "lucide-react";
+import { ChevronsUpDown, LogOut, RefreshCwOff, Settings } from "lucide-react";
 
 export function DashboardSidebarUser() {
   const navigate = useNavigate();
@@ -144,7 +145,7 @@ export function DashboardSidebarUser() {
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem>
-                <Sparkles />
+                <CatIcon />
                 Upgrade to Pro
               </DropdownMenuItem>
             </DropdownMenuGroup>

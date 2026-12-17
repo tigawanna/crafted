@@ -1,3 +1,5 @@
+import { CatMascot } from "@/components/icon/cat/CatMascot";
+import { CatIcon } from "@/components/icon/cat/CatIcon";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,7 +13,7 @@ import {
 } from "../../ui/alert-dialog";
 import { Button } from "../../ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../ui/card";
-import { Bot, Search, Sparkles, WandSparkles } from "lucide-react";
+import { Bot, Search } from "lucide-react";
 import type { ReactNode } from "react";
 import type { ResumeAiPromptAction } from "./resume-ai-types";
 
@@ -50,7 +52,7 @@ export function ResumeAiPromptsCard({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex gap-3">
             <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-              <Sparkles className="size-5" />
+              <CatMascot className="size-6" aria-hidden />
             </div>
             <div className="min-w-0">
               <CardTitle className="text-base">Resume AI Assistant</CardTitle>
@@ -94,7 +96,7 @@ export function ResumeAiPromptsCard({
         <StarterButton
           dataTest="resume-ai-starter-draft"
           disabled={isBusy || !isReady}
-          icon={<WandSparkles className="size-4" />}
+          icon={<CatIcon className="size-4" />}
           label="Plan a tailored draft"
           sublabel="Find reusable blocks"
           onClick={() =>

@@ -1,5 +1,6 @@
+import { CatMascot } from "@/components/icon/cat/CatMascot";
 import { useState } from "react";
-import { Database, Eye, EyeOff, KeyRound, ShieldCheck, Sparkles } from "lucide-react";
+import { Database, Eye, EyeOff, KeyRound, ShieldCheck } from "lucide-react";
 import { Button } from "../../ui/button";
 import {
   Dialog,
@@ -66,7 +67,7 @@ export function AiProviderModal({
         <DialogHeader className="border-b border-[color-mix(in_oklch,var(--color-base-content)_10%,transparent)] px-6 py-5">
           <div className="flex items-start gap-3 pr-8">
             <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-              <Sparkles className="size-5" />
+              <CatMascot className="size-6" aria-hidden />
             </div>
             <div className="min-w-0">
               <DialogTitle className="text-base">AI Provider Settings</DialogTitle>

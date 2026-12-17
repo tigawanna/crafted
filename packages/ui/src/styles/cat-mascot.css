@@ -1,0 +1,63 @@
+/* Animated Cravfted cat (`icon/cat/CatMascot.tsx`): only the whiskers move.
+   The whisker paths are tagged in `icon/cat/cat-nodes.ts`. */
+
+.cat-mascot .cat-whiskers {
+  transform-box: fill-box;
+  animation: cat-whisker-l 3.2s ease-in-out infinite;
+}
+
+/* Each side pivots on its end nearest the face. */
+.cat-mascot .cat-whiskers-l {
+  transform-origin: 100% 50%;
+}
+.cat-mascot .cat-whiskers-r {
+  transform-origin: 0% 50%;
+  animation-name: cat-whisker-r;
+}
+
+/* Hovering the cat or its button, or the assistant working, wiggles faster. */
+:where(button, a):hover > .cat-mascot .cat-whiskers,
+.cat-mascot:hover .cat-whiskers,
+.cat-mascot--working .cat-whiskers {
+  animation-duration: 0.9s;
+}
+
+@keyframes cat-whisker-l {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+  70% {
+    transform: rotate(9deg);
+  }
+  80% {
+    transform: rotate(-6deg);
+  }
+  90% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes cat-whisker-r {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+  70% {
+    transform: rotate(-9deg);
+  }
+  80% {
+    transform: rotate(6deg);
+  }
+  90% {
+    transform: rotate(-4deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cat-mascot .cat-whiskers {
+    animation: none;
+  }
+}

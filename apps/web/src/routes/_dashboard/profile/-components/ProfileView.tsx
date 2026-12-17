@@ -1,9 +1,10 @@
+import { CatIcon } from "@/components/icon/cat/CatIcon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useViewer } from "@/data-access-layer/auth/viewer";
 import { useAuth } from "@/services/auth/use-auth";
 import { Link } from "@tanstack/react-router";
-import { BadgeCheck, Calendar, LogOut, Mail, Settings, Sparkles } from "lucide-react";
+import { BadgeCheck, Calendar, LogOut, Mail, Settings } from "lucide-react";
 import { ProfileGroup, ProfileRow, formatWhen } from "./ProfileFields";
 import { ProfilePlanCard, profilePlan } from "./ProfilePlanCard";
 import { SignedOutProfile } from "./SignedOutProfile";
@@ -76,7 +77,7 @@ export function ProfileView() {
       </section>
 
       <div className="flex flex-col gap-4">
-        <ProfileGroup icon={Sparkles} title="Account details">
+        <ProfileGroup icon={CatIcon} title="Account details">
           <ProfileRow
             icon={user.emailVerified ? BadgeCheck : Mail}
             label="Email"

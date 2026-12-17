@@ -1,3 +1,4 @@
+import { CatMascot } from "@/components/icon/cat/CatMascot";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,7 +20,6 @@ import {
   Minimize2,
   Plus,
   Settings,
-  Sparkles,
   Trash2,
   Wrench,
   X,
@@ -30,7 +30,10 @@ import { formatConversationAge } from "@repo/ai-chat/tools/assistant-conversatio
 import { assistantHidden } from "@repo/ai-chat/dashboard/page-context";
 import { EventSourcedAiSettingsSheet } from "../chat/EventSourcedAiSettingsSheet";
 import { DashboardAssistantConversation } from "./DashboardAssistantConversation";
-import { DevToolInspector } from "./tool-inspector/DevToolInspector";
+import { dashboardInspectorSource } from "@repo/ai-chat/tools/inspector/sources";
+import { DevToolInspectorHost } from "./tool-inspector/DevToolInspector";
+import { openToolInspector } from "./tool-inspector/inspector-open-store";
+import { useRegisterInspectorSource } from "./tool-inspector/use-register-inspector-source";
 
 const PANEL_ID = "dashboard-assistant-panel";
 
@@ -43,13 +46,28 @@ export function DashboardAssistant() {
   const [presentation, setPresentation] = useState<"dock" | "sheet">("dock");
   const [historyOpen, setHistoryOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [inspectorOpen, setInspectorOpen] = useState(false);
   const pathname = useLocation({ select: (location) => location.pathname });
   const assistant = useDashboardAssistantChat({ onHandedOff: () => setOpen(false) });
   const hidden = assistantHidden(pathname);
   const isWorking = assistant.isLoading || assistant.sessionGenerating;
   const { composerRef } = assistant;
   const sheet = open && presentation === "sheet";
+  useRegisterInspectorSource({
+    id: "dashboard",
+    enabled: !hidden,
+    revision: `${assistant.page.toolPack}:${assistant.routeLabel}`,
+    get: () =>
+      dashboardInspectorSource({
+        label: assistant.routeLabel,
+        pack: assistant.page.toolPack,
+        context: assistant.toolContext,
+        onAsk: ({ name }) => {
+          setOpen(true);
+          composerRef.current?.setText(`Call the \`${name}\` tool to `);
+          window.setTimeout(() => composerRef.current?.focus(), 0);
+        },
+      }),
+  });
   const startFreshRef = useRef(assistant.startNew);
   const sendTextRef = useRef(assistant.sendText);
   const queuedPromptRef = useRef<{ text: string; send: boolean } | null>(null);
@@ -96,7 +114,8 @@ export function DashboardAssistant() {
     composerRef.current?.focus();
   }, [open, assistant.isReady, assistant.activeConversationId, composerRef]);
 
-  if (hidden) return null;
+  // The résumé editor hides the bubble but keeps the inspector and its Alt+P shortcut.
+  if (hidden) return <DevToolInspectorHost />;
 
   return (
     <>
@@ -122,7 +141,7 @@ export function DashboardAssistant() {
         >
           <header className="flex shrink-0 items-center gap-2 border-b border-border/60 px-3 py-2.5">
             <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary">
-              <Sparkles className={cn("size-4", isWorking && "animate-pulse")} aria-hidden />
+              <CatMascot className="size-5" mood={isWorking ? "working" : "idle"} aria-hidden />
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-sm leading-tight font-semibold">Assistant</p>
@@ -167,9 +186,10 @@ export function DashboardAssistant() {
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                className={inspectorOpen ? "text-primary" : "text-muted-foreground"}
-                onClick={() => setInspectorOpen(true)}
-                aria-label="Tool inspector (dev)"
+                className="text-muted-foreground"
+                onClick={openToolInspector}
+                aria-label="Tool inspector (dev, Alt+P)"
+                title="Tool inspector (Alt+P)"
                 data-test="dashboard-assistant-tool-inspector"
               >
                 <Wrench className="size-4" />
@@ -321,7 +341,11 @@ export function DashboardAssistant() {
         {open ? (
           <ChevronDown className="relative size-6" />
         ) : (
-          <Sparkles className="relative size-6" aria-hidden />
+          <CatMascot
+            className="relative size-7"
+            mood={isWorking ? "working" : "idle"}
+            aria-hidden
+          />
         )}
         {!open && isWorking ? (
           <span
@@ -331,18 +355,7 @@ export function DashboardAssistant() {
         ) : null}
       </button>
 
-      <DevToolInspector
-        open={inspectorOpen}
-        onOpenChange={setInspectorOpen}
-        pack={assistant.page.toolPack}
-        pageLabel={assistant.routeLabel}
-        context={assistant.toolContext}
-        onAttach={({ name }) => {
-          setInspectorOpen(false);
-          composerRef.current?.setText(`Call the \`${name}\` tool to `);
-          composerRef.current?.focus();
-        }}
-      />
+      <DevToolInspectorHost />
 
       <EventSourcedAiSettingsSheet
         open={settingsOpen}

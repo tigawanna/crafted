@@ -1,10 +1,11 @@
 /* Dashboard home: start actions plus the three newest résumés. Links work in any host that mounts `/resumes`. */
+import { CatIcon } from "@/components/icon/cat/CatIcon";
 import { useAppDb } from "@repo/app-db/react";
 import { formatLocaleDate } from "@repo/utils/date-helpers";
 import { getResumeCardDisplayName } from "@repo/utils/resume-display-name";
 import { useLiveQuery } from "@tanstack/react-db";
 import { Link } from "@tanstack/react-router";
-import { FileText, Plus, Sparkles, type LucideIcon } from "lucide-react";
+import { FileText, Plus, type LucideIcon } from "lucide-react";
 import { ResourceCard } from "../resource-card";
 import { Button } from "../ui/button";
 
@@ -82,7 +83,7 @@ export function RecentResumes({ onStartFromJob, onCreateFromScratch }: RecentRes
       >
         {onStartFromJob ? (
           <ActionCard
-            icon={Sparkles}
+            icon={CatIcon}
             title="Let's get started"
             description="Post a job description to get a tailored résumé"
             onClick={onStartFromJob}

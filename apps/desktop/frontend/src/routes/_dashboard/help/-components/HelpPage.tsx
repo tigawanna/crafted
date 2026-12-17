@@ -1,8 +1,9 @@
 /* The Help centre: common jobs, every guide, and questions people ask. */
+import { CatIcon } from "@/components/icon/cat/CatIcon";
 import { Button } from "@/components/ui/button";
 import { getHelpGuide, HELP_GUIDES, QUICK_STARTS } from "@/modules/help";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, MessageSquareText, Sparkles } from "lucide-react";
+import { ArrowRight, MessageSquareText } from "lucide-react";
 import { FaqList } from "./FaqList";
 import { HelpSection } from "./HelpSection";
 
@@ -48,7 +49,7 @@ export function HelpPage() {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={() => void navigate({ to: "/whats-new" })}>
-            <Sparkles className="size-3.5" aria-hidden />
+            <CatIcon className="size-3.5" aria-hidden />
             What&apos;s new
           </Button>
           <Button variant="outline" size="sm" onClick={() => void navigate({ to: "/feedback" })}>

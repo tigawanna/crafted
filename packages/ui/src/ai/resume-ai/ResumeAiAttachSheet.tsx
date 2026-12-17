@@ -1,3 +1,4 @@
+import { CatIcon } from "@/components/icon/cat/CatIcon";
 import { Badge } from "../../ui/badge";
 import { Button } from "../../ui/button";
 import { Input } from "../../ui/input";
@@ -32,7 +33,6 @@ import {
   Mic,
   BookOpen,
   Search,
-  Sparkles,
   StickyNote,
   X,
   type LucideIcon,
@@ -49,7 +49,7 @@ const KIND_ICONS = {
   education: GraduationCap,
   projects: FolderGit2,
   talks: Mic,
-  skills: Sparkles,
+  skills: CatIcon,
   summary: AlignLeft,
   cover_letter: Mail,
   application_answer: MessageSquareText,

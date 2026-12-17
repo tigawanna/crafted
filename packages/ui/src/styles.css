@@ -10,6 +10,7 @@
 @import "./styles/tokens.css";
 @import "./styles/base.css";
 @import "./styles/utilities.css";
+@import "./styles/cat-mascot.css";
 @import "./styles/view-transition/angled-transition.css";
 @import "./styles/view-transition/wipe-transition.css";
 @import "./styles/view-transition/slides-transition.css";

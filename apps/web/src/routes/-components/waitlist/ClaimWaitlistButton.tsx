@@ -1,3 +1,4 @@
+import { CatIcon } from "@/components/icon/cat/CatIcon";
 import { Button } from "@/components/ui/button";
 import { claimWaitlistMutationOptions } from "@/data-access-layer/waitlist/waitlist-query-options";
 import { cn } from "@/lib/utils";
@@ -7,7 +8,6 @@ import { useAuth } from "@/services/auth/use-auth";
 import { unwrapUnknownError } from "@repo/utils/errors";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 export function ClaimWaitlistButton({
@@ -72,7 +72,7 @@ export function ClaimWaitlistButton({
         data-test="claim-waitlist"
         onClick={() => mutation.mutate()}
       >
-        <Sparkles className={cn("size-3.5", pending && "motion-safe:animate-spin")} aria-hidden />
+        <CatIcon className={cn("size-3.5", pending && "motion-safe:animate-spin")} aria-hidden />
       </Button>
     );
   }

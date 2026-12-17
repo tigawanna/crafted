@@ -1,3 +1,4 @@
+import { CatIcon } from "@/components/icon/cat/CatIcon";
 import { Button } from "../ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "../ui/sheet";
 import { useAppDb } from "@repo/app-db/react";
@@ -6,7 +7,7 @@ import { createSortableColumns } from "@repo/libs/tanstack/db/sortable-columns";
 import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import { eq, useLiveQuery } from "@tanstack/react-db";
 import { getRouteApi } from "@tanstack/react-router";
-import { Plus, Sparkles } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { EntityViewToggle } from "../library/EntityViewToggle";
 import { EventSourcedListScaffold } from "../library/EventSourcedListScaffold";
@@ -108,7 +109,7 @@ export function AssistantSkillPage() {
   } else if (list.skills.length === 0) {
     body = (
       <LibraryEmpty
-        icon={Sparkles}
+        icon={CatIcon}
         title="No assistant skills yet"
         description="Write instructions the assistants should follow, like your tone or how to phrase results."
         actionLabel="New skill"

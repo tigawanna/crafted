@@ -1,14 +1,7 @@
 /* The settings map: categories in the left rail, and the sections each one shows.
    Titles and keywords here only drive the rail and the search box; each section renders its own copy. */
-import {
-  Activity,
-  Brain,
-  Database,
-  Palette,
-  RefreshCw,
-  Sparkles,
-  type LucideIcon,
-} from "lucide-react";
+import { CatIcon } from "@/components/icon/cat/CatIcon";
+import { Activity, Brain, Database, Palette, RefreshCw, type LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 import { AiCard } from "../AiCard";
 import { ColorsCard } from "../ColorsCard";
@@ -57,7 +50,7 @@ export const SETTINGS_CATEGORIES: SettingsCategory[] = [
     description: "Theme, size and colors",
     icon: Palette,
   },
-  { id: "ai", label: "AI", description: "Assistant key, model and prompt", icon: Sparkles },
+  { id: "ai", label: "AI", description: "Assistant key, model and prompt", icon: CatIcon },
   {
     id: "embeddings",
     label: "Embeddings",

@@ -1,15 +1,9 @@
 /* Works out a tab's label and icon from its location. Detail pages name the
    record they show; TabTitle looks that name up in the local database. */
+import { CatIcon } from "@/components/icon/cat/CatIcon";
 import type { SidebarItem } from "@/components/sidebar/types";
 import { getHelpGuide } from "@/modules/help";
-import {
-  BookOpen,
-  File,
-  History,
-  type LucideIcon,
-  MessageSquareText,
-  Sparkles,
-} from "lucide-react";
+import { BookOpen, File, History, type LucideIcon, MessageSquareText } from "lucide-react";
 import { desktopAccountRoutes, desktopPrimaryRoutes } from "../../sidebar/desktop-sidebar-routes";
 
 export type TabEntity =
@@ -41,7 +35,7 @@ for (const item of flatten({ items: [...desktopPrimaryRoutes, ...desktopAccountR
 
 // Help pages are not in the sidebar, so name them here.
 sections.set("/help", { title: "Help", icon: BookOpen });
-sections.set("/whats-new", { title: "What's new", icon: Sparkles });
+sections.set("/whats-new", { title: "What's new", icon: CatIcon });
 sections.set("/feedback", { title: "Feedback", icon: MessageSquareText });
 
 const DETAIL_KINDS: Record<string, { kind: TabEntity["kind"]; title: string }> = {
