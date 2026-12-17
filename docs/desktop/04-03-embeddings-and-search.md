@@ -2,9 +2,9 @@
 
 **Status:** local embeddings and semantic search built (2026-12-15), on
 **LiteRT**, not ONNX Runtime (owner, 2026-12-15). Not built yet: the
-OpenRouter source, `search_documents` + FTS5 keyword search in Go, index
-generations, and the `semantic_search` assistant tool. Replaces the earlier
-in-page proposal in 04-01.
+OpenRouter source, `search_documents` + FTS5 keyword search in Go, and index
+generations. The `semantic_search` assistant tool landed 2026-12-17.
+Replaces the earlier in-page proposal in 04-01.
 
 ## Built (2026-12-15)
 
@@ -303,7 +303,16 @@ Each statement is `IF NOT EXISTS`, since `local.sql` runs on every start.
   notes…) only have lists, so they get an `open=<id>` search param that opens
   that row's edit sheet. Owner question: is that OK?
 - **Assistant:** a `semantic_search` tool on the same Go read, for the
-  dashboard assistant and later MCP (05).
+  dashboard assistant and later MCP (05). Built 2026-12-17: the definition
+  is in `packages/isomorphic/src/agentic/definitions/semantic-search-definitions.ts`
+  and sits in every page pack that has `query_collection`. The client tool
+  (`packages/ai-chat/src/tools/semantic-search/`) scores rows by query words
+  in the page's AppDb (any word counts, stop words dropped) and fuses them by
+  RRF with the meaning hits of a registered provider. The desktop registers
+  one over `Service.Search` (`modules/embeddings/semantic-search-provider.ts`).
+  Without a provider (web) or a ready model, it answers from words and says
+  so in `note`. Results are ids and titles; the model reads rows with
+  `query_collection`.
 - **Web:** keyword search over the collections it already has, with no
   embeddings. The search bar is shared and asks its host for the results.
 
@@ -324,11 +333,12 @@ Done (2026-12-15), not always as first planned:
 - ~~6. Runtime and model managers.~~ ~~7. Settings → Embeddings page.~~
 - 8, first half: semantic search merged into the palette (RRF) and the
   `open=<id>` params.
+- ~~6. The assistant's `semantic_search` tool~~ (2026-12-17, see Assistant
+  above).
 
 Left:
 
 5. OpenRouter source (no downloads), then generations and the hot swap.
-6. The assistant's `semantic_search` tool over `Service.Search`.
 7. Show the licence link before a model download (Risks below).
 8. Build and run on macOS and Windows (Risks below).
 

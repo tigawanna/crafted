@@ -66,6 +66,7 @@ export const DashboardAssistantChatUI = createChatUI(dashboardAssistantChatOptio
     query_collection: DashboardToolCall,
     mutate_collection: DashboardMutateTool,
     search_conversations: DashboardToolCall,
+    semantic_search: DashboardToolCall,
     list_experience_titles: DashboardToolCall,
     list_experience_bullets: DashboardToolCall,
     update_experience_bullet: DashboardToolCall,

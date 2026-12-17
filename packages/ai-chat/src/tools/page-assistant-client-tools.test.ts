@@ -33,6 +33,7 @@ describe("page assistant tools", () => {
     expect(toolsForPack("library").map((tool) => tool.name)).toEqual([
       "query_collection",
       "mutate_collection",
+      "semantic_search",
       "search_conversations",
     ]);
     expect(toolsForPack("experience").map((tool) => tool.name)).toContain(
@@ -58,6 +59,7 @@ describe("page assistant tools", () => {
     }
     for (const pack of ["library", "experience", "job", "resume-list", "cover-letter"] as const) {
       expect(toolsForPack(pack)[0]?.name).toBe("query_collection");
+      expect(toolsForPack(pack).map((tool) => tool.name)).toContain("semantic_search");
     }
   });
 });

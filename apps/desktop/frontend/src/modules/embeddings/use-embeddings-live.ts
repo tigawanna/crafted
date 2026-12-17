@@ -1,9 +1,11 @@
 /* One subscription to Go's embeddings events for the whole app, mounted by the
    dashboard shell. Events land in the React Query cache, so the status bar,
-   Settings → Embeddings and search all read the same live state. */
+   Settings → Embeddings and search all read the same live state. It also
+   gives the assistant's semantic_search tool its Go-backed provider. */
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { embeddingsClient } from "./embeddings-client";
+import { installSemanticSearchProvider } from "./semantic-search-provider";
 import {
   EMBEDDING_COUNTS_KEY,
   EMBEDDING_HISTORY_KEY,
@@ -15,6 +17,7 @@ import {
 
 export function useEmbeddingsLive() {
   const queryClient = useQueryClient();
+  useEffect(() => installSemanticSearchProvider(), []);
   useEffect(() => {
     const offProgress = embeddingsClient.onProgress({
       listener: (progress) => {

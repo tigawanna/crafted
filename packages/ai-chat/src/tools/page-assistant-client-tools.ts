@@ -5,6 +5,7 @@ import {
   queryCollectionClientTool,
   searchConversationsClientTool,
 } from "@repo/ai-chat/tools/local-collection-tools";
+import { semanticSearchClientTool } from "./semantic-search/semantic-search-tool";
 
 /** Every tool the bubble can execute. The server sends only the pack for the open page. */
 export const pageAssistantClientTools = [
@@ -13,4 +14,5 @@ export const pageAssistantClientTools = [
   queryCollectionClientTool,
   mutateCollectionClientTool,
   searchConversationsClientTool,
+  semanticSearchClientTool,
 ];

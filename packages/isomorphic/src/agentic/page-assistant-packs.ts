@@ -20,6 +20,7 @@ import {
   saveJobToolDefinition,
 } from "./definitions/job-definitions.ts";
 import { rankResumesForJobToolDefinition } from "./definitions/resume-definitions.ts";
+import { semanticSearchToolDefinition } from "./definitions/semantic-search-definitions.ts";
 
 /*
  * Each page gets the collection pair plus only its domain tools (plan 04-02
@@ -27,7 +28,12 @@ import { rankResumesForJobToolDefinition } from "./definitions/resume-definition
  * (resumeView, jobView); the list_* / get_* / search_* reads stay on the
  * résumé chat only.
  */
-const collectionPair = [queryCollectionToolDefinition, mutateCollectionToolDefinition] as const;
+const collectionPair = [
+  queryCollectionToolDefinition,
+  mutateCollectionToolDefinition,
+  // Finds rows by meaning (desktop embeddings) and words; query_collection reads them.
+  semanticSearchToolDefinition,
+] as const;
 
 const libraryPack = [...collectionPair, searchConversationsToolDefinition] as const;
 
