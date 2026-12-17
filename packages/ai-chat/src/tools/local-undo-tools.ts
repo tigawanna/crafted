@@ -34,11 +34,18 @@ function stripVolatile(row: Record<string, unknown> | null) {
   return out;
 }
 
+/**
+ * Event-log bookkeeping, not user data: the outbox/inbox history and
+ * event-sourced-collection's per-row version counters. Every write bumps
+ * `rowversions`, so tracking it would make any later user edit look like a
+ * conflict with the assistant's change.
+ */
+const BOOKKEEPING = new Set(["outbox", "inbox", "deadletter", "rowversions"]);
+
 function snapshot(db: AppDb) {
   const result = new Map<string, Map<string, Record<string, unknown>>>();
   for (const [collectionId, collection] of Object.entries(db.collections)) {
-    if (collectionId === "outbox" || collectionId === "inbox" || collectionId === "deadletter")
-      continue;
+    if (BOOKKEEPING.has(collectionId)) continue;
     const rows = new Map<string, Record<string, unknown>>();
     for (const row of (collection as unknown as { toArray: ReadonlyArray<Record<string, unknown>> })
       .toArray) {
