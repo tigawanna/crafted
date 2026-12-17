@@ -37,7 +37,7 @@ type Spike struct {
 	ID          int64    `json:"id"`
 	At          int64    `json:"at"`      // Unix ms, first spiking sample
 	EndedAt     int64    `json:"endedAt"` // Unix ms, last spiking sample
-	Kind        string   `json:"kind"`    // "cpu" or "memory"
+	Kind        string   `json:"kind"`    // "cpu", "memory", or "exit" (the previous run ended without shutting down; see crash.go)
 	PeakCPU     float64  `json:"peakCpu"`
 	PeakRSS     uint64   `json:"peakRss"`
 	BaselineCPU float64  `json:"baselineCpu"` // the median it was compared with

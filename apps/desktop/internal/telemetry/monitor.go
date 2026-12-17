@@ -78,6 +78,9 @@ func (m *Monitor) Start() {
 
 	ctx, cancel := context.WithCancel(context.Background())
 	m.cancel = cancel
+	// Before the first heartbeat overwrites it: did the last run crash?
+	m.checkUncleanExit(ctx)
+	m.writeHeartbeat(time.Now(), nil)
 	// Add(1) before `go`: if Stop ran between the two, Wait must already
 	// see a count of 1, or it would return while the goroutine starts up.
 	m.wg.Add(1)
@@ -101,6 +104,7 @@ func (m *Monitor) Stop() {
 	if store != nil {
 		_ = store.close()
 	}
+	m.clearHeartbeat() // reaching here is a clean exit
 }
 
 // run is the sampler goroutine. ctx.Done() is its only way out; Stop
@@ -118,6 +122,7 @@ func (m *Monitor) run(ctx context.Context) {
 	var minute time.Time
 	var bucket []Sample
 	lastPrune := time.Now()
+	startedAt := time.Now()
 	paused := false
 
 	for {
@@ -148,6 +153,7 @@ func (m *Monitor) run(ctx context.Context) {
 			sample := toSample(now, reader.read(), activities.names(now))
 			start := now.Truncate(time.Minute)
 			if !minute.IsZero() && start.After(minute) && len(bucket) > 0 {
+				m.writeHeartbeat(startedAt, &sample)
 				m.addMinute(ctx, summarise(minute, bucket))
 				bucket = bucket[:0]
 			}

@@ -168,7 +168,7 @@ export interface Spike {
     "endedAt": number;
 
     /**
-     * "cpu" or "memory"
+     * "cpu", "memory", or "exit" (the previous run ended without shutting down; see crash.go)
      */
     "kind": string;
     "peakCpu": number;

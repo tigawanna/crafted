@@ -237,3 +237,39 @@ func TestSettingsFromBeforeTheMonitorSwitchKeepItOn(t *testing.T) {
 		t.Fatalf("loadSettings = %+v, want monitor on and the saved keepHistory", got)
 	}
 }
+
+func TestUncleanExitIsRecordedOnTheNextStart(t *testing.T) {
+	dir := t.TempDir()
+	opts := Options{
+		DBPath:       filepath.Join(dir, "telemetry.db"),
+		SettingsPath: filepath.Join(dir, "telemetry.json"),
+		Interval:     time.Hour, // no sampling needed
+	}
+	// A run that "crashed": its marker is still there.
+	crashed := NewMonitor(opts)
+	crashed.writeHeartbeat(time.Now(), &Sample{Activities: []string{"sync: now"}, RSSBytes: 42})
+
+	next := NewMonitor(opts)
+	next.Start()
+	spikes, err := next.Spikes(context.Background(), 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	next.Stop()
+	if len(spikes) != 1 || spikes[0].Kind != "exit" || spikes[0].Activities[0] != "sync: now" {
+		t.Fatalf("spikes = %+v, want one exit spike with the last activity", spikes)
+	}
+	if _, err := os.Stat(opts.DBPath + ".running"); !os.IsNotExist(err) {
+		t.Fatal("a clean Stop must remove the running marker")
+	}
+
+	// A clean run leaves nothing to report next time.
+	again := NewMonitor(opts)
+	again.Start()
+	later, _ := again.Spikes(context.Background(), 10)
+	n := len(later) - len(spikes)
+	again.Stop()
+	if n != 0 {
+		t.Fatalf("%d spikes after a clean exit, want 0", n)
+	}
+}

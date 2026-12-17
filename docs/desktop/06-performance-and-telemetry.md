@@ -26,6 +26,11 @@ to compare.
   last 5 calm minutes, or memory is ≥ 1.5× and ≥ 200 MB over its median.
   A spike ends after 3 calm samples (or 2 minutes) and is stored with every
   **activity** seen during it.
+- **Unclean exits.** While running, the app keeps `telemetry.db.running`,
+  rewritten each minute with the time, CPU, memory and activities. A clean
+  shutdown deletes it. If the next launch finds it, the app crashed or was
+  killed; that is recorded as an `exit` spike at the last heartbeat with
+  what was running (`internal/telemetry/crash.go`).
 - **Activities.** `telemetry.Begin("name")` returns the end func; spikes list
   what was open or ended in the last 10 s. Marked today: an index pass
   (`embeddings: index (reason)`), a semantic search, Sync now, and each
