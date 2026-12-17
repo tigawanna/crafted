@@ -6,7 +6,10 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart";
-import { recentSamplesQueryOptions } from "@/modules/telemetry/queries";
+import {
+  recentSamplesQueryOptions,
+  telemetrySettingsQueryOptions,
+} from "@/modules/telemetry/queries";
 import { formatBytes, formatPercent } from "@/modules/telemetry/samples";
 import { useQuery } from "@tanstack/react-query";
 import { Area, AreaChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
@@ -24,6 +27,8 @@ const memoryConfig = {
 
 export function LiveCard() {
   const { data: samples = [] } = useQuery(recentSamplesQueryOptions);
+  const { data: settings } = useQuery(telemetrySettingsQueryOptions);
+  const off = settings?.monitor === false;
   const latest = samples.at(-1);
   const points = samples.map((sample) => ({
     at: sample.at,
@@ -45,7 +50,11 @@ export function LiveCard() {
           <Stat label="Processes" value={String(latest.processes)} />
         </dl>
       ) : (
-        <p className="text-sm text-muted-foreground">Waiting for the first sample…</p>
+        <p className="text-sm text-muted-foreground">
+          {off
+            ? "The performance monitor is off. Turn it on under Performance data below."
+            : "Waiting for the first sample…"}
+        </p>
       )}
       {latest?.activities?.length ? (
         <p className="text-xs text-muted-foreground">Running: {latest.activities.join(", ")}</p>

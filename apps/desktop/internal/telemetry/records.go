@@ -133,6 +133,11 @@ func (m *Monitor) SetSettings(settings Settings) (Settings, error) {
 	}
 	m.mu.Lock()
 	m.settings = settings
+	if !settings.Monitor {
+		// Drop the live window so the chart doesn't show stale numbers as
+		// if they were current when the monitor comes back.
+		m.recent = nil
+	}
 	m.mu.Unlock()
 	return settings, nil
 }

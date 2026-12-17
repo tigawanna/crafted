@@ -9,6 +9,11 @@ import (
 
 // Settings are the user's choices on Settings → Performance.
 type Settings struct {
+	// Monitor turns the CPU and memory sampler on. Off, nothing is sampled
+	// (no process reads every 2 s), the status bar readout hides, and no
+	// minutes or spikes are recorded. Agent run traces follow KeepAgentRuns
+	// on their own.
+	Monitor bool `json:"monitor"`
 	// KeepHistory saves per-minute stats and spikes to telemetry.db. Off,
 	// they live in memory only, for as long as the app stays open.
 	KeepHistory bool `json:"keepHistory"`
@@ -18,9 +23,11 @@ type Settings struct {
 	RetentionDays int `json:"retentionDays"`
 }
 
-// DefaultSettings: history on, kept for a week (owner call, 2026-12-17).
+// DefaultSettings: monitor and history on, kept for a week (owner call,
+// 2026-12-17). loadSettings decodes the file over these defaults, so a file
+// saved before a field existed keeps that field's default (Monitor stays on).
 func DefaultSettings() Settings {
-	return Settings{KeepHistory: true, KeepAgentRuns: true, RetentionDays: 7}
+	return Settings{Monitor: true, KeepHistory: true, KeepAgentRuns: true, RetentionDays: 7}
 }
 
 // normalise clamps values a hand-edited file could get wrong.

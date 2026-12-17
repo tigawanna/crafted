@@ -30,7 +30,11 @@ export function TitleBar({
         isMac ? "pl-20" : "pl-2.5",
       )}
     >
-      <WhiskersIcon className="mr-1 size-5 shrink-0 text-primary" aria-label="Cravfted" />
+      {/* The app icon's colours (apps/desktop/appicon.svg): bright green on a
+          deep green tile, so the thin strokes read on the dark title bar. */}
+      <span className="mr-1 grid size-5 shrink-0 place-items-center rounded-[5px] bg-[#0b2a1a]">
+        <WhiskersIcon className="size-4 text-[#06d079]" aria-label="Cravfted" />
+      </span>
       <Menubar className="h-7 gap-0 border-0 bg-transparent p-0 shadow-none [--wails-draggable:no-drag]">
         <FileMenu commands={commands} />
         <EditMenu />

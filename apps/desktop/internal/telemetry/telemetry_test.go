@@ -177,7 +177,7 @@ func TestMonitorSamplesAndKeepsSessionHistoryWhenNotSaving(t *testing.T) {
 		SettingsPath: filepath.Join(dir, "telemetry.json"),
 		Interval:     20 * time.Millisecond,
 	})
-	if _, err := m.SetSettings(Settings{KeepHistory: false, KeepAgentRuns: false, RetentionDays: 7}); err != nil {
+	if _, err := m.SetSettings(Settings{Monitor: true, KeepHistory: false, KeepAgentRuns: false, RetentionDays: 7}); err != nil {
 		t.Fatal(err)
 	}
 	m.Start()
@@ -194,5 +194,46 @@ func TestMonitorSamplesAndKeepsSessionHistoryWhenNotSaving(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(dir, "runs")); !os.IsNotExist(err) {
 		t.Fatal("agent runs were written although KeepAgentRuns is off")
+	}
+}
+
+func TestMonitorOffSamplesNothingAndResumes(t *testing.T) {
+	dir := t.TempDir()
+	m := NewMonitor(Options{
+		DBPath:       filepath.Join(dir, "telemetry.db"),
+		SettingsPath: filepath.Join(dir, "telemetry.json"),
+		Interval:     20 * time.Millisecond,
+	})
+	off := DefaultSettings()
+	off.Monitor = false
+	if _, err := m.SetSettings(off); err != nil {
+		t.Fatal(err)
+	}
+	m.Start()
+	defer m.Stop()
+	time.Sleep(200 * time.Millisecond)
+	if n := len(m.Recent()); n != 0 {
+		t.Fatalf("%d samples while the monitor is off", n)
+	}
+
+	if _, err := m.SetSettings(DefaultSettings()); err != nil {
+		t.Fatal(err)
+	}
+	deadline := time.Now().Add(2 * time.Second)
+	for len(m.Recent()) < 2 && time.Now().Before(deadline) {
+		time.Sleep(20 * time.Millisecond)
+	}
+	if len(m.Recent()) < 2 {
+		t.Fatal("the monitor did not resume sampling")
+	}
+}
+
+func TestSettingsFromBeforeTheMonitorSwitchKeepItOn(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "telemetry.json")
+	if err := os.WriteFile(path, []byte(`{"keepHistory":false,"keepAgentRuns":true,"retentionDays":7}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got := loadSettings(path); !got.Monitor || got.KeepHistory {
+		t.Fatalf("loadSettings = %+v, want monitor on and the saved keepHistory", got)
 	}
 }

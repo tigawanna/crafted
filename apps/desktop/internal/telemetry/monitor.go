@@ -118,6 +118,7 @@ func (m *Monitor) run(ctx context.Context) {
 	var minute time.Time
 	var bucket []Sample
 	lastPrune := time.Now()
+	paused := false
 
 	for {
 		// select waits on several channels at once and takes whichever is
@@ -126,6 +127,24 @@ func (m *Monitor) run(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case now := <-ticker.C:
+			if !m.Settings().Monitor {
+				// Off: skip the process reads entirely. The ticker keeps
+				// running so turning the monitor back on needs no restart;
+				// waking every 2 s to check one bool costs nothing measurable.
+				paused = true
+				continue
+			}
+			if paused {
+				// Back on. Percent(0) reports CPU since its previous call,
+				// which was before the pause, so this first reading would
+				// average over the whole time off. Take it to reset the
+				// baseline, and start a fresh minute and spike window.
+				paused = false
+				reader.read()
+				detector = spikeDetector{}
+				bucket, minute = bucket[:0], time.Time{}
+				continue
+			}
 			sample := toSample(now, reader.read(), activities.names(now))
 			start := now.Truncate(time.Minute)
 			if !minute.IsZero() && start.After(minute) && len(bucket) > 0 {

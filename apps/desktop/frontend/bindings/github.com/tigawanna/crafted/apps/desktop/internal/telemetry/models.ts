@@ -126,6 +126,14 @@ export interface Sample {
  */
 export interface Settings {
     /**
+     * Monitor turns the CPU and memory sampler on. Off, nothing is sampled
+     * (no process reads every 2 s), the status bar readout hides, and no
+     * minutes or spikes are recorded. Agent run traces follow KeepAgentRuns
+     * on their own.
+     */
+    "monitor": boolean;
+
+    /**
      * KeepHistory saves per-minute stats and spikes to telemetry.db. Off,
      * they live in memory only, for as long as the app stays open.
      */

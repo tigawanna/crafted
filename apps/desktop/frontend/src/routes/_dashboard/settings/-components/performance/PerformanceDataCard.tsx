@@ -1,11 +1,13 @@
-/* What gets saved: performance history and assistant traces, how long, and a
-   way to clear it. Everything stays on this device. */
+/* The monitor's on/off switch, what gets saved (performance history and
+   assistant traces), how long, and a way to clear it. Everything stays on
+   this device. */
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Switch } from "@/components/ui/switch";
 import {
   TELEMETRY_HISTORY_KEY,
+  TELEMETRY_RECENT_KEY,
   TELEMETRY_SETTINGS_KEY,
   TELEMETRY_SPIKES_KEY,
   telemetrySettingsQueryOptions,
@@ -25,7 +27,14 @@ export function PerformanceDataCard() {
     onError(err: unknown) {
       toast.error("Could not save", { description: unwrapUnknownError(err).message });
     },
-    meta: { invalidates: [TELEMETRY_SETTINGS_KEY, TELEMETRY_HISTORY_KEY, TELEMETRY_SPIKES_KEY] },
+    meta: {
+      invalidates: [
+        TELEMETRY_SETTINGS_KEY,
+        TELEMETRY_RECENT_KEY,
+        TELEMETRY_HISTORY_KEY,
+        TELEMETRY_SPIKES_KEY,
+      ],
+    },
   });
   const clear = useMutation({
     mutationFn: () => telemetryClient.clearHistory(),
@@ -46,6 +55,21 @@ export function PerformanceDataCard() {
       description="Saved on this device only, in the app's state folder. Nothing is sent anywhere."
     >
       <div className="flex items-center justify-between gap-4">
+        <Label htmlFor="perf-monitor" className="flex flex-col items-start gap-0.5">
+          <span>Performance monitor</span>
+          <span className="text-xs font-normal text-muted-foreground">
+            Measures this app's CPU and memory every 2 seconds. Off: nothing is measured or
+            recorded, and the status bar readout hides.
+          </span>
+        </Label>
+        <Switch
+          id="perf-monitor"
+          data-test="perf-monitor-switch"
+          checked={settings.monitor}
+          onCheckedChange={(checked) => update({ monitor: checked })}
+        />
+      </div>
+      <div className="flex items-center justify-between gap-4">
         <Label htmlFor="perf-keep-history" className="flex flex-col items-start gap-0.5">
           <span>Save performance history</span>
           <span className="text-xs font-normal text-muted-foreground">
@@ -54,6 +78,7 @@ export function PerformanceDataCard() {
         </Label>
         <Switch
           id="perf-keep-history"
+          disabled={!settings.monitor}
           checked={settings.keepHistory}
           onCheckedChange={(checked) => update({ keepHistory: checked })}
         />

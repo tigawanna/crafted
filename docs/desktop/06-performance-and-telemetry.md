@@ -76,6 +76,9 @@ sqlite3 ~/.local/state/CraVfted/telemetry.db "SELECT tool, COUNT(*), SUM(ok = 0)
 
 ## UI
 
+- **Off switch:** Settings → Performance → Performance data → "Performance
+  monitor". Off, the sampler skips its process reads, the status bar readout
+  hides and nothing is recorded; agent traces keep their own switch.
 - **Status bar:** `CPU % · memory`, tooltip with the app/page split and
   what's running; click opens Settings → Performance.
 - **Settings → Performance:** Live (10 minutes, stacked app/page CPU, memory),
