@@ -151,6 +151,13 @@ func (s *Service) CancelDownload() { s.models.CancelDownload() }
 // Reindex re-embeds every row now (the page's button).
 func (s *Service) Reindex() { s.indexer.Reindex() }
 
+// CoolDown reports whether background indexing rests between embeds so the
+// CPU stays cool (on by default).
+func (s *Service) CoolDown() bool { return s.indexer.CoolDown() }
+
+// SetCoolDown turns the rests on or off and remembers the choice.
+func (s *Service) SetCoolDown(on bool) error { return s.indexer.SetCoolDown(on) }
+
 // Counts returns how many rows of each searchable collection have a vector
 // for the active model, next to how many rows there are.
 func (s *Service) Counts() ([]CollectionCount, error) {

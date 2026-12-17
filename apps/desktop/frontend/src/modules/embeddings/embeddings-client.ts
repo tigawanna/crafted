@@ -31,6 +31,9 @@ export const embeddingsClient = {
   indexHistory: async () => (await Embeddings.IndexHistory()) ?? [],
   counts: async () => (await Embeddings.Counts()) ?? [],
   reindex: () => Embeddings.Reindex(),
+  /** Whether background indexing rests between embeds to keep the CPU cool. */
+  coolDown: () => Embeddings.CoolDown(),
+  setCoolDown: ({ on }: { on: boolean }) => Embeddings.SetCoolDown(on),
   /** Stops the index pass in flight; the next edit or start picks up the rest. */
   cancelIndexing: () => Embeddings.CancelIndexing(),
   /** Holds background indexing for `minutes`; a catch-up pass runs after. */

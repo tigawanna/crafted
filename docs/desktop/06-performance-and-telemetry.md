@@ -181,6 +181,16 @@ Same benchmark, 90 s per scenario, run back to back. Idle: 17 % CPU, 55 °C.
 - Temperatures differ by ±7 °C between runs of the same scenario (76 vs
   83 °C for one paced thread), so only large gaps mean anything.
 
+### Cool-down switch
+
+Settings → Embeddings → Index has **Cool down between embeds**, on by
+default. It gates the rests above: off, background passes embed back to
+back (faster, full load on the cores LiteRT uses). The choice lives in
+`$XDG_CONFIG_HOME/CraVfted/embeddings-indexer.json` (`cooldown.go`) and the
+indexer reads it before every rest, so it applies mid-pass. Manual
+re-indexes never rest. Tangerine has the same switch on its Embeddings
+page.
+
 ## Later: opt-in upload and evals
 
 Not built. When the local data has shown what is worth sending:

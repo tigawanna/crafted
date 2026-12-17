@@ -11,6 +11,7 @@ import { formatLocaleDateTime } from "@repo/utils/date-helpers";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 import { IndexingControls } from "../../../../-components/indexing-controls/IndexingControls";
+import { CoolDownSwitch } from "./CoolDownSwitch";
 import { ForgetVectorsButton } from "./ForgetVectorsButton";
 import { RunningPass } from "./RunningPass";
 
@@ -52,6 +53,7 @@ export function IndexTab() {
         </div>
       </div>
       {running ? <RunningPass status={status} /> : null}
+      <CoolDownSwitch />
       <table className="w-full text-sm" data-test="embedding-counts">
         <thead className="text-xs text-muted-foreground">
           <tr className="border-b border-base-content/10">

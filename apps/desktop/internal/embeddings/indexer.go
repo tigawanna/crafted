@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"strconv"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/tigawanna/crafted/apps/desktop/internal/store"
@@ -64,7 +65,10 @@ type IndexerOptions struct {
 	Models Embedder
 	// SchedulePath persists LastFullRun (JSON). Empty does not persist.
 	SchedulePath string
-	Log          *slog.Logger
+	// PrefsPath persists the cool-down switch (JSON, see cooldown.go). Empty
+	// does not persist.
+	PrefsPath string
+	Log       *slog.Logger
 	// OnStatus receives every status change, from the indexer's goroutine.
 	OnStatus func(IndexStatus)
 }
@@ -100,17 +104,25 @@ type Indexer struct {
 	// passCancel stops the pass in flight (nil between passes); see
 	// passContext in indexer_control.go.
 	passCancel context.CancelFunc
+
+	// coolDown is the user's switch for resting between background embeds.
+	// atomic.Bool is a bool that goroutines can read and write at the same
+	// time without a mutex: the Settings call writes it while the indexer
+	// goroutine reads it before each rest, and neither ever waits.
+	coolDown atomic.Bool
 }
 
 // NewIndexer builds an indexer. Nothing runs until Start.
 func NewIndexer(opts IndexerOptions) *Indexer {
-	return &Indexer{
+	ix := &Indexer{
 		opts:    opts,
 		changes: make(chan string, 256),
 		reindex: make(chan struct{}, 1),
 		control: make(chan struct{}, 1),
 		status:  IndexStatus{LastFullRun: loadLastFullRun(opts.SchedulePath)},
 	}
+	ix.coolDown.Store(loadIndexPrefs(opts.PrefsPath).CoolDown)
+	return ix
 }
 
 // Start launches the indexer goroutine and hooks it to the store's changes.
@@ -343,8 +355,9 @@ type work struct {
 }
 
 // embedCollections plans the pass (cheap: hashes only), then embeds. With
-// pace set, it rests after each embed (see rest in pacing.go), so background
-// passes don't hold a core at 100 % for minutes.
+// pace set and the cool-down switch on (cooldown.go), it rests after each
+// embed (see rest in pacing.go), so background passes don't hold a core at
+// 100 % for minutes.
 func (ix *Indexer) embedCollections(ctx context.Context, ids []string, model string, force, pace bool) error {
 	var todo []work
 	for _, id := range ids {
@@ -367,7 +380,7 @@ func (ix *Indexer) embedCollections(ctx context.Context, ids []string, model str
 		if err != nil {
 			return err
 		}
-		if pace {
+		if pace && ix.coolDown.Load() {
 			if err := rest(ctx, time.Since(started)); err != nil {
 				return err
 			}

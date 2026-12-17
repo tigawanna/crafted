@@ -135,6 +135,7 @@ func main() {
 		Store:        storeService,
 		Models:       embeddingModels,
 		SchedulePath: filepath.Join(xdg.ConfigHome, "CraVfted", "embeddings-index.json"),
+		PrefsPath:    filepath.Join(xdg.ConfigHome, "CraVfted", "embeddings-indexer.json"),
 		Log:          logger,
 		OnStatus: func(status embeddings.IndexStatus) {
 			if app := application.Get(); app != nil {

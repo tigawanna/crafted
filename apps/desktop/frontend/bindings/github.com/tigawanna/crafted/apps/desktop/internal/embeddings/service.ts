@@ -41,6 +41,14 @@ export function CancelIndexing(): $CancellablePromise<void> {
 }
 
 /**
+ * CoolDown reports whether background indexing rests between embeds so the
+ * CPU stays cool (on by default).
+ */
+export function CoolDown(): $CancellablePromise<boolean> {
+    return $Call.ByID(1617041651);
+}
+
+/**
  * Counts returns how many rows of each searchable collection have a vector
  * for the active model, next to how many rows there are.
  */
@@ -161,6 +169,13 @@ export function Search(query: string, limit: number): $CancellablePromise<$model
  */
 export function SelectModel(id: string): $CancellablePromise<void> {
     return $Call.ByID(254672551, id);
+}
+
+/**
+ * SetCoolDown turns the rests on or off and remembers the choice.
+ */
+export function SetCoolDown(on: boolean): $CancellablePromise<void> {
+    return $Call.ByID(2280400771, on);
 }
 
 /**
