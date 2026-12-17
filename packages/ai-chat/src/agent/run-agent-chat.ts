@@ -16,6 +16,8 @@ import { withCompaction, type CompactionOptions } from "@tanstack/ai-compaction"
 import type { OpenRouterSystemPromptMetadata } from "@tanstack/ai-openrouter";
 import { buildOpenRouterModelOptions, buildTextAdapter } from "../openrouter/adapter.ts";
 import type { AgentModelSettings, ChatLogger, ChatRunHost, ChatRunParams } from "./types.ts";
+import { getAgentTraceSink } from "./trace/sink.ts";
+import { agentTraceMiddleware } from "./trace/trace-middleware.ts";
 import { usageLogMiddleware } from "./usage-log.ts";
 
 /** Model authors whose prompt caching needs an explicit cache marker. */
@@ -67,6 +69,13 @@ export function runAgentChat(input: AgentChatInput): AsyncIterable<StreamChunk> 
       logger: input.logger,
     }),
   ];
+  // Desktop only: the host registers a sink (Go telemetry); the web has none.
+  // First in the list, so it sees every chunk before another middleware can
+  // drop or rewrite one.
+  const traceSink = getAgentTraceSink();
+  if (traceSink) {
+    middleware.unshift(agentTraceMiddleware({ agent: input.agent, model, sink: traceSink }));
+  }
   if (input.compaction) {
     middleware.push(compactionMiddleware({ input, compaction: input.compaction }));
   }
