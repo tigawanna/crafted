@@ -7,11 +7,13 @@ export const startResumeForJobToolInputSchema = z.object({
     .string()
     .trim()
     .min(1)
+    .max(128)
     .describe("Tracked job the résumé is for (save it with save_job first)."),
   resumeId: z
     .string()
     .trim()
     .min(1)
+    .max(128)
     .describe('With "reuse", the résumé to open as it is. With "copy", the résumé to copy from.'),
   mode: startResumeModeSchema.describe(
     '"reuse" when the résumé already fits the job and needs no new draft; "copy" for a new draft based on it.',

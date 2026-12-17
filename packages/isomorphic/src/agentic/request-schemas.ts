@@ -14,6 +14,8 @@ export const dashboardAssistantForwardedPropsSchema = z.object({
   model: z.string().trim().optional(),
   routing: aiRoutingSchema.optional(),
   conversationId: z.string().optional(),
+  /** Dev tool inspector only: extra tools to send besides the page's pack. */
+  inspectorTools: z.array(z.string().max(80)).max(40).optional(),
   page: z.object({
     routeId: z.string(),
     pathname: z.string(),

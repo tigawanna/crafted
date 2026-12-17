@@ -74,14 +74,19 @@ const rankedResumeSchema = z.object({
 });
 
 export const rankResumesForJobToolInputSchema = z.object({
-  jobId: z.string().trim().optional().describe("Tracked job. Defaults to the active résumé's job."),
+  jobId: z
+    .string()
+    .trim()
+    .max(128)
+    .optional()
+    .describe("Tracked job. Defaults to the active résumé's job."),
   jobText: z
     .string()
     .trim()
     .max(40_000)
     .optional()
     .describe("Posting text to rank against when the job is not tracked."),
-  limit: z.number().int().min(1).max(20).default(5),
+  limit: z.number().int().min(1).max(20).default(5).describe("Résumés to return, best first."),
 });
 
 export const rankResumesForJobToolOutputSchema = z.object({

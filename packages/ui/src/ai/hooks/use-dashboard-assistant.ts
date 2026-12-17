@@ -35,6 +35,8 @@ import {
 import { appendChatMessages } from "@repo/ai-chat/chat/event-sourced-chat-persistence";
 import { createLocalChatPersistence } from "@repo/ai-chat/chat/local-chat-persistence";
 import { pageAssistantClientTools } from "@repo/ai-chat/tools/page-assistant-client-tools";
+import { instrumentClientTools } from "@repo/ai-chat/tools/inspector/instrument";
+import { useAttachedTools } from "../dashboard-assistant/tool-inspector/use-inspector-store";
 import { pageHeader, resolvePageContext } from "@repo/ai-chat/dashboard/page-context";
 import {
   experienceGroup,
@@ -64,6 +66,9 @@ function stringParams(params: Record<string, unknown>) {
   }
   return out;
 }
+
+// Dev builds time every tool call the model makes, for the tool inspector.
+if (import.meta.env.DEV) instrumentClientTools({ tools: pageAssistantClientTools });
 
 export const OPEN_ASSISTANT_EVENT = "dashboard-assistant-open";
 
@@ -162,6 +167,9 @@ export function useDashboardAssistantChat(options: { onHandedOff: () => void }) 
     getToolPack: () => packRef.current,
   };
 
+  const attachedTools = useAttachedTools();
+  const inspectorTools = import.meta.env.DEV ? [...attachedTools] : [];
+
   const activeConversation =
     conversations.find((conversation) => conversation.id === activeId) ?? null;
   const skillInstructions = page.toolPack === "experience" ? experienceSkills : dashboardSkills;
@@ -185,6 +193,7 @@ export function useDashboardAssistantChat(options: { onHandedOff: () => void }) 
       model: settings?.model,
       routing: settings?.routing,
       conversationId: activeId,
+      ...(inspectorTools.length > 0 ? { inspectorTools } : {}),
       page: {
         routeId: page.routeId,
         pathname: match.pathname,
@@ -371,6 +380,7 @@ export function useDashboardAssistantChat(options: { onHandedOff: () => void }) 
     startNew,
     activeConversationId: activeId,
     page,
+    toolContext: context,
     routeLabel,
     suggestions: page.suggestions,
     compacting: compaction.running?.turn === turn,

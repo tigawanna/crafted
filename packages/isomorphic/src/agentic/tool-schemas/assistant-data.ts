@@ -50,30 +50,54 @@ export type MutateCollection = (typeof MUTATE_COLLECTIONS)[number];
 
 const scalarValue = z.union([z.string(), z.number(), z.boolean(), z.null()]);
 
+/** Row ids are short generated strings; the cap only stops runaway input. */
+const rowIdSchema = z.string().trim().min(1).max(128);
+const fieldNameSchema = z.string().min(1).max(64);
+
 /** One filter on a named field. `eq` is exact; `contains` is a case-insensitive substring. */
 export const collectionWhereSchema = z.object({
-  field: z.string().min(1),
-  op: z.enum(["eq", "contains"]).optional(),
-  value: scalarValue,
+  field: fieldNameSchema.describe("Field to match, e.g. status or company."),
+  op: z
+    .enum(["eq", "contains"])
+    .optional()
+    .describe("eq: exact match (default). contains: case-insensitive substring."),
+  value: z
+    .union([z.string().max(500), z.number(), z.boolean(), z.null()])
+    .describe("Value to compare the field with."),
 });
 
 export const collectionOrderBySchema = z.object({
-  field: z.string().min(1),
-  direction: z.enum(["asc", "desc"]).optional(),
+  field: fieldNameSchema.describe("Field to sort by, e.g. updatedAt."),
+  direction: z.enum(["asc", "desc"]).optional().describe("Default desc."),
 });
 
 export const queryCollectionToolInputSchema = z.object({
-  collection: z.enum([...QUERY_COLLECTIONS, ...VIEW_COLLECTIONS]),
-  id: z.string().trim().min(1).optional(),
-  keyword: z.string().optional(),
-  /** Every clause must match (AND). */
-  where: z.array(collectionWhereSchema).max(8).optional(),
-  /** Default: most recently updated first. */
-  orderBy: collectionOrderBySchema.optional(),
-  /** Columns to return; `id` always comes back. Default: all. */
-  fields: z.array(z.string().min(1)).max(20).optional(),
-  limit: z.number().int().min(1).max(20).optional(),
-  offset: z.number().int().min(0).optional(),
+  collection: z
+    .enum([...QUERY_COLLECTIONS, ...VIEW_COLLECTIONS])
+    .describe("Collection to read; resumeView and jobView are nested views that need id."),
+  id: rowIdSchema.optional().describe("Read this one row."),
+  keyword: z
+    .string()
+    .max(200)
+    .optional()
+    .describe("Words to find across the main text fields; every word must appear."),
+  where: z
+    .array(collectionWhereSchema)
+    .max(8)
+    .optional()
+    .describe("Filters on named fields; every clause must match."),
+  orderBy: collectionOrderBySchema
+    .optional()
+    .describe("Sort order. Default: most recently updated first."),
+  fields: z
+    .array(fieldNameSchema)
+    .max(20)
+    .optional()
+    .describe(
+      "Columns (or, for resumeView, sections) to return; id always comes back. Default: all.",
+    ),
+  limit: z.number().int().min(1).max(20).optional().describe("Rows per page, 1–20."),
+  offset: z.number().int().min(0).max(10_000).optional().describe("Rows to skip; use nextOffset."),
 });
 
 export type CollectionWhere = z.infer<typeof collectionWhereSchema>;
@@ -88,14 +112,15 @@ export const queryCollectionToolOutputSchema = z.object({
 });
 
 export const mutateCollectionToolInputSchema = z.object({
-  collection: z.enum(MUTATE_COLLECTIONS),
-  op: z.enum(["insert", "update", "delete"]),
-  id: z.string().trim().min(1).optional(),
-  /**
-   * Fields for that collection, with id, userId, and timestamps left out.
-   * Unknown keys fail. Update sends only the fields that change.
-   */
-  values: z.record(z.string(), z.union([scalarValue, z.array(z.string())])).optional(),
+  collection: z.enum(MUTATE_COLLECTIONS).describe("Collection of the row to change."),
+  op: z.enum(["insert", "update", "delete"]).describe("What to do with the row."),
+  id: rowIdSchema.optional().describe("The row to update or delete. Omit for insert."),
+  values: z
+    .record(z.string(), z.union([scalarValue, z.array(z.string())]))
+    .optional()
+    .describe(
+      "Fields for that collection, without id, userId or timestamps. Unknown keys fail. Update sends only the fields that change.",
+    ),
 });
 
 export const mutateCollectionToolOutputSchema = z.object({
@@ -106,11 +131,22 @@ export const mutateCollectionToolOutputSchema = z.object({
 });
 
 export const searchConversationsToolInputSchema = z.object({
-  keyword: z.string().optional(),
-  routeKey: z.string().optional(),
-  limit: z.number().int().min(1).max(10).optional(),
-  /** When set, return a short excerpt of this conversation instead of the list. */
-  conversationId: z.string().optional(),
+  keyword: z
+    .string()
+    .max(200)
+    .optional()
+    .describe("Words to find in titles, pages and previews; every word must appear."),
+  routeKey: z
+    .string()
+    .max(500)
+    .optional()
+    .describe("Only conversations started on this page (a routeKey from an earlier result)."),
+  limit: z.number().int().min(1).max(10).optional().describe("How many to list, 1–10. Default 10."),
+  conversationId: z
+    .string()
+    .max(128)
+    .optional()
+    .describe("Return a short excerpt of this conversation instead of the list."),
 });
 
 export const searchConversationsToolOutputSchema = z.object({

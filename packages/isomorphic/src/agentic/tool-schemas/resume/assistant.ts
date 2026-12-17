@@ -74,12 +74,18 @@ export const askUserToolInputSchema = z.object({
   options: z
     .array(
       z.object({
-        id: z.string().trim().min(1).max(80),
+        id: z
+          .string()
+          .trim()
+          .min(1)
+          .max(80)
+          .describe("Stable id for the choice; it comes back in selected."),
         label: z.string().trim().min(1).max(120).describe("Short label shown on the choice."),
       }),
     )
     .min(2)
-    .max(8),
+    .max(8)
+    .describe("2 to 8 short choices."),
   allowMultiple: z
     .boolean()
     .optional()

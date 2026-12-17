@@ -1,8 +1,9 @@
 import { toolDefinition } from "@tanstack/ai";
 import { z } from "zod";
 
-const experienceIdSchema = z.string().trim().min(1);
-const bulletIdSchema = z.string().trim().min(1);
+const experienceIdSchema = z.string().trim().min(1).max(128);
+const bulletIdSchema = z.string().trim().min(1).max(128);
+const bulletTextSchema = z.string().trim().min(1).max(1_000);
 
 export const listExperienceTitlesToolInputSchema = z.object({});
 export const listExperienceTitlesToolOutputSchema = z.object({
@@ -19,7 +20,7 @@ export const listExperienceTitlesToolOutputSchema = z.object({
 });
 
 export const listExperienceBulletsToolInputSchema = z.object({
-  experienceId: experienceIdSchema,
+  experienceId: experienceIdSchema.describe("Title whose bullets to list."),
 });
 export const listExperienceBulletsToolOutputSchema = z.object({
   experienceId: z.string(),
@@ -34,8 +35,8 @@ export const listExperienceBulletsToolOutputSchema = z.object({
 });
 
 export const updateExperienceBulletToolInputSchema = z.object({
-  bulletId: bulletIdSchema,
-  text: z.string().trim().min(1),
+  bulletId: bulletIdSchema.describe("Bullet to rewrite."),
+  text: bulletTextSchema.describe("The bullet's new wording."),
 });
 export const updateExperienceBulletToolOutputSchema = z.object({
   bulletId: z.string(),
@@ -43,8 +44,8 @@ export const updateExperienceBulletToolOutputSchema = z.object({
 });
 
 export const moveExperienceBulletToolInputSchema = z.object({
-  bulletId: bulletIdSchema,
-  toExperienceId: experienceIdSchema,
+  bulletId: bulletIdSchema.describe("Bullet to move."),
+  toExperienceId: experienceIdSchema.describe("Title in this same period to move it under."),
 });
 export const moveExperienceBulletToolOutputSchema = z.object({
   bulletId: z.string(),
@@ -52,7 +53,7 @@ export const moveExperienceBulletToolOutputSchema = z.object({
 });
 
 export const deleteExperienceBulletToolInputSchema = z.object({
-  bulletId: bulletIdSchema,
+  bulletId: bulletIdSchema.describe("Bullet to delete everywhere."),
 });
 export const deleteExperienceBulletToolOutputSchema = z.object({
   bulletId: z.string(),
@@ -60,8 +61,8 @@ export const deleteExperienceBulletToolOutputSchema = z.object({
 });
 
 export const setTitleBulletsToolInputSchema = z.object({
-  experienceId: experienceIdSchema,
-  texts: z.array(z.string()),
+  experienceId: experienceIdSchema.describe("Title whose bullet list to replace."),
+  texts: z.array(bulletTextSchema).max(40).describe("The whole new bullet list, in order."),
 });
 export const setTitleBulletsToolOutputSchema = z.object({
   experienceId: z.string(),
@@ -71,23 +72,25 @@ export const setTitleBulletsToolOutputSchema = z.object({
 export const listExperienceTitlesToolDefinition = toolDefinition({
   name: "list_experience_titles",
   description:
-    "List the titles saved for this conversation's company and period, with their ids and bullet counts.",
+    "List the titles saved for this conversation's company and period. Returns each title's id, role, dates, location and bullet count.",
   inputSchema: listExperienceTitlesToolInputSchema,
   outputSchema: listExperienceTitlesToolOutputSchema,
+  metadata: { title: "List Experience Titles", annotations: { readOnlyHint: true } },
 });
 
 export const listExperienceBulletsToolDefinition = toolDefinition({
   name: "list_experience_bullets",
   description:
-    "List one title's bullets with their stable ids and order. The system prompt already has a snapshot; re-read only to see the latest state after edits.",
+    "List one title's bullets. Returns each bullet's stable id, text and order. The system prompt already has a snapshot; re-read only to see the latest state after edits.",
   inputSchema: listExperienceBulletsToolInputSchema,
   outputSchema: listExperienceBulletsToolOutputSchema,
+  metadata: { title: "List Experience Bullets", annotations: { readOnlyHint: true } },
 });
 
 export const updateExperienceBulletToolDefinition = toolDefinition({
   name: "update_experience_bullet",
   description:
-    "Rewrite one bullet's wording in place. The bullet keeps its id, so every resume showing it updates.",
+    "Rewrite one bullet's wording in place. The bullet keeps its id, so every resume showing it updates. Returns the saved text.",
   inputSchema: updateExperienceBulletToolInputSchema,
   outputSchema: updateExperienceBulletToolOutputSchema,
 });
@@ -95,7 +98,7 @@ export const updateExperienceBulletToolDefinition = toolDefinition({
 export const moveExperienceBulletToolDefinition = toolDefinition({
   name: "move_experience_bullet",
   description:
-    "Reassign a bullet to another title of this same period, appended last. Use it to reuse a bullet under the title it fits best.",
+    "Reassign a bullet to another title of this same period, appended last. Use it to reuse a bullet under the title it fits best. Returns the bullet's new title id.",
   inputSchema: moveExperienceBulletToolInputSchema,
   outputSchema: moveExperienceBulletToolOutputSchema,
 });
@@ -103,7 +106,7 @@ export const moveExperienceBulletToolDefinition = toolDefinition({
 export const deleteExperienceBulletToolDefinition = toolDefinition({
   name: "delete_experience_bullet",
   description:
-    "Delete one bullet everywhere, including resumes that show it. Delete only weak or fully duplicated wording; merge unique facts into a stronger bullet first.",
+    "Delete one bullet everywhere, including resumes that show it. Delete only weak or fully duplicated wording; merge unique facts into a stronger bullet first. Returns whether it was deleted.",
   inputSchema: deleteExperienceBulletToolInputSchema,
   outputSchema: deleteExperienceBulletToolOutputSchema,
 });
@@ -111,7 +114,7 @@ export const deleteExperienceBulletToolDefinition = toolDefinition({
 export const setTitleBulletsToolDefinition = toolDefinition({
   name: "set_experience_title_bullets",
   description:
-    "Replace a title's whole bullet list with these texts in order. Wording that already exists keeps its bullet id, the rest reuses leftover slots, and unused bullets are removed. Use it to give other titles the canonical bullet set.",
+    "Replace a title's whole bullet list with these texts in order. Wording that already exists keeps its bullet id, the rest reuses leftover slots, and unused bullets are removed. Use it to give other titles the canonical bullet set. Returns the bullet ids in order.",
   inputSchema: setTitleBulletsToolInputSchema,
   outputSchema: setTitleBulletsToolOutputSchema,
 });

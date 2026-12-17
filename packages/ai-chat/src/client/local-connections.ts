@@ -82,6 +82,7 @@ export function localDashboardConnection({ getUserId, logger = console }: LocalC
           routing: data.routing,
           userId: getUserId() || "local",
           page: data.page,
+          inspectorTools: data.inspectorTools,
           frontendOrigin: pageOrigin(),
           abortController: params.abortController,
           logger,

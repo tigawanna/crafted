@@ -23,11 +23,18 @@ export const SEMANTIC_SEARCH_COLLECTIONS = [
 export type SemanticSearchCollection = (typeof SEMANTIC_SEARCH_COLLECTIONS)[number];
 
 export const semanticSearchToolInputSchema = z.object({
-  /** Plain language: "times I led a migration", "remote Go jobs in fintech". */
-  query: z.string().trim().min(2),
-  /** Only these collections. Default: all of them. */
-  collections: z.array(z.enum(SEMANTIC_SEARCH_COLLECTIONS)).max(12).optional(),
-  limit: z.number().int().min(1).max(20).optional(),
+  query: z
+    .string()
+    .trim()
+    .min(2)
+    .max(500)
+    .describe('Plain language, e.g. "times I led a migration" or "remote Go jobs in fintech".'),
+  collections: z
+    .array(z.enum(SEMANTIC_SEARCH_COLLECTIONS))
+    .max(12)
+    .optional()
+    .describe("Only search these collections. Default: all of them."),
+  limit: z.number().int().min(1).max(20).optional().describe("Hits to return, 1–20. Default 10."),
 });
 
 export const semanticSearchToolOutputSchema = z.object({

@@ -26,7 +26,7 @@ export const quotePayRateToolDefinition = toolDefinition({
 export const saveJobToolDefinition = toolDefinition({
   name: "save_job",
   description:
-    "Save a job posting to the job tracker. Pass the full posting text; extract company, title, location and url when the user did not give them. For pay, call quote_pay_rate and pass its source as payRate, unchanged. Do not calculate an hourly rate; the tool stores the source text and derives hourly USD from it. A posting already tracked (same text) is updated instead of duplicated. Pass attachToResumeId to make a résumé target it.",
+    "Save a job posting to the job tracker. Pass the full posting text; extract company, title, location and url when the user did not give them. For pay, call quote_pay_rate and pass its source as payRate, unchanged. Do not calculate an hourly rate; the tool stores the source text and derives hourly USD from it. A posting already tracked (same text) is updated instead of duplicated. Pass attachToResumeId to make a résumé target it. Returns the saved job row and whether it was new.",
   inputSchema: saveJobToolInputSchema,
   outputSchema: saveJobToolOutputSchema,
 });

@@ -9,6 +9,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Copy, FileText, MessageSquareQuote } from "lucide-react";
 import { MutationDiff } from "./mutation-preview/MutationDiff";
 import { mutationPreview } from "./mutation-preview/mutation-preview";
+import { ToolCallTiming } from "./tool-inspector/ToolCallTiming";
 import type {
   DashboardAssistantChatOptions,
   DashboardAssistantToolName,
@@ -48,16 +49,19 @@ export function DashboardToolCall<TName extends DashboardAssistantToolName>({
   result,
 }: ToolProps<DashboardAssistantChatOptions, TName>) {
   return (
-    <ToolCallPanel
-      part={{
-        id: part.id,
-        name: part.name,
-        arguments: part.arguments,
-        state: part.state,
-        output: part.output,
-        ...(result?.error ? { error: result.error } : {}),
-      }}
-    />
+    <>
+      <ToolCallPanel
+        part={{
+          id: part.id,
+          name: part.name,
+          arguments: part.arguments,
+          state: part.state,
+          output: part.output,
+          ...(result?.error ? { error: result.error } : {}),
+        }}
+      />
+      {import.meta.env.DEV ? <ToolCallTiming toolCallId={part.id} /> : null}
+    </>
   );
 }
 

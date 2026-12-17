@@ -21,6 +21,7 @@ import {
   Settings,
   Sparkles,
   Trash2,
+  Wrench,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -29,6 +30,7 @@ import { formatConversationAge } from "@repo/ai-chat/tools/assistant-conversatio
 import { assistantHidden } from "@repo/ai-chat/dashboard/page-context";
 import { EventSourcedAiSettingsSheet } from "../chat/EventSourcedAiSettingsSheet";
 import { DashboardAssistantConversation } from "./DashboardAssistantConversation";
+import { DevToolInspector } from "./tool-inspector/DevToolInspector";
 
 const PANEL_ID = "dashboard-assistant-panel";
 
@@ -41,6 +43,7 @@ export function DashboardAssistant() {
   const [presentation, setPresentation] = useState<"dock" | "sheet">("dock");
   const [historyOpen, setHistoryOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [inspectorOpen, setInspectorOpen] = useState(false);
   const pathname = useLocation({ select: (location) => location.pathname });
   const assistant = useDashboardAssistantChat({ onHandedOff: () => setOpen(false) });
   const hidden = assistantHidden(pathname);
@@ -159,6 +162,19 @@ export function DashboardAssistant() {
             >
               {sheet ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
             </Button>
+            {import.meta.env.DEV ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className={inspectorOpen ? "text-primary" : "text-muted-foreground"}
+                onClick={() => setInspectorOpen(true)}
+                aria-label="Tool inspector (dev)"
+                data-test="dashboard-assistant-tool-inspector"
+              >
+                <Wrench className="size-4" />
+              </Button>
+            ) : null}
             <Button
               type="button"
               variant="ghost"
@@ -314,6 +330,19 @@ export function DashboardAssistant() {
           />
         ) : null}
       </button>
+
+      <DevToolInspector
+        open={inspectorOpen}
+        onOpenChange={setInspectorOpen}
+        pack={assistant.page.toolPack}
+        pageLabel={assistant.routeLabel}
+        context={assistant.toolContext}
+        onAttach={({ name }) => {
+          setInspectorOpen(false);
+          composerRef.current?.setText(`Call the \`${name}\` tool to `);
+          composerRef.current?.focus();
+        }}
+      />
 
       <EventSourcedAiSettingsSheet
         open={settingsOpen}

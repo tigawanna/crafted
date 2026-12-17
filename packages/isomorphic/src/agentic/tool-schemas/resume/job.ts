@@ -12,10 +12,15 @@ export const jobStatusToolSchema = z.enum([
 ]);
 
 const jobFieldsShape = {
-  company: z.string().trim().max(200).optional(),
-  title: z.string().trim().max(200).optional(),
-  url: z.string().trim().max(2_000).optional(),
-  location: z.string().trim().max(200).optional(),
+  company: z.string().trim().max(200).optional().describe("Hiring company."),
+  title: z.string().trim().max(200).optional().describe("Job title as posted."),
+  url: z.string().trim().max(2_000).optional().describe("Link to the posting."),
+  location: z
+    .string()
+    .trim()
+    .max(200)
+    .optional()
+    .describe('Where the job is, e.g. "Remote" or "Berlin, hybrid".'),
   payRate: z
     .string()
     .trim()
@@ -24,8 +29,8 @@ const jobFieldsShape = {
     .describe(
       "Exact pay text from quote_pay_rate source, copied unchanged. Omit when that source is empty. Do not pass an hourly figure you calculated.",
     ),
-  status: jobStatusToolSchema.optional(),
-  notes: z.string().trim().max(4_000).optional(),
+  status: jobStatusToolSchema.optional().describe("Where the application stands."),
+  notes: z.string().trim().max(4_000).optional().describe("The user's own notes on the job."),
 };
 
 const jobDescriptionSchema = z.string().trim().min(1).max(40_000);
@@ -79,6 +84,7 @@ export const saveJobToolInputSchema = z.object({
   attachToResumeId: z
     .string()
     .trim()
+    .max(128)
     .optional()
     .describe("Résumé that should target this job. Omit to only save it to the tracker."),
 });

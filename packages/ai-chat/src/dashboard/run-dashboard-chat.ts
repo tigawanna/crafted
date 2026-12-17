@@ -8,6 +8,7 @@ import {
 import type { StreamChunk } from "@tanstack/ai";
 import { clearToolResults, composeStrategies, evictOldest } from "@tanstack/ai-compaction";
 import { runAgentChat, type AgentChatInput } from "../agent/run-agent-chat.ts";
+import { extraToolDefinitions } from "../tools/inspector/extra-tools.ts";
 import type { AgentModelSettings, ChatRunHost, ChatRunParams } from "../agent/types.ts";
 
 const MAX_AGENT_ITERATIONS = 18;
@@ -20,6 +21,8 @@ export type DashboardChatInput = ChatRunParams &
     today: string;
     skillInstructions?: string;
     page: DashboardPagePrompt & { toolPack: PageToolPack };
+    /** Dev tool inspector: tools attached by hand, sent besides the page's pack. */
+    inspectorTools?: ReadonlyArray<string>;
   };
 
 /** The agent settings for this route; tests inspect this seam. */
@@ -33,7 +36,10 @@ export function dashboardAgentInput<Input extends DashboardChatInput>(input: Inp
       skillInstructions: input.skillInstructions,
       page: input.page,
     }),
-    tools: toolsForPack(input.page.toolPack),
+    tools: [
+      ...toolsForPack(input.page.toolPack),
+      ...extraToolDefinitions({ pack: input.page.toolPack, names: input.inspectorTools ?? [] }),
+    ],
     maxIterations: MAX_AGENT_ITERATIONS,
     compaction: {
       maxTokens: CONTEXT_BUDGET_TOKENS,
