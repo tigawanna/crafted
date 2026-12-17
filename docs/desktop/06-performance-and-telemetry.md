@@ -120,6 +120,35 @@ switch or for searches. The Performance page's spikes should now show
 whether paced passes still trip the CPU rule; check after a startup
 catch-up.
 
+### Machine load (2026-12-17)
+
+`TestEmbeddingMachineLoad` (`internal/embeddings/load_bench_test.go`, Linux)
+embeds for 60 s per scenario after a cool-down and samples the whole machine
+every second. Each worker has its own model instance, so workers really run
+in parallel. Idle was 21 % CPU (other apps open), 47 °C, fan off. One run;
+treat small differences as noise.
+
+| Scenario                           | Rows/min | CPU ms/row | Machine % avg/max | Temp °C avg/max | Fan rpm avg/max | MHz avg |
+| ---------------------------------- | -------: | ---------: | ----------------: | --------------: | --------------: | ------: |
+| 1 worker, 1 thread (before pacing) |      157 |        385 |           19 / 53 |         98 / 99 |     3633 / 4731 |    3334 |
+| 1 worker, 1 thread, paced (now)    |       85 |        360 |            9 / 21 |         76 / 99 |     3191 / 3610 |    2255 |
+| 2 workers, 1 thread each           |      303 |        399 |           27 / 45 |         98 / 99 |     4261 / 4731 |    3038 |
+| 2 workers, 1 thread each, paced    |      154 |        396 |           15 / 31 |         79 / 99 |     2932 / 3199 |    2231 |
+| 1 worker, 2 threads                |      296 |        403 |           27 / 44 |         98 / 99 |     4014 / 4731 |    2953 |
+| 4 workers, 1 thread each           |      486 |        498 |           53 / 74 |         96 / 99 |     4094 / 4720 |    2687 |
+
+- Any unpaced run, even one core, holds the package at its 98–99 °C limit:
+  this laptop is thermally limited, and one core in full turbo (3.3 GHz)
+  is enough to get there.
+- Workers and threads behave the same: 2 workers × 1 thread ≈ 1 worker × 2
+  threads. Pinning work to cores would not change this; the OS already
+  spreads busy threads across cores.
+- Pacing is what cools: average temperature drops by about 20 °C and the clock
+  falls out of turbo. 2 paced workers match the old single unpaced worker's
+  speed (154 vs 157 rows/min) at 79 °C instead of 98 °C, with the fan about
+  700 rpm lower. Bursts still touch 99 °C briefly.
+- A second worker means a second model instance in memory (not measured here).
+
 ## Later: opt-in upload and evals
 
 Not built. When the local data has shown what is worth sending:
