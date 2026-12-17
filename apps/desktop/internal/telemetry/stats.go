@@ -13,7 +13,7 @@ type Sample struct {
 	CPUPercent        float64  `json:"cpuPercent"`
 	AppCPUPercent     float64  `json:"appCpuPercent"`
 	WebviewCPUPercent float64  `json:"webviewCpuPercent"`
-	RSSBytes          uint64   `json:"rssBytes"`    // resident memory, every process together
+	RSSBytes          uint64   `json:"rssBytes"`    // memory of every process together: PSS on Linux (shared pages split fairly), RSS elsewhere; the name stays for stored history
 	GoHeapBytes       uint64   `json:"goHeapBytes"` // live Go objects only
 	Processes         int      `json:"processes"`
 	Activities        []string `json:"activities"` // what was running, see activity.go

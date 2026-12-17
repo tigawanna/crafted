@@ -31,7 +31,7 @@ type processReader struct {
 type reading struct {
 	appCPU      float64
 	webviewCPU  float64
-	rssBytes    uint64
+	rssBytes    uint64 // PSS on Linux, RSS elsewhere (memory_linux.go)
 	goHeapBytes uint64
 	processes   int
 }
@@ -70,8 +70,8 @@ func (r *processReader) read() reading {
 		} else {
 			out.webviewCPU += cpu / r.cores
 		}
-		if mem, err := p.MemoryInfo(); err == nil {
-			out.rssBytes += mem.RSS
+		if mem, ok := memoryBytes(p); ok {
+			out.rssBytes += mem
 		}
 	}
 	// Replacing the map drops processes that exited, so it never grows.
@@ -79,6 +79,15 @@ func (r *processReader) read() reading {
 	out.processes = len(alive)
 	out.goHeapBytes = goHeapBytes()
 	return out
+}
+
+// rssBytes is resident memory, the fallback where PSS can't be read.
+func rssBytes(p *process.Process) (uint64, bool) {
+	mem, err := p.MemoryInfo()
+	if err != nil {
+		return 0, false
+	}
+	return mem.RSS, true
 }
 
 // descendants lists the process's children, their children, and so on.

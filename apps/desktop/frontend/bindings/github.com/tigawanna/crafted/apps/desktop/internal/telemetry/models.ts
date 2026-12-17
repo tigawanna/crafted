@@ -105,7 +105,7 @@ export interface Sample {
     "webviewCpuPercent": number;
 
     /**
-     * resident memory, every process together
+     * memory of every process together: PSS on Linux (shared pages split fairly), RSS elsewhere; the name stays for stored history
      */
     "rssBytes": number;
 

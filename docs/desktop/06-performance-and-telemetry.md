@@ -10,13 +10,16 @@ to compare.
 ## What runs
 
 - **Sampler** (`apps/desktop/internal/telemetry`, Go). Every 2 s it reads
-  CPU and resident memory of the Go process **and its child processes**
+  CPU and memory of the Go process **and its child processes**
   with gopsutil. On Linux, WebKitGTK runs the page in children
   (WebKitWebProcess, WebKitNetworkProcess), so chat streaming, TanStack DB
   queries and rendering count. On macOS WKWebView's processes belong to
   launchd, so only the Go process is counted there. CPU is a share of the
   whole machine (all cores = 100 %), split into app (Go) and page (WebView).
-  The Go heap comes from `runtime/metrics`, which doesn't stop the world.
+  Memory is PSS on Linux (`/proc/<pid>/smaps_rollup`): shared libraries
+  such as libLLVM and WebKit's are mapped by all three processes, and RSS
+  counted them in each (778 MB shown for ~575 MB used, 2026-12-17). Other
+  platforms use RSS. The Go heap comes from `runtime/metrics`, which doesn't stop the world.
 - **Minutes.** Each minute's samples become one row: median, p95 and max CPU,
   median and max memory.
 - **Spikes.** A sample spikes when CPU is ≥ 25 % and ≥ 2× the median of the
