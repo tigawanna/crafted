@@ -367,6 +367,16 @@ func (m *EmbeddingModelManager) EmbedQuery(ctx context.Context, text string) ([]
 	return truncate(vector, Dims), nil
 }
 
+// ChunkDocument delegates to the active runtime when it can chunk (see
+// chunker in chunk.go); otherwise the document goes back whole. Like Embed,
+// it holds no manager lock while the runtime works.
+func (m *EmbeddingModelManager) ChunkDocument(ctx context.Context, prefix, body string) []string {
+	if runtime, ok := m.activeRuntime().(chunker); ok {
+		return runtime.ChunkDocument(ctx, prefix, body)
+	}
+	return []string{prefix + body}
+}
+
 // Model names the active embedding space in the store ("" when unknown).
 func (m *EmbeddingModelManager) Model() string {
 	m.mu.Lock()

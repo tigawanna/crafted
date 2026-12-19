@@ -5,12 +5,29 @@ import (
 	"math"
 )
 
+// The search settings below are shared with Tangerine
+// (apps/wails-desktop/internal/embeddings/search_settings.go) and measured
+// in local-rag-evals (SPEC.md). Change them in both apps together.
+
 // Dims is the length of every stored vector (owner decision, 04-03).
 // EmbeddingGemma is trained Matryoshka-style: the first 256 of its 768
-// numbers are a usable embedding on their own, at a small quality cost and a
-// third of the disk and scan time. The store keeps dims per vector, so a
-// different size later only needs a re-index.
+// numbers are a usable embedding on their own. On the benchmarks it costs
+// about 1 point of nDCG@10 against 768, for a third of the disk and scan
+// time. The store keeps dims per vector and the dims are part of the model
+// key, so 512 later only needs a background re-index.
 const Dims = 256
+
+// DocFormat is part of the model key: it names how documents are written
+// before embedding (documentPrefix, and chunking in chunk.go). Bump it when
+// that format changes, so every row is embedded again. doc2: long rows are
+// chunked, with the title on every chunk.
+const DocFormat = "+doc2"
+
+// MaxDistance drops semantic hits further than this cosine distance from the
+// query (0 same, 1 unrelated). At 256 dims the hits that answer a query sit
+// well inside it; it removes the "closest, but about something else" tail
+// when nothing in the library matches.
+const MaxDistance = 0.45
 
 // ErrNotReady means no model is downloaded and active yet. errors.New makes
 // a sentinel value: callers compare with errors.Is, which also sees through

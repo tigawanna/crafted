@@ -8,7 +8,7 @@ import (
 	es "github.com/tigawanna/locally-first/packages/event-sourced-go"
 )
 
-// The embeddings indexer (internal/embeddings) keeps store_embeddings in step
+// The embeddings indexer (internal/embeddings) keeps store_embedding_chunks in step
 // with the rows. Everything it needs from the store is here, as package-level
 // functions rather than methods: Wails binds every exported method of a
 // registered service to JavaScript, and the frontend has no business writing
@@ -64,15 +64,11 @@ WHERE collection_id = ?`, collection)
 	return states, rows.Err()
 }
 
-// SaveEmbedding stores one row's vector and what it was made from, in one
-// transaction, so a vector never exists without its state or the other way
-// round.
-func SaveEmbedding(ctx context.Context, s *Service, collection, key string, state EmbeddingState, vector []float32) error {
+// SaveEmbedding stores one row's vectors (one per chunk, in order) and what
+// they were made from, in one transaction, so vectors never exist without
+// their state or the other way round.
+func SaveEmbedding(ctx context.Context, s *Service, collection, key string, state EmbeddingState, vectors [][]float32) error {
 	db, _, err := s.table(collection)
-	if err != nil {
-		return err
-	}
-	text, err := vectorText(vector)
 	if err != nil {
 		return err
 	}
@@ -83,12 +79,8 @@ func SaveEmbedding(ctx context.Context, s *Service, collection, key string, stat
 	// Rollback after a Commit is a no-op, so deferring it covers every early
 	// return without undoing a successful commit.
 	defer func() { _ = tx.Rollback() }()
-	if _, err := tx.ExecContext(ctx, `INSERT INTO `+embeddingsTable+`
-  (collection_id, row_key, dims, embedding) VALUES (?, ?, ?, vec_f32(?))
-  ON CONFLICT (collection_id, row_key) DO UPDATE
-  SET dims = excluded.dims, embedding = excluded.embedding`,
-		collection, key, len(vector), text); err != nil {
-		return fmt.Errorf("store: save embedding: %w", err)
+	if err := writeChunks(ctx, tx, collection, key, vectors); err != nil {
+		return err
 	}
 	if _, err := tx.ExecContext(ctx, `INSERT INTO `+embeddingStateTable+`
   (collection_id, row_key, model, content_hash, embedded_at) VALUES (?, ?, ?, ?, ?)

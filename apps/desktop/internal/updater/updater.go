@@ -132,3 +132,10 @@ func matchReleaseAsset(req updater.CheckRequest, assets []github.ReleaseAsset) i
 	}
 	return -1
 }
+
+// Installer returns a func that hands the newest release to the built-in
+// updater window, for the status bar's "update available" chip and Settings
+// → About. A closure: the returned func keeps app from this call.
+func Installer(app *application.App) func(ctx context.Context) error {
+	return func(ctx context.Context) error { return app.Updater.CheckAndInstall(ctx) }
+}

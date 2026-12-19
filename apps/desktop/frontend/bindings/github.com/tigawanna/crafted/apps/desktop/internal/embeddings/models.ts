@@ -13,6 +13,31 @@ export interface CollectionCount {
 }
 
 /**
+ * CoreMode is the user's choice, in Settings → Embeddings, of how much of the
+ * processor embedding may use. A named string type (rather than a bare
+ * string) lets the compiler catch a typo'd mode in Go code, and Wails turns
+ * the constants below into a TypeScript enum for the page.
+ */
+export enum CoreMode {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * CoresBalanced is DefaultThreads: about half the physical cores on a
+     * laptop (a quarter of the logical CPUs, up to maxThreads).
+     */
+    CoresBalanced = "balanced",
+
+    /**
+     * CoresAll ("turbo") gives LiteRT every logical CPU. Indexing finishes
+     * sooner on a big machine, but the fans and heat go up with it.
+     */
+    CoresAll = "all",
+};
+
+/**
  * EmbeddingModelStatus is one catalog entry's state for the UI. The
  * `json:"..."` struct tags pick the keys Wails sends to TypeScript.
  */
@@ -46,6 +71,33 @@ export interface EmbeddingModelStatus {
      * shared folder's apps/ registry), so deleting it can warn first.
      */
     "sharedWith": string[] | null;
+}
+
+/**
+ * EmbeddingSettings are the user's choices in Settings → Embeddings. They
+ * live in a small JSON file (embeddings-indexer.json) and are shared in shape
+ * with Tangerine, so both apps offer the same switches.
+ * 
+ * The struct tags (`json:"enabled"`) name the keys in the file and in the
+ * TypeScript type Wails generates for the page.
+ */
+export interface EmbeddingSettings {
+    /**
+     * Enabled is the one switch for all background embedding. Off, nothing is
+     * embedded and search falls back to keywords; edits made meanwhile are
+     * caught up when it is turned back on.
+     */
+    "enabled": boolean;
+
+    /**
+     * CoolDown rests between embeds, longer as the CPU heats up (pacing.go).
+     */
+    "coolDown": boolean;
+
+    /**
+     * Cores is how much of the processor one embed may use (threads.go).
+     */
+    "cores": CoreMode;
 }
 
 /**
@@ -97,6 +149,17 @@ export interface IndexStatus {
      * PausedUntil is when a pause ends (Unix ms, 0: not paused).
      */
     "pausedUntil"?: number;
+
+    /**
+     * Disabled: the user turned background embedding off in Settings.
+     */
+    "disabled"?: boolean;
+
+    /**
+     * Throttled: the machine is under heavy load, so the pass in progress is
+     * resting longer between embeds on its own (throttle.go).
+     */
+    "throttled"?: boolean;
 }
 
 /**
@@ -122,4 +185,50 @@ export interface SearchHit {
     "subtitle"?: string;
     "route": string;
     "distance": number;
+}
+
+/**
+ * StoredVector is one row of the table.
+ */
+export interface StoredVector {
+    "collection": string;
+    "label": string;
+    "key": string;
+    "title": string;
+    "route"?: string;
+    "model": string;
+    "dims": number;
+    "embeddedAt": number;
+    "vector"?: number[] | null;
+}
+
+/**
+ * StoredVectorModel is one model key in the filter, with its vector count.
+ * Active marks the key the indexer writes now; the others are left over
+ * from an earlier model family.
+ */
+export interface StoredVectorModel {
+    "model": string;
+    "rows": number;
+    "active": boolean;
+}
+
+/**
+ * StoredVectorPage is one page plus the total for the pager.
+ */
+export interface StoredVectorPage {
+    "rows": StoredVector[] | null;
+    "total": number;
+}
+
+/**
+ * StoredVectorQuery is what the tab asks for. Struct tags (`json:"…"`) name
+ * the fields as the generated TypeScript sees them.
+ */
+export interface StoredVectorQuery {
+    "collection": string;
+    "model": string;
+    "limit": number;
+    "offset": number;
+    "includeVectors": boolean;
 }

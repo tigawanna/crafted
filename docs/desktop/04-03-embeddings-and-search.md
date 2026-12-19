@@ -25,9 +25,26 @@ Ported from Tangerine (`apps/wails-desktop/internal/embeddings`):
   FlatBuffer parsing, embedder + text encoder), `Indexer` (one goroutine)
   and `Service`, the only type bound to the WebView.
 - **Vectors:** cut to **256 dims** (Matryoshka) and re-normalized, in
-  `store_embeddings` via `vec_f32`. `store_embedding_state` (`local.sql`)
-  records each vector's model and content hash, so only changed rows are
-  re-embedded; the model key is `embeddinggemma-2@256`.
+  `store_embedding_chunks` as float32 blobs. Rows are embedded as
+  `title: <title> | text: <other fields>` (`documentPrefix`, EmbeddingGemma's
+  document format; a single-field collection gets `title: none`).
+- **Chunks:** a row longer than the 512-token window is split into
+  overlapping chunks (`chunk.go`, the same `splitText` as Tangerine; about
+  64 tokens of overlap), each with the title prefix in front, and each
+  embedded on its own. Search ranks a row by its closest chunk
+  (`min(vec_distance_cosine) … GROUP BY row_key` in `store.Similar`), so a
+  row shows once. Before chunking, the end of a long job description or
+  cover letter was cut off and could not be found.
+- **State:** `store_embedding_state` (`local.sql`) records each row's model
+  and content hash, so only changed rows are re-embedded; the model key is
+  `embeddinggemma-2@256+doc2` (`Dims` and `DocFormat` in `dims.go`). All of
+  a row's chunks are written in one transaction with its state.
+- **Shared search spec:** `Dims`, `DocFormat` and the `MaxDistance` cut-off
+  (0.45 cosine distance: semantic hits further away are dropped) are the
+  same in Tangerine (`internal/repoingest/search_settings.go`) and are
+  measured in `local-rag-evals` (SPEC.md, RESULTS.md). Change them in both
+  apps together. The search query goes to SQLite as a float32 blob, not
+  JSON, like Tangerine's.
 - **When:** on change (`store.OnChange`, debounced 2 s), a full re-index every
   14 days (`embeddings-index.json`), on **Re-index now**, and after switching
   models. Each pass skips rows whose hash and model match.
@@ -51,12 +68,22 @@ Ported from Tangerine (`apps/wails-desktop/internal/embeddings`):
 - **Background work in the status bar:** model downloads and index passes
   show as one item while they run (nothing when idle); clicking lists them
   with progress and links to Activity (`modules/background-tasks`).
-- **Stop and pause:** the status bar popover and the Index tab share
+- **Stop and pause:** the status bar popover and the Activity tab share
   `IndexingControls`. Stop cancels the pass in flight (`Indexer.Cancel`);
   Pause holds indexing for 15 min to 4 h (capped at 8 h in Go), shows in the
   status bar while on, and ends with one catch-up pass over everything, so
   no edit made meanwhile is skipped (`indexer_control.go`). A download has
   its own cancel (`CancelDownload`), and "Stop all" stops both.
+- **Embeddings page and settings:** Embeddings is its own sidebar item
+  (`/embeddings?tab=models|activity`). Activity shows what runs now,
+  CPU/RAM/GPU widgets (`telemetry.Machine`), the on/off switch, cool-down
+  and Balanced/Turbo cores, coverage and recent passes. Settings →
+  Embeddings holds only the switch, model picker and speed controls.
+  `EmbeddingSettings{Enabled, CoolDown, Cores}` live in
+  `embeddings-indexer.json`; off cancels the pass in flight and search
+  returns no semantic hits. Turbo uses every CPU thread (applied by
+  reopening the model); under heavy load `throttle.go` adds rest between
+  embeds but never lowers the thread count.
 - **Search: the Ctrl+K palette** (title bar, any page; `shell/palette`).
   Keyword hits from the AppDb appear as you type; 250 ms after typing
   stops, Go embeds the query and the semantic hits are merged by reciprocal
@@ -121,7 +148,7 @@ says "owner question", this list wins.
                                                      └─ remote: OpenRouter /embeddings
                                                               │
  search bar ──► SearchService (Go) ──► FTS / keyword hits ────┤──► Wails events ──► dropdown
-                                   └─► query vector ─► store_embeddings (active generation)
+                                   └─► query vector ─► store_embedding_chunks (active generation)
 ```
 
 Everything runs in Go next to the store's SQLite database (liustack). Nothing here syncs: it is
@@ -303,7 +330,9 @@ Each statement is `IF NOT EXISTS`, since `local.sql` runs on every start.
   notes…) only have lists, so they get an `open=<id>` search param that opens
   that row's edit sheet. Owner question: is that OK?
 - **Assistant:** a `semantic_search` tool on the same Go read, for the
-  dashboard assistant and later MCP (05). Built 2026-12-17: the definition
+  dashboard assistant and later MCP (05). The tool passes its collections
+  to `Service.Search`, which filters before its limit (a filter after a
+  global top 30 lost every row of a small collection). Built 2026-12-17: the definition
   is in `packages/isomorphic/src/agentic/definitions/semantic-search-definitions.ts`
   and sits in every page pack that has `query_collection`. The client tool
   (`packages/ai-chat/src/tools/semantic-search/`) scores rows by query words

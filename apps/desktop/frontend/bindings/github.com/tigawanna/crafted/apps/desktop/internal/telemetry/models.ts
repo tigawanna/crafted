@@ -71,6 +71,48 @@ export interface AgentToolCall {
 }
 
 /**
+ * GPULoad is what the driver reports about the first GPU. Busy percentages
+ * are only exposed by some drivers (AMD through sysfs, NVIDIA through
+ * nvidia-smi); Intel integrated GPUs give a name but no busy figure.
+ */
+export interface GPULoad {
+    "name": string;
+    "hasPercent": boolean;
+    "percent": number;
+    "memUsedBytes"?: number;
+    "memTotalBytes"?: number;
+}
+
+/**
+ * MachineLoad is one reading of the whole machine.
+ */
+export interface MachineLoad {
+    /**
+     * Unix milliseconds
+     */
+    "at": number;
+
+    /**
+     * CPUPercent is every core together (all busy = 100).
+     */
+    "cpuPercent": number;
+
+    /**
+     * AppCPUPercent is this app's Go process on the same scale, so callers
+     * can tell "the machine is busy" from "we are what keeps it busy".
+     */
+    "appCpuPercent": number;
+    "cores": number;
+    "memUsedBytes": number;
+    "memTotalBytes": number;
+
+    /**
+     * GPU is nil when no GPU could be read (no driver interface we know).
+     */
+    "gpu"?: GPULoad | null;
+}
+
+/**
  * MinuteStats summarises the samples of one minute. History keeps these, not
  * every sample: 7 days of them is about 10 000 rows.
  */

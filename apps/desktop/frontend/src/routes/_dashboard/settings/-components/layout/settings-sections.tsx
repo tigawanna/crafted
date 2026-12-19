@@ -1,15 +1,18 @@
 /* The settings map: categories in the left rail, and the sections each one shows.
    Titles and keywords here only drive the rail and the search box; each section renders its own copy. */
 import { CatIcon } from "@/components/icon/cat/CatIcon";
-import { Activity, Brain, Database, Palette, RefreshCw, type LucideIcon } from "lucide-react";
+import { Activity, Brain, Database, Info, Palette, RefreshCw, type LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 import { AiCard } from "../AiCard";
 import { ColorsCard } from "../ColorsCard";
-import { EmbeddingsPanel, EMBEDDINGS_TABS } from "../embeddings/EmbeddingsPanel";
+import { AboutAppCard } from "../about/AboutAppCard";
+import { VersionCard } from "../about/VersionCard";
+import { EmbeddingsSettingsCard } from "../EmbeddingsSettingsCard";
 import { LocalBackupCard } from "../LocalBackupCard";
 import { AgentHealthCard } from "../performance/AgentHealthCard";
 import { HistoryCard } from "../performance/HistoryCard";
 import { LiveCard } from "../performance/LiveCard";
+import { MachineCard } from "../performance/MachineCard";
 import { PerformanceDataCard } from "../performance/PerformanceDataCard";
 import { SpikesCard } from "../performance/SpikesCard";
 import { ScaleCard } from "../ScaleCard";
@@ -23,7 +26,8 @@ export type SettingsCategoryId =
   | "embeddings"
   | "sync"
   | "backup"
-  | "performance";
+  | "performance"
+  | "about";
 
 export type SettingsCategory = {
   id: SettingsCategoryId;
@@ -70,6 +74,12 @@ export const SETTINGS_CATEGORIES: SettingsCategory[] = [
     description: "CPU, memory and assistant tool health on this device",
     icon: Activity,
   },
+  {
+    id: "about",
+    label: "About",
+    description: "What CraVfted is, the version you run, and earlier releases",
+    icon: Info,
+  },
 ];
 
 export const SETTINGS_SECTIONS: SettingsSection[] = [
@@ -106,9 +116,8 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
     category: "embeddings",
     title: "Embeddings",
     keywords:
-      "embeddinggemma litert local semantic search download model folder shared index re-index vectors activity",
-    Component: EmbeddingsPanel,
-    aliases: EMBEDDINGS_TABS.map((tab) => tab.value),
+      "embeddinggemma litert local semantic search model on off pause disable cool down cores turbo threads cpu throttle",
+    Component: EmbeddingsSettingsCard,
   },
   {
     id: "sync",
@@ -139,6 +148,13 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
     Component: LiveCard,
   },
   {
+    id: "performance-machine",
+    category: "performance",
+    title: "This computer",
+    keywords: "cpu memory ram gpu graphics machine system load",
+    Component: MachineCard,
+  },
+  {
     id: "performance-history",
     category: "performance",
     title: "History",
@@ -165,6 +181,20 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
     title: "Performance data",
     keywords: "telemetry history retention save clear privacy traces",
     Component: PerformanceDataCard,
+  },
+  {
+    id: "about-app",
+    category: "about",
+    title: "What CraVfted is",
+    keywords: "about what is cravfted purpose why resume career harness",
+    Component: AboutAppCard,
+  },
+  {
+    id: "about",
+    category: "about",
+    title: "Version",
+    keywords: "version update upgrade release downgrade previous older rollback download",
+    Component: VersionCard,
   },
 ];
 

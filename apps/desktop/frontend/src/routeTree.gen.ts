@@ -17,6 +17,7 @@ import { Route as DashboardCertificationsIndexRouteImport } from './routes/_dash
 import { Route as DashboardContactsIndexRouteImport } from './routes/_dashboard/contacts/index'
 import { Route as DashboardCoverLettersIndexRouteImport } from './routes/_dashboard/cover-letters/index'
 import { Route as DashboardEducationIndexRouteImport } from './routes/_dashboard/education/index'
+import { Route as DashboardEmbeddingsIndexRouteImport } from './routes/_dashboard/embeddings/index'
 import { Route as DashboardEventsIndexRouteImport } from './routes/_dashboard/events/index'
 import { Route as DashboardExperiencesIndexRouteImport } from './routes/_dashboard/experiences/index'
 import { Route as DashboardFeedbackIndexRouteImport } from './routes/_dashboard/feedback/index'
@@ -84,6 +85,12 @@ const DashboardEducationIndexRoute = DashboardEducationIndexRouteImport.update({
   path: '/education/',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
+const DashboardEmbeddingsIndexRoute =
+  DashboardEmbeddingsIndexRouteImport.update({
+    id: '/embeddings/',
+    path: '/embeddings/',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
 const DashboardEventsIndexRoute = DashboardEventsIndexRouteImport.update({
   id: '/events/',
   path: '/events/',
@@ -217,6 +224,7 @@ export interface FileRoutesByFullPath {
   '/contacts/': typeof DashboardContactsIndexRoute
   '/cover-letters/': typeof DashboardCoverLettersIndexRoute
   '/education/': typeof DashboardEducationIndexRoute
+  '/embeddings/': typeof DashboardEmbeddingsIndexRoute
   '/events/': typeof DashboardEventsIndexRoute
   '/experiences/': typeof DashboardExperiencesIndexRoute
   '/feedback/': typeof DashboardFeedbackIndexRoute
@@ -249,6 +257,7 @@ export interface FileRoutesByTo {
   '/contacts': typeof DashboardContactsIndexRoute
   '/cover-letters': typeof DashboardCoverLettersIndexRoute
   '/education': typeof DashboardEducationIndexRoute
+  '/embeddings': typeof DashboardEmbeddingsIndexRoute
   '/events': typeof DashboardEventsIndexRoute
   '/experiences': typeof DashboardExperiencesIndexRoute
   '/feedback': typeof DashboardFeedbackIndexRoute
@@ -283,6 +292,7 @@ export interface FileRoutesById {
   '/_dashboard/contacts/': typeof DashboardContactsIndexRoute
   '/_dashboard/cover-letters/': typeof DashboardCoverLettersIndexRoute
   '/_dashboard/education/': typeof DashboardEducationIndexRoute
+  '/_dashboard/embeddings/': typeof DashboardEmbeddingsIndexRoute
   '/_dashboard/events/': typeof DashboardEventsIndexRoute
   '/_dashboard/experiences/': typeof DashboardExperiencesIndexRoute
   '/_dashboard/feedback/': typeof DashboardFeedbackIndexRoute
@@ -317,6 +327,7 @@ export interface FileRouteTypes {
     | '/contacts/'
     | '/cover-letters/'
     | '/education/'
+    | '/embeddings/'
     | '/events/'
     | '/experiences/'
     | '/feedback/'
@@ -349,6 +360,7 @@ export interface FileRouteTypes {
     | '/contacts'
     | '/cover-letters'
     | '/education'
+    | '/embeddings'
     | '/events'
     | '/experiences'
     | '/feedback'
@@ -382,6 +394,7 @@ export interface FileRouteTypes {
     | '/_dashboard/contacts/'
     | '/_dashboard/cover-letters/'
     | '/_dashboard/education/'
+    | '/_dashboard/embeddings/'
     | '/_dashboard/events/'
     | '/_dashboard/experiences/'
     | '/_dashboard/feedback/'
@@ -467,6 +480,13 @@ declare module '@tanstack/react-router' {
       path: '/education'
       fullPath: '/education/'
       preLoaderRoute: typeof DashboardEducationIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/embeddings/': {
+      id: '/_dashboard/embeddings/'
+      path: '/embeddings'
+      fullPath: '/embeddings/'
+      preLoaderRoute: typeof DashboardEmbeddingsIndexRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
     '/_dashboard/events/': {
@@ -641,6 +661,7 @@ interface DashboardRouteRouteChildren {
   DashboardContactsIndexRoute: typeof DashboardContactsIndexRoute
   DashboardCoverLettersIndexRoute: typeof DashboardCoverLettersIndexRoute
   DashboardEducationIndexRoute: typeof DashboardEducationIndexRoute
+  DashboardEmbeddingsIndexRoute: typeof DashboardEmbeddingsIndexRoute
   DashboardEventsIndexRoute: typeof DashboardEventsIndexRoute
   DashboardExperiencesIndexRoute: typeof DashboardExperiencesIndexRoute
   DashboardFeedbackIndexRoute: typeof DashboardFeedbackIndexRoute
@@ -674,6 +695,7 @@ const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardContactsIndexRoute: DashboardContactsIndexRoute,
   DashboardCoverLettersIndexRoute: DashboardCoverLettersIndexRoute,
   DashboardEducationIndexRoute: DashboardEducationIndexRoute,
+  DashboardEmbeddingsIndexRoute: DashboardEmbeddingsIndexRoute,
   DashboardEventsIndexRoute: DashboardEventsIndexRoute,
   DashboardExperiencesIndexRoute: DashboardExperiencesIndexRoute,
   DashboardFeedbackIndexRoute: DashboardFeedbackIndexRoute,

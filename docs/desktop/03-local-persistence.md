@@ -60,7 +60,7 @@ strings hard to maintain.
   `task generate:schema` in `apps/desktop` (= `pnpm --filter @repo/db
   db:generate:desktop`).
 - **Startup:** Go embeds the SQL and runs `tables/local.sql` (desktop-only
-  tables: the migration ledger, `store_embeddings`), then every Drizzle
+  tables: the migration ledger, `store_embedding_chunks`), then every Drizzle
   migration the ledger hasn't recorded. No DDL lives in Go strings.
 - **Fallback:** a collection with no Drizzle table (only `settings`) keeps a
   JSON table. A pulled event that won't fit its table (unknown field, failed
@@ -69,7 +69,7 @@ strings hard to maintain.
   desktop) and cascade parent deletes. Enforcing them would reject rows pulled
   before their parent and delete children without events. The event log is
   the integrity authority.
-- **Embeddings** stay in `store_embeddings` (derived, never synced). The
+- **Embeddings** stay in `store_embedding_chunks` (derived, never synced). The
   manifest lists `embedding` as derived: accepted in payloads, never written.
   The per-table `embedding` column is unused for now.
 - **Old files:** a `local.db` from the JSON layout is refused with

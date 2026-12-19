@@ -9,7 +9,7 @@
 //	EmbeddingGemmaModel    a .litertlm bundle: tokenizer + embedder + encoder
 //	LiteRTRuntime          one plain .tflite model
 //	Service                the only type bound to the WebView (service.go)
-//	Indexer                keeps store_embeddings in step with the rows (indexer.go)
+//	Indexer                keeps store_embedding_chunks in step with the rows (indexer.go)
 package embeddings
 
 import (

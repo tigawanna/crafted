@@ -24,9 +24,11 @@ type SearchContext = Pick<DashboardToolContext, "db" | "userId">;
 async function meaningHits({
   query,
   limit,
+  collections,
 }: {
   query: string;
   limit: number;
+  collections: readonly string[];
 }): Promise<{ hits: SemanticHit[]; note?: string }> {
   const provider = getSemanticSearchProvider();
   if (!provider)
@@ -37,7 +39,7 @@ async function meaningHits({
       note: "Matched by words only: no embedding model is set up (Settings → Embeddings).",
     };
   }
-  return { hits: await provider.search({ query, limit }) };
+  return { hits: await provider.search({ query, limit, collections }) };
 }
 
 export async function semanticSearch({
@@ -50,8 +52,18 @@ export async function semanticSearch({
   const limit = input.limit ?? DEFAULT_LIMIT;
   const collections = input.collections?.length ? input.collections : SEMANTIC_SEARCH_COLLECTIONS;
   const allowed = new Set<string>(collections);
-  const words = keywordHits({ context, collections, query: input.query, limit: limit * OVERFETCH });
-  const meaning = await meaningHits({ query: input.query, limit: limit * OVERFETCH });
+  // The provider filters by collection before its limit (see provider.ts);
+  // the filter below only guards against a provider that ignores it.
+  const meaning = await meaningHits({ query: input.query, limit: limit * OVERFETCH, collections });
+  // Fused with meaning hits, a row needs every word; alone, any word counts
+  // (keyword.ts says why).
+  const words = keywordHits({
+    context,
+    collections,
+    query: input.query,
+    limit: limit * OVERFETCH,
+    match: meaning.note ? "any" : "all",
+  });
   const semantic = meaning.hits
     .filter((hit) => allowed.has(hit.collection))
     .map((hit) => ({

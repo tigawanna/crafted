@@ -29,6 +29,10 @@ func (f *fakeEmbedder) EmbedQuery(_ context.Context, text string) ([]float32, er
 	return bagOfWords(text), nil
 }
 
+// noCutOff turns off the search cut-off: bag-of-words distances are not
+// EmbeddingGemma's, so the shared threshold means nothing for them.
+const noCutOff = 3
+
 func bagOfWords(text string) []float32 {
 	vector := make([]float32, Dims)
 	for _, word := range strings.Fields(strings.ToLower(text)) {
@@ -66,7 +70,7 @@ func TestIndexerEmbedsSkipsUnchangedAndForgetsDeleted(t *testing.T) {
 			"id": "p1", "name": "Garden planner", "description": "plants and watering"}},
 	)
 	model := &fakeEmbedder{}
-	ix := NewIndexer(IndexerOptions{Store: s, Models: model})
+	ix := NewIndexer(IndexerOptions{Store: s, Models: model, MaxDistance: noCutOff})
 
 	ix.pass(ctx, collectionIDs(), false, ReasonEdits)
 	if got := model.calls.Load(); got != 2 {
@@ -78,7 +82,7 @@ func TestIndexerEmbedsSkipsUnchangedAndForgetsDeleted(t *testing.T) {
 		t.Fatalf("unchanged pass embedded %d more", got-2)
 	}
 
-	hits, err := ix.search(ctx, "offline sync", 5)
+	hits, err := ix.search(ctx, "offline sync", 5, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -94,7 +98,7 @@ func TestIndexerEmbedsSkipsUnchangedAndForgetsDeleted(t *testing.T) {
 	if got := model.calls.Load(); got != 3 {
 		t.Fatalf("after edit embedded %d rows in total, want 3", got)
 	}
-	hits, err = ix.search(ctx, "offline sync", 5)
+	hits, err = ix.search(ctx, "offline sync", 5, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -137,7 +141,7 @@ func TestIndexerGoroutineFollowsChangesAndStops(t *testing.T) {
 	s := openStore(t)
 	model := &fakeEmbedder{}
 	statuses := make(chan IndexStatus, 64)
-	ix := NewIndexer(IndexerOptions{Store: s, Models: model, OnStatus: func(status IndexStatus) {
+	ix := NewIndexer(IndexerOptions{Store: s, Models: model, MaxDistance: noCutOff, OnStatus: func(status IndexStatus) {
 		select {
 		case statuses <- status:
 		default:
@@ -155,7 +159,7 @@ func TestIndexerGoroutineFollowsChangesAndStops(t *testing.T) {
 			break
 		}
 	}
-	hits, err := ix.search(context.Background(), "offline sync engine", 3)
+	hits, err := ix.search(context.Background(), "offline sync engine", 3, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -168,5 +172,52 @@ func TestTruncateKeepsUnitLength(t *testing.T) {
 	vector := truncate([]float32{3, 4, 12, 99}, 2)
 	if len(vector) != 2 || vector[0] != 0.6 || vector[1] != 0.8 {
 		t.Fatalf("truncate = %v, want [0.6 0.8]", vector)
+	}
+}
+
+func TestDocumentText(t *testing.T) {
+	job, _ := searchableByID("job")
+	got := job.text(map[string]any{"title": "Go developer", "company": "Acme", "description": "offline sync"})
+	if want := "title: Go developer | text: Acme\noffline sync"; got != want {
+		t.Fatalf("job text = %q, want %q", got, want)
+	}
+	// One field: no separate title.
+	bullet, _ := searchableByID("resumeExperienceBullet")
+	if got, want := bullet.text(map[string]any{"text": "Cut build time"}), "title: none | text: Cut build time"; got != want {
+		t.Fatalf("bullet text = %q, want %q", got, want)
+	}
+	if got := bullet.text(map[string]any{}); got != "" {
+		t.Fatalf("empty row text = %q, want empty", got)
+	}
+}
+
+func TestSearchFiltersCollectionsAndCutOff(t *testing.T) {
+	ctx := context.Background()
+	s := openStore(t)
+	apply(t, s,
+		store.Op{Type: store.OpInsert, Collection: "job", Key: "j1", Row: map[string]any{
+			"id": "j1", "company": "Acme", "title": "Go developer", "description": "offline sync engine", "status": "saved", "updatedAt": 1}},
+		store.Op{Type: store.OpInsert, Collection: "resumeProject", Key: "p1", Row: map[string]any{
+			"id": "p1", "name": "Sync tool", "description": "offline sync engine"}},
+	)
+	model := &fakeEmbedder{}
+	ix := NewIndexer(IndexerOptions{Store: s, Models: model, MaxDistance: noCutOff})
+	ix.pass(ctx, collectionIDs(), false, ReasonEdits)
+
+	hits, err := ix.search(ctx, "offline sync", 5, []string{"resumeProject"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(hits) != 1 || hits[0].Collection != "resumeProject" {
+		t.Fatalf("filtered hits = %+v, want only the project", hits)
+	}
+
+	// A tiny cut-off keeps nothing that isn't an exact match.
+	strict := NewIndexer(IndexerOptions{Store: s, Models: model, MaxDistance: 1e-9})
+	if hits, err = strict.search(ctx, "unrelated words entirely", 5, nil); err != nil {
+		t.Fatal(err)
+	}
+	if len(hits) != 0 {
+		t.Fatalf("cut-off kept %+v", hits)
 	}
 }

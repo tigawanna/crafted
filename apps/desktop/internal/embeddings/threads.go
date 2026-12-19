@@ -35,6 +35,53 @@ func threadsFor(logicalCPUs int) int {
 	return min(max(logicalCPUs/4, 1), maxThreads)
 }
 
+// CoreMode is the user's choice, in Settings → Embeddings, of how much of the
+// processor embedding may use. A named string type (rather than a bare
+// string) lets the compiler catch a typo'd mode in Go code, and Wails turns
+// the constants below into a TypeScript enum for the page.
+type CoreMode string
+
+const (
+	// CoresBalanced is DefaultThreads: about half the physical cores on a
+	// laptop (a quarter of the logical CPUs, up to maxThreads).
+	CoresBalanced CoreMode = "balanced"
+	// CoresAll ("turbo") gives LiteRT every logical CPU. Indexing finishes
+	// sooner on a big machine, but the fans and heat go up with it.
+	CoresAll CoreMode = "all"
+)
+
+// ThreadsFor is the LiteRT thread count for a mode on this machine.
+func ThreadsFor(mode CoreMode) int {
+	if mode == CoresAll {
+		return max(runtime.NumCPU(), 1)
+	}
+	return DefaultThreads()
+}
+
+// SetThreads changes the thread count for every runtime opened from now on.
+// The count is fixed when a model opens, so the active runtime is dropped and
+// the next embed opens a fresh one (lazily, through activeRuntime).
+//
+// The old runtime is closed after mu is released: Close waits for an embed
+// in flight, which can take a second or more, and holding mu that long would
+// freeze Models() and every other manager call. An embed that copied the old
+// pointer just before the swap gets "model closed" and its row is retried by
+// the next pass, the same as when the user switches models.
+func (m *EmbeddingModelManager) SetThreads(threads int) {
+	m.mu.Lock()
+	if m.opts.Threads == threads {
+		m.mu.Unlock()
+		return
+	}
+	m.opts.Threads = threads
+	previous := m.runtime
+	m.runtime = nil
+	m.mu.Unlock()
+	if previous != nil {
+		_ = previous.Close()
+	}
+}
+
 // openOptions are the LiteRT options every model here is compiled with: CPU
 // (XNNPACK) only, warnings and up logged, and, when threads > 0, the size of
 // XNNPACK's thread pool. Embeds never run in parallel (each runtime holds a

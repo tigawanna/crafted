@@ -48,6 +48,11 @@ type IndexStatus struct {
 	LastFullRun int64 `json:"lastFullRun"`
 	// PausedUntil is when a pause ends (Unix ms, 0: not paused).
 	PausedUntil int64 `json:"pausedUntil,omitempty"`
+	// Disabled: the user turned background embedding off in Settings.
+	Disabled bool `json:"disabled,omitempty"`
+	// Throttled: the machine is under heavy load, so the pass in progress is
+	// resting longer between embeds on its own (throttle.go).
+	Throttled bool `json:"throttled,omitempty"`
 }
 
 // Embedder is what the indexer needs from a model: the space's name and the
@@ -65,15 +70,18 @@ type IndexerOptions struct {
 	Models Embedder
 	// SchedulePath persists LastFullRun (JSON). Empty does not persist.
 	SchedulePath string
-	// PrefsPath persists the cool-down switch (JSON, see cooldown.go). Empty
-	// does not persist.
+	// PrefsPath persists the user's EmbeddingSettings (JSON, see
+	// settings.go). Empty does not persist.
 	PrefsPath string
 	Log       *slog.Logger
 	// OnStatus receives every status change, from the indexer's goroutine.
 	OnStatus func(IndexStatus)
+	// MaxDistance overrides the shared search cut-off (dims.go); 0 keeps
+	// it. Tests with a fake embedder set it above 2 to turn the cut off.
+	MaxDistance float64
 }
 
-// Indexer keeps store_embeddings in step with the rows. One goroutine (run)
+// Indexer keeps store_embedding_chunks in step with the rows. One goroutine (run)
 // does all the work; everything else only sends it messages over channels,
 // so the index itself is never touched by two goroutines at once.
 type Indexer struct {
@@ -105,11 +113,12 @@ type Indexer struct {
 	// passContext in indexer_control.go.
 	passCancel context.CancelFunc
 
-	// coolDown is the user's switch for resting between background embeds.
-	// atomic.Bool is a bool that goroutines can read and write at the same
-	// time without a mutex: the Settings call writes it while the indexer
-	// goroutine reads it before each rest, and neither ever waits.
-	coolDown atomic.Bool
+	// settings holds the user's EmbeddingSettings. atomic.Pointer swaps the
+	// whole struct in one step, so goroutines can read and write it at the
+	// same time without a mutex: the Settings page stores a new value while
+	// the indexer goroutine loads the current one before each rest, and
+	// neither ever waits. Readers never modify the struct they get.
+	settings atomic.Pointer[EmbeddingSettings]
 }
 
 // NewIndexer builds an indexer. Nothing runs until Start.
@@ -121,7 +130,9 @@ func NewIndexer(opts IndexerOptions) *Indexer {
 		control: make(chan struct{}, 1),
 		status:  IndexStatus{LastFullRun: loadLastFullRun(opts.SchedulePath)},
 	}
-	ix.coolDown.Store(loadIndexPrefs(opts.PrefsPath).CoolDown)
+	settings := LoadEmbeddingSettings(opts.PrefsPath)
+	ix.settings.Store(&settings)
+	ix.status.Disabled = !settings.Enabled
 	return ix
 }
 
@@ -187,9 +198,20 @@ func (ix *Indexer) run(ctx context.Context) {
 	if !ix.waitForOpen(ctx) {
 		return
 	}
-	if ix.due() {
+	// While paused (or turned off in Settings), work is only remembered:
+	// owedForce notes a re-index to run when it ends, so nothing is lost and
+	// nothing runs twice.
+	paused := false
+	owedForce := false
+	switch {
+	case !ix.Enabled():
+		// Off at launch: the catch-up pass when it is turned on covers
+		// everything, so the start-up pass is simply skipped.
+		paused = true
+		owedForce = ix.due()
+	case ix.due():
 		ix.pass(ctx, collectionIDs(), true, ReasonSchedule)
-	} else {
+	default:
 		ix.pass(ctx, collectionIDs(), false, ReasonStartup)
 	}
 
@@ -201,10 +223,6 @@ func (ix *Indexer) run(ctx context.Context) {
 	resume.Stop()
 	schedule := time.NewTicker(scheduleCheck)
 	defer schedule.Stop()
-	// While paused, work is only remembered: owed collects what to do when
-	// the pause ends, so nothing is lost and nothing runs twice.
-	paused := false
-	owedForce := false
 	for {
 		// select waits on several channels and runs the case of whichever
 		// is ready first. ctx.Done() closes when Stop cancels the context.
@@ -237,10 +255,14 @@ func (ix *Indexer) run(ctx context.Context) {
 			}
 		case <-ix.control:
 			left := ix.pausedFor()
-			if left > 0 {
+			if left > 0 || !ix.Enabled() {
 				paused = true
 				debounce.Stop()
-				resume.Reset(left)
+				if left > 0 {
+					resume.Reset(left)
+				} else {
+					resume.Stop() // turned off: no timer ends that
+				}
 				continue
 			}
 			resume.Stop()
@@ -251,6 +273,9 @@ func (ix *Indexer) run(ctx context.Context) {
 			}
 		case <-resume.C:
 			ix.setStatus(func(s *IndexStatus) { s.PausedUntil = 0 })
+			if !ix.Enabled() {
+				continue // the pause ran out, but embedding is still off
+			}
 			paused = false
 			owedForce = ix.catchUp(ctx, owedForce)
 			pending = map[string]bool{}
@@ -299,7 +324,7 @@ func (ix *Indexer) pass(ctx context.Context, ids []string, force bool, reason st
 	if model == "" || len(ids) == 0 {
 		return
 	}
-	if ix.pausedFor() > 0 {
+	if ix.pausedFor() > 0 || !ix.Enabled() {
 		return
 	}
 	// Performance → spikes name this pass if it pushes CPU up. defer runs
@@ -307,7 +332,7 @@ func (ix *Indexer) pass(ctx context.Context, ids []string, force bool, reason st
 	defer telemetry.Begin("embeddings: index (" + reason + ")")()
 	started := nowMillis()
 	ix.setStatus(func(s *IndexStatus) {
-		*s = IndexStatus{Running: true, Reason: reason, StartedAt: started, LastFullRun: s.LastFullRun, PausedUntil: s.PausedUntil}
+		*s = IndexStatus{Running: true, Reason: reason, StartedAt: started, LastFullRun: s.LastFullRun, PausedUntil: s.PausedUntil, Disabled: s.Disabled}
 	})
 	passCtx, done := ix.passContext(ctx)
 	err := ix.embedCollections(passCtx, ids, model, force, reason != ReasonManual)
@@ -326,6 +351,7 @@ func (ix *Indexer) pass(ctx context.Context, ids []string, force bool, reason st
 	finished := time.Now().UnixMilli()
 	ix.setStatus(func(s *IndexStatus) {
 		s.Running = false
+		s.Throttled = false
 		s.Error = ""
 		if err != nil && !errors.Is(err, ErrNotReady) && !errors.Is(err, context.Canceled) {
 			s.Error = err.Error()
@@ -349,15 +375,17 @@ func (ix *Indexer) pass(ctx context.Context, ids []string, force bool, reason st
 	}
 }
 
-// work is one row to embed.
+// work is one row to embed: its document prefix and body (see document in
+// collections.go), chunked just before embedding.
 type work struct {
-	collection, key, text, hash string
+	collection, key, prefix, body, hash string
 }
 
 // embedCollections plans the pass (cheap: hashes only), then embeds. With
-// pace set and the cool-down switch on (cooldown.go), it rests after each
+// pace set and the cool-down switch on (settings.go), it rests after each
 // embed (see rest in pacing.go), so background passes don't hold a core at
-// 100 % for minutes.
+// 100 % for minutes. Any pass also rests when the machine is under heavy
+// load (throttle.go).
 func (ix *Indexer) embedCollections(ctx context.Context, ids []string, model string, force, pace bool) error {
 	var todo []work
 	for _, id := range ids {
@@ -375,23 +403,45 @@ func (ix *Indexer) embedCollections(ctx context.Context, ids []string, model str
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		started := time.Now()
-		vector, err := ix.opts.Models.Embed(ctx, item.text)
-		if err != nil {
-			return err
-		}
-		if pace && ix.coolDown.Load() {
-			if err := rest(ctx, time.Since(started)); err != nil {
+		chunks := ix.chunks(ctx, item)
+		vectors := make([][]float32, 0, len(chunks))
+		for _, chunk := range chunks {
+			// Pace per chunk, not per row: a long row is several embeds,
+			// and resting only after the last would hold a core for all.
+			started := time.Now()
+			vector, err := ix.opts.Models.Embed(ctx, chunk)
+			if err != nil {
+				return err
+			}
+			vectors = append(vectors, vector)
+			busy := time.Since(started)
+			share, throttled := paceShare(pace && ix.Settings().CoolDown, readMachineSignal())
+			if throttled != ix.Status().Throttled {
+				ix.setStatus(func(s *IndexStatus) { s.Throttled = throttled })
+			}
+			if err := rest(ctx, busy, share); err != nil {
 				return err
 			}
 		}
+		// All of a row's chunks are saved together, so a pass stopped
+		// half-way through a row leaves the old vectors, never half of new.
 		state := store.EmbeddingState{Model: model, ContentHash: item.hash}
-		if err := store.SaveEmbedding(ctx, ix.opts.Store, item.collection, item.key, state, vector); err != nil {
+		if err := store.SaveEmbedding(ctx, ix.opts.Store, item.collection, item.key, state, vectors); err != nil {
 			return err
 		}
 		ix.setStatus(func(s *IndexStatus) { s.Done = index + 1 })
 	}
 	return nil
+}
+
+// chunks splits one row for embedding. ix.opts.Models.(chunker) is a type
+// assertion with the "comma ok" form: ok is false, not a panic, when the
+// model can't chunk, and then the row is embedded whole.
+func (ix *Indexer) chunks(ctx context.Context, item work) []string {
+	if model, ok := ix.opts.Models.(chunker); ok {
+		return model.ChunkDocument(ctx, item.prefix, item.body)
+	}
+	return []string{item.prefix + item.body}
 }
 
 // plan lists one collection's rows that need a vector, and forgets the
@@ -410,17 +460,17 @@ func (ix *Indexer) plan(ctx context.Context, id, model string, force bool) ([]wo
 	seen := make(map[string]bool, len(rows))
 	for _, row := range rows {
 		key := field2text(row["id"])
-		text := config.text(row)
-		if key == "" || text == "" {
+		prefix, body := config.document(row)
+		if key == "" || prefix == "" {
 			continue
 		}
 		seen[key] = true
-		hash := contentHash(text)
+		hash := contentHash(prefix + body)
 		state, ok := states[key]
 		if !force && ok && state.Model == model && state.ContentHash == hash {
 			continue
 		}
-		todo = append(todo, work{collection: id, key: key, text: text, hash: hash})
+		todo = append(todo, work{collection: id, key: key, prefix: prefix, body: body, hash: hash})
 	}
 	for key := range states {
 		if !seen[key] {
@@ -432,14 +482,15 @@ func (ix *Indexer) plan(ctx context.Context, id, model string, force bool) ([]wo
 	return todo, nil
 }
 
-// modelKey names the vector space: the model family plus the cut, so a
-// change of either re-embeds everything. "" while no model is chosen.
+// modelKey names the vector space: the model family, the cut and the
+// document format, so a change of any of them re-embeds everything. "" while
+// no model is chosen.
 func (ix *Indexer) modelKey() string {
 	model := ix.opts.Models.Model()
 	if model == "" {
 		return ""
 	}
-	return model + "@" + strconv.Itoa(Dims)
+	return model + "@" + strconv.Itoa(Dims) + DocFormat
 }
 
 // setStatus applies change under mu, then reports the new status outside

@@ -62,9 +62,11 @@ export async function runMaintenance(
     case "resume_indexing":
       await embeddingsClient.resumeIndexing();
       return { action, finished: true, message: "Indexing resumed." };
-    case "set_cool_down":
-      await embeddingsClient.setCoolDown({ on: input.on ?? true });
+    case "set_cool_down": {
+      const settings = await embeddingsClient.settings();
+      await embeddingsClient.setSettings({ settings: { ...settings, coolDown: input.on ?? true } });
       return { action, finished: true, message: `Cool-down is ${input.on ? "on" : "off"}.` };
+    }
     case "use_embedding_model":
       return useModel({ modelId: input.modelId ?? "" });
     case "clear_performance_history":

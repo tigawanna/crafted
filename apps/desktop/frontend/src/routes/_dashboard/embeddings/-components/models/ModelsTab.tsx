@@ -7,6 +7,7 @@ import { embeddingsClient } from "@/modules/embeddings/embeddings-client";
 import { embeddingModelsQueryOptions } from "@/modules/embeddings/queries";
 import { useQuery } from "@tanstack/react-query";
 import { FolderOpen } from "lucide-react";
+import { TabHeader } from "../TabHeader";
 import { ModelRow } from "./ModelRow";
 
 export function ModelsTab() {
@@ -15,26 +16,11 @@ export function ModelsTab() {
 
   return (
     <section className="flex flex-col gap-3" data-test="embedding-models">
-      <div className="flex items-center justify-between gap-4">
-        <p className="text-sm text-muted-foreground">
-          One model embeds your library. Models are shared with other apps on this computer, so each
-          one downloads once.
-        </p>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Open the models folder"
-              onClick={() => void embeddingsClient.revealModel({ id: "" })}
-              data-test="embedding-models-folder"
-            >
-              <FolderOpen className="size-4" aria-hidden />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Open the models folder</TooltipContent>
-        </Tooltip>
-      </div>
+      <TabHeader
+        title="Models"
+        description="One model embeds your library. Models are shared with other apps on this computer, so each one downloads once."
+        action={<FolderButton />}
+      />
       <ul className="flex flex-col gap-2">
         {catalog.map((model) => (
           <ModelRow key={model.id} model={model} />
@@ -53,5 +39,25 @@ export function ModelsTab() {
         index. The smallest is enough for text.
       </p>
     </section>
+  );
+}
+
+/** Opens the shared models folder in the file manager. */
+function FolderButton() {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Open the models folder"
+          onClick={() => void embeddingsClient.revealModel({ id: "" })}
+          data-test="embedding-models-folder"
+        >
+          <FolderOpen className="size-4" aria-hidden />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>Open the models folder</TooltipContent>
+    </Tooltip>
   );
 }

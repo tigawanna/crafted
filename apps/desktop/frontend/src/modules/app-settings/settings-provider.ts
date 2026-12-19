@@ -17,14 +17,14 @@ const SPIKES = 50;
 const provider: AppSettingsProvider = {
   sync: () => goStoreClient.status(),
   async embeddings() {
-    const [ready, coolDown, models, index, counts] = await Promise.all([
+    const [ready, settings, models, index, counts] = await Promise.all([
       embeddingsClient.ready(),
-      embeddingsClient.coolDown(),
+      embeddingsClient.settings(),
       embeddingsClient.models(),
       embeddingsClient.indexStatus(),
       embeddingsClient.counts(),
     ]);
-    return { ready, coolDown, models, index, counts };
+    return { ready, coolDown: settings.coolDown, models, index, counts };
   },
   async performance() {
     const [settings, recent, history, spikes] = await Promise.all([

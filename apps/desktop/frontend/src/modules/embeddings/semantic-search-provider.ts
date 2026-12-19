@@ -9,8 +9,8 @@ import { embeddingsClient } from "./embeddings-client";
 
 const provider: SemanticSearchProvider = {
   ready: () => embeddingsClient.ready(),
-  search: async ({ query, limit }) => {
-    const hits = await embeddingsClient.search({ query, limit });
+  search: async ({ query, limit, collections }) => {
+    const hits = await embeddingsClient.search({ query, limit, collections });
     return hits.map((hit) => ({
       collection: hit.collection,
       key: hit.key,

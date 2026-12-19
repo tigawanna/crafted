@@ -1,7 +1,12 @@
 /**
  * The words half of `semantic_search`: rows ranked by how many of the query's
- * words they contain. Unlike query_collection's keyword (every word must
- * match), any word counts, because the query is a sentence, not a filter.
+ * words they contain. `match` decides which rows count:
+ * - "all" (fused with meaning hits): every word must appear. A sentence then
+ *   usually matches nothing, so words only speak up for names and keywords;
+ *   loose any-word hits pushed good meaning hits down (local-rag-evals
+ *   SPEC.md: −8 points on paraphrase queries). Tangerine fuses the same way.
+ * - "any" (words are the whole answer: web, or no model): any word counts,
+ *   because the query is a sentence, not a filter.
  */
 import type { SemanticSearchCollection } from "@repo/isomorphic/agentic/tool-schemas/semantic-search";
 import type { DashboardToolContext } from "../tool-context";
@@ -49,13 +54,16 @@ export function keywordHits({
   collections,
   query,
   limit,
+  match,
 }: {
   context: Pick<DashboardToolContext, "db" | "userId">;
   collections: ReadonlyArray<SemanticSearchCollection>;
   query: string;
   limit: number;
+  match: "all" | "any";
 }): KeywordHit[] {
   const words = queryWords({ query });
+  const needed = match === "all" ? words.length : 1;
   if (words.length === 0) return [];
   const hits: KeywordHit[] = [];
   for (const collection of collections) {
@@ -64,7 +72,7 @@ export function keywordHits({
       if (owner && owner !== context.userId) continue;
       const text = rowText({ row });
       const score = words.filter((word) => text.includes(word)).length;
-      if (score === 0) continue;
+      if (score < needed) continue;
       hits.push({ collection, id: idOf(row), title: rowLabel({ row, collection }), score });
     }
   }

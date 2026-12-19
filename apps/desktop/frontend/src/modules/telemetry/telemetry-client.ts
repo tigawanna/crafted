@@ -13,6 +13,8 @@ import * as Telemetry from "../../../bindings/github.com/tigawanna/crafted/apps/
 
 export type {
   AgentHealth,
+  GPULoad,
+  MachineLoad,
   AgentRun,
   AgentToolCall,
   MinuteStats,
@@ -34,6 +36,8 @@ export const telemetryClient = {
     return { ...health, tools: health.tools ?? [] };
   },
   revealAgentRuns: () => Telemetry.RevealAgentRuns(),
+  /** Whole-machine CPU, RAM and GPU (cached in Go for a second). */
+  machine: () => Telemetry.Machine(),
   beginActivity: ({ name }: { name: string }) => Telemetry.BeginActivity(name),
   endActivity: ({ id }: { id: number }) => Telemetry.EndActivity(id),
   recordAgentRun: ({ run }: { run: AgentRun }) => Telemetry.RecordAgentRun(run),

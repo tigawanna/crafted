@@ -14,8 +14,8 @@ export type BackgroundTask = {
   state: "running" | "failed" | "paused";
   /** What the task can be told to do from the status bar. */
   kind: "download" | "index";
-  /** Where the full story is: a settings hash such as "embedding-activity". */
-  href: string;
+  /** Where the full story is: the Embeddings page tab. */
+  href: "models" | "activity";
 };
 
 const indexTitles: Record<string, string> = {
@@ -40,7 +40,7 @@ function percentOf({ done, total }: { done: number; total: number }) {
 
 function modelTask({ progress }: { progress: Progress | undefined }): BackgroundTask | null {
   if (!progress) return null;
-  const href = "embedding-models";
+  const href = "models";
   if (progress.phase === "checking") {
     return {
       id: "model",
@@ -87,7 +87,7 @@ function indexTask({
   now: number;
 }): BackgroundTask | null {
   if (!index) return null;
-  const href = "embedding-index";
+  const href = "activity";
   const pausedUntil = index.pausedUntil ?? 0;
   if (pausedUntil > now && !index.running) {
     return {

@@ -101,7 +101,7 @@ func loadRun(t *testing.T, bundle string, workers, threads int, paced bool, dura
 					return // the deadline interrupts the last embed
 				}
 				rows.Add(1)
-				if paced && rest(ctx, time.Since(started)) != nil {
+				if paced && rest(ctx, time.Since(started), duty(cpuTempC())) != nil {
 					return
 				}
 			}

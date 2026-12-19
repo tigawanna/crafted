@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -48,7 +49,7 @@ func TestRealModelSearch(t *testing.T) {
 	if status := ix.Status(); status.Error != "" || status.Done != 2 {
 		t.Fatalf("status = %+v", status)
 	}
-	hits, err := ix.search(ctx, "baking bread at home", 2)
+	hits, err := ix.search(ctx, "baking bread at home", 2, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -56,6 +57,21 @@ func TestRealModelSearch(t *testing.T) {
 		t.Fatalf("hits = %+v", hits)
 	}
 	t.Logf("bread query: %s %.3f, %s %.3f", hits[0].Key, hits[0].Distance, hits[1].Key, hits[1].Distance)
+
+	// A body well past the 512-token window comes back in several chunks,
+	// each with the title prefix in front.
+	prefix := documentPrefix("Long job")
+	body := strings.Repeat("Design and run the data platform for the finance team. ", 120)
+	chunks := manager.ChunkDocument(ctx, prefix, body)
+	if len(chunks) < 2 {
+		t.Fatalf("got %d chunk(s) for a ~1.2k-token body", len(chunks))
+	}
+	for _, chunk := range chunks {
+		if !strings.HasPrefix(chunk, prefix) {
+			t.Fatalf("chunk without the title prefix: %.60q", chunk)
+		}
+	}
+	t.Logf("long body: %d chunks", len(chunks))
 }
 
 // TestRealModelShortEncoderMatchesLong checks that running a short text on the

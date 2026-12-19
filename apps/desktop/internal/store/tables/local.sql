@@ -11,20 +11,31 @@ CREATE TABLE IF NOT EXISTS desktop_migrations (
 --> statement-breakpoint
 
 -- Embeddings are derived data: each device computes them from its own rows,
--- so they stay out of the synced tables and the event log. dims keeps vectors
--- of different lengths apart; comparing mixed lengths fails the whole query.
-CREATE TABLE IF NOT EXISTS store_embeddings (
+-- so they stay out of the synced tables and the event log. A long row is
+-- split into chunks (one vector each, chunk 0 first) so its end is not cut
+-- off at the model's 512-token window; search ranks a row by its closest
+-- chunk. dims keeps vectors of different lengths apart; comparing mixed
+-- lengths fails the whole query.
+CREATE TABLE IF NOT EXISTS store_embedding_chunks (
   collection_id TEXT NOT NULL,
   row_key       TEXT NOT NULL,
+  chunk         INTEGER NOT NULL,
   dims          INTEGER NOT NULL,
   embedding     BLOB NOT NULL,
-  PRIMARY KEY (collection_id, row_key)
+  PRIMARY KEY (collection_id, row_key, chunk)
 );
+--> statement-breakpoint
+
+-- store_embeddings held one vector per row, before chunking. local.sql can
+-- only add tables, so chunks got a new one; the old vectors are derived data
+-- made under an older model key, which re-embeds every row anyway. Safe to
+-- repeat.
+DROP TABLE IF EXISTS store_embeddings;
 --> statement-breakpoint
 
 -- What each stored embedding was made from, so the indexer re-embeds a row
 -- only when its text (content_hash) or the model changed. Kept apart from
--- store_embeddings because local.sql can only add tables, not columns, to a
+-- the vectors because local.sql can only add tables, not columns, to a
 -- file that already exists.
 CREATE TABLE IF NOT EXISTS store_embedding_state (
   collection_id TEXT NOT NULL,

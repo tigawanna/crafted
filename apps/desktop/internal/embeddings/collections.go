@@ -65,15 +65,55 @@ func searchableByID(id string) (searchable, bool) {
 	return searchable{}, false
 }
 
-// text joins the row's fields into the document the model embeds.
-func (c searchable) text(row es.Payload) string {
+// document is the row in EmbeddingGemma's document format, split in two:
+// prefix is "title: <title> | text: " and body is the other fields. The
+// indexer chunks body and puts prefix in front of every chunk, so each
+// chunk carries the row's title. The title is the first non-empty Title
+// field when it is one of several Fields; a collection with a single field
+// (bullets, summaries) has no separate title, so it gets "none", as
+// Google's model card says. Shared search spec: local-rag-evals/SPEC.md
+// (about 2 points of nDCG@10 over raw text). Both are "" when the row has
+// nothing to embed. Go functions can return several values; callers take
+// them with `prefix, body := c.document(row)`.
+func (c searchable) document(row es.Payload) (prefix, body string) {
+	titleField := ""
+	if len(c.Fields) > 1 {
+		for _, field := range c.Title {
+			if field2text(row[field]) != "" {
+				titleField = field
+				break
+			}
+		}
+	}
 	parts := make([]string, 0, len(c.Fields))
 	for _, field := range c.Fields {
+		if field == titleField {
+			continue
+		}
 		if value := field2text(row[field]); value != "" {
 			parts = append(parts, value)
 		}
 	}
-	return strings.Join(parts, "\n")
+	if len(parts) == 0 && titleField == "" {
+		return "", "" // nothing to embed; the indexer skips the row
+	}
+	return documentPrefix(field2text(row[titleField])), strings.Join(parts, "\n")
+}
+
+// text is the whole document, unchunked: what the content hash covers, so
+// any change to the title or the body re-embeds the row.
+func (c searchable) text(row es.Payload) string {
+	prefix, body := c.document(row)
+	return prefix + body
+}
+
+// documentPrefix is the document format's head. Queries get their own
+// prefix in embedLocked ("task: search result | query: ").
+func documentPrefix(title string) string {
+	if title == "" {
+		title = "none"
+	}
+	return "title: " + title + " | text: "
 }
 
 // title is the first non-empty title field, cut to one line.

@@ -9,7 +9,7 @@ import (
 
 func TestRestStopsOnCancel(t *testing.T) {
 	start := time.Now()
-	if err := rest(context.Background(), 20*time.Millisecond); err != nil {
+	if err := rest(context.Background(), 20*time.Millisecond, 0.5); err != nil {
 		t.Fatal(err)
 	}
 	if waited := time.Since(start); waited < 15*time.Millisecond {
@@ -19,7 +19,7 @@ func TestRestStopsOnCancel(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	start = time.Now()
-	if err := rest(ctx, time.Hour); !errors.Is(err, context.Canceled) {
+	if err := rest(ctx, time.Hour, 0.5); !errors.Is(err, context.Canceled) {
 		t.Fatalf("err = %v, want context.Canceled", err)
 	}
 	if time.Since(start) > 100*time.Millisecond {

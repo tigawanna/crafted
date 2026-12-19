@@ -40,3 +40,11 @@ export function agentHealthQueryOptions({ days }: { days: number }) {
     queryFn: () => telemetryClient.agentHealth({ days }),
   });
 }
+
+/** Whole-machine load for the Embeddings widgets and Settings → Performance.
+    Polled only while a component using it is mounted. */
+export const machineLoadQueryOptions = queryOptions({
+  queryKey: ["telemetry", "machine"],
+  queryFn: () => telemetryClient.machine(),
+  refetchInterval: 2000,
+});

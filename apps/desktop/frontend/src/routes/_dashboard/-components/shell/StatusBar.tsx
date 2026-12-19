@@ -8,6 +8,7 @@ import { KeyRound, UserRound } from "lucide-react";
 import { BackgroundTasksItem } from "./BackgroundTasksItem";
 import { PerfItem } from "./PerfItem";
 import { SyncItem } from "./SyncItem";
+import { VersionItem } from "./VersionItem";
 
 const itemClass =
   "inline-flex h-5 items-center gap-1.5 rounded-sm px-1.5 whitespace-nowrap hover:bg-base-content/10 hover:text-base-content";
@@ -59,6 +60,7 @@ export function StatusBar() {
       <div className="flex min-w-0 items-center gap-0.5">
         {desktop ? <PerfItem itemClass={itemClass} /> : null}
         {desktop ? <AccountItem /> : null}
+        {desktop ? <VersionItem itemClass={itemClass} /> : null}
       </div>
     </footer>
   );

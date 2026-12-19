@@ -41,11 +41,11 @@ export function CancelIndexing(): $CancellablePromise<void> {
 }
 
 /**
- * CoolDown reports whether background indexing rests between embeds so the
- * CPU stays cool (on by default).
+ * CoreThreads reports how many threads each core mode means on this machine,
+ * so the page can say "4 of 8" rather than just "balanced".
  */
-export function CoolDown(): $CancellablePromise<boolean> {
-    return $Call.ByID(1617041651);
+export function CoreThreads(): $CancellablePromise<{ [_ in $models.CoreMode]?: number } | null> {
+    return $Call.ByID(3559302982);
 }
 
 /**
@@ -124,6 +124,14 @@ export function Prepare(): $CancellablePromise<void> {
 }
 
 /**
+ * PurgeStoredVectors deletes one model key's vectors (and rebuilds them if
+ * it is the active model).
+ */
+export function PurgeStoredVectors(model: string): $CancellablePromise<void> {
+    return $Call.ByID(3255857826, model);
+}
+
+/**
  * Ready reports whether the active model is downloaded, so search can run.
  */
 export function Ready(): $CancellablePromise<boolean> {
@@ -153,12 +161,13 @@ export function RevealModel(id: string): $CancellablePromise<void> {
 }
 
 /**
- * Search finds the rows nearest in meaning to query, across every searchable
- * collection, nearest first. A newer call cancels this one, which then
- * returns context.Canceled; the frontend ignores results of old queries.
+ * Search finds the rows nearest in meaning to query, nearest first, in the
+ * given collections ([] searches every searchable one). A newer call cancels
+ * this one, which then returns context.Canceled; the frontend ignores
+ * results of old queries.
  */
-export function Search(query: string, limit: number): $CancellablePromise<$models.SearchHit[] | null> {
-    return $Call.ByID(2466701626, query, limit);
+export function Search(query: string, limit: number, collections: string[] | null): $CancellablePromise<$models.SearchHit[] | null> {
+    return $Call.ByID(2466701626, query, limit, collections);
 }
 
 /**
@@ -172,10 +181,20 @@ export function SelectModel(id: string): $CancellablePromise<void> {
 }
 
 /**
- * SetCoolDown turns the rests on or off and remembers the choice.
+ * SetSettings saves new embedding settings and applies them: the model
+ * manager gets the new thread count (it reopens the model on the next embed),
+ * and the indexer the rest.
  */
-export function SetCoolDown(on: boolean): $CancellablePromise<void> {
-    return $Call.ByID(2280400771, on);
+export function SetSettings(settings: $models.EmbeddingSettings): $CancellablePromise<$models.EmbeddingSettings> {
+    return $Call.ByID(1356840295, settings);
+}
+
+/**
+ * Settings returns the user's embedding settings: on/off, cool-down and how
+ * many cores an embed may use.
+ */
+export function Settings(): $CancellablePromise<$models.EmbeddingSettings> {
+    return $Call.ByID(2160317047);
 }
 
 /**
@@ -184,4 +203,20 @@ export function SetCoolDown(on: boolean): $CancellablePromise<void> {
  */
 export function Status(): $CancellablePromise<$models.Progress> {
     return $Call.ByID(2056332636);
+}
+
+/**
+ * StoredVectorModels lists the model keys that have vectors, with counts.
+ */
+export function StoredVectorModels(): $CancellablePromise<$models.StoredVectorModel[] | null> {
+    return $Call.ByID(3605000564);
+}
+
+/**
+ * StoredVectors pages through the vectors the indexer has written, for the
+ * Stored vectors tab. Wails turns this exported method into a TypeScript
+ * function taking a StoredVectorQuery object.
+ */
+export function StoredVectors(query: $models.StoredVectorQuery): $CancellablePromise<$models.StoredVectorPage> {
+    return $Call.ByID(924096595, query);
 }

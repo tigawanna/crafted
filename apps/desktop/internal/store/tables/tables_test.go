@@ -45,7 +45,7 @@ func TestMigrateIsIdempotent(t *testing.T) {
 	}
 	var tables int
 	if err := db.QueryRow(`SELECT COUNT(*) FROM sqlite_schema
-		WHERE type = 'table' AND name IN ('resume', 'resume_ai_message', 'store_embeddings')`).Scan(&tables); err != nil {
+		WHERE type = 'table' AND name IN ('resume', 'resume_ai_message', 'store_embedding_chunks')`).Scan(&tables); err != nil {
 		t.Fatal(err)
 	}
 	if tables != 3 {

@@ -78,8 +78,8 @@ export function BackgroundTasksItem({ itemClass }: { itemClass: string }) {
         </ul>
         <div className="flex items-center justify-between gap-2 border-t border-base-content/10 px-3 py-2">
           <Link
-            to="/settings"
-            hash="embedding-activity"
+            to="/embeddings"
+            search={{ tab: "activity" }}
             className="text-xs text-muted-foreground hover:text-base-content"
             onClick={() => setOpen(false)}
           >

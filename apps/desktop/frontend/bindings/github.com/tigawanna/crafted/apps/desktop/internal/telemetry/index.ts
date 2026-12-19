@@ -10,6 +10,8 @@ export type {
     AgentHealth,
     AgentRun,
     AgentToolCall,
+    GPULoad,
+    MachineLoad,
     MinuteStats,
     Sample,
     Settings,

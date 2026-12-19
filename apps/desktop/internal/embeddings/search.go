@@ -27,7 +27,11 @@ type SearchHit struct {
 // search embeds the query once and asks every searchable collection for its
 // nearest rows, then keeps the closest overall. The store's Similar does the
 // vec_distance_cosine scan; vectors of another length are skipped there.
-func (ix *Indexer) search(ctx context.Context, query string, limit int) ([]SearchHit, error) {
+//
+// collections narrows the search ([] or nil means every collection). It must
+// be applied here, not by the caller: filtering a global top 30 afterwards
+// loses every row of a small collection that ranked 31st or lower.
+func (ix *Indexer) search(ctx context.Context, query string, limit int, collections []string) ([]SearchHit, error) {
 	query = strings.TrimSpace(query)
 	hits := []SearchHit{} // non-nil, so the frontend gets [] rather than null
 	if query == "" {
@@ -35,11 +39,18 @@ func (ix *Indexer) search(ctx context.Context, query string, limit int) ([]Searc
 	}
 	limit = min(max(limit, 1), maxHits)
 	defer telemetry.Begin("embeddings: search")()
+	maxDistance := MaxDistance
+	if ix.opts.MaxDistance > 0 {
+		maxDistance = ix.opts.MaxDistance
+	}
 	vector, err := ix.opts.Models.EmbedQuery(ctx, query)
 	if err != nil {
 		return nil, err
 	}
 	for _, config := range searchables {
+		if len(collections) > 0 && !slices.Contains(collections, config.ID) {
+			continue
+		}
 		if !store.Searchable(ix.opts.Store, config.ID) {
 			continue
 		}
@@ -48,6 +59,9 @@ func (ix *Indexer) search(ctx context.Context, query string, limit int) ([]Searc
 			return nil, err
 		}
 		for _, match := range matches {
+			if match.Distance > maxDistance {
+				break // matches come nearest first, so the rest are further
+			}
 			hits = append(hits, SearchHit{
 				Collection: config.ID,
 				Label:      config.Label,

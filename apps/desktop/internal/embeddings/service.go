@@ -151,12 +151,27 @@ func (s *Service) CancelDownload() { s.models.CancelDownload() }
 // Reindex re-embeds every row now (the page's button).
 func (s *Service) Reindex() { s.indexer.Reindex() }
 
-// CoolDown reports whether background indexing rests between embeds so the
-// CPU stays cool (on by default).
-func (s *Service) CoolDown() bool { return s.indexer.CoolDown() }
+// Settings returns the user's embedding settings: on/off, cool-down and how
+// many cores an embed may use.
+func (s *Service) Settings() EmbeddingSettings { return s.indexer.Settings() }
 
-// SetCoolDown turns the rests on or off and remembers the choice.
-func (s *Service) SetCoolDown(on bool) error { return s.indexer.SetCoolDown(on) }
+// SetSettings saves new embedding settings and applies them: the model
+// manager gets the new thread count (it reopens the model on the next embed),
+// and the indexer the rest.
+func (s *Service) SetSettings(settings EmbeddingSettings) (EmbeddingSettings, error) {
+	settings = settings.normalized()
+	s.models.SetThreads(ThreadsFor(settings.Cores))
+	if err := s.indexer.SetSettings(settings); err != nil {
+		return s.indexer.Settings(), err
+	}
+	return settings, nil
+}
+
+// CoreThreads reports how many threads each core mode means on this machine,
+// so the page can say "4 of 8" rather than just "balanced".
+func (s *Service) CoreThreads() map[CoreMode]int {
+	return map[CoreMode]int{CoresBalanced: ThreadsFor(CoresBalanced), CoresAll: ThreadsFor(CoresAll)}
+}
 
 // Counts returns how many rows of each searchable collection have a vector
 // for the active model, next to how many rows there are.
@@ -169,10 +184,34 @@ func (s *Service) DeleteEmbeddings() error {
 	return s.indexer.forgetAll(context.Background())
 }
 
-// Search finds the rows nearest in meaning to query, across every searchable
-// collection, nearest first. A newer call cancels this one, which then
-// returns context.Canceled; the frontend ignores results of old queries.
-func (s *Service) Search(query string, limit int) ([]SearchHit, error) {
+// StoredVectors pages through the vectors the indexer has written, for the
+// Stored vectors tab. Wails turns this exported method into a TypeScript
+// function taking a StoredVectorQuery object.
+func (s *Service) StoredVectors(query StoredVectorQuery) (StoredVectorPage, error) {
+	return s.indexer.storedVectors(context.Background(), query)
+}
+
+// StoredVectorModels lists the model keys that have vectors, with counts.
+func (s *Service) StoredVectorModels() ([]StoredVectorModel, error) {
+	return s.indexer.storedModels(context.Background())
+}
+
+// PurgeStoredVectors deletes one model key's vectors (and rebuilds them if
+// it is the active model).
+func (s *Service) PurgeStoredVectors(model string) error {
+	return s.indexer.purgeModel(context.Background(), model)
+}
+
+// Search finds the rows nearest in meaning to query, nearest first, in the
+// given collections ([] searches every searchable one). A newer call cancels
+// this one, which then returns context.Canceled; the frontend ignores
+// results of old queries.
+func (s *Service) Search(query string, limit int, collections []string) ([]SearchHit, error) {
+	// Embedding is off in Settings: no search by meaning, keyword search
+	// carries on alone.
+	if !s.indexer.Enabled() {
+		return nil, nil
+	}
 	ctx, cancel := context.WithCancel(context.Background())
 	s.searchMu.Lock()
 	if s.cancelSearch != nil {
@@ -182,5 +221,5 @@ func (s *Service) Search(query string, limit int) ([]SearchHit, error) {
 	s.searchMu.Unlock()
 	// The search runs outside searchMu, so the next call can cancel it.
 	defer cancel() // releases the context's resources once we return
-	return s.indexer.search(ctx, query, limit)
+	return s.indexer.search(ctx, query, limit, collections)
 }

@@ -16,8 +16,10 @@ import (
 // only went faster at the same heat. Rests are what cooled it: about 20 °C
 // lower on average, fans ~700 rpm slower.
 //
-// Manual passes (the Re-index button, a model switch or download) are not
-// paced: the user is waiting for those.
+// Manual passes (the Re-index button, a model switch or download) skip the
+// cool-down rests: the user is waiting for those. The automatic cool-down in
+// throttle.go still applies to every pass when the machine is under heavy
+// load.
 
 // maxRest bounds one rest, in case a single embed was unusually slow.
 const maxRest = 3 * time.Second
@@ -36,10 +38,14 @@ func duty(tempC float64, ok bool) float64 {
 }
 
 // rest waits off the remainder of the duty cycle after an embed that took
-// busy. It returns early with ctx's error when the pass is stopped, so Stop,
-// Pause and app exit never wait on a sleeping indexer.
-func rest(ctx context.Context, busy time.Duration) error {
-	share := duty(cpuTempC())
+// busy, given the share of time embedding may be busy (paceShare in
+// throttle.go; 1 means no rest). It returns early with ctx's error when the
+// pass is stopped, so Stop, Pause and app exit never wait on a sleeping
+// indexer.
+func rest(ctx context.Context, busy time.Duration, share float64) error {
+	if share >= 1 || share <= 0 {
+		return nil
+	}
 	pause := min(time.Duration(float64(busy)*(1-share)/share), maxRest)
 	if pause <= 0 {
 		return nil

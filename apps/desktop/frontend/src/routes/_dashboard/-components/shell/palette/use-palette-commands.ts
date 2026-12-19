@@ -48,15 +48,21 @@ export function usePaletteCommands({
     },
     {
       id: "settings.embeddings",
-      label: "Settings: Embedding models",
+      label: "Embeddings: Models",
       group: "Settings",
-      run: open("/settings#embedding-models"),
+      run: open("/embeddings?tab=models"),
     },
     {
       id: "settings.activity",
-      label: "Settings: Indexing activity",
+      label: "Embeddings: Indexing activity",
       group: "Settings",
-      run: open("/settings#embedding-activity"),
+      run: open("/embeddings?tab=activity"),
+    },
+    {
+      id: "settings.embedding-switches",
+      label: "Settings: Embeddings",
+      group: "Settings",
+      run: open("/settings#embeddings"),
     },
     {
       id: "settings.sync",

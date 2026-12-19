@@ -6,11 +6,20 @@ export {
     Service
 };
 
+export {
+    CoreMode
+} from "./models.js";
+
 export type {
     CollectionCount,
     EmbeddingModelStatus,
+    EmbeddingSettings,
     IndexRun,
     IndexStatus,
     Progress,
-    SearchHit
+    SearchHit,
+    StoredVector,
+    StoredVectorModel,
+    StoredVectorPage,
+    StoredVectorQuery
 } from "./models.js";

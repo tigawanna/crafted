@@ -104,3 +104,41 @@ func TestEmbeddingInputValidation(t *testing.T) {
 		}
 	}
 }
+
+func TestSimilarRanksARowByItsClosestChunk(t *testing.T) {
+	ctx := context.Background()
+	service := openTestService(t, filepath.Join(t.TempDir(), "chunks.db"))
+	if err := service.Apply([]Op{
+		{Type: OpInsert, Collection: "resumeSkill", Key: "long", Row: map[string]any{"id": "long", "name": "Long"}},
+		{Type: OpInsert, Collection: "resumeSkill", Key: "short", Row: map[string]any{"id": "short", "name": "Short"}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	save := func(key string, vectors ...[]float32) { // variadic: any number of chunks
+		t.Helper()
+		if err := SaveEmbedding(ctx, service, "resumeSkill", key, EmbeddingState{Model: "m", ContentHash: key}, vectors); err != nil {
+			t.Fatalf("save %s: %v", key, err)
+		}
+	}
+	// The long row's second chunk is the one about the query.
+	save("long", []float32{0, 0, 1}, []float32{1, 0, 0})
+	save("short", []float32{0.8, 0.2, 0})
+
+	matches, err := service.Similar("resumeSkill", []float32{1, 0, 0}, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(matches) != 2 || matches[0].Key != "long" || matches[0].Distance > 1e-6 || matches[1].Key != "short" {
+		t.Fatalf("matches = %+v", matches)
+	}
+
+	// Saving fewer chunks drops the old extra ones.
+	save("long", []float32{0, 0, 1})
+	matches, err = service.Similar("resumeSkill", []float32{1, 0, 0}, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(matches) != 2 || matches[0].Key != "short" || matches[1].Key != "long" {
+		t.Fatalf("after shrinking = %+v", matches)
+	}
+}

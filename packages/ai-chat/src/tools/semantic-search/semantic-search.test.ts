@@ -50,12 +50,43 @@ describe("semantic_search", () => {
     });
     const result = await semanticSearch({
       context: context(),
-      input: { query: "server side work in go", collections: ["job"] },
+      input: { query: "go services", collections: ["job"] },
     });
     expect(result.mode).toBe("hybrid");
     expect(result.note).toBeUndefined();
     expect(result.hits[0]).toMatchObject({ id: "acme", matchedBy: "both", detail: "Acme" });
     expect(result.hits.map((hit) => hit.collection)).not.toContain("coverLetter");
+  });
+
+  it("needs every word for a words hit when fusing with meaning", async () => {
+    seed();
+    setSemanticSearchProvider({ provider: { ready: async () => true, search: async () => [] } });
+    // "remote" is in Acme's row and "react" in Globex's, but no row has both.
+    const fused = await semanticSearch({ context: context(), input: { query: "remote react" } });
+    expect(fused.hits).toEqual([]);
+    setSemanticSearchProvider({ provider: undefined });
+    // Words alone: any word counts.
+    const alone = await semanticSearch({ context: context(), input: { query: "remote react" } });
+    expect(alone.hits.map((hit) => hit.id).sort()).toEqual(["acme", "globex"]);
+  });
+
+  it("asks the provider for the requested collections only", async () => {
+    seed();
+    const asked: Array<readonly string[]> = [];
+    setSemanticSearchProvider({
+      provider: {
+        ready: async () => true,
+        search: async ({ collections }) => {
+          asked.push(collections);
+          return [];
+        },
+      },
+    });
+    await semanticSearch({
+      context: context(),
+      input: { query: "letters", collections: ["coverLetter"] },
+    });
+    expect(asked).toEqual([["coverLetter"]]);
   });
 
   it("falls back to words while the model is not ready", async () => {

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	goruntime "runtime"
 	"strconv"
 	"strings"
 
@@ -16,6 +17,8 @@ import (
 	"github.com/tigawanna/crafted/apps/desktop/internal/buildinfo"
 	"github.com/tigawanna/crafted/apps/desktop/internal/devenv"
 	"github.com/tigawanna/crafted/apps/desktop/internal/embeddings"
+	"github.com/tigawanna/crafted/apps/desktop/internal/releases"
+	"github.com/tigawanna/crafted/apps/desktop/internal/reveal"
 	"github.com/tigawanna/crafted/apps/desktop/internal/store"
 	"github.com/tigawanna/crafted/apps/desktop/internal/telemetry"
 	"github.com/tigawanna/crafted/apps/desktop/internal/updater"
@@ -113,29 +116,34 @@ func main() {
 	embeddings.AdoptModels(modelsDir, []string{filepath.Join(xdg.DataHome, "CraVfted", "embeddings")}, func(format string, args ...any) {
 		logger.Info(fmt.Sprintf(format, args...))
 	})
+	// The user's Settings → Embeddings choices (on/off, cool-down, cores).
+	// The indexer reads the same file; the model manager only needs the core
+	// mode, to open the model with the right thread count.
+	embeddingPrefsPath := filepath.Join(xdg.ConfigHome, "CraVfted", "embeddings-indexer.json")
 	embeddingModels := embeddings.NewEmbeddingModelManager(embeddings.EmbeddingModelManagerOptions{
 		Catalog:         embeddingCatalog(),
 		ModelsDir:       modelsDir,
 		AppName:         buildinfo.Name,
 		PreferencesPath: filepath.Join(xdg.ConfigHome, "CraVfted", "embeddings.json"),
 		SequenceLength:  embeddingSequenceLength(),
-		// A quarter of the logical CPUs (1–4 threads); paced passes keep
-		// even that from running flat out. See internal/embeddings/threads.go.
-		Threads: embeddings.DefaultThreads(),
+		// Balanced: a quarter of the logical CPUs (1–4 threads); turbo: all
+		// of them. Paced passes keep either from running flat out for long.
+		// See internal/embeddings/threads.go.
+		Threads: embeddings.ThreadsFor(embeddings.LoadEmbeddingSettings(embeddingPrefsPath).Cores),
 		OnProgress: func(p embeddings.Progress) {
 			if app := application.Get(); app != nil {
 				app.Event.Emit(embeddings.ProgressEvent, p)
 			}
 		},
 	})
-	// The indexer keeps store_embeddings in step with the rows: on change,
+	// The indexer keeps store_embedding_chunks in step with the rows: on change,
 	// every 14 days, and from the page's button. The embeddings service
 	// starts it in ServiceStartup and stops it in ServiceShutdown.
 	embeddingIndexer := embeddings.NewIndexer(embeddings.IndexerOptions{
 		Store:        storeService,
 		Models:       embeddingModels,
 		SchedulePath: filepath.Join(xdg.ConfigHome, "CraVfted", "embeddings-index.json"),
-		PrefsPath:    filepath.Join(xdg.ConfigHome, "CraVfted", "embeddings-indexer.json"),
+		PrefsPath:    embeddingPrefsPath,
 		Log:          logger,
 		OnStatus: func(status embeddings.IndexStatus) {
 			if app := application.Get(); app != nil {
@@ -166,6 +174,18 @@ func main() {
 		},
 	})
 
+	// Versions for the status bar and Settings → About: the running one, the
+	// newest on GitHub, and the five before this one (downloaded on request
+	// into ~/Downloads/CraVfted/<version>/).
+	releasesService := releases.NewReleasesService(releases.Options{
+		Repository:     "tigawanna/crafted",
+		TagPrefix:      "desktop-v",
+		CurrentVersion: buildinfo.Version,
+		MatchAsset:     releases.AssetMatcher("cravfted", goruntime.GOOS, goruntime.GOARCH),
+		DownloadDir:    filepath.Join(xdg.UserDirs.Download, buildinfo.Name),
+		Reveal:         reveal.Path,
+	})
+
 	// Create a new Wails application by providing the necessary options.
 	// Variables 'Name' and 'Description' are for application metadata.
 	// 'Assets' configures the asset server with the 'FS' variable pointing to the frontend files.
@@ -184,6 +204,7 @@ func main() {
 			application.NewService(storeService),
 			application.NewService(embeddings.NewService(embeddingModels, embeddingIndexer)),
 			application.NewService(telemetry.NewService(telemetryMonitor)),
+			application.NewService(releasesService),
 		},
 		// Linux and Windows start a new process per deep-link open; forward its
 		// URL to the running instance instead of opening a second window.
@@ -242,6 +263,8 @@ func main() {
 	// Other builds get the no-op stand-ins in internal/updater/updater_dev.go.
 	if err := updater.Init(app, logger); err != nil {
 		logger.Error("updater unavailable", "error", err)
+	} else {
+		releases.SetInstaller(releasesService, updater.Installer(app))
 	}
 	updater.CheckOnLaunch(app, logger)
 

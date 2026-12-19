@@ -4,8 +4,10 @@
    button, and a progress bar while it runs.
 
    Three looks, so the state reads at a glance: the active model has a solid
-   primary border and tint; a downloaded one a plain raised card; one not on
-   disk a dashed outline. Every row lifts on hover. */
+   primary outline and tint; a downloaded one a plain raised card; one not on
+   disk an outline with no fill. Every row lifts on hover. Outlines are rings
+   (box-shadow), not borders: the shared dark theme hides every border
+   (packages/ui/src/styles/base.css), and a ring still shows. */
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
@@ -66,7 +68,7 @@ export function ModelRow({ model }: { model: EmbeddingModelStatus }) {
   return (
     <li
       className={cn(
-        "group flex items-center gap-4 rounded-lg border px-4 py-3 transition-colors",
+        "group flex items-center gap-4 rounded-lg px-4 py-3 ring-1 ring-inset transition-colors",
         rowLook({ active: model.active, downloaded: model.downloaded }),
         switchable && "cursor-pointer",
       )}
@@ -144,11 +146,11 @@ export function ModelRow({ model }: { model: EmbeddingModelStatus }) {
 }
 
 function rowLook({ active, downloaded }: { active: boolean; downloaded: boolean }) {
-  if (active) return "border-primary/70 bg-primary/10 hover:border-primary";
+  if (active) return "bg-primary/10 ring-primary/70 hover:ring-primary";
   if (downloaded) {
-    return "border-base-content/15 bg-base-200/60 hover:border-base-content/35 hover:bg-base-200";
+    return "bg-base-200/60 ring-base-content/15 hover:bg-base-200 hover:ring-base-content/35";
   }
-  return "border-dashed border-base-content/20 hover:border-base-content/40 hover:bg-base-200/40";
+  return "ring-base-content/20 hover:bg-base-200/40 hover:ring-base-content/40";
 }
 
 export function IconAction({

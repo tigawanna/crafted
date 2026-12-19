@@ -3,6 +3,7 @@ import { CatIcon } from "@/components/icon/cat/CatIcon";
 import type { SidebarItem } from "@/components/sidebar/types";
 import {
   Award,
+  Brain,
   Briefcase,
   Contact,
   FileText,
@@ -52,5 +53,6 @@ export const desktopPrimaryRoutes = [
 
 export const desktopAccountRoutes = [
   { title: "Sync events", href: "/events", icon: Inbox },
+  { title: "Embeddings", href: "/embeddings", icon: Brain },
   { title: "Settings", href: "/settings", icon: Settings },
 ] satisfies SidebarItem[];

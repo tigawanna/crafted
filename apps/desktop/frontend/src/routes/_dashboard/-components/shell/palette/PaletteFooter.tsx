@@ -19,8 +19,8 @@ export function PaletteFooter({
         {!commandMode && semanticReady ? "Words and meaning" : null}
         {!commandMode && !semanticReady ? (
           <Link
-            to="/settings"
-            hash="embedding-models"
+            to="/embeddings"
+            search={{ tab: "models" }}
             onClick={closePalette}
             className="hover:text-base-content"
           >

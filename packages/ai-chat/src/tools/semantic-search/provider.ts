@@ -14,7 +14,13 @@ export type SemanticHit = {
 export type SemanticSearchProvider = {
   /** False while no embedding model is downloaded and selected. */
   ready: () => Promise<boolean>;
-  search: (input: { query: string; limit: number }) => Promise<SemanticHit[]>;
+  /** `collections` must be applied by the provider, before its limit: a
+   *  filter after a global top-N drops rows of small collections. */
+  search: (input: {
+    query: string;
+    limit: number;
+    collections: readonly string[];
+  }) => Promise<SemanticHit[]>;
 };
 
 let current: SemanticSearchProvider | undefined;

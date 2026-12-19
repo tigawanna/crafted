@@ -94,3 +94,7 @@ func (s *Service) RevealAgentRuns() error {
 	}
 	return reveal.Path(dir)
 }
+
+// Machine reports the whole machine's CPU, memory and GPU load (see
+// machine.go). The Embeddings page polls it for its small usage widgets.
+func (s *Service) Machine() MachineLoad { return Machine() }
