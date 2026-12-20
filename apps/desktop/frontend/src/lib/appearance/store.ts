@@ -63,6 +63,25 @@ let state: AppearanceState = typeof window === "undefined" ? DEFAULT_STATE : rea
 const listeners = new Set<() => void>();
 applyAppearance({ state });
 
+type ColorOverrides = Pick<AppearanceState, ColorKey>;
+
+function pickColors({ value }: { value: AppearanceState }): ColorOverrides {
+  return {
+    accent: value.accent,
+    primary: value.primary,
+    background: value.background,
+    text: value.text,
+  };
+}
+
+/** The colours the user started from: what Cancel goes back to. It moves whenever colours
+    are settled (a theme applied or saved, a mode picked, a reset), not on each tweak. */
+let colorBaseline: ColorOverrides = pickColors({ value: state });
+
+function rebaseline(): void {
+  colorBaseline = pickColors({ value: state });
+}
+
 function publish({ next }: { next: Partial<AppearanceState> }): void {
   state = { ...state, ...next };
   applyAppearance({ state });
@@ -91,6 +110,7 @@ const CLEARED_COLORS = {
 /** Leaving a custom theme drops its colours so the built-in mode paints in full. */
 export function setThemeMode({ mode }: { mode: ThemeMode }): void {
   persist({ next: mode === "custom" ? { mode } : { ...CLEARED_COLORS, mode } });
+  rebaseline();
 }
 
 export function applyCustomTheme({ theme }: { theme: CustomTheme }): void {
@@ -104,6 +124,7 @@ export function applyCustomTheme({ theme }: { theme: CustomTheme }): void {
       text: normalizeColor({ raw: theme.text }),
     },
   });
+  rebaseline();
 }
 
 export function setColor({ key, color }: { key: ColorKey; color: string | null }): void {
@@ -120,6 +141,23 @@ export function setTextScale({ value }: { value: number }): void {
 
 export function resetAppearance(): void {
   persist({ next: { ...DEFAULT_STATE, systemDark: prefersDark() } });
+  rebaseline();
+}
+
+/** True once any colour differs from where the user started. */
+export function hasColorEdits({ value }: { value: AppearanceState }): boolean {
+  return COLOR_KEYS.some((key) => value[key] !== colorBaseline[key]);
+}
+
+/** Puts the colours back to where the user started. */
+export function cancelColorEdits(): void {
+  persist({ next: { ...colorBaseline } });
+}
+
+/** Accepts the current colours as the new starting point (after saving them). */
+export function commitColorEdits(): void {
+  rebaseline();
+  publish({ next: {} });
 }
 
 export function isAtDefaults({ value }: { value: AppearanceState }): boolean {

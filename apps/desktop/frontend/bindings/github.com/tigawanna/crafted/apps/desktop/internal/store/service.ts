@@ -117,9 +117,9 @@ export function Path(): $CancellablePromise<string> {
 }
 
 /**
- * PutEmbedding stores (or replaces) the vector for one row. The row itself is
- * not checked: an embedding can arrive before or after its row, and Similar
- * only returns embeddings whose row exists.
+ * PutEmbedding stores (or replaces) the vector for one row, as its only
+ * chunk. The row itself is not checked: an embedding can arrive before or
+ * after its row, and Similar only returns embeddings whose row exists.
  */
 export function PutEmbedding(collection: string, key: string, vector: number[] | null): $CancellablePromise<void> {
     return $Call.ByID(3593200291, collection, key, vector);
@@ -184,6 +184,10 @@ export function SetSyncTarget(input: $models.SyncTargetInput): $CancellablePromi
 /**
  * Similar returns the rows closest to vector, nearest first, in one query:
  * the JOIN fetches each row's columns and drops embeddings of deleted rows.
+ * A row with several chunks is ranked by its closest one: GROUP BY folds the
+ * chunks into one result and min() keeps the best distance. (SQLite lets the
+ * row's own columns sit beside min() without being grouped; they are the
+ * same for every chunk of a row.)
  * It scans every embedding of the collection (no vector index), which is
  * fine for the few thousand rows a desktop holds.
  */

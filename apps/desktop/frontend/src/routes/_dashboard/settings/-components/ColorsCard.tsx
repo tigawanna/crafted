@@ -7,15 +7,15 @@ import { SavedThemesList } from "./SavedThemesList";
 import { SettingsCard } from "./SettingsCard";
 import { useCurrentColors } from "./use-current-colors";
 
-const ACCENT_PRESETS = [
-  { name: "Terracotta", color: "#b65e37" },
-  { name: "Indigo", color: "#6366f1" },
-  { name: "Violet", color: "#8b5cf6" },
-  { name: "Teal", color: "#0d9488" },
+/** The rainbow, so no two quick picks look alike. */
+const PRIMARY_PRESETS = [
+  { name: "Red", color: "#dc2626" },
+  { name: "Orange", color: "#ea580c" },
+  { name: "Yellow", color: "#eab308" },
+  { name: "Green", color: "#16a34a" },
   { name: "Blue", color: "#2563eb" },
-  { name: "Lime", color: "#65a30d" },
-  { name: "Rose", color: "#e11d48" },
-  { name: "Amber", color: "#d97706" },
+  { name: "Indigo", color: "#4338ca" },
+  { name: "Violet", color: "#9333ea" },
 ];
 
 const FIELDS: ReadonlyArray<{ key: ColorKey; label: string }> = [
@@ -35,30 +35,30 @@ export function ColorsCard() {
       title="Colors"
       description="Accent tints badges and highlights. Primary fills action buttons and picks readable text automatically. Background and text reshape the rest of the palette."
     >
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Accent color presets">
-        {ACCENT_PRESETS.map((preset) => {
-          const selected = appearance.accent === preset.color;
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Primary color presets">
+        {PRIMARY_PRESETS.map((preset) => {
+          const selected = appearance.primary === preset.color;
           return (
             <Button
               key={preset.color}
               variant="ghost"
               size="icon-xs"
               title={preset.name}
-              aria-label={`${preset.name} accent`}
+              aria-label={`${preset.name} primary`}
               aria-pressed={selected}
               style={{ backgroundColor: preset.color }}
               className={`size-7 rounded-full ring-offset-2 ring-offset-base-100 ${selected ? "ring-2 ring-base-content" : ""}`}
-              onClick={() => setColor({ key: "accent", color: preset.color })}
+              onClick={() => setColor({ key: "primary", color: preset.color })}
             />
           );
         })}
         <Button
-          title="Use the theme's default accent"
-          aria-pressed={appearance.accent === null}
+          title="Use the theme's default primary"
+          aria-pressed={appearance.primary === null}
           variant="outline"
           size="icon-xs"
           className="size-7 rounded-full"
-          onClick={() => setColor({ key: "accent", color: null })}
+          onClick={() => setColor({ key: "primary", color: null })}
         >
           <Palette className="size-3.5" aria-hidden />
         </Button>
