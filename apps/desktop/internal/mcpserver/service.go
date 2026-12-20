@@ -1,6 +1,6 @@
 // Package mcpserver lets outside agents (Claude Code, Claude Desktop, any MCP
 // client) use the user's local library over the Model Context Protocol.
-// Plan: docs/desktop/05-mcp.md. Loopback HTTP, off unless CRAVFTED_MCP=1.
+// Design: docs/desktop.md (MCP). Loopback HTTP, off unless CRAVFTED_MCP=1.
 // The tools run in Go against the store, with no window needed: reads are
 // generic; writes go through named tools that check every row against the
 // page's own row schemas (generated from Zod) before it becomes an event.

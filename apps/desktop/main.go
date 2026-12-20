@@ -109,7 +109,7 @@ func main() {
 		go func() { _, _ = storeService.SyncNow() }()
 	})
 
-	// Local embeddings (docs/desktop/04-03): model manager and indexer,
+	// Local embeddings (docs/desktop.md, Embeddings and search): model manager and indexer,
 	// built in embeddings_setup.go so the headless command can share them.
 	embeddingModels, embeddingIndexer := newEmbeddings(storeService, logger)
 
@@ -175,7 +175,7 @@ func main() {
 				xdg.UserDirs.Documents,
 				logger,
 			)),
-			// Outside agents over MCP (docs/desktop/05-mcp.md): loopback only,
+			// Outside agents over MCP (docs/desktop.md, MCP): loopback only,
 			// off unless CRAVFTED_MCP=1. Last in the list, so it stops first
 			// on shutdown, before the store it reads and writes closes.
 			application.NewService(mcpserver.NewService(mcpserver.Deps{

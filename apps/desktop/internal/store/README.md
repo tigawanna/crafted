@@ -10,27 +10,33 @@ The database driver is [liustack/sqlite](https://github.com/liustack/sqlite):
 SQLite in pure Go (no cgo), opened in `open.go` with `vec.Option()` so every
 connection has the `ext/vec` vector functions. It defaults to WAL,
 `BEGIN IMMEDIATE` and a 5 s `busy_timeout`. Decision D5a in
-[`docs/desktop/03-local-persistence.md`](../../../../docs/desktop/03-local-persistence.md)
+[`docs/desktop.md`](../../../../docs/desktop.md#decisions)
 says why it replaced Turso.
 
 ## Files
 
-| File            | What it does                                                                               |
-| --------------- | ------------------------------------------------------------------------------------------ |
-| `types.go`      | Bridge shapes (`CollectionSpec`, `Op`, `SyncSummary`) and `store:*` event names.           |
-| `service.go`    | `Service` struct, Wails lifecycle (`ServiceStartup` / `ServiceShutdown`), `Open`, `Apply`. |
-| `open.go`       | Opens the file, runs `tables` migrations, picks a table per collection, starts the engine. |
-| `query.go`      | Reads: `Query`, `Count`, `Get`. These go straight to SQLite, never through the event log.  |
-| `concrete.go`   | `builder`: the dbx query builder for concrete, feature-specific reads (see section 3).     |
-| `sync.go`       | `Sync`, `Status`, `History`, `Forget`, and post-sync maintenance (pruning).                |
-| `autosync.go`   | Background sync loop, the sign-in gate, `SyncNow`.                                         |
-| `deadletter.go` | `DeadLetters`, `RetryDeadLetter`, `DiscardDeadLetter` for the events page.                 |
-| `transport.go`  | HTTP transport to Nest, adding the Firebase ID token to every request.                     |
-| `target.go`     | Per-request server choice (official or custom), URL check, keychain token store.           |
-| `target_store.go` | `SyncTarget`: the saved custom URL (`desktop_sync_target`) and token.                      |
-| `target_switch.go` | `SetSyncTarget`: backup, quiet reset, re-insert, so the library moves servers.             |
-| `reset.go`      | `ResetLocalData` (no events) and `DiscardPending` (drop unpushed events).                  |
-| `vectors.go`    | Embeddings: `PutEmbedding`, `Similar` (nearest rows), pruning of orphaned vectors.         |
+| File                  | What it does                                                                                                     |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `types.go`            | Bridge shapes (`CollectionSpec`, `Op`, `SyncSummary`) and `store:*` event names.                                 |
+| `service.go`          | `Service` struct, Wails lifecycle (`ServiceStartup` / `ServiceShutdown`), `Open`, `Apply`.                       |
+| `open.go`             | Opens the file, runs `tables` migrations, picks a table per collection, starts the engine.                       |
+| `query.go`            | Reads: `Query`, `Count`, `Get`. These go straight to SQLite, never through the event log.                        |
+| `concrete.go`         | `builder`: the dbx query builder for concrete, feature-specific reads (see section 3).                           |
+| `sync.go`             | `Sync`, `Status`, `History`, `Forget`, and post-sync maintenance (pruning).                                      |
+| `autosync.go`         | Background sync loop, the sign-in gate, `SyncNow`.                                                               |
+| `deadletter.go`       | `DeadLetters`, `RetryDeadLetter`, `DiscardDeadLetter` for the events page.                                       |
+| `transport.go`        | HTTP transport to Nest, adding the Firebase ID token to every request.                                           |
+| `target.go`           | Per-request server choice (official or custom), URL check, keychain token store.                                 |
+| `target_store.go`     | `SyncTarget`: the saved custom URL (`desktop_sync_target`) and token.                                            |
+| `target_switch.go`    | `SetSyncTarget`: backup, quiet reset, re-insert, so the library moves servers.                                   |
+| `reset.go`            | `ResetLocalData` (no events) and `DiscardPending` (drop unpushed events).                                        |
+| `vectors.go`          | Embeddings: `PutEmbedding`, `Similar` (nearest rows), pruning of orphaned vectors.                               |
+| `embedding_index.go`  | Index state the embeddings indexer reads and writes (package-level, not bound).                                  |
+| `embedding_browse.go` | Stored-vectors reads: page, count per model, drop one model's vectors.                                           |
+| `access.go`           | Sync preflight: `GET /api/sync/access` once per slot, gating auto-sync.                                          |
+| `schedule.go`         | `SyncSchedule`: slot length so the events page can count down to the next sync.                                  |
+| `external.go`         | Polls the outbox for events another process wrote (headless `cravfted mcp`) and replays them as `store:changed`. |
+| `collections.go`      | `CollectionNames`, `AppCollectionSpecs`: the store opens at startup, before any window.                          |
 
 ### `tables/`: the schema
 

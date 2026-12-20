@@ -16,7 +16,7 @@ Full desktop (Go + WebView):
 pnpm desktop:dev
 ```
 
-That is `turbo run dev --filter=desktop` → `wails3 dev`.
+That is `cd apps/desktop && wails3 task dev` (Go, the Vite frontend on port 6274, and the WebView).
 
 Production binary:
 
@@ -40,13 +40,19 @@ pnpm desktop:build
 
 You need `wails3` on PATH (`go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0`) and Linux WebKitGTK 4.1 (`libwebkit2gtk-4.1-dev`).
 
-Bindings are generated under `frontend/bindings/` from the Go module path. After changing services, from `apps/desktop`:
+Bindings are generated under `frontend/bindings/` from the Go module path. After changing an exported method on a bound service, from `apps/desktop`, then commit `frontend/bindings`:
 
 ```sh
-wails3 generate bindings -ts -i -clean=true
+wails3 task common:generate:bindings
 ```
 
-Go code lives under `internal/` (`auth`, `store`, `applog`, `devenv`); `main.go` keeps the Wails setup. Import a service's bindings as:
+After changing the Drizzle schema in `packages/db`, regenerate the store's tables, Go row structs and row JSON Schemas:
+
+```sh
+wails3 task generate:schema
+```
+
+Go code lives under `internal/` (`auth`, `store`, `embeddings`, `mcpserver`, `telemetry`, `updater`, `applog`, …); `main.go` keeps the Wails setup and `headless_mcp.go` the `cravfted mcp` entry. How the pieces fit: [docs/desktop.md](../../docs/desktop.md). Installing and releasing: [docs/install.md](docs/install.md). Import a service's bindings as:
 
 ```ts
 import * as AuthService from "../bindings/github.com/tigawanna/crafted/apps/desktop/internal/auth/service";

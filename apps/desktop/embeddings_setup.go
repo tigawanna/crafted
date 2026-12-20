@@ -18,7 +18,7 @@ import (
 // application.Get() is nil in the headless command, so the progress
 // callbacks below simply emit nothing there.
 func newEmbeddings(storeService *store.Service, logger *slog.Logger) (*embeddings.EmbeddingModelManager, *embeddings.Indexer) {
-	// Local embeddings (docs/desktop/04-03): EmbeddingGemma on LiteRT. The
+	// Local embeddings (docs/desktop.md, Embeddings and search): EmbeddingGemma on LiteRT. The
 	// runtime library and the models are downloaded on demand from Settings →
 	// Embeddings; nothing native is linked into the binary. The chosen model
 	// and the re-index schedule live under $XDG_CONFIG_HOME/CraVfted.

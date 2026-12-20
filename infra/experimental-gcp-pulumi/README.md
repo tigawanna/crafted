@@ -9,11 +9,9 @@ Pulumi TypeScript for a Firebase/API Gateway/Cloud Run topology. Implemented
 and tested with Pulumi runtime mocks. This stack is a parallel experiment;
 the Alchemy package is the production app.
 
-> **Firebase cutover is implemented but not production-ready.** API Gateway
-> validates Firebase ID tokens, and Nest verifies Google backend identity before
-> trusting forwarded claims. Revocation policy, real staging proof, and final
-> production inputs remain pending. Gateway validation is not a replacement for
-> Nest authorization.
+> **Never applied to production.** The live GCP names below are owned by the
+> Alchemy stack in `infra/gcp`; applying this stack would fight it over the same
+> resources. The topology is kept as a reference sketch only.
 
 ## Mental model
 

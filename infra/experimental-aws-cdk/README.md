@@ -8,7 +8,7 @@
 This package is a leftover CDK sketch for hosting **Nest** (`apps/nest`) on
 AWS. Production cloud is GCP via [`infra/gcp`](../gcp/README.md).
 
-This package is the plan for moving the product onto AWS when usage justifies the bill. Nothing is deployed. About 10 to 20 users a week does not pay for a standing API Gateway, an API Lambda, DynamoDB, CloudFront, and a database. Turso and the current host stay the running system. This CDK app is what `cdk deploy` would build on the day that changes.
+This package is the plan for moving the product onto AWS when usage justifies the bill. Nothing is deployed. About 10 to 20 users a week does not pay for a standing API Gateway, an API Lambda, DynamoDB, CloudFront, and a database. GCP (`infra/gcp`) stays the running system. This CDK app is what `cdk deploy` would build on the day that changes.
 
 The split is deliberate. The API stays a portable Node process. Sync is the part that is allowed to grow into AWS.
 

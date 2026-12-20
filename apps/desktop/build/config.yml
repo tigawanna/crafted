@@ -82,7 +82,7 @@ fileAssociations:
 #    role: Editor
 #    mimeType: image/jpeg  # (optional)
 
-# Custom URL schemes for desktop sign-in callbacks (docs/desktop/01-auth.md).
+# Custom URL schemes for desktop sign-in callbacks (docs/desktop.md, Sign-in).
 # `cravfted-dev` is refused by production Nest; keep both so dev builds work.
 # Run `wails3 task common:update:build-assets` after changing these.
 protocols:

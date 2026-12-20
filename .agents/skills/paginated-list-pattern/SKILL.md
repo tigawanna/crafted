@@ -14,7 +14,7 @@ Page-number lists only. Cursor-paginated APIs need a separate contract; do not m
 
 File placement is `tanstack-src-layout`. Query/mutation style is `web-ui`.
 
-Paths below are relative to `apps/web/src/`.
+Paths below are relative to `packages/ui/src/`, imported as `@/components/...`.
 
 | Utility                       | Path                                          | Role                                                                    |
 | ----------------------------- | --------------------------------------------- | ----------------------------------------------------------------------- |

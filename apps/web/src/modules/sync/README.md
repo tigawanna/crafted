@@ -1,62 +1,43 @@
-# Sync
+# Sync (web client)
 
-> **Partially historical:** the web `server/` tree and cookie/JWT transport
-> described below have moved or are being migrated. Current server authority is
-> in `apps/nest`; follow `docs/firebase.md` for auth changes.
-
-One module, three sides. Shared planners have no I/O. `server/` talks to the event log. `client/` runs in the browser against the local event-sourced database.
+The browser side of managed sync. The server side is Nest
+(`apps/nest/src/sync/`), the shared planners are `@repo/isomorphic/sync/`, and
+the contract is [docs/event-log.md](../../../../../docs/event-log.md). The
+browser database in `data-access-layer/event-sourced/` wires these in;
+background sync runs on the engine's `startAutoSync` with the shared UTC slot
+(`data-access-layer/event-sourced/sync/background-sync.ts`).
 
 ```
 sync/
-├── shared/                 # planners both sides call
-├── server/                 # the user's event log on the server
-│   └── compaction/         # append a device's compaction proposal
-└── client/                 # this device's sync against that log
-    └── compaction/         # plan a proposal after this device syncs
+├── shared/      # re-exports of @repo/isomorphic/sync planners, plus their tests
+└── client/      # this device's sync against Nest
+    ├── access/      # sync preflight (GET /api/sync/access)
+    └── compaction/  # client compaction proposal (still a stub)
 ```
 
-## `shared/` — planners (no server, no browser)
+## `shared/`
+
+Each file re-exports `@repo/isomorphic/sync/*`; the tests next to them run the
+planners from the web side.
 
 | File                       | Entrypoint                | Purpose                                                                                                        |
 | -------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `squash-plan.ts`           | `planSquash`              | Which log events a newer event for the same row supersedes. `planRestore` inverts one.                         |
 | `compact-plan.ts`          | `planCompaction`          | Which unreferenced or duplicate library rows become compaction ops.                                            |
 | `compaction-protocol.ts`   | `compactionEvents`        | Proposal schema and the accept-or-stale rule: the server appends only if the log has not moved past `baseSeq`. |
-| `projection-constraint.ts` | `uniqueConstraintColumns` | Parses SQLite unique and foreign-key errors from projection writes.                                            |
+| `projection-constraint.ts` | `uniqueConstraintColumns` | Parses unique and foreign-key errors from projection writes.                                                   |
 | `sync-reset.ts`            | `userBackendId`           | Marker that makes devices resync from zero after a log rebuild.                                                |
 
-## `server/` — event log
+## `client/`
 
-| File                           | Entrypoint                         | Called from                                                     |
-| ------------------------------ | ---------------------------------- | --------------------------------------------------------------- |
-| `sync-events.server.ts`        | `pushSyncEvents`, `pullSyncEvents` | `routes/api/sync/events.ts`                                     |
-| `squash.server.ts`             | `squashSyncEvents`                 | admin actions, `routes/api/cron/squash-sync-events.ts`          |
-| `squash-incremental.server.ts` | `squashUserLogsIncrementally`      | `squash.server.ts`                                              |
-| `project-legacy.server.ts`     | `projectUnappliedSyncEvents`       | `routes/api/cron/project-sync-events.ts`, after push and squash |
-
-### `server/compaction/`
-
-| File                   | Entrypoint        | Called from                                                   |
-| ---------------------- | ----------------- | ------------------------------------------------------------- |
-| `compaction.server.ts` | `compactOnServer` | `routes/api/sync/compact.ts`, admin compact and prune actions |
-
-The device proposes. The server appends the ops when the log still ends at `baseSeq`. A later proposal comes back stale.
-
-## `client/` — this device
-
-Lives next to the server code so the pair is visible. The browser database in `data-access-layer/event-sourced/collection.ts` wires these in.
-
-| File                    | Entrypoint                  | Purpose                                                           |
-| ----------------------- | --------------------------- | ----------------------------------------------------------------- |
-| `sync-jwt.ts`           | `getSyncAccessToken`        | `GET /api/auth/token` for the Bearer JWT on sync requests.        |
-| `sync-transport.ts`     | `createCookieSyncTransport` | Push and pull over `/api/sync/events` (cookie + Bearer JWT).      |
-| `sync-progress.ts`      | `useSyncTransferProgress`   | Upload and download counters for the sync UI.                     |
-| `sync-push-tuning.ts`   | `installSyncPushTuning`     | Shrinks the push batch after HTTP 413. Stored on the device only. |
-| `stale-replay-guard.ts` | `installStaleReplayGuard`   | Drops a replayed event when the local row is newer.               |
-| `use-sync-status.ts`    | `useEventSourcedSyncStatus` | Live sync status for the open database.                           |
-
-### `client/compaction/`
-
-| File                 | Entrypoint        | Purpose                                      |
-| -------------------- | ----------------- | -------------------------------------------- |
-| `sync-compaction.ts` | `compactOnClient` | Called after a successful sync. Blank shell. |
+| File                            | Entrypoint                              | Purpose                                                                                   |
+| ------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `sync-jwt.ts`                   | `getSyncAccessToken`, `syncAuthHeaders` | Firebase ID token for sync requests, cached per user until near expiry.                   |
+| `sync-transport.ts`             | `createCookieSyncTransport`             | Push and pull over `/api/sync/events` with a Bearer token (no cookies, despite the name). |
+| `sync-slot.ts`                  | `SYNC_SLOT`, `nextSlotAt`               | The 15-minute UTC slot every device shares, with 0–30 s jitter.                           |
+| `access/sync-access.ts`         | `ensureSyncAllowed`                     | Asks `/api/sync/access` once per slot; refuses locally with the reason.                   |
+| `sync-progress.ts`              | `useSyncTransferProgress`               | Upload and download counters for the sync UI.                                             |
+| `sync-push-tuning.ts`           | `installSyncPushTuning`                 | Shrinks the push batch after HTTP 413. Stored on the device only.                         |
+| `stale-replay-guard.ts`         | `installStaleReplayGuard`               | Drops a replayed event when the local row is newer.                                       |
+| `use-sync-status.ts`            | `useEventSourcedSyncStatus`             | Live sync status for the open database.                                                   |
+| `compaction/sync-compaction.ts` | `compactOnClient`                       | Called after a successful sync. Empty: no device proposes compactions yet.                |

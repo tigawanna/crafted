@@ -2,18 +2,18 @@
 
 > **Authentication:** Firebase bearer identity is the only product auth runtime.
 > Better Auth was removed after the dev-only dataset was retired. API Gateway
-> identity forwarding and production cutover checks live in
-> `docs/firebase.md` and `docs/deployment.md`. Do not move this work to Hono.
+> identity forwarding lives in `docs/firebase.md`; deploy steps in
+> `docs/deployment.md`.
 
-HTTP backend for **agentic-json-resume**. Nest owns Firebase identity mapping, Postgres access, API secrets, managed sync, credits/waitlist, admin tooling, and hosted AI streams. The web app talks to it with Firebase ID tokens through a Kubb client generated from Nest’s OpenAPI document.
+HTTP backend for **agentic-json-resume**. Nest owns Firebase identity mapping, Postgres access, API secrets, managed sync, credits/waitlist, admin tooling, and the desktop sign-in handoff. It has no AI routes: the assistants run in the page with the user's own key. The web app talks to it with Firebase ID tokens through a Kubb client generated from Nest’s OpenAPI document.
 
-This process is **not** proxied through the web app (`:3040`) or Hono (`:3100`). Hit Nest directly on `PORT` (default **5040**).
+This process is **not** proxied through the web app (`:3040`). Hit Nest directly on `PORT` (default **5040**), or through API Gateway in production.
 
-| Owns                                                     | Lives in              |
-| -------------------------------------------------------- | --------------------- |
-| Tables, relations, SQL migrations                        | `packages/db`         |
-| Credit / waitlist policy constants                       | `packages/isomorphic` |
-| HTTP, Firebase/Gateway identity, guards, sync, AI, admin | `apps/nest`           |
+| Owns                                                 | Lives in              |
+| ---------------------------------------------------- | --------------------- |
+| Tables, relations, SQL migrations                    | `packages/db`         |
+| Credit / waitlist policy constants                   | `packages/isomorphic` |
+| HTTP, Firebase/Gateway identity, guards, sync, admin | `apps/nest`           |
 
 ## What it serves
 
@@ -21,12 +21,13 @@ This process is **not** proxied through the web app (`:3040`) or Hono (`:3100`).
 | ------------------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | Auth               | `/me`, `/viewer`                    | Firebase bearer identity and stable Postgres user mapping                                                          |
 | Waitlist & credits | `/waitlist`, `/credits`             | Join/claim; wallet + ledger; résumé spend when `CREDITS_ENABLED=true`                                              |
+| Desktop sign-in    | `/auth/desktop/code`, `/token`      | PKCE handoff: the web app mints a one-time code, the desktop redeems it for a Firebase custom token                |
 | Managed sync       | `/sync/events`, `/sync/compact`     | Device event push/pull and compaction proposals                                                                    |
+| Sync preflight     | `GET /sync/access`                  | `{ allowed, reason }` with no side effects; web and desktop ask once per sync slot                                 |
 | Public résumés     | `/public-resumes`                   | `GET /:id` is anonymous; list/rename/unpublish-by-id are admin; publish is the owner                               |
 | GitHub             | `/github`                           | Search / list for import flows                                                                                     |
-| Legacy import      | library + résumé controllers        | Migrated remote-library reads                                                                                      |
+| Legacy import      | `/legacy-import/*`                  | Migrated remote-library and résumé reads                                                                           |
 | Admin              | `/admin/*`                          | Stats, users, waitlist, credits, table browser, event-log — see [docs/nestjs/admin.md](../../docs/nestjs/admin.md) |
-| AI                 | `/ai/*`                             | SSE dashboard / résumé chat (TanStack AI + OpenRouter)                                                             |
 | Probes             | `GET /health`, `GET /ready`         | Root paths, outside `/api` and OpenAPI                                                                             |
 
 Auth, waitlist, credits, rate limits, and sync details: [docs/nestjs/auth-waitlist-credits.md](../../docs/nestjs/auth-waitlist-credits.md).
@@ -73,7 +74,7 @@ That regenerates `apps/web/src/services/nest/generated/` from the live document 
 
 ## Auth model (short)
 
-Routes are **authenticated by default** (`AppAuthGuard`). Use `@Public()` for anonymous access and `@Roles({ roles: ['admin'] })` for admin. Banned users get 403. Direct requests use Firebase bearer tokens; Gateway requests verify the Google backend token before trusting `X-Apigateway-Api-Userinfo`. `PremiumGuard` protects viewer credit routes, and hosted AI checks premium plus the SQL wallet before orchestration.
+Routes are **authenticated by default** (`AppAuthGuard`). Use `@Public()` for anonymous access and `@Roles({ roles: ['admin'] })` for admin. Banned users get 403. Direct requests use Firebase bearer tokens; Gateway requests verify the Google backend token before trusting `X-Apigateway-Api-Userinfo`. `PremiumGuard` protects the credit routes; `SyncAccessGuard` protects sync push and compact (verified email, premium, not overdrawn).
 
 E2e overrides `MOCK_AUTH` and sends `x-mock-user: <user id>` (role comes from the DB row). Dev-only: `ADMIN_BYPASS_SECRET` + `x-admin` header for a synthetic admin — refused in production.
 

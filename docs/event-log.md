@@ -341,7 +341,7 @@ POSTGRES_URL="$POSTGRES_URL" COMPACTION_DRY_RUN=true \
 | `COMPACTION_MAX_EVENTS_PER_USER` | `5000`               |
 | `COMPACTION_TIME_BUDGET_MS`      | `120000`             |
 
-Pulumi: Cloud Run Job `cravfted-event-log-compactor`, one task, no retries, 512 MiB.
+Alchemy (`infra/gcp/src/compactor/`): Cloud Run Job `cravfted-event-log-compactor`, one task, no retries, 512 MiB.
 Scheduler `cravfted-weekly-compactor` starts **paused** and dry-run. Scheduler
 HTTP success is “execution started,” not “squash finished.” Alert on
 `event_log_compaction_failed`.

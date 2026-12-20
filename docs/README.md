@@ -2,7 +2,10 @@
 
 Active documentation is grouped by concern. Start with
 [architecture](architecture.md) for the system map, then use the package guides
-for implementation work. Files under `do-not-reference/` are historical only.
+for implementation work. **What to work on next is the one plan,
+[next steps](next-steps.md).** Everything else here explains how the system
+works; keep it true to the code. Files under `do-not-reference/` are historical
+only.
 
 ## Current architecture and policy
 
@@ -12,25 +15,24 @@ for implementation work. Files under `do-not-reference/` are historical only.
   locks, compaction, projection.
 - **[Firebase](firebase.md)** — Auth, emulator, Console, client session,
   claims, Analytics, Hosting rewrites.
-- **[Deployment](deployment.md)** — Nest `.env` and Postgres, GCP/Pulumi,
-  Gateway URL into `VITE_NEST_API_URL`, Hosting, GitHub Actions secrets.
+- **[Deployment](deployment.md)** — Nest `.env` and Postgres, images and the
+  Alchemy deploy, Gateway URL into `VITE_NEST_API_URL`, Hosting, GitHub Actions
+  secrets.
 - **[CI](ci.md)** — Workload Identity, Alchemy `admin` profile,
   `pnpm gcp:github`, and the Alchemy GCP workflow (step-by-step, with
   the error that belongs next to each command).
-- **[First GCP apply checklist](gcp-first-apply.md)** — checkboxes before and
-  after the first `pulumi up`.
 
 ## NestJS
 
 - [Auth, waitlist, credits, and sync](nestjs/auth-waitlist-credits.md) — current
-  Firebase-only runtime, entitlement policy, and remaining hardening.
+  Firebase-only runtime, entitlement policy, and sync access.
 - [Admin API](nestjs/admin.md) — admin endpoints, Postgres table browser, event
   maintenance, and audit logging.
 
 ## Desktop
 
-- [Desktop plan](desktop/README.md) — Wails app: phased plan (auth deep link,
-  shared résumé adapter, Go-owned SQLite, local AI) and discovery report.
+- [Desktop](desktop.md) — Wails app: sign-in handoff, Go store and sync,
+  shared UI, AI, embeddings and search, MCP, telemetry, updates, decisions.
 
 ## Web and frontend
 
@@ -42,7 +44,9 @@ for implementation work. Files under `do-not-reference/` are historical only.
 These stay next to the code they describe:
 
 - [Nest README](../apps/nest/README.md)
-- [Agentic tools implementation map](../apps/web/src/features/agentic-tools/README.md)
+- [AI implementation map (`@repo/ai-chat`)](../packages/ai-chat/README.md)
+- [Desktop store data flow](../apps/desktop/internal/store/README.md)
+- [Desktop install and release](../apps/desktop/docs/install.md)
 - [Sync module map](../apps/web/src/modules/sync/README.md)
 - [Playwright suite policy](../apps/web/e2e/TODO.md)
 - [Testing skill](../.agents/skills/testing/SKILL.md)
@@ -53,7 +57,7 @@ These stay next to the code they describe:
 - [GCP Pulumi experiment](../infra/experimental-gcp-pulumi/README.md) — unused
   Pulumi sketch of the same topology
 - [AWS CDK experiment](../infra/experimental-aws-cdk/README.md) — unused CDK sketch
-  for the legacy Hono API
+  for hosting Nest on AWS
 
 ## Archive
 
