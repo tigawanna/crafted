@@ -48,9 +48,11 @@ tasks:
       - wails3 dev -config ./build/config.yml -port {{.VITE_PORT}}
 
   generate:schema:
-    summary: Regenerates internal/store/tables (migrations + manifest) and internal/store/models (Go row structs) from the Drizzle schema in packages/db
+    summary: Regenerates internal/store/tables (migrations, manifest, row schemas) and internal/store/models (Go row structs) from the Drizzle schema in packages/db
     cmds:
       - "{{.PACKAGE_MANAGER}} --filter @repo/db db:generate:desktop"
+      # JSON Schema of the Zod row schemas, for the MCP write tools
+      - "{{.PACKAGE_MANAGER}} --filter @repo/app-db generate:row-schemas"
 
   install:msix:tools:
     summary: Installs tools required for Windows MSIX packaging

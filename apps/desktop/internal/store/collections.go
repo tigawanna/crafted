@@ -1,11 +1,17 @@
 package store
 
-import "sort"
+import (
+	"slices"
+	"sort"
+	"strings"
 
-// CollectionNames lists the collections the page opened, sorted, or an error
-// before Open. It is a package-level function on purpose: Wails binds every
-// exported method of a registered service, and only Go code (the MCP server)
-// needs this.
+	"github.com/tigawanna/crafted/apps/desktop/internal/store/tables"
+)
+
+// CollectionNames lists the collections the store has open, sorted, or an
+// error before Open. It is a package-level function on purpose: Wails binds
+// every exported method of a registered service, and only Go code (the MCP
+// server) needs this.
 func CollectionNames(s *Service) ([]string, error) {
 	db, err := s.current()
 	if err != nil {
@@ -18,4 +24,23 @@ func CollectionNames(s *Service) ([]string, error) {
 	}
 	sort.Strings(names)
 	return names, nil
+}
+
+// AppCollectionSpecs is the list the page passes to Open, built from the
+// generated row-schemas.json: every app collection, with the page's
+// local-only flags. Go uses it to open the store without waiting for the
+// window, so outside agents can read and write with no page running.
+func AppCollectionSpecs() ([]CollectionSpec, error) {
+	schemas, err := tables.LoadRowSchemas()
+	if err != nil {
+		return nil, err
+	}
+	specs := make([]CollectionSpec, 0, len(schemas.Collections))
+	for id := range schemas.Collections {
+		specs = append(specs, CollectionSpec{ID: id, LocalOnly: slices.Contains(schemas.LocalOnly, id)})
+	}
+	// slices.SortFunc sorts in place with a comparison function (negative:
+	// a before b), which strings.Compare already is.
+	slices.SortFunc(specs, func(a, b CollectionSpec) int { return strings.Compare(a.ID, b.ID) })
+	return specs, nil
 }

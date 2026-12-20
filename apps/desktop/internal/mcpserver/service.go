@@ -1,8 +1,9 @@
 // Package mcpserver lets outside agents (Claude Code, Claude Desktop, any MCP
 // client) use the user's local library over the Model Context Protocol.
-// Plan: docs/desktop/05-mcp.md. This is the spike: loopback HTTP, off unless
-// CRAVFTED_MCP=1, one read-only tool that runs in Go. The bridge to the
-// page's tools, the token and Settings → MCP come next.
+// Plan: docs/desktop/05-mcp.md. Loopback HTTP, off unless CRAVFTED_MCP=1.
+// The tools run in Go against the store, with no window needed: reads are
+// generic; writes go through named tools that check every row against the
+// page's own row schemas (generated from Zod) before it becomes an event.
 package mcpserver
 
 import (
@@ -15,7 +16,6 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/tigawanna/crafted/apps/desktop/internal/store"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
@@ -32,7 +32,7 @@ const (
 type Service struct {
 	enabled bool
 	addr    string
-	handler http.Handler
+	deps    Deps
 	log     *slog.Logger
 	// server is set in ServiceStartup and read in ServiceShutdown. Wails
 	// calls the two in order on its own goroutine, never at once, so no
@@ -40,8 +40,9 @@ type Service struct {
 	server *http.Server
 }
 
-// NewService reads the spike's settings from the environment.
-func NewService(library *store.Service, version string, log *slog.Logger) *Service {
+// NewService reads the settings from the environment. deps.Store must be
+// set; deps.Search may be nil.
+func NewService(deps Deps) *Service {
 	port := DefaultPort
 	// The "if with a short statement" form: parsed and err exist only
 	// inside this if.
@@ -51,9 +52,9 @@ func NewService(library *store.Service, version string, log *slog.Logger) *Servi
 	return &Service{
 		enabled: os.Getenv(EnableEnvVar) == "1",
 		// Loopback only: never reachable from another machine.
-		addr:    net.JoinHostPort("127.0.0.1", strconv.Itoa(port)),
-		handler: NewHandler(HandlerOptions{Library: storeLibrary{library}, Version: version, Log: log}),
-		log:     log,
+		addr: net.JoinHostPort("127.0.0.1", strconv.Itoa(port)),
+		deps: deps,
+		log:  deps.Log,
 	}
 }
 
@@ -65,6 +66,11 @@ func (s *Service) ServiceStartup(_ context.Context, _ application.ServiceOptions
 		s.log.Info("mcp off", "enable", EnableEnvVar+"=1")
 		return nil
 	}
+	handler, err := NewHandler(s.deps)
+	if err != nil {
+		s.log.Error("mcp tools unavailable", "error", err)
+		return nil
+	}
 	// Listen first (not ListenAndServe in the goroutine) so a busy port is
 	// known here, before we claim the server is running.
 	listener, err := net.Listen("tcp", s.addr)
@@ -72,7 +78,7 @@ func (s *Service) ServiceStartup(_ context.Context, _ application.ServiceOptions
 		s.log.Error("mcp listen failed", "addr", s.addr, "error", err)
 		return nil
 	}
-	s.server = &http.Server{Handler: s.handler, ReadHeaderTimeout: 10 * time.Second}
+	s.server = &http.Server{Handler: handler, ReadHeaderTimeout: 10 * time.Second}
 	// This goroutine serves until ServiceShutdown calls Shutdown/Close, which
 	// makes Serve return http.ErrServerClosed. Nobody waits for it: Shutdown
 	// itself waits for in-flight requests, and the process exits after.

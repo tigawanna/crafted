@@ -78,6 +78,17 @@ func (s *Service) ServiceStartup(_ context.Context, _ application.ServiceOptions
 			app.Event.Emit(StatusEvent, status)
 		}
 	}
+	// Open now rather than when the page asks, so the MCP server can read
+	// and write before (or without) a window. The page's own Open call
+	// becomes a no-op. A failure is logged, not returned: returning it would
+	// stop the app, and the page's Open retries and shows the error.
+	specs, err := AppCollectionSpecs()
+	if err == nil {
+		err = s.Open(specs)
+	}
+	if err != nil && s.log != nil {
+		s.log.Error("store: open at startup failed", "error", err)
+	}
 	return nil
 }
 

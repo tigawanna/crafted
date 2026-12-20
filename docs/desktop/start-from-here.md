@@ -96,7 +96,7 @@ Fill in the last column; the next session acts on it and clears answered rows.
 
 11. **Split `SyncServerCard.tsx`** (428 lines) by responsibility.
 
-12. **MCP on desktop:** spike built on `feat/desktop-mcp` ([05-mcp → Spike](05-mcp.md#spike-2026-12-20)); next the stdio command, then the bridge to the page's tools.
+12. **MCP on desktop:** Go tools built on `feat/desktop-mcp` ([05-mcp](05-mcp.md)); next: headless `cravfted mcp` after the two-writer check, then Settings → MCP and an export tool ([05 → Open](05-mcp.md#open)).
 
 Shared with Tangerine: the models folder layout and `apps/<App>.json` are a
 contract between the two apps (AGENTS.md → Desktop). Change them in both.

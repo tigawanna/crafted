@@ -11,45 +11,54 @@ import (
 // Path is where the MCP endpoint is served: http://127.0.0.1:<port>/mcp.
 const Path = "/mcp"
 
-// storeLibrary adapts *store.Service to Library. Embedding the pointer
-// (a field with a type but no name) promotes its methods, so Count comes
-// for free; only Names is added here.
-type storeLibrary struct {
-	*store.Service
-}
-
-func (l storeLibrary) Names() ([]string, error) {
-	return store.CollectionNames(l.Service)
-}
-
-// HandlerOptions configures NewHandler.
-type HandlerOptions struct {
-	Library Library
+// Deps is what the tools work with.
+type Deps struct {
+	Store   *store.Service
+	Search  SearchFunc // nil: semantic_search answers that it is off
 	Version string
 	Log     *slog.Logger
+
+	validator *validator // built by NewHandler from the embedded row schemas
 }
+
+const instructions = `CraVfted is the user's résumé and job-search library, stored on this device.
+Read freely: list_collections, then query_collection, get_rows and
+semantic_search. A résumé picks items from a shared library (experiences and
+their bullets, skills, education, projects, contacts) through its layout.
+Write only through save_job, save_resume and write_rows. Every write is checked
+against the app's own row schemas and references; a rejected call writes
+nothing, so read the error, fix the input and try again. Show the user what you
+are about to save before calling a write tool.`
 
 // NewHandler is the MCP endpoint over Streamable HTTP, with the app's tools
 // registered. It is an ordinary http.Handler, so tests can drive it with
 // httptest instead of opening a port.
-func NewHandler(opts HandlerOptions) http.Handler {
+func NewHandler(deps Deps) (http.Handler, error) {
+	v, err := newValidator()
+	if err != nil {
+		return nil, err
+	}
+	deps.validator = v
 	server := mcp.NewServer(&mcp.Implementation{
 		Name:    "cravfted",
 		Title:   "CraVfted desktop",
-		Version: opts.Version,
-	}, nil)
-	addLibraryCounts(server, opts.Library)
+		Version: deps.Version,
+	}, &mcp.ServerOptions{Instructions: instructions})
+	addReadTools(server, deps)
+	addSaveJob(server, deps)
+	addSaveResume(server, deps)
+	addWriteRows(server, deps)
 
 	// One server for every session: the tools keep no per-client state.
 	// The SDK already refuses localhost requests whose Host header isn't
 	// localhost (DNS-rebinding protection), so that stays on.
 	streamable := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return server }, &mcp.StreamableHTTPOptions{
-		Logger: opts.Log,
+		Logger: deps.Log,
 	})
 
 	mux := http.NewServeMux()
 	mux.Handle(Path, rejectBrowsers(streamable))
-	return mux
+	return mux, nil
 }
 
 // rejectBrowsers refuses any request that carries an Origin header. MCP

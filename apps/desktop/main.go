@@ -175,6 +175,8 @@ func main() {
 		},
 	})
 
+	embeddingService := embeddings.NewService(embeddingModels, embeddingIndexer)
+
 	// Versions for the status bar and Settings → About: the running one, the
 	// newest on GitHub, and the five before this one (downloaded on request
 	// into ~/Downloads/CraVfted/<version>/).
@@ -203,13 +205,18 @@ func main() {
 			// and shuts them down in reverse, so the indexer stops before
 			// the database closes under it.
 			application.NewService(storeService),
-			application.NewService(embeddings.NewService(embeddingModels, embeddingIndexer)),
+			application.NewService(embeddingService),
 			application.NewService(telemetry.NewService(telemetryMonitor)),
 			application.NewService(releasesService),
 			// Outside agents over MCP (docs/desktop/05-mcp.md): loopback only,
 			// off unless CRAVFTED_MCP=1. Last in the list, so it stops first
-			// on shutdown, before the store it reads closes.
-			application.NewService(mcpserver.NewService(storeService, buildinfo.Version, logger)),
+			// on shutdown, before the store it reads and writes closes.
+			application.NewService(mcpserver.NewService(mcpserver.Deps{
+				Store:   storeService,
+				Search:  embeddingService.Search, // a method value: Search bound to this service
+				Version: buildinfo.Version,
+				Log:     logger,
+			})),
 		},
 		// Linux and Windows start a new process per deep-link open; forward its
 		// URL to the running instance instead of opening a second window.

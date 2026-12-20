@@ -9,7 +9,8 @@
   },
   "scripts": {
     "check-types": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "generate:row-schemas": "tsx scripts/row-json-schemas.ts"
   },
   "dependencies": {
     "@repo/isomorphic": "workspace:*",

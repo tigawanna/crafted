@@ -1,125 +1,81 @@
-# 05 MCP: the app's AI tools for outside agents (desktop)
+# 05 MCP: the user's library for outside agents (desktop)
 
-Status: **spike built (2026-12-20, branch `feat/desktop-mcp`)**; see
-[Spike](#spike-2026-12-20). Goal: Claude Desktop, Claude
-Code, or any MCP client can use the same tools the in-app assistants use
-(read and change the user's library, jobs, résumés) on the user's own
-machine.
+Status: **tools built (2026-12-20, branch `feat/desktop-mcp`).** Goal: Claude
+Code, Claude Desktop or any MCP client reads the user's library and saves
+jobs and résumés on the user's own machine.
 
-Related: [04-01](04-01-local-ai-in-browser.md) (tools run in the page),
-[04-02](04-02-ai-tools.md) (tool clean-up; do it first so MCP clients get the
-lean set).
+## Design (owner, 2026-12-20)
 
-## Why desktop, and why a bridge
+The page's assistant tools are tailored to the page (active résumé, diff
+cards). An agent outside the app gets its own headless tools, in Go, against
+the store. No window and no bridge to the WebView: the store opens at app
+startup (`store.AppCollectionSpecs`), so the tools work before or without a
+window. Drift from the page's tools is accepted.
 
-- The tools are client tools: TypeScript that runs in the page against the
-  local TanStack DB (`apps/web/src/routes/_dashboard/-ai/-utils/local-*-tools.ts`).
-  Rewriting them in Go would duplicate every tool, which phase 4 decided
-  against.
-- A page can't accept connections, so a browser tab can't be an MCP server.
-  The desktop app can: Go listens, and the WebView runs the tools.
-- So Go is a thin bridge. It speaks MCP; every call is forwarded to the
-  WebView, which runs the existing tool code and sends the result back.
+- **Reads are generic.** `list_collections` (rows and field types),
+  `query_collection` (filter / sort / page), `get_rows`, `semantic_search`
+  (`embeddings.Service.Search`). Rows come back without vectors,
+  `searchableText` or `aiApiKey`.
+- **Writes are the wall.** Agents never get raw `Apply`. Every write tool
+  builds events through one batch (`internal/mcpserver/batch.go`), which:
+  - rejects unknown collections and fields, and fields the app owns (`id`
+    on update, `userId`, timestamps, `searchableText`, embeddings);
+  - fills those fields itself, as the page does (`searchableText` recipes
+    in `rows.go` mirror `joinSearchable`);
+  - validates every row against the JSON Schema of the page's own Zod row
+    schema, defaults included;
+  - checks references (`jobId`, `experienceId`, every id a résumé layout
+    picks, and that each picked bullet belongs to its experience);
+  - writes the whole call as one `store.Apply`, so a rejected call writes
+    nothing.
+- **Write tools:** `save_job`, `save_resume` (picks library items by id;
+  new bullets, summary and skills are added, or reused by the page's `norm`
+  key) and `write_rows` (insert / update / delete events, same checks).
+  `settings` and the assistant's chat history are read-only.
+- **Zod stays the source of truth.** `packages/app-db/scripts/row-json-schemas.ts`
+  writes `internal/store/tables/row-schemas.json` (row schemas, local-only
+  collections, `emptyResumeLayout()`, template ids); `task generate:schema`
+  runs it. The row schemas have no `.refine` checks today; a new one would
+  not reach Go and needs a hand-written check in the batch.
+- **Server:** official Go SDK, Streamable HTTP on
+  `http://127.0.0.1:47821/mcp` (`CRAVFTED_MCP_PORT`), a Wails service, off
+  unless `CRAVFTED_MCP=1`. Loopback only, the SDK's DNS-rebinding check,
+  any `Origin` header gets 403. Read tools are `readOnlyHint`; `write_rows`
+  is `destructiveHint`, so clients ask before it runs.
 
-```
-MCP client ──MCP──▶ Go (desktop) ──Wails event──▶ WebView: same client tool
-           ◀───────              ◀──bound method──  (TanStack DB → Go store)
-```
+Try it: start the app with `CRAVFTED_MCP=1`, then
+`claude mcp add --transport http cravfted http://127.0.0.1:47821/mcp`.
 
-## Design
+Checked: 64 Go tests against a real store (garbage writes, atomicity,
+references, résumé building) and a run against a real library with curl
+(reads, semantic search, refused writes; no rows added).
 
-1. **Server in Go.** Use the official Go SDK
-   (`github.com/modelcontextprotocol/go-sdk`; check the current release and
-   its Streamable HTTP support when starting). Serve Streamable HTTP on
-   `127.0.0.1` on a fixed default port, configurable.
-2. **Stdio for clients that only launch commands.** The same binary gets a
-   `mcp` subcommand (`cravfted mcp`) that speaks stdio and forwards to the
-   running app over loopback HTTP. If the app isn't running it does not
-   start it: every request gets a clear error asking the user to open the
-   desktop app (D15).
-3. **Tool catalog from the page.** At startup the frontend calls a bound Go
-   method (`McpService.RegisterTools`) with name, description, JSON Schema and
-   annotations for each exposed tool, generated from the isomorphic
-   definitions. Go registers them on the MCP server. One source of truth; no
-   schemas hand-written in Go.
-4. **Calls.** Go emits a typed Wails event (`mcp:call` with `callId`, name,
-   args). A frontend listener validates args with the tool's input schema,
-   runs the client tool, and replies via `McpService.ResolveCall(callId,
-   result | error)`. Go waits with a timeout and a cancel on client
-   disconnect.
-5. **Which tools.** Start with the collection pair (`query_collection`,
-   `mutate_collection`) and read views from 04-02, then domain tools. Tools
-   that depend on the page ("the active résumé") take an explicit `resumeId`
-   over MCP.
-6. **Approvals (D14).** The approval prompt lives in the MCP client, not
-   in our app. A setting picks the mode:
-   - **Ask (default):** read tools are annotated `readOnlyHint: true`;
-     writes are annotated `destructiveHint: true`, so clients such as Claude
-     Code and Claude Desktop ask the user before each call, in their own UI.
-     Where the client supports MCP elicitation, a write also sends a short
-     text diff of the change (the same field-by-field preview as the in-app
-     card) and waits for the user to confirm.
-   - **YOLO:** writes run without our elicitation. The client's own
-     permission settings still apply; that is the user's choice there.
-   - The in-app diff card is not used for MCP calls.
-7. **Safety.**
-   - Loopback only. A per-install bearer token, shown in Settings → MCP with
-     copy-ready client config.
-   - Reject requests with a browser `Origin` header (DNS-rebinding
-     protection).
-   - Settings switch: off by default; then read-only, or read and write
-     (with Ask or YOLO for writes).
-   - Log each call (tool, time, result size) in the local app log.
-8. **Settings → MCP page.** On/off, mode, port, token (regenerate), and
-   snippets for Claude Desktop (`cravfted mcp` stdio) and Claude Code
-   (`claude mcp add --transport http …`).
+## Open
 
-## Spike (2026-12-20)
+1. **Owner of new rows.** Inserts get `userId` null, or `""` where the
+   schema requires a string (`resume`). "Stamp owners before sync"
+   ([start-from-here](start-from-here.md) queue) must treat `""` as no owner.
+2. **Headless `cravfted mcp` (stdio)** for Claude Desktop and for when the
+   app is closed. First check whether two processes may write the same
+   `local.db` (event-sourced-go engine); if not, forward to the running app
+   and open the file only when it is closed. Supersedes D15 once decided.
+3. **Settings → MCP:** on/off, port, a per-install token, copy-ready client
+   config. Until then the env vars above.
+4. **Export:** a tool that writes a résumé's PDF or JSON to a path the user
+   picks, or returns a deep link. Today `save_resume` returns the in-app
+   route.
+5. Deletes check only that the row exists; a deleted library item can stay
+   listed in a résumé layout, as it can from the page.
 
-- `internal/mcpserver`: official Go SDK v1.9.1, Streamable HTTP on
-  `http://127.0.0.1:47821/mcp` (`CRAVFTED_MCP_PORT`), started and stopped
-  as a Wails service. Off unless `CRAVFTED_MCP=1`.
-- One read-only tool in Go, `library_counts` (rows per collection, via
-  `store.Count` and the unbound `store.CollectionNames`). Before the page
-  opens the store it answers "open the CraVfted desktop window first".
-- Safety so far: loopback only, the SDK's DNS-rebinding check, and any
-  request with an `Origin` header gets 403. No token yet (step 4).
-- Checked against a real library with curl (initialize → tools/call), and
-  in `handler_test.go` with the SDK's client over httptest.
-- Try it from Claude Code: start the app with `CRAVFTED_MCP=1`, then
-  `claude mcp add --transport http cravfted http://127.0.0.1:47821/mcp`.
-- Not done from step 1: the `cravfted mcp` stdio command for Claude Desktop.
-
-## Order of work
-
-1. Spike: Go SDK server with one hard-coded tool, called from Claude Code
-   over HTTP and from Claude Desktop over the stdio subcommand.
-2. Bridge: `RegisterTools` / `mcp:call` / `ResolveCall` with
-   `query_collection` running in the WebView. Regenerate bindings.
-3. Expose the 04-02 tool set; explicit `resumeId` where needed.
-4. Ask / YOLO modes (annotations, then elicitation); "open the desktop app"
-   error in the stdio command; Settings → MCP; token and origin checks.
-5. Tests: Go unit tests for the bridge (timeouts, cancel, unknown tool);
-   a frontend test for the call listener; one manual run from Claude Code.
-
-## Decisions (owner, 2026-12-10)
+## Decisions
 
 | #   | Question                                                | Decision                                                                                                    |
 | --- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| D14 | How are writes approved over MCP?                       | In the MCP client. Two modes: Ask (default: client prompt, plus elicitation diff where supported) and YOLO. |
-| D15 | What does `cravfted mcp` do when the app isn't running? | Return a message asking the user to open the CraVfted desktop app. No hidden launch.                        |
+| D14 | How are writes approved over MCP?                       | In the MCP client (2026-12-10). Write tools are annotated; elicitation diff and a YOLO mode are not built.  |
+| D15 | What does `cravfted mcp` do when the app isn't running? | 2026-12-10: ask the user to open the app. Under review (Open #2): the owner wants tools that work headless. |
+| D16 | Page tools over a bridge, or Go tools?                  | Go tools against the store, generic reads, schema-checked writes (owner, 2026-12-20).                       |
 
 ## Long-term roadmap
 
-- **Web users:** a remote MCP server would have to live on our backend and
-  reach the user's data through sync, so it is a separate project. Not
-  planned now.
-
-## Exit gate
-
-- Claude Code and Claude Desktop list the tools and complete: find a job,
-  read a résumé, and update an application answer after approving it in the
-  client (Ask mode) and without a prompt (YOLO).
-- With the app closed, `cravfted mcp` answers with the "open the desktop
-  app" message.
-- MCP off by default; token and origin checks covered by tests.
+- **Web users:** a remote MCP server would live on our backend and reach the
+  user's data through sync; a separate project, not planned.
