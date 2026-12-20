@@ -28,7 +28,10 @@ their bullets, skills, education, projects, contacts) through its layout.
 Write only through save_job, save_resume and write_rows. Every write is checked
 against the app's own row schemas and references; a rejected call writes
 nothing, so read the error, fix the input and try again. Show the user what you
-are about to save before calling a write tool.`
+are about to save before calling a write tool.
+Before writing résumé wording (bullets, summaries), read the user's assistant
+skills (query_collection assistantSkill) and follow them: they hold the
+user's rules for tense, verbs and which facts may be added.`
 
 // newServer builds the MCP server with every tool registered. The HTTP
 // endpoint (NewHandler) and the stdio command (RunStdio) both serve it.

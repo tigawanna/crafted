@@ -8,6 +8,7 @@ import { pdf } from "@react-pdf/renderer";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
+import { fileRevealer, saveFile } from "../../../files/save-file";
 import { resumePdfFileStem } from "../../render/pdf-filename";
 import { ResumePdfDocument } from "../../render/pdf/ResumePdfDocument";
 import { useResumeWorkspace } from "../../resume-workspace/ResumeWorkspaceContext";
@@ -65,13 +66,17 @@ export function useResumeActions() {
       const blob = await pdf(
         <ResumePdfDocument doc={resumeDocument} templateId={templateId} pdfTitle={fileStem} />,
       ).toBlob();
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `${fileStem}.pdf`;
-      link.click();
-      URL.revokeObjectURL(url);
-      toast.success("PDF saved");
+      const result = await saveFile({ blob, fileName: `${fileStem}.pdf` });
+      if (result === "cancelled") return;
+      const reveal = fileRevealer();
+      const { path } = result;
+      toast.success("PDF saved", {
+        description: path ?? undefined,
+        action:
+          path && reveal
+            ? { label: "Show in folder", onClick: () => void reveal({ path }) }
+            : undefined,
+      });
     } catch (err: unknown) {
       toast.error("Failed to save PDF", { description: unwrapUnknownError(err).message });
     } finally {

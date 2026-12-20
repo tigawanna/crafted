@@ -53,7 +53,7 @@ export function PauseMenu({ size = "sm" }: { size?: "sm" | "xs" }) {
   );
 }
 
-/** The buttons for the current state: running, paused, or idle (Pause only). */
+/** The buttons for the current state: paused (Resume), or Stop and Pause. */
 export function IndexingControls({
   status,
   size = "sm",
@@ -81,18 +81,19 @@ export function IndexingControls({
   }
   return (
     <div className="flex items-center gap-1">
-      {status?.running ? (
-        <Button
-          variant="ghost"
-          size={size}
-          onClick={() => void embeddingsClient.cancelIndexing()}
-          title="Stop this pass. The next edit or start picks up the rest."
-          data-test="indexing-stop"
-        >
-          <Square className="size-3.5" aria-hidden />
-          Stop
-        </Button>
-      ) : null}
+      {/* Always rendered (disabled when idle) so the row does not reflow each
+          time a pass starts or ends. */}
+      <Button
+        variant="ghost"
+        size={size}
+        disabled={status?.running !== true}
+        onClick={() => void embeddingsClient.cancelIndexing()}
+        title="Stop this pass. The next edit or start picks up the rest."
+        data-test="indexing-stop"
+      >
+        <Square className="size-3.5" aria-hidden />
+        Stop
+      </Button>
       <PauseMenu size={size} />
     </div>
   );

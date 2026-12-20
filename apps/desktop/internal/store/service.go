@@ -162,7 +162,17 @@ func (s *Service) Open(specs []CollectionSpec) error {
 	}
 	// The func literal is a closure: it captures s and reads s.emit when it
 	// runs, not when it is created.
+	// The window needs to hear about rows other processes write too (the
+	// headless MCP command); external.go polls for those. The headless
+	// process itself has no window (s.emit is nil), so it skips the watch.
+	var watch *externalWatch
+	if s.emit != nil {
+		watch = newExternalWatch()
+	}
 	unsubChanges := db.engine.SubscribeChanges(func(change es.Change) {
+		if watch != nil && change.Origin == "local" {
+			watch.markOwn(change.EventID)
+		}
 		if s.emit != nil {
 			s.emit(change)
 		}
@@ -175,11 +185,16 @@ func (s *Service) Open(specs []CollectionSpec) error {
 			s.emitState(status)
 		}
 	})
-	// Shutdown calls one unsub, so this closure bundles both. It captures the
-	// two local funcs, which stay alive as long as the closure does.
+	// Shutdown calls one unsub, so this closure bundles all three. It captures
+	// the local funcs, which stay alive as long as the closure does.
+	stopWatch := func() {}
+	if watch != nil {
+		stopWatch = s.startExternalWatch(db, watch)
+	}
 	s.unsub = func() {
 		unsubChanges()
 		unsubStatus()
+		stopWatch()
 	}
 	s.startAutoSync(db)
 	return nil

@@ -1,4 +1,5 @@
 /* CRUD helpers for job application answer rows. */
+import { parseAnswerGaps } from "@repo/isomorphic/agentic/answer-gaps/answer-gaps";
 import type { AppDb } from "../collections/types";
 import type { ApplicationAnswer } from "../schemas";
 import { joinSearchable, libraryRowBase, nowMs } from "./row-helpers";
@@ -11,11 +12,9 @@ export type ApplicationAnswerDraft = {
   sortOrder?: number;
 };
 
-/** `[[what only you know]]` marks a gap the assistant left for the user to fill. */
-const PLACEHOLDER = /\[\[[^\]]*\]\]/g;
-
+/** The `[[...]]` gaps the assistant left for the user to fill, as written. */
 export function answerPlaceholders(answer: string): string[] {
-  return answer.match(PLACEHOLDER) ?? [];
+  return parseAnswerGaps({ answer }).map((gap) => gap.text);
 }
 
 export function answerWordCount(answer: string) {

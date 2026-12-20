@@ -58,8 +58,12 @@ It runs **forward or open** (`internal/mcpserver/stdio.go`):
   never starts, so nothing downloads or runs in the background.
 
 If the app is running with MCP off, the command opens the file alongside it.
-SQLite keeps that safe (`BEGIN IMMEDIATE`, 5 s busy timeout), but the
-window doesn't see the new rows until it reloads.
+SQLite keeps that safe (`BEGIN IMMEDIATE`, 5 s busy timeout). SQLite has no
+cross-process change notifications, so the app polls the outbox every 10 s
+for events it didn't write (`internal/store/external.go`) and replays them as
+`store:changed`: the window and the embeddings indexer pick up the new rows
+within 10 s, with no reload. A write updates the event log and the
+materialized tables in one transaction, so there is nothing to rematerialize.
 
 Connect a client:
 

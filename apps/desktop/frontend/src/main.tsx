@@ -10,6 +10,8 @@ import "./lib/tanstack/register-route-ids";
 import "./styles.css";
 // Applies saved appearance before the first render.
 import "./lib/appearance/store";
+// Save PDF uses the native Save dialog instead of a download into ~/Downloads.
+import "./modules/files/native-file-host";
 
 export const queryClient = new QueryClient({
   mutationCache: new MutationCache({

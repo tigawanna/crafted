@@ -19,15 +19,24 @@ export const ASSISTANT_SKILL_BODY_MAX = 32_000;
 const DEV_BULLETS_DESCRIPTION =
   "Write each bullet as one shipped change: verb, system, the stack that role actually used, and an outcome only when the source states one. Never adds a fact.";
 
+/** Every role in past tense, the current one too: how résumés are read. */
+const PAST_TENSE_RULE = `# Tense
+- Past tense for every role, the current one included ("Built", "Led", "Shipped"). A résumé is a record of work done, and recruiters read it that way.
+- Keep the tense the same across all bullets, even when a role has no end date or ends "Present".
+`;
+
+/** The rule shipped before: present tense for the current role. */
+const PRESENT_TENSE_RULE = `# Tense
+- Current role: present tense.
+- Past roles: past tense.
+- No end date, or "Present": current. Ended role: past, even if recent.
+`;
+
 const DEV_BULLETS_BODY = `# Rule
 One bullet = one change that was shipped.
 Strong verb + what changed in the system + the stack this role actually used + outcome (only if the source states one).
 
-# Tense
-- Current role: present tense.
-- Past roles: past tense.
-- No end date, or "Present": current. Ended role: past, even if recent.
-
+${PAST_TENSE_RULE}
 # Form
 - Name the system, service, or pipeline. A bullet with no named system is not a developer bullet.
 - Lead with the verb. Drop "responsible for", "worked on", "helped with", "leveraged", "utilized", "assisted with".
@@ -225,6 +234,12 @@ Brief conflict: brief puts "RAG" on a role that ended in 2016 with no generative
 const PRAGMATIC_TAILORING_BODY = PREVIOUS_GET_RESUME_PRAGMATIC_BODY.replace(
   "which experience (ids from get_resume, plus Other)",
   "which experience (ids from the résumé you read, plus Other)",
+);
+
+/** The shipped Developer bullets file from before every role switched to past tense. */
+const PREVIOUS_PRESENT_TENSE_DEV_BULLETS_BODY = DEV_BULLETS_BODY.replace(
+  PAST_TENSE_RULE,
+  PRESENT_TENSE_RULE,
 );
 
 /** The shipped Developer bullets file from just before the generative-AI cutoff. */
@@ -499,6 +514,11 @@ function previousDocuments(skill: BuiltinAssistantSkill) {
         name: "Developer bullets",
         description: PREVIOUS_GENAI_DEV_BULLETS_DESCRIPTION,
         body: PREVIOUS_GENAI_DEV_BULLETS_BODY,
+      }),
+      composeSkillMarkdown({
+        name: "Developer bullets",
+        description: DEV_BULLETS_DESCRIPTION,
+        body: PREVIOUS_PRESENT_TENSE_DEV_BULLETS_BODY,
       }),
     ];
   }

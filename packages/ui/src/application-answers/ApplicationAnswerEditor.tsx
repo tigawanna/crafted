@@ -2,6 +2,7 @@ import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
+import { fillAnswerGap } from "@repo/isomorphic/agentic/answer-gaps/answer-gaps";
 import {
   answerPlaceholders,
   answerWordCount,
@@ -15,6 +16,7 @@ import { Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { CopyTextButton } from "../custom-ui/CopyTextButton";
+import { AnswerGapFields } from "./answer-gaps/AnswerGapFields";
 
 const SAVE_DELAY_MS = 600;
 
@@ -95,6 +97,12 @@ export function ApplicationAnswerEditor({ row, number }: ApplicationAnswerEditor
     exists() ? updateApplicationAnswer(db, row.id, { answer: value }).answer : value,
   );
 
+  /** Puts the typed detail in place of one gap and saves straight away. */
+  function handleFillGap({ index, value }: { index: number; value: string }) {
+    answer.change(fillAnswerGap({ answer: answer.value, index, value }));
+    answer.flush();
+  }
+
   function handleDelete() {
     try {
       deleteApplicationAnswer(db, row.id);
@@ -134,6 +142,7 @@ export function ApplicationAnswerEditor({ row, number }: ApplicationAnswerEditor
         className="min-h-28 leading-6"
         data-test="application-answer-answer"
       />
+      <AnswerGapFields answer={answer.value} onFill={handleFillGap} />
       <div className="flex items-center justify-between gap-2">
         <AnswerStats answer={answer.value} />
         <div className="flex items-center gap-1">

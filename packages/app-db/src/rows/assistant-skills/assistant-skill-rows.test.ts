@@ -79,4 +79,24 @@ describe("assistant skills", () => {
       "ids from the résumé you read",
     );
   });
+
+  it("upgrades an untouched Developer bullets that wrote the current role in present tense", () => {
+    ensureBuiltinAssistantSkills(db);
+    const current = db.collections.assistantSkill.get("builtin-dev-bullets")?.body ?? "";
+    expect(current).toContain("Past tense for every role");
+    const pastRule = current.slice(current.indexOf("# Tense"), current.indexOf("# Form"));
+    db.collections.assistantSkill.update("builtin-dev-bullets", (row) => {
+      row.body = current.replace(
+        pastRule,
+        '# Tense\n- Current role: present tense.\n- Past roles: past tense.\n- No end date, or "Present": current. Ended role: past, even if recent.\n\n',
+      );
+    });
+    expect(db.collections.assistantSkill.get("builtin-dev-bullets")?.body).toContain(
+      "Current role: present tense.",
+    );
+    ensureBuiltinAssistantSkills(db);
+    expect(db.collections.assistantSkill.get("builtin-dev-bullets")?.body).toContain(
+      "Past tense for every role",
+    );
+  });
 });

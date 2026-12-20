@@ -16,6 +16,7 @@ import (
 	"github.com/tigawanna/crafted/apps/desktop/internal/buildinfo"
 	"github.com/tigawanna/crafted/apps/desktop/internal/devenv"
 	"github.com/tigawanna/crafted/apps/desktop/internal/embeddings"
+	"github.com/tigawanna/crafted/apps/desktop/internal/files"
 	"github.com/tigawanna/crafted/apps/desktop/internal/mcpserver"
 	"github.com/tigawanna/crafted/apps/desktop/internal/releases"
 	"github.com/tigawanna/crafted/apps/desktop/internal/reveal"
@@ -167,6 +168,13 @@ func main() {
 			application.NewService(embeddingService),
 			application.NewService(telemetry.NewService(telemetryMonitor)),
 			application.NewService(releasesService),
+			// Save PDF and other page-made files through the native Save
+			// dialog, opening where the last save went (Documents at first).
+			application.NewService(files.NewService(
+				filepath.Join(xdg.ConfigHome, "CraVfted", "save-folder.json"),
+				xdg.UserDirs.Documents,
+				logger,
+			)),
 			// Outside agents over MCP (docs/desktop/05-mcp.md): loopback only,
 			// off unless CRAVFTED_MCP=1. Last in the list, so it stops first
 			// on shutdown, before the store it reads and writes closes.

@@ -4,6 +4,8 @@ go 1.27
 
 require (
 	github.com/adrg/xdg v0.5.3
+	github.com/google/jsonschema-go v0.4.3
+	github.com/google/uuid v1.6.0
 	github.com/liustack/sqlite v0.9.0
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/pocketbase/dbx v1.12.0
@@ -20,8 +22,6 @@ require (
 	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/go-ole/go-ole v1.3.0 // indirect
 	github.com/godbus/dbus/v5 v5.2.2 // indirect
-	github.com/google/jsonschema-go v0.4.3 // indirect
-	github.com/google/uuid v1.6.0 // indirect
 	github.com/jupiterrider/ffi v0.6.0 // indirect
 	github.com/lufia/plan9stats v0.0.0-20211012122336-39d0f177ccd0 // indirect
 	github.com/mattn/go-colorable v0.1.14 // indirect

@@ -26,11 +26,17 @@ export function ActivityTab() {
       <div className="flex flex-col gap-2">
         <Heading>This computer</Heading>
         <MachineWidgets />
-        {status?.throttled ? (
-          <p className="text-xs text-warning" role="status" data-test="embedding-throttled">
-            The computer is busy, so indexing is resting longer between items until it calms down.
-          </p>
-        ) : null}
+        {/* The status line keeps its slot, so the throttle toggling does not
+            shove Speed and everything below it up and down. */}
+        <p
+          className="min-h-4 truncate text-xs text-warning"
+          role="status"
+          data-test="embedding-throttled"
+        >
+          {status?.throttled
+            ? "The computer is busy, so indexing is resting longer between items until it calms down."
+            : null}
+        </p>
       </div>
       <div className="flex flex-col gap-2">
         <Heading>Speed</Heading>
