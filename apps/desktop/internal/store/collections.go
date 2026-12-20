@@ -44,3 +44,11 @@ func AppCollectionSpecs() ([]CollectionSpec, error) {
 	slices.SortFunc(specs, func(a, b CollectionSpec) int { return strings.Compare(a.ID, b.ID) })
 	return specs, nil
 }
+
+// SetCompactOnWrite turns the engine's write compaction on (the default) or
+// off. Call it before Open. Package-level so Wails doesn't bind it.
+func SetCompactOnWrite(s *Service, on bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.noCompact = !on
+}

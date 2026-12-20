@@ -2,7 +2,6 @@ package main
 
 import (
 	"embed"
-	"fmt"
 	"os"
 	"path/filepath"
 	goruntime "runtime"
@@ -62,6 +61,12 @@ func init() {
 // and starts a goroutine that emits a time-based event every second. It subsequently runs the application and
 // logs any error that might occur.
 func main() {
+	// `cravfted mcp`: headless MCP over stdio, no window (headless_mcp.go).
+	// Checked first, before logging or any Wails setup.
+	if len(os.Args) > 1 && os.Args[1] == "mcp" {
+		os.Exit(runHeadlessMCP())
+	}
+
 	// Logs go to stderr and to $XDG_STATE_HOME/CraVfted/logs/desktop.log
 	// (~/.local/state/... on Linux). CRAVFTED_LOG_LEVEL=debug for more.
 	logger, _, logFile := applog.Open("CraVfted")
@@ -103,55 +108,9 @@ func main() {
 		go func() { _, _ = storeService.SyncNow() }()
 	})
 
-	// Local embeddings (docs/desktop/04-03): EmbeddingGemma on LiteRT. The
-	// runtime library and the models are downloaded on demand from Settings →
-	// Embeddings; nothing native is linked into the binary. The chosen model
-	// and the re-index schedule live under $XDG_CONFIG_HOME/CraVfted.
-	// Models live in the folder every app on this machine shares (see
-	// embeddings.SharedModelsDir), so a model Tangerine downloaded is already
-	// here. Copies older versions kept under $XDG_DATA_HOME/CraVfted move in.
-	modelsDir, modelsDirErr := embeddings.SharedModelsDir()
-	if modelsDirErr != nil {
-		modelsDir = filepath.Join(xdg.CacheHome, "litert-models")
-	}
-	embeddings.AdoptModels(modelsDir, []string{filepath.Join(xdg.DataHome, "CraVfted", "embeddings")}, func(format string, args ...any) {
-		logger.Info(fmt.Sprintf(format, args...))
-	})
-	// The user's Settings → Embeddings choices (on/off, cool-down, cores).
-	// The indexer reads the same file; the model manager only needs the core
-	// mode, to open the model with the right thread count.
-	embeddingPrefsPath := filepath.Join(xdg.ConfigHome, "CraVfted", "embeddings-indexer.json")
-	embeddingModels := embeddings.NewEmbeddingModelManager(embeddings.EmbeddingModelManagerOptions{
-		Catalog:         embeddingCatalog(),
-		ModelsDir:       modelsDir,
-		AppName:         buildinfo.Name,
-		PreferencesPath: filepath.Join(xdg.ConfigHome, "CraVfted", "embeddings.json"),
-		SequenceLength:  embeddingSequenceLength(),
-		// Balanced: a quarter of the logical CPUs (1–4 threads); turbo: all
-		// of them. Paced passes keep either from running flat out for long.
-		// See internal/embeddings/threads.go.
-		Threads: embeddings.ThreadsFor(embeddings.LoadEmbeddingSettings(embeddingPrefsPath).Cores),
-		OnProgress: func(p embeddings.Progress) {
-			if app := application.Get(); app != nil {
-				app.Event.Emit(embeddings.ProgressEvent, p)
-			}
-		},
-	})
-	// The indexer keeps store_embedding_chunks in step with the rows: on change,
-	// every 14 days, and from the page's button. The embeddings service
-	// starts it in ServiceStartup and stops it in ServiceShutdown.
-	embeddingIndexer := embeddings.NewIndexer(embeddings.IndexerOptions{
-		Store:        storeService,
-		Models:       embeddingModels,
-		SchedulePath: filepath.Join(xdg.ConfigHome, "CraVfted", "embeddings-index.json"),
-		PrefsPath:    embeddingPrefsPath,
-		Log:          logger,
-		OnStatus: func(status embeddings.IndexStatus) {
-			if app := application.Get(); app != nil {
-				app.Event.Emit(embeddings.IndexEvent, status)
-			}
-		},
-	})
+	// Local embeddings (docs/desktop/04-03): model manager and indexer,
+	// built in embeddings_setup.go so the headless command can share them.
+	embeddingModels, embeddingIndexer := newEmbeddings(storeService, logger)
 
 	// The app's own health (internal/telemetry): CPU and memory of this
 	// process and its WebView every 2 s, spikes with what was running, and

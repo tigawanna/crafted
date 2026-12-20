@@ -43,6 +43,11 @@ type Service struct {
 	// switching is true while SetSyncTarget moves the library to another
 	// server; the gate stays shut and Sync refuses so nothing runs mid-move.
 	switching bool
+	// noCompact turns off the engine's write compaction, for a second
+	// process (headless `cravfted mcp`) that may write while the app pushes:
+	// compaction could fold an event the app is mid-push, and only the app
+	// knows which those are. Set before Open (SetCompactOnWrite).
+	noCompact bool
 
 	// background counts maintenance goroutines so shutdown can wait for
 	// them (see onSyncComplete). It is not guarded by mu: a WaitGroup is
@@ -137,6 +142,9 @@ func (s *Service) Open(specs []CollectionSpec) error {
 	}
 	cfg := es.DefaultConfig()
 	cfg.Transport = s.transport
+	if s.noCompact {
+		cfg.CompactOnWrite = false
+	}
 	if s.log != nil {
 		cfg.Logger = s.log
 	}

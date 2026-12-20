@@ -40,21 +40,28 @@ type Service struct {
 	server *http.Server
 }
 
-// NewService reads the settings from the environment. deps.Store must be
-// set; deps.Search may be nil.
-func NewService(deps Deps) *Service {
+// Addr is the loopback address the app serves MCP on: 127.0.0.1 and
+// CRAVFTED_MCP_PORT, or DefaultPort. The headless command uses it to find a
+// running app.
+func Addr() string {
 	port := DefaultPort
 	// The "if with a short statement" form: parsed and err exist only
 	// inside this if.
 	if parsed, err := strconv.Atoi(os.Getenv(PortEnvVar)); err == nil && parsed > 0 {
 		port = parsed
 	}
+	// Loopback only: never reachable from another machine.
+	return net.JoinHostPort("127.0.0.1", strconv.Itoa(port))
+}
+
+// NewService reads the settings from the environment. deps.Store must be
+// set; deps.Search may be nil.
+func NewService(deps Deps) *Service {
 	return &Service{
 		enabled: os.Getenv(EnableEnvVar) == "1",
-		// Loopback only: never reachable from another machine.
-		addr: net.JoinHostPort("127.0.0.1", strconv.Itoa(port)),
-		deps: deps,
-		log:  deps.Log,
+		addr:    Addr(),
+		deps:    deps,
+		log:     deps.Log,
 	}
 }
 

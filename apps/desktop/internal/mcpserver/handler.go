@@ -30,10 +30,9 @@ against the app's own row schemas and references; a rejected call writes
 nothing, so read the error, fix the input and try again. Show the user what you
 are about to save before calling a write tool.`
 
-// NewHandler is the MCP endpoint over Streamable HTTP, with the app's tools
-// registered. It is an ordinary http.Handler, so tests can drive it with
-// httptest instead of opening a port.
-func NewHandler(deps Deps) (http.Handler, error) {
+// newServer builds the MCP server with every tool registered. The HTTP
+// endpoint (NewHandler) and the stdio command (RunStdio) both serve it.
+func newServer(deps Deps) (*mcp.Server, error) {
 	v, err := newValidator()
 	if err != nil {
 		return nil, err
@@ -48,7 +47,16 @@ func NewHandler(deps Deps) (http.Handler, error) {
 	addSaveJob(server, deps)
 	addSaveResume(server, deps)
 	addWriteRows(server, deps)
+	return server, nil
+}
 
+// NewHandler is the MCP endpoint over Streamable HTTP. It is an ordinary
+// http.Handler, so tests can drive it with httptest instead of opening a port.
+func NewHandler(deps Deps) (http.Handler, error) {
+	server, err := newServer(deps)
+	if err != nil {
+		return nil, err
+	}
 	// One server for every session: the tools keep no per-client state.
 	// The SDK already refuses localhost requests whose Host header isn't
 	// localhost (DNS-rebinding protection), so that stays on.

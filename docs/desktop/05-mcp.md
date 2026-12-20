@@ -1,6 +1,6 @@
 # 05 MCP: the user's library for outside agents (desktop)
 
-Status: **tools built (2026-12-20, branch `feat/desktop-mcp`).** Goal: Claude
+Status: **tools and headless `cravfted mcp` built (2026-12-20, branch `feat/desktop-mcp`).** Goal: Claude
 Code, Claude Desktop or any MCP client reads the user's library and saves
 jobs and résumés on the user's own machine.
 
@@ -43,37 +43,56 @@ window. Drift from the page's tools is accepted.
   any `Origin` header gets 403. Read tools are `readOnlyHint`; `write_rows`
   is `destructiveHint`, so clients ask before it runs.
 
-Try it: start the app with `CRAVFTED_MCP=1`, then
-`claude mcp add --transport http cravfted http://127.0.0.1:47821/mcp`.
+## Headless: `cravfted mcp`
 
-Checked: 64 Go tests against a real store (garbage writes, atomicity,
-references, résumé building) and a run against a real library with curl
-(reads, semantic search, refused writes; no rows added).
+The same binary with the `mcp` argument serves the tools over stdio, with no
+window, WebView or Wails app (`headless_mcp.go`, checked first in `main`).
+It runs **forward or open** (`internal/mcpserver/stdio.go`):
+
+- **App running with MCP on:** every JSON-RPC message is passed through to
+  the app's HTTP endpoint. One writer, and the window sees changes live.
+- **Otherwise:** it opens `local.db` itself with no sync transport (the app
+  pushes the new events next time it syncs) and write compaction off (only
+  the app knows which events it is mid-push, and compaction could fold one).
+  Search by meaning loads the downloaded model on first use; the indexer
+  never starts, so nothing downloads or runs in the background.
+
+If the app is running with MCP off, the command opens the file alongside it.
+SQLite keeps that safe (`BEGIN IMMEDIATE`, 5 s busy timeout), but the
+window doesn't see the new rows until it reloads.
+
+Connect a client:
+
+- Claude Code: `claude mcp add cravfted -- /path/to/cravfted mcp`, or over
+  HTTP while the app runs with `CRAVFTED_MCP=1`:
+  `claude mcp add --transport http cravfted http://127.0.0.1:47821/mcp`.
+- Claude Desktop: `{"command": "/path/to/cravfted", "args": ["mcp"]}`.
+
+Checked: Go tests against a real store (garbage writes, atomicity,
+references, résumé building, both stdio modes), and the built binary against
+a real library, headless with no display and through the running app (reads,
+semantic search, refused writes; no rows added).
 
 ## Open
 
 1. **Owner of new rows.** Inserts get `userId` null, or `""` where the
    schema requires a string (`resume`). "Stamp owners before sync"
    ([start-from-here](start-from-here.md) queue) must treat `""` as no owner.
-2. **Headless `cravfted mcp` (stdio)** for Claude Desktop and for when the
-   app is closed. First check whether two processes may write the same
-   `local.db` (event-sourced-go engine); if not, forward to the running app
-   and open the file only when it is closed. Supersedes D15 once decided.
-3. **Settings → MCP:** on/off, port, a per-install token, copy-ready client
+2. **Settings → MCP:** on/off, port, a per-install token, copy-ready client
    config. Until then the env vars above.
-4. **Export:** a tool that writes a résumé's PDF or JSON to a path the user
+3. **Export:** a tool that writes a résumé's PDF or JSON to a path the user
    picks, or returns a deep link. Today `save_resume` returns the in-app
    route.
-5. Deletes check only that the row exists; a deleted library item can stay
+4. Deletes check only that the row exists; a deleted library item can stay
    listed in a résumé layout, as it can from the page.
 
 ## Decisions
 
-| #   | Question                                                | Decision                                                                                                    |
-| --- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| D14 | How are writes approved over MCP?                       | In the MCP client (2026-12-10). Write tools are annotated; elicitation diff and a YOLO mode are not built.  |
-| D15 | What does `cravfted mcp` do when the app isn't running? | 2026-12-10: ask the user to open the app. Under review (Open #2): the owner wants tools that work headless. |
-| D16 | Page tools over a bridge, or Go tools?                  | Go tools against the store, generic reads, schema-checked writes (owner, 2026-12-20).                       |
+| #   | Question                                                | Decision                                                                                                   |
+| --- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| D14 | How are writes approved over MCP?                       | In the MCP client (2026-12-10). Write tools are annotated; elicitation diff and a YOLO mode are not built. |
+| D15 | What does `cravfted mcp` do when the app isn't running? | Opens the library headless, no window or sync; forwards to the app when it runs (owner, 2026-12-20).       |
+| D16 | Page tools over a bridge, or Go tools?                  | Go tools against the store, generic reads, schema-checked writes (owner, 2026-12-20).                      |
 
 ## Long-term roadmap
 
