@@ -2,6 +2,7 @@ import { Branches } from "@/components/ui/hairline";
 
 import { BRAND, GRAPH_NODE_TYPES, GRAPH_POINTS } from "./content";
 import { FigureSplit, SectionIntro } from "./primitives";
+import { Reveal } from "./reveal/Reveal";
 
 export function LandingGraph() {
   return (
@@ -26,7 +27,7 @@ export function LandingGraph() {
         </p>
       </SectionIntro>
 
-      <div className="mt-8 flex flex-wrap gap-2">
+      <Reveal delay={200} className="mt-8 flex flex-wrap gap-2">
         {GRAPH_NODE_TYPES.map((type) => (
           <span
             key={type}
@@ -35,11 +36,15 @@ export function LandingGraph() {
             {type}
           </span>
         ))}
-      </div>
+      </Reveal>
 
       <div className="mt-8 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
         {GRAPH_POINTS.map((point, index) => (
-          <div key={point.title} className="border-t border-border/60 pt-4">
+          <Reveal
+            key={point.title}
+            delay={260 + index * 110}
+            className="border-t border-border/60 pt-4"
+          >
             <div className="flex items-baseline gap-3">
               <span className="font-mono text-[10px] text-primary">
                 {String(index + 1).padStart(2, "0")}
@@ -47,7 +52,7 @@ export function LandingGraph() {
               <h3 className="text-sm font-medium text-base-content">{point.title}</h3>
             </div>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{point.body}</p>
-          </div>
+          </Reveal>
         ))}
       </div>
     </FigureSplit>

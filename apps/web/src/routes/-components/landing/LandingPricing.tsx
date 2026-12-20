@@ -6,6 +6,7 @@ import { WaitlistJoinDialog } from "@/routes/-components/waitlist/WaitlistJoinDi
 
 import { PRICING_TIERS } from "./content";
 import { FigurePanel, Section, SectionIntro } from "./primitives";
+import { Reveal } from "./reveal/Reveal";
 
 export function LandingPricing() {
   const [joinOpen, setJoinOpen] = useState(false);
@@ -26,19 +27,23 @@ export function LandingPricing() {
           </p>
         </SectionIntro>
         <div className="hidden w-64 shrink-0 lg:block">
-          <FigurePanel
-            figure={Stack}
-            label="A call stack of five frames; the pointer picks one and the frames above lift"
-            captionLabel="fig. 10 — stack"
-            intensity={0.65}
-          />
+          <Reveal from="zoom" delay={120}>
+            <FigurePanel
+              figure={Stack}
+              label="A call stack of five frames; the pointer picks one and the frames above lift"
+              captionLabel="fig. 10 — stack"
+              intensity={0.65}
+            />
+          </Reveal>
         </div>
       </div>
 
       <div className="grid grid-cols-1 border-t border-border/50 md:grid-cols-2">
         {PRICING_TIERS.map((tier, index) => (
-          <div
+          <Reveal
             key={tier.name}
+            from="zoom"
+            delay={index * 140}
             className={
               "relative flex flex-col gap-6 px-6 py-8 md:px-10 md:py-10 " +
               (index > 0 ? "border-t border-border/50 md:border-t-0 md:border-l" : "") +
@@ -84,7 +89,7 @@ export function LandingPricing() {
                 {tier.cta}
               </button>
             )}
-          </div>
+          </Reveal>
         ))}
       </div>
 

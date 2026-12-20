@@ -7,6 +7,7 @@ import {
 
 import { FAQ_ITEMS } from "./content";
 import { Section, SectionIntro } from "./primitives";
+import { Reveal } from "./reveal/Reveal";
 
 export function LandingFaq() {
   return (
@@ -25,18 +26,24 @@ export function LandingFaq() {
         </div>
 
         <div className="lg:col-span-8 lg:border-l lg:border-border/50 lg:pl-12">
-          <Accordion type="single" collapsible className="border-t border-border/60">
-            {FAQ_ITEMS.map((item) => (
-              <AccordionItem key={item.question} value={item.question} className="border-border/60">
-                <AccordionTrigger className="font-serif text-base tracking-tight text-base-content hover:no-underline md:text-lg">
-                  {item.question}
-                </AccordionTrigger>
-                <AccordionContent className="text-sm leading-relaxed text-muted-foreground md:text-base">
-                  {item.answer}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+          <Reveal delay={150}>
+            <Accordion type="single" collapsible className="border-t border-border/60">
+              {FAQ_ITEMS.map((item) => (
+                <AccordionItem
+                  key={item.question}
+                  value={item.question}
+                  className="border-border/60"
+                >
+                  <AccordionTrigger className="font-serif text-base tracking-tight text-base-content hover:no-underline md:text-lg">
+                    {item.question}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-sm leading-relaxed text-muted-foreground md:text-base">
+                    {item.answer}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </Reveal>
         </div>
       </div>
     </Section>

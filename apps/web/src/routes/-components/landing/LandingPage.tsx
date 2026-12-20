@@ -5,11 +5,10 @@ import { LandingFinalCta } from "./LandingFinalCta";
 import { LandingFooter } from "./LandingFooter";
 import { LandingGraph } from "./LandingGraph";
 import { LandingGovern } from "./LandingGovern";
-import { LandingHero } from "./LandingHero";
+import { LandingHero } from "./hero/LandingHero";
 import { LandingNavbar } from "./LandingNavbar";
 import { LandingPricing } from "./LandingPricing";
 import { LandingProblem } from "./LandingProblem";
-import { LandingWorkbench } from "./LandingWorkbench";
 
 export function LandingPage() {
   return (
@@ -19,7 +18,7 @@ export function LandingPage() {
         <LandingHero />
         <LandingProblem />
         <LandingGraph />
-        <LandingWorkbench />
+        {/* The workbench editor now lives in the hero. */}
         <LandingContext />
         <LandingGovern />
         <LandingDesktop />

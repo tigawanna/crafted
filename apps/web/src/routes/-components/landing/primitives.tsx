@@ -4,6 +4,8 @@ import type { HairlineProps } from "@lucasmarkes/hairline/react";
 
 import { cn } from "@/lib/utils";
 
+import { Reveal } from "./reveal/Reveal";
+
 type Tone = "base" | "primary";
 
 export function Section({
@@ -47,21 +49,26 @@ export function SectionIntro({
 }) {
   return (
     <div className={cn("max-w-2xl", className)}>
-      {eyebrow ? (
-        <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary">{eyebrow}</p>
-      ) : null}
-      <h2
-        className={cn(
-          "text-balance font-serif text-3xl leading-[1.05] font-medium tracking-tight text-base-content md:text-4xl lg:text-5xl",
-          eyebrow ? "mt-4" : "",
-        )}
-      >
-        {title}
-      </h2>
+      <Reveal>
+        {eyebrow ? (
+          <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary">{eyebrow}</p>
+        ) : null}
+        <h2
+          className={cn(
+            "text-balance font-serif text-3xl leading-[1.05] font-medium tracking-tight text-base-content md:text-4xl lg:text-5xl",
+            eyebrow ? "mt-4" : "",
+          )}
+        >
+          {title}
+        </h2>
+      </Reveal>
       {children ? (
-        <div className="mt-5 space-y-4 text-pretty text-base leading-relaxed text-muted-foreground md:text-lg">
+        <Reveal
+          delay={120}
+          className="mt-5 space-y-4 text-pretty text-base leading-relaxed text-muted-foreground md:text-lg"
+        >
           {children}
-        </div>
+        </Reveal>
       ) : null}
     </div>
   );
@@ -132,13 +139,15 @@ export function FigureSplit({
     <Section id={id} tone={tone} dataTest={id ? `landing-${id}` : undefined}>
       <div className="grid grid-cols-1 items-center gap-10 px-6 py-16 md:px-12 md:py-24 lg:grid-cols-12 lg:gap-0">
         <div className={cn("lg:col-span-5", reverse ? "lg:order-2 lg:pl-12" : "lg:pr-12")}>
-          <FigurePanel
-            figure={figure}
-            label={label}
-            captionLabel={captionLabel}
-            intensity={intensity}
-            play={play}
-          />
+          <Reveal from={reverse ? "right" : "left"} delay={80}>
+            <FigurePanel
+              figure={figure}
+              label={label}
+              captionLabel={captionLabel}
+              intensity={intensity}
+              play={play}
+            />
+          </Reveal>
         </div>
         <div className={cn("lg:col-span-7", reverse ? "lg:order-1" : null)}>{children}</div>
       </div>

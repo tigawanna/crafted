@@ -1,6 +1,7 @@
 import { CONTEXT_POINTS, ROLE_SELECTIONS } from "./content";
 import { RoleResume } from "./RoleResume";
 import { Section, SectionIntro } from "./primitives";
+import { Reveal } from "./reveal/Reveal";
 
 export function LandingContext() {
   return (
@@ -22,48 +23,51 @@ export function LandingContext() {
 
         <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
           {ROLE_SELECTIONS.map((role, index) => (
-            <article key={role.title} className="border border-border/60 bg-base-100 p-4 md:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-primary">
-                  {role.tag}
-                </span>
-                <span className="font-mono text-[10px] text-muted-foreground">
-                  View {String(index + 1).padStart(2, "0")}
-                </span>
-              </div>
-
-              <div className="mt-4">
-                <RoleResume
-                  title={role.title}
-                  profile={role.profile}
-                  bullets={role.bullets}
-                  skills={role.chips}
-                />
-              </div>
-
-              <h3 className="mt-5 font-serif text-2xl tracking-tight text-base-content">
-                {role.title}
-              </h3>
-              <p className="mt-1 text-sm text-muted-foreground">{role.body}</p>
-
-              <div className="mt-4 flex flex-wrap gap-2">
-                {role.chips.map((chip) => (
-                  <span
-                    key={chip}
-                    className="border border-primary/30 px-2 py-1 font-mono text-[10px] text-base-content"
-                  >
-                    {chip}
+            <Reveal key={role.title} from="zoom" delay={index * 140}>
+              <article className="h-full border border-border/60 bg-base-100 p-4 md:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-primary">
+                    {role.tag}
                   </span>
-                ))}
-              </div>
-            </article>
+                  <span className="font-mono text-[10px] text-muted-foreground">
+                    View {String(index + 1).padStart(2, "0")}
+                  </span>
+                </div>
+
+                <div className="mt-4">
+                  <RoleResume
+                    title={role.title}
+                    profile={role.profile}
+                    bullets={role.bullets}
+                    skills={role.chips}
+                  />
+                </div>
+
+                <h3 className="mt-5 font-serif text-2xl tracking-tight text-base-content">
+                  {role.title}
+                </h3>
+                <p className="mt-1 text-sm text-muted-foreground">{role.body}</p>
+
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {role.chips.map((chip) => (
+                    <span
+                      key={chip}
+                      className="border border-primary/30 px-2 py-1 font-mono text-[10px] text-base-content"
+                    >
+                      {chip}
+                    </span>
+                  ))}
+                </div>
+              </article>
+            </Reveal>
           ))}
         </div>
 
         <div className="mt-10 grid grid-cols-1 border-t border-border/50 sm:grid-cols-3">
           {CONTEXT_POINTS.map((point, index) => (
-            <article
+            <Reveal
               key={point.tag}
+              delay={index * 120}
               className={
                 "px-6 py-6 " +
                 (index > 0 ? "border-t border-border/50 sm:border-t-0 sm:border-l" : "")
@@ -80,7 +84,7 @@ export function LandingContext() {
               <p className="mt-3 max-w-[34ch] text-sm leading-relaxed text-muted-foreground">
                 {point.body}
               </p>
-            </article>
+            </Reveal>
           ))}
         </div>
       </div>

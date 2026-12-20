@@ -110,7 +110,7 @@ function landedToolNames(parts: WorkbenchPart[]) {
   return names;
 }
 
-function WorkbenchFrame() {
+export function WorkbenchFrame({ className }: { className?: string }) {
   const frameRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(false);
   const { state, setView, restart } = useWorkbenchStream({ active });
@@ -139,7 +139,10 @@ function WorkbenchFrame() {
     <div
       ref={frameRef}
       data-test="landing-workbench-frame"
-      className="mx-auto max-w-5xl overflow-hidden border border-border/60 bg-base-100 shadow-sm"
+      className={cn(
+        "mx-auto max-w-5xl overflow-hidden border border-border/60 bg-base-100 shadow-sm",
+        className,
+      )}
     >
       <WindowBar />
 

@@ -6,10 +6,6 @@ export const NAV_LINKS = [
   { label: "Workbench", href: "#workbench" },
   { label: "Career graph", href: "#career-graph" },
   { label: "How it works", href: "#how" },
-  { label: "Privacy", href: "#control" },
-  { label: "Desktop", href: "#desktop" },
-  { label: "Pricing", href: "#pricing" },
-  { label: "FAQ", href: "#faq" },
 ] as const;
 
 export const HERO_STEPS = [
@@ -188,8 +184,6 @@ export const FOOTER_COLUMNS = [
     links: [
       { label: "Editor", href: "/dashboard" },
       { label: "Desktop app", href: "#desktop" },
-      { label: "Pricing", href: "#pricing" },
-      { label: "FAQ", href: "#faq" },
     ],
   },
   {
