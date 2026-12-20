@@ -1,6 +1,7 @@
 # 05 MCP: the app's AI tools for outside agents (desktop)
 
-Status: **plan, not started (2026-12-10).** Goal: Claude Desktop, Claude
+Status: **spike built (2026-12-20, branch `feat/desktop-mcp`)**; see
+[Spike](#spike-2026-12-20). Goal: Claude Desktop, Claude
 Code, or any MCP client can use the same tools the in-app assistants use
 (read and change the user's library, jobs, résumés) on the user's own
 machine.
@@ -72,6 +73,22 @@ MCP client ──MCP──▶ Go (desktop) ──Wails event──▶ WebView: s
 8. **Settings → MCP page.** On/off, mode, port, token (regenerate), and
    snippets for Claude Desktop (`cravfted mcp` stdio) and Claude Code
    (`claude mcp add --transport http …`).
+
+## Spike (2026-12-20)
+
+- `internal/mcpserver`: official Go SDK v1.9.1, Streamable HTTP on
+  `http://127.0.0.1:47821/mcp` (`CRAVFTED_MCP_PORT`), started and stopped
+  as a Wails service. Off unless `CRAVFTED_MCP=1`.
+- One read-only tool in Go, `library_counts` (rows per collection, via
+  `store.Count` and the unbound `store.CollectionNames`). Before the page
+  opens the store it answers "open the CraVfted desktop window first".
+- Safety so far: loopback only, the SDK's DNS-rebinding check, and any
+  request with an `Origin` header gets 403. No token yet (step 4).
+- Checked against a real library with curl (initialize → tools/call), and
+  in `handler_test.go` with the SDK's client over httptest.
+- Try it from Claude Code: start the app with `CRAVFTED_MCP=1`, then
+  `claude mcp add --transport http cravfted http://127.0.0.1:47821/mcp`.
+- Not done from step 1: the `cravfted mcp` stdio command for Claude Desktop.
 
 ## Order of work
 

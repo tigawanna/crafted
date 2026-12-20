@@ -17,6 +17,7 @@ import (
 	"github.com/tigawanna/crafted/apps/desktop/internal/buildinfo"
 	"github.com/tigawanna/crafted/apps/desktop/internal/devenv"
 	"github.com/tigawanna/crafted/apps/desktop/internal/embeddings"
+	"github.com/tigawanna/crafted/apps/desktop/internal/mcpserver"
 	"github.com/tigawanna/crafted/apps/desktop/internal/releases"
 	"github.com/tigawanna/crafted/apps/desktop/internal/reveal"
 	"github.com/tigawanna/crafted/apps/desktop/internal/store"
@@ -205,6 +206,10 @@ func main() {
 			application.NewService(embeddings.NewService(embeddingModels, embeddingIndexer)),
 			application.NewService(telemetry.NewService(telemetryMonitor)),
 			application.NewService(releasesService),
+			// Outside agents over MCP (docs/desktop/05-mcp.md): loopback only,
+			// off unless CRAVFTED_MCP=1. Last in the list, so it stops first
+			// on shutdown, before the store it reads closes.
+			application.NewService(mcpserver.NewService(storeService, buildinfo.Version, logger)),
 		},
 		// Linux and Windows start a new process per deep-link open; forward its
 		// URL to the running instance instead of opening a second window.
