@@ -12,9 +12,11 @@ Retained specs:
 - `resume-editor.spec.ts` — editor changes, Preview/Edit round-trip, ordering, reload, and raw JSON.
 - `resume-editor-sync.spec.ts` — browser edits reach the sync server and local outbox.
 - `resume-reuse.spec.ts` — an existing experience is reused without duplicating its library row.
-- `resumes-list.spec.ts` — list, clone, and delete journey.
+- `resumes-list.spec.ts` — list, clone, and delete journey, then the editor actions sheet
+  (copy JSON, import, clone, delete).
 - `resume-prompt-import.spec.ts` — Prompt import, review, and persisted résumé data.
-- `repos.spec.ts` — mocked GitHub search, filtering, save, and unsave.
+- `repos.spec.ts` — mocked GitHub search, filtering, save, and unsave. Marked `fixme` until
+  Nest stores a GitHub REST token again (`docs/next-steps.md`, Server hardening).
 
 ## Smoke policy
 

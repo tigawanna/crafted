@@ -63,3 +63,15 @@ export async function getUserIdByEmail(email: string) {
     await pool.end();
   }
 }
+
+/**
+ * Gives a test user an active premium entitlement, as an admin grant would.
+ * Managed sync needs premium (Nest `SyncAccessService`).
+ */
+export async function grantPremium(userId: string) {
+  await queryServerDb(
+    `insert into user_entitlement (id, user_id, code, tier, status, source)
+     values (?, ?, 'premium', 'pro', 'active', 'admin')`,
+    [crypto.randomUUID(), userId],
+  );
+}

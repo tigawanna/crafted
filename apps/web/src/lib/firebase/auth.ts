@@ -151,6 +151,10 @@ export function createFirebaseAuthGateway({
       await applyActionCode(auth(), input.oobCode);
     },
     async reloadUser() {
+      // The verification link opens a fresh page, where Firebase is still
+      // restoring the saved user: without waiting, currentUser is null and
+      // the session keeps its old token (email_verified: false).
+      await auth().authStateReady();
       const user = auth().currentUser;
       if (!user) return null;
       await user.reload();
