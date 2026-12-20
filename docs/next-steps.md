@@ -60,14 +60,7 @@ Fill in the last column; the next session acts on it and clears answered rows.
      against Nest directly and through the Gateway; the refresh token survives
      a restart; sign-out clears the keychain entry.
 
-3. **Stamp owners before sync** (owner decision 2026-12-13, nothing built).
-   Desktop rows (and MCP inserts) get `userId` null, or `""` where the schema
-   needs a string. Keep sync off until sign-in; right before a push, stamp
-   every event with no owner (null or `""`) with the signed-in user's id. Nest's
-   user id is not the Firebase uid: read it from the sync session. This also
-   fixes "Clone asks you to sign in" on desktop.
-
-4. **Live production checks.**
+3. **Live production checks.**
    - Sync preflight: a verified account syncs; an unverified one is told why
      before any push.
    - Sync slots: runs at :00/:15/:30/:45 (+≤30 s); a web edit reaches desktop
@@ -75,7 +68,7 @@ Fill in the last column; the next session acts on it and clears answered rows.
    - Custom sync server: point desktop at a local Nest, try both auth modes,
      switch back, confirm backup and re-insert.
 
-5. **AI with a real key** (owner input 1).
+4. **AI with a real key** (owner input 1).
    - Web: the `edit_resume` playbook end to end; `mutate_collection` shows the
      diff card; the edit syncs.
    - Desktop: the résumé AI tab completes `edit_resume`; chat history survives
@@ -84,45 +77,37 @@ Fill in the last column; the next session acts on it and clears answered rows.
    - Record live numbers (discovery and failed calls per run, from the usage
      log) for a few conversations per page pack.
 
-6. **Playwright.** `resume-editor-sync` and `resumes-list` fail with "Could not
-   find test user" (`apps/web/e2e/support/database.ts`) before any sync code
-   runs; fix the fixture. Then extend a journey to open the résumé actions
-   sheet (clone, import, copy JSON, delete), which no spec covers.
-
-7. **Release `desktop-v0.2.0`** (after owner input 2), the first release with
+5. **Release `desktop-v0.2.0`** (after owner input 2), the first release with
    the updater. First build and launch on macOS and Windows: liustack and the
    downloaded LiteRT library have only run on Linux (watch Gatekeeper
    quarantine and Windows DLL search paths). Show the model licence link
    before a model download.
 
-8. **MCP follow-ups.** Settings → MCP (on/off, port, a per-install token,
+6. **MCP follow-ups.** Settings → MCP (on/off, port, a per-install token,
    copy-ready client config) instead of env vars; an export tool that writes a
    résumé's PDF or JSON to a chosen path or returns a deep link; deleting a
    library row leaves it listed in résumé layouts (same as the page today).
 
-9. **Page-assistant tool inventory.** For each dashboard page and Settings
+7. **Page-assistant tool inventory.** For each dashboard page and Settings
    category: what a user would ask, which tools answer it, new or existing.
    Write it as a table for owner review; build only after that.
 
-10. **Embeddings.** An OpenRouter embedding source (same EmbeddingGemma model,
-    only when the user picks it, off if OpenRouter doesn't list it); then index
-    generations so a re-index builds beside the active one and swaps in.
+8. **Embeddings.** An OpenRouter embedding source (same EmbeddingGemma model,
+   only when the user picks it, off if OpenRouter doesn't list it); then index
+   generations so a re-index builds beside the active one and swaps in.
 
-11. **Split `SyncServerCard.tsx`** (428 lines,
-    `apps/desktop/frontend/src/routes/_dashboard/settings/-components/`) by
-    responsibility.
+9. **Infra** (owner input 3 for the production steps). Execute a compaction
+   dry run, then unpause the weekly schedule; add the compaction failure
+   alert; add a flag so a deploy after a spend-guard trip does not re-enable
+   API Gateway.
 
-12. **Infra** (owner input 3 for the production steps). Execute a compaction
-    dry run, then unpause the weekly schedule; add the compaction failure
-    alert; add a flag so a deploy after a spend-guard trip does not re-enable
-    API Gateway.
-
-13. **Server hardening** (`apps/nest`). GitHub OAuth token exchange and
-    storage (Firebase sign-in doesn't provide the GitHub REST token);
+10. **Server hardening** (`apps/nest`). GitHub OAuth token exchange and
+    storage (Firebase sign-in doesn't provide the GitHub REST token; `/repos` shows
+    nothing until then and `e2e/repos.spec.ts` is `fixme`);
     coordinated account deletion, revocation policy, claim reconciliation,
     admin ban/entitlement controls, forced-refresh retries and cache clearing.
 
-14. **Client event log** (owner input 4). Client compaction proposals (web's
+11. **Client event log** (owner input 4). Client compaction proposals (web's
     `compactOnClient`, then desktop), unsent outbox coalescing, multi-device
     convergence tests, library prune UX. Seeded sample rows show a 1970
     "received" time because the mock sync backend stamps `timestamp: 0`

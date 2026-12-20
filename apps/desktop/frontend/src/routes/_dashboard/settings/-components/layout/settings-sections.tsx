@@ -17,7 +17,7 @@ import { PerformanceDataCard } from "../performance/PerformanceDataCard";
 import { SpikesCard } from "../performance/SpikesCard";
 import { ScaleCard } from "../ScaleCard";
 import { SyncCard } from "../SyncCard";
-import { SyncServerCard } from "../SyncServerCard";
+import { SyncServerCard } from "../sync-server/SyncServerCard";
 import { ThemeModeCard } from "../ThemeModeCard";
 
 export type SettingsCategoryId =
