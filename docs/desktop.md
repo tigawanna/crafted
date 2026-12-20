@@ -63,8 +63,13 @@ Data flow and file map: [`internal/store/README.md`](../apps/desktop/internal/st
   now" sync at once. A preflight (`GET /api/sync/access`) runs once per slot;
   a refused user sends nothing. A custom sync server can be set in Settings.
 - Local JSON backup and restore use the same file format as web.
-- Desktop rows are created with `userId` null (or `""` where the schema needs a
-  string) until owners are stamped before sync (open work).
+- Row owners: new rows get the signed-in Firebase uid as `userId`, the same
+  value web uses (`DesktopDbProvider` passes it to `AppDbProvider`). Rows
+  written while signed out, and MCP inserts, keep `userId` null (or `""` where
+  the schema needs a string); right before a push the Go transport stamps the
+  signed-in uid on those events (`internal/store/owner.go`). Only the wire copy
+  changes, not the local row. Nest takes the owner of `sync_event` from the
+  verified token, never from the payload.
 
 ## AI
 

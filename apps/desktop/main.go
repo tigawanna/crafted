@@ -93,6 +93,14 @@ func main() {
 	store.SetIDTokenSource(storeService, func() (string, error) {
 		return authService.GetIdToken(false)
 	})
+	// Rows written before sign-in have no owner; each push stamps the
+	// signed-in user's Firebase uid on them, as the web app does.
+	store.SetOwnerSource(storeService, func() string {
+		if user := authService.Session().User; user != nil {
+			return user.UID
+		}
+		return ""
+	})
 	// Background sync only while signed in; managed sync must also be on.
 	store.SetSyncGate(storeService, func() bool {
 		return authService.Session().Status == auth.StatusAuthenticated
