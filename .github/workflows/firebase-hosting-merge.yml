@@ -5,6 +5,18 @@ on:
   push:
     branches:
       - main
+    # Only rebuild Hosting when the web app or something it bundles changed.
+    # Desktop, Nest, infra and docs pushes skip this. Run it by hand
+    # (workflow_dispatch) to force a deploy.
+    paths:
+      - apps/web/**
+      - packages/**
+      - firebase.json
+      - .firebaserc
+      - .github/workflows/firebase-hosting-merge.yml
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
   workflow_dispatch:
 
 permissions: {}
