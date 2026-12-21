@@ -73,14 +73,13 @@ Projection, rebuild, and squash share the collection registry used by the table 
 
 ## Audit logging
 
-`AdminAuditService` is the Nest equivalent of `admin-audit.server.ts`. Every
-admin mutation writes one structured `adminAction` log containing:
+`AdminAuditService` makes every admin mutation write one structured
+`adminAction` log containing:
 
 - action and authenticated actor (`id`, `email`)
 - redacted input (edited values and truncate confirmation are never logged)
 - outcome (`success` or `error`)
 - duration and result or error message
 
-This is structured application logging, matching the existing web wide-event
-behavior; it is not a new database audit table. Table mutations, waitlist
+This is structured application logging; it is not a database audit table. Table mutations, waitlist
 add/remove and credit adjustments all use it.

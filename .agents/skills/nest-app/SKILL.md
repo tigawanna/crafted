@@ -57,7 +57,7 @@ handler(@CurrentUser() current: UserWithRole) {}  // optional (`current?`) on @P
 
 - Admin controllers put `@Roles({ roles: ['admin'] })` on the class.
 - Scope data by `current.id` in the query, not after loading.
-- Feature checks are separate guards applied with `@UseGuards`: `WaitlistGuard` (403 unless joined, when policy requires it), `CreditsGuard` (402 when the wallet is short). They read `request.user`, so they run after `AppAuthGuard`.
+- Feature checks are separate guards applied with `@UseGuards`: `PremiumGuard` (credit routes: verified email plus an active premium entitlement) and `SyncAccessGuard` (sync push and compact: verified, premium, not overdrawn; 403 with a `code`). They read `request.user`, so they run after `AppAuthGuard`.
 - Tests: `MOCK_AUTH` is overridden to `true`; `x-mock-user: <user id>` loads that DB row (role comes from the row, never a header).
 - Dev only: `ADMIN_BYPASS_SECRET` + header `x-admin: <secret>` attaches a synthetic admin. Refused when `NODE_ENV=production`.
 

@@ -2,8 +2,8 @@
 
 CraVfted is a JSON-first résumé workbench. Dashboard list chrome is the
 `paginated-list-pattern` skill. Maps that stay next to code:
-`apps/web/src/features/agentic-tools/README.md`,
-`apps/web/src/modules/sync/README.md`, `apps/web/e2e/TODO.md`. Event sync is
+`packages/ai-chat/README.md`, `apps/web/src/modules/sync/README.md`,
+`apps/web/e2e/TODO.md`. Event sync is
 [event log](../event-log.md).
 
 ## Product
@@ -66,27 +66,34 @@ listed in `apps/web/e2e/TODO.md`.
 
 ## Assistants
 
-One tool layer in `apps/web/src/features/agentic-tools/`. Two surfaces:
+The AI code is shared by web and desktop. Tool schemas and definitions live in
+`packages/isomorphic/src/agentic/`, the agent loop and client tools in
+`packages/ai-chat` (see its README), and the UI in `packages/ui/src/ai/`. Two
+surfaces:
 
-| Surface        | Where                                                          | Role                                           |
-| -------------- | -------------------------------------------------------------- | ---------------------------------------------- |
-| Résumé AI tab  | `routes/_dashboard/resumes/$resumeId/-components/ResumeAiTab/` | Edit the open résumé                           |
-| Page assistant | Sparkles dock/sheet on dashboard routes                        | Route-scoped help; not on the editor or `/dev` |
+| Surface        | Where                                                  | Role                                           |
+| -------------- | ------------------------------------------------------ | ---------------------------------------------- |
+| Résumé AI tab  | `packages/ui/src/ai/resume-ai/`                        | Edit the open résumé                           |
+| Page assistant | `packages/ui/src/ai/dashboard-assistant/` (dock/sheet) | Route-scoped help; not on the editor or `/dev` |
 
+Both run in the page with the user's OpenRouter key; there is no server AI.
 Editor chat queues prompts FIFO while a reply streams; queued prompts can be
 cancelled or sent immediately. Composer: markdown, slash commands, section
 tags, résumé mentions, local-library attachments. Client tools read and write
-TanStack DB; server copies are read-only. Live preview follows the active
-résumé, shows a JSON diff, and is a bottom sheet below `lg`. Nest logs
-requested routing, model, thread/run IDs, usage, and cost. Provider keys are
-forwarded per request and not stored.
+the local collections, so approved edits sync as events. Live preview follows
+the active résumé, shows a JSON diff, and is a bottom sheet below `lg`. Usage
+(tokens, tool counts, discovery calls) is logged by the middleware in
+`packages/ai-chat/src/agent/usage-log.ts`; the desktop also records agent run
+traces locally.
 
 Page assistant conversations persist per route (New, History, search, bounded
-excerpts). Registry: `routes/_dashboard/-ai/-utils/page-context.ts`. Shared
-collection tools are allowlisted; writes need approval. Document/layout tools
-stay editor-only; admin/settings use the read-only pack. Expanding the dock
-does not navigate. The page assistant drops sends while busy; FIFO is
-editor-tab only.
+excerpts). Page packs: `packages/isomorphic/src/agentic/page-assistant-packs.ts`;
+page context: `packages/ai-chat/src/dashboard/page-context.ts`. Each pack is
+`query_collection` (eager) and `mutate_collection` plus the page's domain
+tools; writes need approval and the approval card shows a field diff.
+Settings has its own pack (app status, appearance, maintenance). Document and
+layout tools stay editor-only. Expanding the dock does not navigate. The page
+assistant drops sends while busy; FIFO is editor-tab only.
 
 Acceptance: bubble on dashboard, list, and detail routes; not on the résumé
 editor or `/dev`. Expand/collapse keeps messages and the URL. Return to a

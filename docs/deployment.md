@@ -2,14 +2,14 @@
 
 Walkthrough from a local Nest `.env` to a live Gateway URL, then a web bundle
 that points at that URL, then GitHub Actions so later pushes reuse the same
-secrets. Firebase Console and rewrite rules: [Firebase](firebase.md). Pulumi
-resource map: [infra/gcp/README.md](../infra/gcp/README.md)
-(production Alchemy). Pulumi experiment:
-[infra/experimental-gcp-pulumi/README.md](../infra/experimental-gcp-pulumi/README.md).
+secrets. Firebase Console and rewrite rules: [Firebase](firebase.md). Resource
+map and deploy log: [infra/gcp/README.md](../infra/gcp/README.md) (production,
+Alchemy). The Pulumi package in `infra/experimental-gcp-pulumi` is an unused
+experiment; never apply it.
 
-**No `pulumi up`, Scheduler enable, or production migration without explicit
-approval.** Firebase-only auth is in code; staging/production cutover is not
-done. Tick [First GCP apply](gcp-first-apply.md) before the first `pulumi up`.
+**No `alchemy deploy`, Scheduler enable, or production migration without
+explicit approval.** Production is live: Hosting and the Alchemy stack deploy
+from `main` through GitHub Actions; feature branches never deploy.
 
 Launch mode is **event-log-only**: `SYNC_PROJECTION_ENABLED=false` on Nest and
 `VITE_SYNC_PROJECTION_ENABLED=false` on web. Leave `CREDITS_ENABLED` empty.
@@ -20,7 +20,7 @@ warm instance).
 1. Postgres + Nest env
 2. Migrate
 3. Build/push Nest image
-4. Secret Manager + Pulumi (API Gateway + Cloud Run)
+4. Secret Manager + Alchemy (API Gateway + Cloud Run)
 5. Copy gateway URL
 6. Web env + Hosting build
 7. Auth authorized domains
@@ -35,7 +35,7 @@ warm instance).
 - Firebase project `mkulima-mdogo-92c1b` with providers and authorized domains
   from [Firebase](firebase.md).
 - Reachable Postgres (staging empty DB is fine). Backup before migrate.
-- Pulumi local backend passphrase in `~/.pulumi/ajr-passphrase` (not in git).
+- Alchemy state lives in `gs://alchemy-state-cravfted/`; your ADC needs access.
 
 Only the API Gateway service account gets `roles/run.invoker` on Nest. Never
 bind `allUsers`. The web app is **not** a Cloud Run service.
@@ -92,67 +92,42 @@ Forward-only. Crossing `0002`/`0003`/`0004` needs a compatible snapshot, not
 an image-only rollback. Rehearse with timeouts; treat `0003` as a projector
 cutover if you ever turn projection on.
 
-## 3. Build and publish the Nest image
+## 3. Build and publish the images
 
-From the repo root. Pulumi wants an **immutable digest**, not `:latest`.
-
-```bash
-export PROJECT_ID="your-gcp-project"
-export REGION="europe-west3"
-export REPO="cravfted"
-export TAG="$(git rev-parse --short HEAD)"
-
-gcloud auth configure-docker "$REGION-docker.pkg.dev"
-docker build -f apps/nest/Dockerfile \
-  -t "$REGION-docker.pkg.dev/$PROJECT_ID/$REPO/nest:$TAG" .
-docker push "$REGION-docker.pkg.dev/$PROJECT_ID/$REPO/nest:$TAG"
-```
-
-Record the digest for `cravfted:nestImage`. Spend-guard image:
+From the repo root, Docker running, `gcloud` logged in. `pnpm gcp:images:push`
+builds `apps/nest/Dockerfile` (repo-root context, `linux/amd64`) and the
+spend-guard image, and pushes both to Artifact Registry (`nest` repository in
+the stack's region). Push one image at a time if a push dies.
 
 ```bash
-docker build -f infra/gcp/runtime/Dockerfile \
-  -t "$REGION-docker.pkg.dev/$PROJECT_ID/$REPO/spend-guard:$TAG" infra/gcp/runtime
-docker push "$REGION-docker.pkg.dev/$PROJECT_ID/$REPO/spend-guard:$TAG"
+pnpm gcp:images:push
 ```
 
-Bootstrap Artifact Registry once if `cravfted` does not exist (`infra/gcp/README.md`).
+## 4. Secrets, OpenAPI, Alchemy
 
-Local Cloud Run smoke (not Gateway): Floci + Auth emulator, then
-`pnpm --filter @repo/experimental-gcp-pulumi emulator:deploy:nest`. See the
-Pulumi experiment README. Production deploys use `pnpm --filter @repo/gcp alchemy:deploy`.
-
-## 4. Secrets, OpenAPI, Pulumi
-
-Store `POSTGRES_URL` (and optional GitHub/Observe pairs) in Secret Manager via
-stdin/files. Grant the runtime SA access. Cloud Run uses **ADC** for Firebase
-Admin — no service-account JSON in the container.
+Store `POSTGRES_URL` as a version of the Secret Manager secret
+`cravfted-postgres-url` (stdin or a file, never a flag). The stack adopts that
+secret and grants the runtime service account access. Cloud Run uses **ADC**
+for Firebase Admin — no service-account JSON in the container.
 
 ```bash
-cp infra/experimental-gcp-pulumi/Pulumi.dev.yaml.example infra/experimental-gcp-pulumi/Pulumi.dev.yaml
-# Fill real project, region, billing, image digests, secret names, Firebase ID.
-# Never put secret values in Pulumi YAML.
-
-pnpm --filter nest openapi:export
-# cravfted:apiSpecPath: ./nest.openapi.json
-# gcp:nestOpenApiPathPrefix: /api
-
-pnpm gcp:pulumi preview --stack dev --non-interactive
-# Explicit approval:
-pnpm gcp:pulumi up --stack dev --non-interactive --yes
+pnpm --filter @repo/gcp alchemy:gateway-spec   # = nest openapi:export
+pnpm gcp:deploy                               # explicit approval
+# or both steps: pnpm gcp:release
 ```
 
-Replace every `dev` placeholder. Review `infra/experimental-gcp-pulumi/lib/api-gateway/policy.ts`
-when public routes change. Keep `cravfted:schedulerPaused=true` and
-`cravfted:compactionDryRun=true` until a dry-run and failure alerts exist.
+Gateway policy (which operations are public) is
+`infra/gcp/src/gateway/openapi/policy.ts`; review it when public routes change.
+The weekly compactor schedule stays paused and `COMPACTION_DRY_RUN=true` until
+a dry run and a failure alert exist.
 
 Cloud Run: port 8080, `min=0`, max 2, concurrency 20, 1 vCPU / 512 MiB, pool 2,
-startup and liveness on `/ready`. Ingress `all` (Gateway cannot call internal-only Run);
-IAM still blocks stray `run.app` callers.
+startup and liveness on `/ready`. Ingress `all` (Gateway cannot call
+internal-only Run); IAM still blocks stray `run.app` callers.
 
-After apply, copy stack output **`gatewayUrl`**. That is `VITE_NEST_API_URL` and
-the origin you put in `SERVER_URL` once DNS is ready. Do not give the browser
-the raw `*.run.app` URL.
+The deploy prints **`gatewayUrl`**. That is `VITE_NEST_API_URL` and the origin
+for `SERVER_URL`. Do not give the browser the raw `*.run.app` URL (it answers
+403 without a Gateway token).
 
 ## 5. Web environment and Hosting
 
@@ -258,7 +233,7 @@ After the first successful Hosting deploy, add `mkulima-mdogo-92c1b.web.app`,
 `mkulima-mdogo-92c1b.firebaseapp.com`, the custom domain, and each preview
 host (`<channel>--mkulima-mdogo-92c1b.web.app`) to Auth authorized domains.
 
-This pipeline does **not** run Pulumi, migrate Postgres, or `firebase deploy
+The Hosting pipeline does **not** run Alchemy, migrate Postgres, or `firebase deploy
 --only auth`.
 
 ### Alchemy GCP (Workload Identity)
@@ -290,8 +265,8 @@ Use the **gateway** URL.
 3. Browser: sign up/in, résumé edit, sync across two sessions, waitlist,
    public résumé, CORS preflight from `FRONTEND_URL`.
 4. Event-log-only: no new projected `resume` row; legacy import 503.
-5. Production still needs explicit approval after staging + security review.
-   Budgets are alerts, not hard caps. Recovery is a Firebase-only image or a
+5. Production changes still need explicit approval. Budgets are alerts, not
+   hard caps (the spend guard can scale Nest to zero). Recovery is a Firebase-only image or a
    forward fix — there is no Better Auth rollback.
 
 ## Cost (about 100 users)

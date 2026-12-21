@@ -25,7 +25,7 @@ pnpm test
 pnpm --filter nest test:e2e
 
 # one Nest E2E file
-pnpm --filter nest test:e2e -- test/ai
+pnpm --filter nest test:e2e -- test/sync
 
 # browser journeys (Playwright) on disposable PGBoxDB
 pnpm test:e2e

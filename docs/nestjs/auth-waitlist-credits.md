@@ -2,20 +2,20 @@
 
 Status: `apps/nest` is Firebase-only; Better Auth, cookies, provider switching,
 and auth rollback are gone. Direct bearer and gateway identity verification are
-implemented. Staging/production remain gated; see
-[Firebase](../firebase.md).
+implemented and in production. Nest has no AI routes: the assistants run in
+the page with the user's own key. See [Firebase](../firebase.md).
 
 ## Boundaries
 
-| Owns                                              | Location                                        |
-| ------------------------------------------------- | ----------------------------------------------- |
-| Tables, relations, SQL migrations                 | `packages/db`                                   |
-| Credit amounts and `requireWaitlist`              | `packages/isomorphic` `CREDIT_POLICY`           |
-| Client `AuthService` and Firebase SDK wrapper     | `apps/web/src/services/auth/` + `lib/firebase/` |
-| HTTP, token verification, guards, sync, AI, admin | `apps/nest`                                     |
-| Firebase identity mapping and claim outbox        | `packages/db` + `apps/nest`                     |
-| Edge JWT validation and Cloud Run ingress         | API Gateway + `infra/gcp`                       |
-| Scheduled event-log compaction                    | Cloud Run Job; manual action remains in Nest    |
+| Owns                                          | Location                                        |
+| --------------------------------------------- | ----------------------------------------------- |
+| Tables, relations, SQL migrations             | `packages/db`                                   |
+| Credit amounts and `requireWaitlist`          | `packages/isomorphic` `CREDIT_POLICY`           |
+| Client `AuthService` and Firebase SDK wrapper | `apps/web/src/services/auth/` + `lib/firebase/` |
+| HTTP, token verification, guards, sync, admin | `apps/nest`                                     |
+| Firebase identity mapping and claim outbox    | `packages/db` + `apps/nest`                     |
+| Edge JWT validation and Cloud Run ingress     | API Gateway + `infra/gcp`                       |
+| Scheduled event-log compaction                | Cloud Run Job; manual action remains in Nest    |
 
 `apps/nest` does not run Drizzle Kit; generate/apply SQL from `packages/db`.
 Runtime uses `drizzle-orm/node-postgres`, `POSTGRES_URL`, and `POSTGRES_POOL_MAX`;
@@ -90,10 +90,8 @@ must run before costly work. Nest throttling and database caps remain necessary.
   `@Public()` alone is not gateway policy.
 - The Gateway OpenAPI backend `jwtAudience` defaults to `https://cravfted-nest` and
   must match `GATEWAY_BACKEND_AUDIENCE`.
-- Hosted AI routes are excluded from the main Nest document and are not currently
-  exposed by the Gateway. Add explicit SSE policy before exposing them.
 - Allow `Authorization` and later `X-Firebase-AppCheck` in Nest/gateway CORS.
-  Preflight stays public. Add bearer headers to AI SSE requests.
+  Preflight stays public.
 - Anonymous SSR HTML/state must contain no protected identity. Browser-held
   Firebase tokens are not automatically available to SSR fetchers.
 
@@ -158,11 +156,6 @@ Ledger idempotency keys remain `monthly-grant:<userId>:<period>` and
 projection and only charges when `CREDITS_ENABLED=true`. Keep the web
 `VITE_CREDITS_ENABLED` flag synchronized. Credit balances never live in JWT claims.
 
-Hosted AI requires premium and at least `CREDIT_POLICY.resumeCost` available
-credits before orchestration. It does not debit per message. Zero-credit users
-receive 402 `INSUFFICIENT_CREDITS`; free users receive 403
-`PREMIUM_REQUIRED`. Wallet checks and all provider calls remain server-side.
-
 ## Managed sync
 
 `POST /api/sync/events` stamps the stable application `userId` from the verified
@@ -208,7 +201,5 @@ and deployment gates.
 
 ## Remaining follow-ups
 
-- Define GitHub OAuth token exchange/storage; Firebase sign-in does not provide
-  the GitHub REST token expected today.
-- Complete coordinated deletion, revocation policy, claim reconciliation, admin
-  ban/entitlement controls, forced-refresh retries, and cache clearing.
+Open hardening items (GitHub token exchange, coordinated deletion, revocation,
+claim reconciliation) are tracked in [next steps](../next-steps.md).

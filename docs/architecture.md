@@ -1,15 +1,16 @@
 # Technical architecture
 
-> **Runtime status (2026-11-30):** web and Nest are Firebase-only; Better Auth is
-> gone. Production GCP is Alchemy in `infra/gcp`. Pulumi exists in
-> `infra/experimental-gcp-pulumi` but is not
-> deployed or proven in staging. Production cutover is not authorized. See
+> **Runtime status (2026-12-20):** web and Nest are Firebase-only and run in
+> production: Hosting for the web app, Nest on Cloud Run behind API Gateway,
+> deployed by Alchemy from `infra/gcp` on pushes to `main`. Pulumi in
+> `infra/experimental-gcp-pulumi` is an unused experiment. See
 > [Firebase](firebase.md), [Deployment](deployment.md), and
 > [Event log](event-log.md).
 
-CraVfted is a JSON résumé workbench. The browser is the product. Nest, Firebase,
-and Postgres exist so a signed-in user can sync, talk to a hosted LLM, and
-export — not so the UI can exist at all.
+CraVfted is a JSON résumé workbench. The browser (and the desktop app) is the
+product. Nest, Firebase, and Postgres exist so a signed-in user can sync across
+devices — not so the UI can exist at all. AI runs in the page with the user's
+own key, so it needs no server either.
 
 ## Why this shape
 
@@ -31,8 +32,10 @@ account. Auth details: [Firebase](firebase.md).
 keeps an event log, materializes its own tables (TanStack DB + OPFS), and
 keeps working if Nest, Gateway, and Postgres are gone. A user can copy JSON,
 paste it elsewhere, or park a backup on Google Drive and restore on another
-device. They are not locked to our platform. Sync and hosted AI still need
-Nest; editing does not. See [Event log](event-log.md).
+device. They are not locked to our platform. Sync still needs Nest; editing
+and AI do not. See [Event log](event-log.md). The desktop app runs the same
+event log in Go (`event-sourced-go`) over a local SQLite file
+([desktop](desktop.md)).
 
 ## Local-first and the event log
 
@@ -63,10 +66,11 @@ Firebase Hosting serves a **static landing** (`/`, plus legal pages) and an
 baked at build time. Product API calls go to `VITE_NEST_API_URL` with a
 Firebase bearer token; no cookies, no second auth provider.
 
-Hosted LLM chat on the web runs **on Nest**. That needs a signed-in account,
-and in practice a **pro/entitlement** path, because we pay for orchestration
-on Cloud Run. Provider keys are forwarded per request and not stored. Tools
-still execute in the browser against local collections.
+LLM chat runs **in the page**: the TanStack AI loop in `packages/ai-chat` calls
+OpenRouter directly with the user's own key, kept in the local `settings` row.
+No sign-in or credits are needed for it, and the key never reaches our servers.
+Tools execute in the browser against local collections, so AI edits sync as
+ordinary events. Nest has no AI routes (the module was removed on 2026-12-12).
 
 Web product surfaces: [direction](web/direction.md).
 
@@ -80,7 +84,7 @@ Browser (SPA + local event log)
 API Gateway — verify Firebase JWT, reject junk
         │  Google backend token + userinfo header
         ▼
-Cloud Run / Nest  — claims, bans, sync append, hosted AI
+Cloud Run / Nest  — claims, bans, sync append, desktop sign-in handoff
         │
         ▼
 Serverless Postgres (Neon) — user, entitlements, sync_event
@@ -122,20 +126,24 @@ Firebase (or equivalent) identity in front of the API.
 
 ## Repository
 
-| Path                                      | Role                                 |
-| ----------------------------------------- | ------------------------------------ |
-| `apps/web`                                | UI, routes, local collections, PDF   |
-| `apps/nest`                               | Auth mapping, sync, admin, hosted AI |
-| `infra/gcp`                               | **Production GCP** (Alchemy)         |
-| `infra/experimental-gcp-pulumi`           | Experiment: Pulumi topology sketch   |
-| `apps/api` / `infra/experimental-aws-cdk` | Legacy Hono + CDK experiment         |
-| `packages/event-log`                      | Compaction, checkpoints, locks       |
-| `packages/db`                             | Drizzle schema and migrations        |
-| `packages/isomorphic`                     | Shared tools, schemas, sync planner  |
+| Path                            | Role                                |
+| ------------------------------- | ----------------------------------- |
+| `apps/web`                      | UI, routes, local collections, PDF  |
+| `apps/nest`                     | Auth mapping, sync, admin, credits  |
+| `apps/desktop`                  | Wails desktop app (Go + React)      |
+| `infra/gcp`                     | **Production GCP** (Alchemy)        |
+| `infra/experimental-gcp-pulumi` | Experiment: Pulumi topology sketch  |
+| `infra/experimental-aws-cdk`    | Experiment: CDK sketch (unused)     |
+| `packages/event-log`            | Compaction, checkpoints, locks      |
+| `packages/db`                   | Drizzle schema and migrations       |
+| `packages/isomorphic`           | Shared tools, schemas, sync planner |
+| `packages/app-db`               | Local database contract (all hosts) |
+| `packages/ai-chat`              | In-page AI loop and client tools    |
+| `packages/ui`                   | Shared dashboard, editor and AI UI  |
 
 `POSTGRES_URL` is the only application database URL. Dev uses native Postgres
 `agentic_json_resume_nest`. Tests use PGBoxDB (`testing` skill). Do not point
 E2E at the native database.
 
 Deploy walkthrough: [Deployment](deployment.md). No GCP deploy, scheduled job,
-or production cutover without explicit approval.
+or production migration without explicit approval.

@@ -62,7 +62,7 @@ const mutation = useMutation({
 });
 ```
 
-The generated Nest client throws `ResponseError`; do not use the legacy Hono
+The generated Nest client throws `ResponseError`; do not use a raw
 `res.ok` / `res.json()` shape or add a second product API client.
 
 `catch` bindings and mutation `onError` take `unknown`. Do not use `any`.
@@ -84,7 +84,7 @@ Shared tokens come from `@repo/ui/styles.css`. shadcn for UI. DaisyUI for theme 
 
 ## Imports and types
 
-Use `@/` for app imports (`@/lib`, `@/hooks`, `@/data-access-layer`). `@/components` is `packages/ui`. Shared helpers are `@repo/utils`. TanStack wrappers are `@repo/libs/tanstack/...`. UI package files use `@/web/` for remaining host modules and `@/lib/utils` for `cn`. `import type` only for `@api/*`. Prefer `satisfies` over casts. Do not cast to `any` or hide a type error with a cast; ask before doing either.
+Use `@/` for app imports (`@/lib`, `@/hooks`, `@/data-access-layer`). `@/components` is `packages/ui`. Shared helpers are `@repo/utils`. TanStack wrappers are `@repo/libs/tanstack/...`. UI package files use `@/lib/utils` for `cn` and never import `@/web/*` (`pnpm lint` runs `scripts/check-package-boundaries.mjs`); shared dashboard data comes through `useAppDb()` from `@repo/app-db`. Prefer `satisfies` over casts. Do not cast to `any` or hide a type error with a cast; ask before doing either.
 
 Prefer one named object parameter for functions and components, including single-field objects. Keep positional parameters only when a third-party signature requires them.
 
@@ -92,4 +92,4 @@ A single ternary is fine. For more than three outcomes, or any nested ternary, u
 
 ## Legacy server code
 
-Do not add `createServerFn`, `src/routes/api/*`, or `*.server.ts` data access. Product API work belongs in `apps/nest`; load `nest-app`. Use `hono-api` only for an explicitly requested legacy `apps/api` migration. TanStack Start import protection still applies to leftover server functions: `*.server.*` stays off the client, helpers used outside `createServerFn().handler` belong in `createServerOnlyFn` / `createIsomorphicFn`, and `getRequest` / `setResponseHeaders` run only on the server.
+Do not add `createServerFn`, `src/routes/api/*`, or `*.server.ts` data access. Product API work belongs in `apps/nest`; load `nest-app`. TanStack Start import protection still applies to leftover server functions: `*.server.*` stays off the client, helpers used outside `createServerFn().handler` belong in `createServerOnlyFn` / `createIsomorphicFn`, and `getRequest` / `setResponseHeaders` run only on the server.

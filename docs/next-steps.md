@@ -1,0 +1,123 @@
+# Next steps
+
+The one plan for the whole repo. Open this first: what's true now, what the
+owner needs to answer, and the queue in order. How things work lives in the
+explanatory docs ([docs/README.md](README.md)); this file holds only open work.
+At the end of a session, delete finished queue items (git history is the
+record) and move answered owner rows into the step they unblock.
+
+## Where things stand (2026-12-20)
+
+- Production runs from `main` only: web on Firebase Hosting, Nest on Cloud Run
+  behind API Gateway (Alchemy, `infra/gcp`). Feature branches push but never
+  deploy. Postgres migrations need an explicit go-ahead each time.
+- AI runs in the page on web and desktop with the user's OpenRouter key; Nest
+  has no AI routes.
+- Desktop ([docs/desktop.md](desktop.md)) has sign-in, the Go store on liustack
+  with typed tables and slot sync, the shared dashboard and AI, on-device
+  embeddings with the Ctrl+K palette, local telemetry, the in-app updater and
+  headless MCP tools (merged 2026-12-20).
+- Much of the desktop work has not run in the real app yet: the palette's
+  merged results, Stop/Pause, Settings → Performance, `semantic_search`, the
+  AI with a real key, and the phase 3 offline checks.
+- The only desktop release is `desktop-v0.1.0` (before liustack and the
+  updater), so its users reinstall once. Updates ship unsigned today.
+- The sync preflight (`GET /api/sync/access`) is deployed but untried with a
+  signed-in account. Weekly compaction is deployed paused and dry-run.
+
+## Owner input needed
+
+Fill in the last column; the next session acts on it and clears answered rows.
+
+| #   | Question                                                         | Context                                                                                                                                                                                                                     | Your answer |
+| --- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| 1   | Run the AI checks with a real key (queue 5)?                     | Add your OpenRouter key yourself in Settings → AI; the session never sees it.                                                                                                                                               |             |
+| 2   | Sign desktop updates before the next release (queue 7)?          | `go run ./cmd/release-sign keygen …`, add `UPDATER_SIGNING_KEY` as a repo secret, commit the public key ([install.md](../apps/desktop/docs/install.md#signing-updates)). Unsigned still checks the release's checksum file. |             |
+| 3   | Run a compaction dry run in production, then unpause (queue 12)? | Production job; needs your go-ahead. The schedule stays paused and `COMPACTION_DRY_RUN=true` until then.                                                                                                                    |             |
+| 4   | Still want client-side compaction (queue 14)?                    | `compactOnClient` has been an empty stub since launch; server compaction covers the log today.                                                                                                                              |             |
+
+## Queue (in order)
+
+1. **Check the new desktop UI in the real app** (`pnpm desktop:dev`):
+   - Ctrl+K: keyword hits at once, then re-ranked with meaning hits; spinner
+     while waiting; `>` lists commands; Enter opens the row.
+   - Embeddings page: model rows (in use / downloaded), switch, show in
+     folder, the delete warning names Tangerine; a re-index shows in the
+     status bar with %, Stop and Pause work, Resume runs the catch-up pass.
+   - Settings → Performance: status bar CPU · memory updates every 2 s, charts
+     fill, a startup catch-up pass doesn't pin a core, a failing assistant
+     tool shows under Assistant tools and in `agent-runs/*.jsonl`.
+   - MCP through the running app (`CRAVFTED_MCP=1`): reads, a refused write,
+     and a `save_job` that appears in the window within 10 s.
+
+2. **Desktop exit checks.**
+   - Store, offline: create / edit / reorder / delete résumé rows with and
+     without network; quit and relaunch; quit during a sync (exits promptly);
+     delete `~/.local/share/CraVfted/local.db*` for a clean app; an edit on
+     web appears on desktop after the next slot.
+   - Sign-in on real devices: `cravfted://` opens the running app from the
+     `.deb`, macOS and Windows installs; the loopback fallback works; both
+     against Nest directly and through the Gateway; the refresh token survives
+     a restart; sign-out clears the keychain entry.
+
+3. **Live production checks.**
+   - Sync preflight: a verified account syncs; an unverified one is told why
+     before any push.
+   - Sync slots: runs at :00/:15/:30/:45 (+≤30 s); a web edit reaches desktop
+     by the next slot.
+   - Custom sync server: point desktop at a local Nest, try both auth modes,
+     switch back, confirm backup and re-insert.
+
+4. **AI with a real key** (owner input 1).
+   - Web: the `edit_resume` playbook end to end; `mutate_collection` shows the
+     diff card; the edit syncs.
+   - Desktop: the résumé AI tab completes `edit_resume`; chat history survives
+     a restart.
+   - The `replace_resume_document` diff card on a real run.
+   - Record live numbers (discovery and failed calls per run, from the usage
+     log) for a few conversations per page pack.
+
+5. **Release `desktop-v0.2.0`** (after owner input 2), the first release with
+   the updater. First build and launch on macOS and Windows: liustack and the
+   downloaded LiteRT library have only run on Linux (watch Gatekeeper
+   quarantine and Windows DLL search paths). Show the model licence link
+   before a model download.
+
+6. **MCP follow-ups.** Settings → MCP (on/off, port, a per-install token,
+   copy-ready client config) instead of env vars; an export tool that writes a
+   résumé's PDF or JSON to a chosen path or returns a deep link; deleting a
+   library row leaves it listed in résumé layouts (same as the page today).
+
+7. **Page-assistant tool inventory.** For each dashboard page and Settings
+   category: what a user would ask, which tools answer it, new or existing.
+   Write it as a table for owner review; build only after that.
+
+8. **Embeddings.** An OpenRouter embedding source (same EmbeddingGemma model,
+   only when the user picks it, off if OpenRouter doesn't list it); then index
+   generations so a re-index builds beside the active one and swaps in.
+
+9. **Infra** (owner input 3 for the production steps). Execute a compaction
+   dry run, then unpause the weekly schedule; add the compaction failure
+   alert; add a flag so a deploy after a spend-guard trip does not re-enable
+   API Gateway.
+
+10. **Server hardening** (`apps/nest`). GitHub OAuth token exchange and
+    storage (Firebase sign-in doesn't provide the GitHub REST token; `/repos` shows
+    nothing until then and `e2e/repos.spec.ts` is `fixme`);
+    coordinated account deletion, revocation policy, claim reconciliation,
+    admin ban/entitlement controls, forced-refresh retries and cache clearing.
+
+11. **Client event log** (owner input 4). Client compaction proposals (web's
+    `compactOnClient`, then desktop), unsent outbox coalescing, multi-device
+    convergence tests, library prune UX. Seeded sample rows show a 1970
+    "received" time because the mock sync backend stamps `timestamp: 0`
+    (`event-sourced-collection`).
+
+## Later (roadmap, not scheduled)
+
+- More AI providers in the page: OpenAI, Anthropic (needs the direct-browser
+  header), OpenAI-compatible base URL (Groq, LM Studio, Ollama `/v1`), native
+  Ollama. Settings keep connection type, base URL, model and key locally.
+- Telemetry upload, opt-in and anonymised, and an eval set built from failing
+  agent traces.
+- A remote MCP server for web users, reaching their data through sync.

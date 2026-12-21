@@ -9,8 +9,9 @@ never owns login. Postgres still owns application `user.id`, roles, bans,
 entitlements, and credits. Custom claims are a compact projection of that SQL
 state, not a second source of truth.
 
-Status: Firebase-only auth is implemented. No GCP/production cutover is
-authorized until [Deployment](deployment.md) staging gates pass.
+Status: Firebase-only auth is implemented and in production (web on Hosting,
+Nest behind API Gateway). Production changes still need explicit approval; see
+[Deployment](deployment.md).
 
 ## Topology
 
@@ -33,7 +34,7 @@ Browser → Firebase Auth → API Gateway (Firebase JWT)
 - Public Nest routes ignore forwarded identity and accept only a directly
   verified Firebase token.
 - Web config (`apiKey`, `authDomain`, …) is public. Never commit Admin JSON,
-  OAuth secrets, database URLs, or Pulumi secrets.
+  OAuth secrets, database URLs, or deploy secrets.
 
 Project ID in this repo: **`mkulima-mdogo-92c1b`**. `.firebaserc` `default` and
 `apps/web/src/lib/firebase/config.ts` `projectId` must stay the same ID.

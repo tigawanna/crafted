@@ -1,9 +1,9 @@
 import { test as base } from "@playwright/test";
 import { unwrapUnknownError } from "@repo/utils/errors";
 import { writeFileSync } from "node:fs";
-import { signUp } from "./auth";
+import { ensureServerUser, signUp, verifyEmail } from "./auth";
 import { exportBrowserDb } from "./browser-db";
-import { getUserIdByEmail, serverDatabaseUrl, snapshotServerDb } from "./database";
+import { getUserIdByEmail, grantPremium, serverDatabaseUrl, snapshotServerDb } from "./database";
 
 export { expect } from "@playwright/test";
 
@@ -13,7 +13,8 @@ export const BROWSER_DB_FILE = "browser.sqlite";
 export const SERVER_DB_FILE = "server.json";
 
 /**
- * `account` signs a fresh user up in the test's browser context. When the test
+ * `account` signs a fresh user up in the test's browser context, verifies the
+ * email and grants premium so managed sync accepts its pushes. When the test
  * ends (pass or fail) its output folder gets real SQLite copies of both sides
  * of sync, plus `artifacts.json` describing them:
  *
@@ -23,7 +24,12 @@ export const SERVER_DB_FILE = "server.json";
 export const test = base.extend<{ account: Account }>({
   account: async ({ page }, use, testInfo) => {
     const credentials = await signUp(page);
+    // A synced account: verified email, a Postgres user and premium, the three
+    // things Nest checks before it accepts a push.
+    await verifyEmail(page, credentials);
+    await ensureServerUser(credentials);
     const account = { ...credentials, userId: await getUserIdByEmail(credentials.email) };
+    await grantPremium(account.userId);
 
     await use(account);
 

@@ -6,11 +6,11 @@
 > the AWS CDK experiment in [`infra/experimental-aws-cdk`](../experimental-aws-cdk/README.md).
 > Do not run `alchemy deploy` / destroy unless the user explicitly authorizes it.
 
-Live deploy log for product Nest on GCP with Alchemy. We are still in the
-storm (Gateway `/health` 200; web not pointed; compaction paused/dry-run;
-spend-guard landed).
-Keep new lessons **here** until the topology is boring; then split a
-how-to-deploy doc.
+Deploy log for product Nest on GCP with Alchemy. All four cuts are live and
+deploy from `main` through GitHub Actions ([docs/ci.md](../../docs/ci.md)).
+The web app (Hosting) calls the Gateway. Compaction is still paused and
+dry-run. Step-by-step deploy: [docs/deployment.md](../../docs/deployment.md).
+Keep new lessons **here**.
 
 Paper-cut order is below. Pre-product Function experiments:
 [baby-steps.md](./baby-steps.md) — do not copy that Function into product.
@@ -90,7 +90,7 @@ match the real Gateway service account and `jwtAudience`.
 | `OperationFailed` startup probe                                                      | Image / probe / Postgres               | Nest **exit(1)** before listen. Logs: `GATEWAY_BACKEND_AUDIENCE` and `GATEWAY_SERVICE_ACCOUNT_EMAIL` required in production.                         |
 | `OwnedBySomeoneElse` `CompactorRuntime` / `WeeklyCompactorScheduler`                 | First Alchemy cut 3 create is a no-op  | Those **account ids** already existed (console, gcloud, or another tool). Plan refuses until `adopt(true)` on **that** resource.                     |
 | Cannot coerce `Project.lookup` Output `.stack` to a string                           | Lookup the project number at plan time | Lookup is a phantom resource in state. Stamp `GCP_PROJECT_NUMBER` (`1039119674459`) in `spend-guard-names.ts`.                                       |
-| Docker context `…/gcp/runtime` missing                                               | URL from `src/images/` skips `apps/`   | Context is `apps/infra/gcp/runtime` (`../../runtime/` from the image file).                                                                          |
+| Docker context `…/gcp/runtime` missing                                               | URL from `src/images/` skips `apps/`   | Context was `apps/infra/gcp/runtime` before the move to `infra/gcp/runtime` (`../../runtime/` from the image file).                                  |
 | `IamMemberNotFound` `service-…@gcp-sa-billing` / identity create INVALID_ARGUMENT    | Mint `gcp-sa-billing` like Pub/Sub     | `cloudbilling.googleapis.com` is not a service producer. Publisher is `billing-budget-alert@system.gserviceaccount.com` (Budget API also grants it). |
 | `Forbidden` Billing Budgets / ADC quota project                                      | Project id on the stack is enough      | User ADC needs `GOOGLE_CLOUD_QUOTA_PROJECT=cravfted` (set in `alchemy.run.ts`). Nested Run/Sub fails were follow-ons.                                |
 | Gen2 memory below 512 Mi with CPU always allocated                                   | Pulumi 256Mi is valid on Alchemy       | Alchemy GEN2 defaults unthrottled CPU. Spend-guard memory limit is **512Mi**.                                                                        |
@@ -524,13 +524,12 @@ Do not `pulumi up` the same names while this stack owns them.
 | --------------------------------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Nest HTTP `cravfted-nest`                                 | Cut 1 + 2           | IAM on; only Gateway service account. `run.app` curl is 403.                                                                                          |
 | Registry `cravfted/`                                      | Registry `nest/`    | Different repo id; same region.                                                                                                                       |
-| Firebase API Gateway `europe-west1` + OpenAPI + streaming | Cut 2               | Gateway **ACTIVE**; `/health` **200**. Web `VITE_NEST_API_URL` not pointed. Api + Gateway still **gcloud**. Hashed `apiConfigId`.                     |
+| Firebase API Gateway `europe-west1` + OpenAPI + streaming | Cut 2               | Gateway **ACTIVE**; web points at it. Api + Gateway still **gcloud**. Hashed `apiConfigId`.                                                           |
 | Compactor job + weekly schedule                           | Cut 3               | Still **paused** + `COMPACTION_DRY_RUN=true`. No email alert (`createCompactorFailedAlert`).                                                          |
 | Spend-guard + budget + Pub/Sub                            | Cut 4               | Budget is **gcloud**, not an Alchemy resource. Custom **role** bound, not created (Alchemy has no `IAMCustomRole`). Memory **512Mi** vs Pulumi 256Mi. |
 | `enableGoogleApis`                                        | Assumed already on  | No Service Usage resources in the stack.                                                                                                              |
 | `cravfted:apiGatewayEnabled=false` after trip             | n/a                 | When Gateway lands, need a flag so the next deploy does not re-enable it.                                                                             |
 | Dual stack                                                | This stack is owner | Leave Pulumi `dev` alone for these names.                                                                                                             |
 
-Next: bounce Nest so `/ready` picks up secret version 2 (migrate from
-the laptop first), set `VITE_NEST_API_URL` to the Gateway hostname, then
-unpause compaction after a dry-run execute.
+Open infra work (compaction dry run and unpause, the failure alert, a flag that
+keeps a tripped Gateway off) is in [docs/next-steps.md](../../docs/next-steps.md).

@@ -12,7 +12,7 @@ import (
 const ThreadsEnvVar = "CRAVFTED_EMBEDDING_THREADS"
 
 // maxThreads caps the scaling: past 4 threads one embed gains little and
-// each extra thread costs more CPU per row (docs/desktop/06).
+// each extra thread costs more CPU per row (threads_bench_test.go; docs/desktop.md).
 const maxThreads = 4
 
 // DefaultThreads is LiteRT's CPU thread count for this machine: a quarter

@@ -21,6 +21,9 @@ type targetTransport struct {
 	// idToken returns the Cravfted (Firebase) ID token. Set once before Open
 	// (SetIDTokenSource); used only when the user opts into forwarding it.
 	idToken func() (string, error)
+	// owner returns the signed-in user's id ("" when signed out). Set once
+	// before Open (SetOwnerSource); Push stamps it on events with no owner.
+	owner func() string
 
 	// mu guards custom. Every Push/Pull reads it and SetSyncTarget writes it,
 	// from different goroutines. The lock is held only to copy the pointer,
@@ -64,7 +67,7 @@ func (t *targetTransport) Push(ctx context.Context, events []es.OutboundEvent) (
 	if err != nil {
 		return es.PushResponse{}, err
 	}
-	return transport.Push(ctx, events)
+	return transport.Push(ctx, t.stampOwners(events))
 }
 
 func (t *targetTransport) Pull(ctx context.Context, since int64) (es.PullResponse, error) {

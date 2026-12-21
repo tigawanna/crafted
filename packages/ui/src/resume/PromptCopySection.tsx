@@ -10,12 +10,16 @@ import { extractJsonObject } from "@repo/utils/extract-json";
 import { Check, ChevronRight, ClipboardCopy, Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { OpenInLlmButtons, type OpenExternal } from "./open-in-llm/OpenInLlmButtons";
+import { openInNewTab } from "./open-in-llm/llm-targets";
 
 interface PromptCopySectionProps {
   doc: ResumeDocumentV1;
   jobDescription: string;
   onApplyResult?: (doc: ResumeDocumentV1) => void;
   isApplying?: boolean;
+  /** Opens a chat app's page; the desktop app passes its system-browser opener. */
+  openExternal?: OpenExternal;
 }
 
 export function PromptCopySection({
@@ -23,6 +27,7 @@ export function PromptCopySection({
   jobDescription,
   onApplyResult,
   isApplying,
+  openExternal = openInNewTab,
 }: PromptCopySectionProps) {
   const [copied, setCopied] = useState(false);
   const [editedPrompt, setEditedPrompt] = useState<string | null>(null);
@@ -62,11 +67,11 @@ export function PromptCopySection({
   return (
     <Card data-test="prompt-copy-section">
       <CardHeader>
-        <CardTitle className="text-base">Copy LLM Prompt</CardTitle>
+        <CardTitle className="text-base">Tailor with an LLM</CardTitle>
         <CardDescription>
-          Paste this into ChatGPT, Claude, Gemini, DeepSeek or any other LLM. It includes your
-          résumé JSON, the target job description, and instructions to return tailored JSON you can
-          paste back below.
+          Open the prompt in ChatGPT, Claude, Gemini or DeepSeek, or copy it into any other LLM. It
+          includes your résumé JSON, the target job description, and instructions to return tailored
+          JSON you can paste back below.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
@@ -159,11 +164,14 @@ export function PromptCopySection({
           </div>
         </div>
 
-        {/* Copy Button */}
-        <Button type="button" variant="secondary" onClick={handleCopy} className="gap-2 self-start">
-          {copied ? <Check className="size-4" /> : <ClipboardCopy className="size-4" />}
-          {copied ? "Copied!" : "Copy prompt"}
-        </Button>
+        {/* Copy, or open a chat app with the prompt */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Button type="button" variant="secondary" onClick={handleCopy} className="gap-2">
+            {copied ? <Check className="size-4" /> : <ClipboardCopy className="size-4" />}
+            {copied ? "Copied!" : "Copy prompt"}
+          </Button>
+          <OpenInLlmButtons prompt={fullPrompt} openExternal={openExternal} />
+        </div>
 
         {/* Paste LLM result */}
         {onApplyResult && (

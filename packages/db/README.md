@@ -2,12 +2,14 @@ Drizzle schemas, imported as TypeScript source from one package with explicit di
 
 ```text
 src/
-  sqlite/                 # Turso + local SQLite
+  sqlite/                 # local SQLite: web's local tables and the desktop store
     schema/
     zod/
+    contracts/            # compile-time check: app row contracts ↔ desktop tables
+    desktop.ts            # the synced tables the desktop store creates, by collection id
     index.ts
     migrations.ts
-  postgres/               # Neon + local Postgres
+  postgres/               # production (Neon) and local Postgres
     schema/
     zod/
     migrations/
@@ -24,13 +26,21 @@ drizzle/
 
 Run these from this package. Copy `.env.example` to `.env` first.
 
-SQLite/Turso track:
+SQLite track:
 
 ```bash
 pnpm --dir packages/db db:generate
 pnpm --dir packages/db db:migrate
 pnpm --dir packages/db db:push
 pnpm --dir packages/db db:studio
+```
+
+Desktop tables (writes `apps/desktop/internal/store/tables/migrations/`,
+`manifest.json` and the Go row structs; run through `wails3 task generate:schema` in
+`apps/desktop`, which also exports the row JSON Schemas):
+
+```bash
+pnpm --filter @repo/db db:generate:desktop
 ```
 
 Postgres track:
@@ -86,4 +96,4 @@ import { resume } from "@repo/db/sqlite/schema/resume";
 import { resume } from "@repo/db/postgres/schema/resume";
 ```
 
-Legacy `@repo/db/schema/*`, `@repo/db/zod`, and `@repo/db/migrations` aliases still point to SQLite so web/API can migrate incrementally. Do not replay SQLite migrations against Postgres.
+Legacy `@repo/db/schema/*`, `@repo/db/zod`, and `@repo/db/migrations` aliases still point to SQLite for older imports. Do not replay SQLite migrations against Postgres.

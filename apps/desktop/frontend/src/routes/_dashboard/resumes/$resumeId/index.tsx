@@ -12,6 +12,7 @@ import {
   aiWorkbenchPanel,
   type AiWorkbenchTab,
 } from "@/components/ai/resume-ai/ResumeAiWorkbench";
+import { openExternal } from "@/modules/desktop-shell/open-external";
 import { workbenchTabSchema } from "@repo/isomorphic/agentic/tool-schemas/resume/index";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
@@ -45,7 +46,7 @@ function RouteComponent() {
           panels={[
             previewWorkbenchPanel(),
             jsonWorkbenchPanel(),
-            promptWorkbenchPanel(),
+            promptWorkbenchPanel({ openExternal }),
             aiWorkbenchPanel(),
           ]}
           headerActions={<ResumeActionsSheet />}

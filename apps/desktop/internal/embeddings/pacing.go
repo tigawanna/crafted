@@ -10,7 +10,7 @@ import (
 // the CPU heats up.
 //
 // Measured 2026-12-17 on an i5-8365U with EmbeddingGemma 270M
-// (load_bench_test.go, docs/desktop/06): any unpaced pass, even on one core,
+// (load_bench_test.go; summary in docs/desktop.md): any unpaced pass, even on one core,
 // held the package at its 98–99 °C limit, because one core in full turbo is
 // enough to get there. Spreading the work over more cores without rests
 // only went faster at the same heat. Rests are what cooled it: about 20 °C

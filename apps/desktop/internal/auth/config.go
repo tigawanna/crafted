@@ -1,6 +1,6 @@
 // Package auth signs the desktop app in to the user's CraVfted (Firebase)
 // account through the system browser, using the Nest PKCE handoff
-// (docs/desktop/01-auth.md). It works against API Gateway or Nest directly:
+// (docs/desktop.md, Sign-in). It works against API Gateway or Nest directly:
 // APIBaseURL is whichever the deployment target injects.
 package auth
 

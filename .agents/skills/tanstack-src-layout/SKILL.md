@@ -122,7 +122,7 @@ Domain business logic belongs in `modules/`.
 
 ## `modules/`
 
-App-specific business logic that is not a dependency wrapper and is not route-local. Examples: `admin-auth/`, `backstage/`, `journal/`, `github/`. Often holds `createServerFn` handlers, domain schemas, and mappers. Imported by `data-access-layer/` and sometimes by routes or workflows.
+App-specific business logic that is not a dependency wrapper and is not route-local. Examples here: `admin/`, `credits/`, `library/`, `sync/`, `waitlist/`. Holds domain schemas, planners, and mappers. Do not add `createServerFn` handlers: server work belongs in `apps/nest`. Imported by `data-access-layer/` and sometimes by routes or workflows.
 
 ## `services/`
 
@@ -138,5 +138,5 @@ Global UI behavior and local state: debounce, scroll, media queries, hotkeys. Do
 - `types/`: only types that cannot be inferred. Prefer `ReturnType` and inference from query options or server functions. Do not define a type and cast an API response to it.
 - `config/`: static metadata, feature flags, link constants. No fetching.
 - `data/`: compile-time fixtures. Not a substitute for `data-access-layer/`.
-- `workflows/`: multi-step async workflows. Steps may call `modules/` and `lib/envs/`.
+- `workflows/`: multi-step async workflows. Steps may call `modules/` and `lib/env/`.
 - `styles/`: App-only CSS (route-local). Shared tokens, DaisyUI themes, and view transitions live in `packages/ui/src/styles.css` (`import "@repo/ui/styles.css"`). Component Tailwind stays in components.
