@@ -21,6 +21,7 @@ Load a project skill before changing the matching code. Intent skills above cove
 - `web-ui` — routes, React Query, forms, styling, client types
 - `paginated-list-pattern` — dashboard page-number lists, search URL, scaffolds
 - `promo-video` — HTML/GSAP promo in `marketing/cravfted-promo/`
+- `app-promo-video` — Remotion promo in `marketing/remotion-promo/`, and how to make one from real captures
 - `testing` — test commands, PGBoxDB, env, Playwright/Firebase emulator
 - `testing-strategy` — ownership, contracts, AI, and security invariants
 - `nest-app` — `apps/nest` DTOs (drizzle-zod + nestjs-zod), auth guard and roles, rate limits

@@ -2,6 +2,10 @@
 
 Résumé as typed JSON. Tweak it with any LLM, edit it by hand. Export a clean PDF, same result every time. Store sections individually so you can reuse and remix them later, reassemble everything back into a polished PDF whenever you need.
 
+[![The Prompt tab opening a résumé's tailoring prompt in Claude, and the JSON diff that comes back](marketing/remotion-promo/media/preview.gif)](marketing/remotion-promo/media/cravfted-promo.mp4)
+
+[Watch the 60-second walkthrough](marketing/remotion-promo/media/cravfted-promo.mp4) (MP4, no sound). The video is a Remotion project in [`marketing/remotion-promo/`](marketing/remotion-promo/), built from screenshots of the app with a fictional résumé.
+
 > **Runtime status:** web (Firebase Hosting) and Nest (Cloud Run behind API
 > Gateway, deployed with Alchemy from `infra/gcp`) run in production on Firebase
 > Auth; only `main` deploys. The desktop app ships from GitHub Releases. What to

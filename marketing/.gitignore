@@ -5,3 +5,5 @@ frames
 *.mp4
 !**/dist
 screenshots
+# The README links to the rendered promo, so that one video is tracked.
+!remotion-promo/media/*.mp4
