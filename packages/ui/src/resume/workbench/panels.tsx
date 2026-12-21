@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { ResumeJsonTab } from "./json-editor/ResumeJsonTab";
 import { ResumePreviewTab } from "./preview/ResumePreviewTab";
+import type { OpenExternal } from "../open-in-llm/OpenInLlmButtons";
 import type { WorkbenchPanel } from "./ResumeWorkbenchView";
 import { ResumePromptTab } from "./tabs/ResumePromptTab";
 
@@ -24,11 +25,14 @@ export function jsonWorkbenchPanel(): WorkbenchPanel {
   };
 }
 
-export function promptWorkbenchPanel(): WorkbenchPanel {
+/** `openExternal` opens the chat apps; it defaults to a new browser tab. */
+export function promptWorkbenchPanel({
+  openExternal,
+}: { openExternal?: OpenExternal } = {}): WorkbenchPanel {
   return {
     value: "prompt",
     label: "Prompt",
-    content: <ResumePromptTab />,
+    content: <ResumePromptTab openExternal={openExternal} />,
     triggerDataTest: "resume-prompt-tab-trigger",
   };
 }

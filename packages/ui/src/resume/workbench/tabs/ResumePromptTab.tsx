@@ -1,3 +1,4 @@
+import type { OpenExternal } from "../../open-in-llm/OpenInLlmButtons";
 import { PromptCopySection } from "../../PromptCopySection";
 import { useResumeWorkspace } from "../../resume-workspace/ResumeWorkspaceContext";
 import { Button } from "../../../ui/button";
@@ -10,7 +11,7 @@ import {
 } from "../workbench-context";
 
 /** Copy a tailoring prompt for any external LLM, then paste its JSON back to reconcile it. */
-export function ResumePromptTab() {
+export function ResumePromptTab({ openExternal }: { openExternal?: OpenExternal }) {
   const jobDescription = useResumeWorkspace().resume.jobDescription;
   const doc = useWorkbenchDocument();
   const { importDocument, goToTab, focusTargetJob } = useResumeWorkbenchActions();
@@ -68,6 +69,7 @@ export function ResumePromptTab() {
           importDocument(result, { onApplied: () => void goToTab("edit") })
         }
         isApplying={isImporting}
+        openExternal={openExternal}
       />
     </div>
   );
