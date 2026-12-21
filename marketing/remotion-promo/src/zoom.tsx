@@ -20,7 +20,8 @@ const pct = ({ value, total }: { value: number; total: number }) => `${(value / 
  */
 export const ScreenshotZoom: React.FC<{
   readonly src: string;
-  readonly path: string;
+  /** Address-bar path; leave it out for the desktop app's window. */
+  readonly path?: string;
   readonly focus: Point;
   readonly target: Point;
   readonly scale: readonly [number, number];

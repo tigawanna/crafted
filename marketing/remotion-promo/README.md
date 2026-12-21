@@ -13,13 +13,22 @@ against `Node.js`, the built-in assistant, the PDF export, and the desktop app
 working offline before Managed sync carries the edits across. Every screen in
 `public/screens/` is a real capture of the local dev app.
 
+A second composition, `DesktopPromo` (55 seconds), sells the desktop app: the
+library in one local SQLite file, Ctrl+K search by meaning on device,
+EmbeddingGemma on the Embeddings page, an agent saving a job and a tailored
+résumé over MCP, the outbox while signed out, and a carousel of desktop
+screens. Its sources are in `src/desktop/`; see "Desktop cut" below.
+
 ## Preview and render
 
 ```bash
 npm install
 npm run dev                                   # Remotion Studio
 npx remotion render Promo out/cravfted-promo.mp4
+npx remotion render DesktopPromo out/cravfted-desktop-promo.mp4
 ```
+
+Rendered copies live in `media/`.
 
 ## Where things are
 
@@ -56,3 +65,46 @@ does not use). Nest is not needed; the console shows refused requests to
 
 Overlay positions in `src/scenes/Prompt.tsx`, `Review.tsx` and `Assistant.tsx` are
 measured on the 1440×900 captures. Recheck them if the UI moves.
+
+## Desktop cut
+
+`src/desktop/DesktopPromo.tsx` holds the scene order and lengths,
+`src/desktop/scenes/` one file per scene, `src/desktop/parts.tsx` the key cap
+and database drawing, and `src/desktop/data.ts` the strings, read from
+`src/desktop/agent-calls.json` (the real MCP calls and what the app returned).
+
+The screens in `public/screens/desktop/` are the real desktop app (Go store,
+LiteRT embeddings, MCP server), not the browser preview's memory database. The
+app is built in Wails server mode and driven by headless Chromium, on a
+throwaway library in its own XDG folders, signed out, with no D-Bus so the OS
+keychain (and any real sign-in) is out of reach:
+
+```bash
+# from apps/desktop, after `pnpm --filter @repo/desktop build`
+go build -tags server -buildvcs=false -o /tmp/cravfted-server .
+D=$(mktemp -d); mkdir -p "$D/cache/litert-models"
+# Reuse the downloaded model and LiteRT library without writing to the shared folder.
+ln -s ~/.cache/litert-go "$D/cache/litert-go"
+ln -s ~/.cache/litert-models/embeddinggemma-2-text-270m* "$D/cache/litert-models/"
+env -u GNOME_KEYRING_CONTROL -u SSH_AUTH_SOCK DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent \
+  XDG_DATA_HOME=$D/data XDG_CONFIG_HOME=$D/config XDG_STATE_HOME=$D/state XDG_CACHE_HOME=$D/cache \
+  CRAVFTED_MCP=1 CRAVFTED_MCP_PORT=47899 WAILS_SERVER_HOST=127.0.0.1 WAILS_SERVER_PORT=8399 \
+  /tmp/cravfted-server
+```
+
+Then, from this folder:
+
+```bash
+node --input-type=module -e 'import { connect, callTool } from "./capture/desktop-app/mcp-client.mjs";
+import { libraryOps } from "./capture/desktop-app/library.mjs";
+await connect(); await callTool({ name: "write_rows", args: { ops: libraryOps } });'
+node capture/desktop-app/agent.mjs     # save_job, semantic_search, save_resume → agent-calls.json
+node capture/desktop-app/capture.mjs   # 9 PNGs into public/screens/desktop
+```
+
+The library is the same fictional Amara Okafor, written over MCP because the
+signed-out desktop UI will not create a résumé. `capture.mjs` sets the
+`window._wails.environment` the WebView would inject, so the page uses the Go
+store over HTTP; server mode has no deep-link fallback, so it moves through the
+sidebar. Overlay positions in `src/desktop/scenes/` are measured on the
+1440×900 captures.

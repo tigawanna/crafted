@@ -1,0 +1,104 @@
+[
+  {
+    "name": "save_job",
+    "args": {
+      "title": "Backend Engineer, Payments",
+      "company": "Sample Fintech Ltd.",
+      "location": "Nairobi, Kenya (hybrid)",
+      "url": "https://example.com/careers/backend-payments",
+      "description": "We move money for small businesses across East Africa.\n\nYou will build idempotent payment APIs in Node.js and Postgres, run queues with retries, and own the reconciliation jobs that match our ledger to bank and mobile-money statements.\n\nNice to have: Redis, Kafka, on-call experience."
+    },
+    "result": {
+      "jobId": "01a29799-9931-7170-a338-7026f5030c1a"
+    }
+  },
+  {
+    "name": "semantic_search",
+    "args": {
+      "query": "reconciling payments and moving money safely",
+      "collections": ["resumeExperienceBullet"],
+      "limit": 4
+    },
+    "result": {
+      "hits": [
+        {
+          "collection": "resumeExperienceBullet",
+          "distance": 0.24567524389036122,
+          "key": "01a29798-de72-7759-9fe3-01c83b1ee12a",
+          "label": "Bullets",
+          "route": "/experiences/095e6cd4-b26b-4107-a72c-3c8cf81f432a",
+          "title": "Added mobile-money and card payments to the checkout."
+        },
+        {
+          "collection": "resumeExperienceBullet",
+          "distance": 0.2596520898819824,
+          "key": "01a29798-de72-766f-aa57-d7643635048f",
+          "label": "Bullets",
+          "route": "/experiences/574ad124-49c1-4d92-be95-9b30dbaa677f",
+          "title": "Added a daily reconciliation job that flags payouts missing from the bank file."
+        },
+        {
+          "collection": "resumeExperienceBullet",
+          "distance": 0.33442475602323773,
+          "key": "01a29798-de72-770c-9ced-412509975eae",
+          "label": "Bullets",
+          "route": "/experiences/095e6cd4-b26b-4107-a72c-3c8cf81f432a",
+          "title": "Wrote the checkout service and its integration tests."
+        },
+        {
+          "collection": "resumeExperienceBullet",
+          "distance": 0.3678132776904329,
+          "key": "01a29798-de72-76c3-befe-463c70024a30",
+          "label": "Bullets",
+          "route": "/experiences/574ad124-49c1-4d92-be95-9b30dbaa677f",
+          "title": "Set up dashboards and on-call alerts for the dispatch services."
+        }
+      ]
+    }
+  },
+  {
+    "name": "save_resume",
+    "args": {
+      "name": "Backend – Sample Fintech",
+      "fullName": "Amara Okafor",
+      "headline": "Backend Engineer, Payments",
+      "jobId": "01a29799-9931-7170-a338-7026f5030c1a",
+      "summaryText": "Backend engineer with six years of Node.js and Postgres, most recently on money-moving systems: queues with retries and reconciliation jobs.",
+      "experiences": [
+        {
+          "id": "574ad124-49c1-4d92-be95-9b30dbaa677f",
+          "bulletIds": [
+            "01a29798-de72-766f-aa57-d7643635048f",
+            "01a29798-de72-76c3-befe-463c70024a30",
+            "01a29798-de72-7592-b1ff-cc5c7298fb53"
+          ]
+        },
+        {
+          "id": "095e6cd4-b26b-4107-a72c-3c8cf81f432a",
+          "bulletIds": [
+            "01a29798-de72-7759-9fe3-01c83b1ee12a",
+            "01a29798-de72-770c-9ced-412509975eae"
+          ]
+        }
+      ],
+      "skillGroups": [
+        {
+          "name": "Backend",
+          "skills": ["Node.js", "NestJS", "Postgres", "Redis"]
+        },
+        {
+          "name": "Tools",
+          "skills": ["Docker", "GitHub Actions"]
+        }
+      ],
+      "education": ["01a29798-de72-782c-b258-da06716d2963"],
+      "projects": ["01a29798-de72-78c2-b4c8-1860eba61030"],
+      "contacts": ["01a29798-de72-7945-945a-fe2e792ea8ae", "01a29798-de72-79db-947e-2530bf796d60"],
+      "links": ["01a29798-de72-7a4f-ba12-7652accadf78"]
+    },
+    "result": {
+      "resumeId": "01a29799-9a01-766e-8a1a-8407a5687fc6",
+      "route": "/resumes/01a29799-9a01-766e-8a1a-8407a5687fc6"
+    }
+  }
+]
