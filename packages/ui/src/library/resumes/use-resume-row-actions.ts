@@ -1,5 +1,5 @@
 /* Delete and clone for rows in the résumé list. */
-import { useAppDb, useAppDbUserId } from "@repo/app-db/react";
+import { useAppDb, useCanAddResume } from "@repo/app-db/react";
 import { cloneResume } from "@repo/app-db/resume/clone-resume";
 import { isCreditDenial, isPremiumRequiredDenial } from "@repo/app-db/resume/credit-gate";
 import { deleteWithReferences } from "@repo/app-db/rows/library-resolve";
@@ -9,7 +9,7 @@ import { toast } from "sonner";
 
 export function useResumeRowActions() {
   const db = useAppDb();
-  const ownerId = useAppDbUserId();
+  const canAddResume = useCanAddResume();
   const navigate = useNavigate();
 
   function handleDelete(id: string) {
@@ -22,7 +22,7 @@ export function useResumeRowActions() {
   }
 
   async function handleClone(sourceId: string) {
-    if (!ownerId) {
+    if (!canAddResume) {
       toast.error("You must be signed in to clone a résumé");
       return;
     }

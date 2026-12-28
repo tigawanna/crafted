@@ -30,7 +30,7 @@ export function DesktopDbProvider({ children }: { children: ReactNode }) {
   if (state.error) throw state.error;
   if (!state.db) return <RouterPendingComponent height="h-dvh" />;
   return (
-    <AppDbProvider db={state.db} userId={userId}>
+    <AppDbProvider db={state.db} userId={userId} ownerlessResumes>
       {children}
     </AppDbProvider>
   );

@@ -7,7 +7,7 @@ The local database contract shared by web, desktop, Storybook, and tests.
 | `schemas.ts`             | Row types (re-exported from `@repo/isomorphic/resume/rows`) and local-only schemas |
 | `collections/types.ts`   | `AppCollectionDefs`, `AppDb`, `AppCollectionName`                                  |
 | `collections/configs.ts` | `appCollectionConfigs`: keys and indexes for every table                           |
-| `react` (export)         | `AppDbProvider`, `useAppDb`                                                        |
+| `react` (export)         | `AppDbProvider`, `useAppDb`, `useAppDbUserId`, `useCanAddResume`                   |
 | `memory/`                | `createMemoryAppDb({ seed })`, Map-backed persistence, `sampleLibrarySeed`         |
 
 Hosts open the database their own way and render `<AppDbProvider db={…}>`:

@@ -1,4 +1,4 @@
-import { useAppDb, useAppDbUserId } from "@repo/app-db/react";
+import { useAppDb, useAppDbUserId, useCanAddResume } from "@repo/app-db/react";
 import { JobPickerField } from "@/components/jobs/JobPickerField";
 import { Button } from "@/components/ui/button";
 import {
@@ -48,14 +48,14 @@ interface ResumeCreateFormProps {
 export function ResumeCreateForm({ onSuccess }: ResumeCreateFormProps) {
   const db = useAppDb();
   const ownerId = useAppDbUserId();
+  const canAddResume = useCanAddResume();
   const [pending, setPending] = useState(false);
   const { data: jobs } = useLiveQuery((q) => q.from({ row: db.collections.job }), []);
 
   const form = useAppForm({
     ...createOpts,
     onSubmit: async ({ value }) => {
-      const userId = ownerId;
-      if (!userId) {
+      if (!canAddResume) {
         toast.error("You must be signed in to create a résumé");
         return;
       }
@@ -65,10 +65,11 @@ export function ResumeCreateForm({ onSuccess }: ResumeCreateFormProps) {
 
       setPending(true);
       try {
-        const base = libraryRowBase(userId);
+        const base = libraryRowBase(ownerId);
         db.collections.resume.insert({
           id: base.id,
-          userId,
+          // The résumé schema needs a string; "" means no owner yet.
+          userId: ownerId ?? "",
           name: value.name,
           fullName: value.fullName || value.name,
           headline: value.headline,

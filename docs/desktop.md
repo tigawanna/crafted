@@ -68,7 +68,9 @@ Data flow and file map: [`internal/store/README.md`](../apps/desktop/internal/st
   written while signed out, and MCP inserts, keep `userId` null (or `""` where
   the schema needs a string); right before a push the Go transport stamps the
   signed-in uid on those events (`internal/store/owner.go`). Only the wire copy
-  changes, not the local row. Nest takes the owner of `sync_event` from the
+  changes, not the local row. Signed-out users can create and clone résumés
+  here (`ownerlessResumes` on `AppDbProvider`); web still asks them to sign in,
+  because it has no such stamping. Nest takes the owner of `sync_event` from the
   verified token, never from the payload.
 
 ## AI
