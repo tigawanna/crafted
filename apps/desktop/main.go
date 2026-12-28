@@ -23,6 +23,7 @@ import (
 	"github.com/tigawanna/crafted/apps/desktop/internal/store"
 	"github.com/tigawanna/crafted/apps/desktop/internal/telemetry"
 	"github.com/tigawanna/crafted/apps/desktop/internal/updater"
+	"github.com/tigawanna/crafted/apps/desktop/internal/windowstate"
 	es "github.com/tigawanna/locally-first/packages/event-sourced-go"
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -231,7 +232,7 @@ func main() {
 	// 'Mac' options tailor the window when running on macOS.
 	// 'BackgroundColour' is the background colour of the window.
 	// 'URL' is the URL that will be loaded into the webview.
-	app.Window.NewWithOptions(application.WebviewWindowOptions{
+	windowOptions := application.WebviewWindowOptions{
 		Title: "Cravfted",
 		// Window sized to the golden ratio (1000 / 618 ≈ 1.618).
 		Width:  1300,
@@ -243,7 +244,12 @@ func main() {
 		},
 		BackgroundColour: application.NewRGB(6, 7, 15),
 		URL:              "/",
-	})
+	}
+	// Open the way the user left it: same size, and maximised or full screen if it was.
+	windowStatePath := filepath.Join(xdg.StateHome, "CraVfted", "window.json")
+	windowstate.Restore(windowStatePath, &windowOptions)
+	window := app.Window.NewWithOptions(windowOptions)
+	windowstate.Remember(window, windowStatePath, windowOptions, logger)
 
 	// Release builds check GitHub Releases on launch and every 6 hours, and
 	// open the built-in updater window when a newer desktop-v* release exists.
