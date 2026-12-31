@@ -12,6 +12,17 @@ export const PUBLIC_OPERATIONS = new Set([
   "post /api/auth/desktop/token",
 ]);
 
+/**
+ * Paths the Go sync server answers (every method on them, preflight included).
+ * Everything else goes to Nest, which still has these routes: remove a path
+ * here and deploy to send it back.
+ */
+export const SYNC_SERVER_PATHS = new Set([
+  "/api/sync/access",
+  "/api/sync/events",
+  "/api/admin/stats",
+]);
+
 export const REQUIRED_PUBLIC_OPERATIONS = [
   { route: "/health", method: "get" },
   { route: "/ready", method: "get" },

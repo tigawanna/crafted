@@ -3,6 +3,7 @@ import { adopt } from "alchemy/AdoptPolicy";
 import * as Output from "alchemy/Output";
 import * as Effect from "effect/Effect";
 import NestApi from "../nest/nest-api.ts";
+import SyncApi from "../sync/sync-api.ts";
 import { gatewayConfigIdFor } from "./config-id.ts";
 import { ensureApiConfig } from "./config.ts";
 import { ensureApiGatewayApi } from "./gcloud.ts";
@@ -11,15 +12,22 @@ import { gatewayOpenApiYaml } from "./openapi/spec.ts";
 import { ensureStreamingGateway } from "./streaming-gateway.ts";
 
 async function publishGateway({
-  backendAddress,
+  nestAddress,
+  syncAddress,
   serviceAccountEmail,
 }: {
-  backendAddress: string | undefined;
+  nestAddress: string | undefined;
+  syncAddress: string | undefined;
   serviceAccountEmail: string | undefined;
 }) {
-  if (!backendAddress) throw new Error("NestApi.uri missing; cannot build Gateway OpenAPI");
+  if (!nestAddress) throw new Error("NestApi.uri missing; cannot build Gateway OpenAPI");
+  if (!syncAddress) throw new Error("SyncApi.uri missing; cannot build Gateway OpenAPI");
   if (!serviceAccountEmail) throw new Error("GatewayRuntime.email missing; cannot create config");
-  const contents = gatewayOpenApiYaml({ backendAddress, serverUrl: GATEWAY_BACKEND_AUDIENCE });
+  const contents = gatewayOpenApiYaml({
+    nestAddress,
+    syncAddress,
+    serverUrl: GATEWAY_BACKEND_AUDIENCE,
+  });
   const apiConfigId = gatewayConfigIdFor({ contents });
   await ensureApiGatewayApi();
   await ensureApiConfig({ apiConfigId, contents, serviceAccountEmail });
@@ -28,7 +36,8 @@ async function publishGateway({
 }
 
 /**
- * Cut 2: Firebase JWT at Google API Gateway, Google identity to Nest.
+ * Cut 2: Firebase JWT at Google API Gateway, Google identity to Nest
+ * and the Go sync server.
  * Ownership: gcloud owns the parent Api and the Gateway (no Alchemy resource;
  * `pnpm --filter @repo/gcp gateway:destroy` removes them). Alchemy owns each
  * hashed config through `FirebaseApiConfig` and deletes the previous one.
@@ -48,10 +57,22 @@ export const firebaseGateway = Effect.gen(function* () {
     member: Output.interpolate`serviceAccount:${gatewayRuntime.email}`,
   }).pipe(adopt(true));
 
+  const sync = yield* SyncApi;
+
+  yield* GCP.IAM.Member("GatewayInvokesSync", {
+    kind: "run.service",
+    name: sync.name,
+    role: "roles/run.invoker",
+    member: Output.interpolate`serviceAccount:${gatewayRuntime.email}`,
+  });
+
   const published = Output.mapEffect(
-    ([backendAddress, serviceAccountEmail]: [string | undefined, string]) =>
-      Effect.promise(() => publishGateway({ backendAddress, serviceAccountEmail })),
-  )(Output.all(nest.uri, gatewayRuntime.email));
+    ([nestAddress, syncAddress, serviceAccountEmail]: [
+      string | undefined,
+      string | undefined,
+      string,
+    ]) => Effect.promise(() => publishGateway({ nestAddress, syncAddress, serviceAccountEmail })),
+  )(Output.all(nest.uri, sync.uri, gatewayRuntime.email));
 
   const apiConfig = yield* GCP.ApiGateway.ApisConfig("FirebaseApiConfig", {
     api: GATEWAY_API_ID,
@@ -65,6 +86,7 @@ export const firebaseGateway = Effect.gen(function* () {
 
   return {
     nest,
+    sync,
     gatewayRuntime,
     apiConfig,
     gatewayUrl: Output.map(published, (value) => value.gatewayUrl),

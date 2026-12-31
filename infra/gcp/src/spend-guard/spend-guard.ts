@@ -4,6 +4,7 @@ import * as Output from "alchemy/Output";
 import * as Effect from "effect/Effect";
 import { budgetAlerts } from "./budget-alerts.ts";
 import NestApi from "../nest/nest-api.ts";
+import SyncApi from "../sync/sync-api.ts";
 import { spendGuardImage } from "../images/spend-guard-image.ts";
 import { weeklyCompactor } from "../compactor/weekly-compactor.ts";
 import {
@@ -20,7 +21,7 @@ import {
 } from "./names.ts";
 
 /**
- * Internal Cloud Run: budget Pub/Sub → scale Nest to 0, pause scheduler,
+ * Internal Cloud Run: budget Pub/Sub → scale Nest and the sync server to 0, pause scheduler,
  * disable API Gateway. No resume. Image pinned by digest from `images/spend-guard-image.ts`.
  * Do not set `PORT` in spec env (Cloud Run injects it).
  */
@@ -29,6 +30,7 @@ export default class SpendGuard extends GCP.Run.Service<SpendGuard>()(
   Effect.gen(function* () {
     const { imageRef } = yield* spendGuardImage;
     const nest = yield* NestApi;
+    const sync = yield* SyncApi;
     const { schedule } = yield* weeklyCompactor;
     const { budgetId } = yield* budgetAlerts;
 
@@ -77,6 +79,7 @@ export default class SpendGuard extends GCP.Run.Service<SpendGuard>()(
             env: [
               { name: "GCP_PROJECT", value: GCP_PROJECT_ID },
               { name: "NEST_API_SERVICE", value: nest.name },
+              { name: "SYNC_API_SERVICE", value: sync.name },
               { name: "WEEKLY_COMPACTOR_JOB", value: schedule.name },
               { name: "BUDGET_ID", value: budgetId },
               { name: "BILLING_ACCOUNT_ID", value: BILLING_ACCOUNT_ID },

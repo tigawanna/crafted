@@ -13,6 +13,7 @@ type Config struct {
 	Port                 int
 	Project              string
 	NestAPIService       string // Cloud Run resource name of cravfted-nest.
+	SyncAPIService       string // Cloud Run resource name of cravfted-sync.
 	WeeklyCompactorJob   string // Cloud Scheduler resource name.
 	BudgetID             string
 	BillingAccountID     string
@@ -36,6 +37,7 @@ func parseConfig(env func(string) string) (Config, error) {
 	config := Config{
 		Project:              required("GCP_PROJECT"),
 		NestAPIService:       required("NEST_API_SERVICE"),
+		SyncAPIService:       required("SYNC_API_SERVICE"),
 		WeeklyCompactorJob:   required("WEEKLY_COMPACTOR_JOB"),
 		BudgetID:             required("BUDGET_ID"),
 		BillingAccountID:     required("BILLING_ACCOUNT_ID"),

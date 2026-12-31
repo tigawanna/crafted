@@ -6,6 +6,7 @@ import * as Layer from "effect/Layer";
 import { weeklyCompactor } from "./src/compactor/weekly-compactor.ts";
 import { firebaseGateway } from "./src/gateway/firebase-gateway.ts";
 import NestApi from "./src/nest/nest-api.ts";
+import SyncApi from "./src/sync/sync-api.ts";
 import { GCP_PROJECT_ID } from "./src/spend-guard/names.ts";
 import { spendGuard } from "./src/spend-guard/spend-guard.ts";
 
@@ -23,13 +24,16 @@ export default Alchemy.Stack(
   },
   Effect.gen(function* () {
     const nest = yield* NestApi;
+    const sync = yield* SyncApi;
     const gateway = yield* firebaseGateway;
     const compaction = yield* weeklyCompactor;
     const guard = yield* spendGuard;
     return {
       nestUrl: nest.uri,
+      syncUrl: sync.uri,
       gatewayUrl: gateway.gatewayUrl,
       nestServiceId: nest.serviceId,
+      syncServiceId: sync.serviceId,
       compactorJobId: compaction.job.jobId,
       weeklyScheduleId: compaction.schedule.jobId,
       weeklySchedulePaused: compaction.schedule.paused,

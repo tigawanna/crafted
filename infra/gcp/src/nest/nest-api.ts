@@ -4,18 +4,13 @@ import * as Output from "alchemy/Output";
 import * as Effect from "effect/Effect";
 import {
   FIREBASE_PROJECT_ID,
+  FRONTEND_URL,
   GATEWAY_ACCOUNT_ID,
   GATEWAY_BACKEND_AUDIENCE,
   GATEWAY_URL,
 } from "../gateway/names.ts";
 import { nestImage } from "../images/nest-image.ts";
 import { grantPostgresAccessor, nestSecrets, postgresUrlEnv } from "./secrets.ts";
-
-/**
- * "crafted", not "cravfted", is intentional: the Firebase Hosting custom
- * domain was registered with this spelling and it is the live web origin.
- */
-const FRONTEND_URL = "https://crafted.tigawanna.vip";
 
 /**
  * Product Nest HTTP. Cut 2: IAM on; only GatewayRuntime has `run.invoker`.
