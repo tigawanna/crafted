@@ -222,6 +222,13 @@ function TargetJobForm({ job, legacyDescription, onCancel }: TargetJobFormProps)
                 canSave={descriptionOk && urlOk}
                 blocked={descriptionOk ? "Enter a full posting URL" : "Paste the job description"}
                 save={(next) => saveTargetJob(next)}
+                apply={(next) => {
+                  form.setFieldValue("description", next.description, { dontUpdateMeta: true });
+                  form.setFieldValue("company", next.company, { dontUpdateMeta: true });
+                  form.setFieldValue("title", next.title, { dontUpdateMeta: true });
+                  form.setFieldValue("location", next.location, { dontUpdateMeta: true });
+                  form.setFieldValue("url", next.url, { dontUpdateMeta: true });
+                }}
               />
             );
           }}

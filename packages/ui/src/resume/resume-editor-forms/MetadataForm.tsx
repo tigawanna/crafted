@@ -83,6 +83,13 @@ export function MetadataForm() {
                 templateId: z.enum(TEMPLATE_IDS).parse(next.templateId),
               })
             }
+            apply={(next) => {
+              form.setFieldValue("name", next.name, { dontUpdateMeta: true });
+              form.setFieldValue("fullName", next.fullName, { dontUpdateMeta: true });
+              form.setFieldValue("headline", next.headline, { dontUpdateMeta: true });
+              form.setFieldValue("description", next.description, { dontUpdateMeta: true });
+              form.setFieldValue("templateId", next.templateId, { dontUpdateMeta: true });
+            }}
           />
         )}
       </form.Subscribe>

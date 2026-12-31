@@ -38,6 +38,7 @@ export function SummaryForm() {
             saved={saved}
             canSave
             save={(next) => updateSummary(next.text)}
+            apply={(next) => form.setFieldValue("text", next.text, { dontUpdateMeta: true })}
           />
         )}
       </form.Subscribe>

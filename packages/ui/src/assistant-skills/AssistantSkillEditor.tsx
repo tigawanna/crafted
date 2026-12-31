@@ -15,10 +15,11 @@ import {
 } from "@repo/app-db/rows/assistant-skills/assistant-skill-rows";
 import type { AssistantSkill, AssistantSkillScope } from "@repo/app-db/schemas";
 import { cn } from "../lib/utils";
+import { ChangedElsewhere } from "../resume/resume-editor-forms/synced-draft/ChangedElsewhere";
+import { useSyncedDraft } from "../resume/resume-editor-forms/synced-draft/use-synced-draft";
 import { unwrapUnknownError } from "@repo/utils/errors";
 import { useNavigate } from "@tanstack/react-router";
 import { Maximize2 } from "lucide-react";
-import { useState } from "react";
 import { toast } from "sonner";
 
 const SCOPE_OPTIONS: { id: AssistantSkillScope; label: string }[] = [
@@ -28,6 +29,14 @@ const SCOPE_OPTIONS: { id: AssistantSkillScope; label: string }[] = [
 ];
 
 const EMPTY_DOCUMENT = composeSkillMarkdown({ name: "", description: "", body: "" });
+
+type SkillDraft = { document: string; scopes: AssistantSkillScope[]; isDefault: boolean };
+
+const FIELD_LABELS: Record<keyof SkillDraft, string> = {
+  document: "The skill file",
+  scopes: "The chats",
+  isDefault: "Default skill",
+};
 
 export function AssistantSkillEditor({
   skill,
@@ -43,14 +52,19 @@ export function AssistantSkillEditor({
   const db = useAppDb();
   const viewerId = useAppDbUserId();
   const navigate = useNavigate();
-  const [document, setDocument] = useState(() => (skill ? skillDocument(skill) : EMPTY_DOCUMENT));
-  const [scopes, setScopes] = useState<AssistantSkillScope[]>(skill?.scopes ?? ["resume"]);
-  const [isDefault, setIsDefault] = useState(skill?.isDefault ?? false);
+  // An agent may edit the skill while it is open here; Save must not put the old text back.
+  const { draft, patch, reset, conflicts } = useSyncedDraft<SkillDraft>({
+    saved: {
+      document: skill ? skillDocument(skill) : EMPTY_DOCUMENT,
+      scopes: skill?.scopes ?? ["resume"],
+      isDefault: skill?.isDefault ?? false,
+    },
+  });
+  const { document, scopes, isDefault } = draft;
 
   function toggleScope(scope: AssistantSkillScope) {
-    setScopes((current) => {
-      if (current.includes(scope)) return current.filter((item) => item !== scope);
-      return [...current, scope];
+    patch({
+      scopes: scopes.includes(scope) ? scopes.filter((item) => item !== scope) : [...scopes, scope],
     });
   }
 
@@ -59,13 +73,13 @@ export function AssistantSkillEditor({
       toast.error("Pick at least one chat");
       return null;
     }
-    const draft = { name: skill?.name ?? "", body: document, scopes, isDefault };
+    const values = { name: skill?.name ?? "", body: document, scopes, isDefault };
     try {
       if (skill) {
-        updateAssistantSkill(db, skill.id, draft);
+        updateAssistantSkill(db, skill.id, values);
         return skill.id;
       }
-      return insertAssistantSkill(db, viewerId ?? undefined, draft).id;
+      return insertAssistantSkill(db, viewerId ?? undefined, values).id;
     } catch (error: unknown) {
       toast.error("Could not save the skill", { description: unwrapUnknownError(error).message });
       return null;
@@ -135,7 +149,7 @@ export function AssistantSkillEditor({
         </div>
         <Switch
           checked={isDefault}
-          onCheckedChange={setIsDefault}
+          onCheckedChange={(next) => patch({ isDefault: next })}
           aria-label="Default skill"
           data-test="assistant-skill-default"
         />
@@ -150,7 +164,9 @@ export function AssistantSkillEditor({
         <Textarea
           id="assistant-skill-body"
           value={document}
-          onChange={(event) => setDocument(event.target.value.slice(0, ASSISTANT_SKILL_BODY_MAX))}
+          onChange={(event) =>
+            patch({ document: event.target.value.slice(0, ASSISTANT_SKILL_BODY_MAX) })
+          }
           rows={layout === "page" ? 28 : 16}
           className={cn(
             "resize-y font-mono text-sm leading-6",
@@ -163,6 +179,7 @@ export function AssistantSkillEditor({
           {document.length.toLocaleString()} / {ASSISTANT_SKILL_BODY_MAX.toLocaleString()}
         </p>
       </div>
+      <ChangedElsewhere fields={conflicts.map((field) => FIELD_LABELS[field])} onUseSaved={reset} />
       <div className="flex flex-wrap items-center gap-2">
         <Button type="submit" data-test="assistant-skill-save">
           Save

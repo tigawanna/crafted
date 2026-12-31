@@ -15,6 +15,8 @@ import { ArrowDown, ArrowUp, Library, Pencil, Plus, Trash2, X } from "lucide-rea
 import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
+import { ChangedElsewhere } from "./synced-draft/ChangedElsewhere";
+import { useSyncedDraft } from "./synced-draft/use-synced-draft";
 
 export function ExperienceSection() {
   const { resume, searches, attachLibraryRows, reorderExperience } = useResumeWorkspace();
@@ -108,6 +110,16 @@ export function ExperienceSection() {
 
 // ─── Single Experience Card (editable) ─────────────────────
 
+/** Names for the "changed somewhere else" notice. */
+const EXPERIENCE_FIELD_LABELS = {
+  role: "Job title",
+  company: "Company",
+  startDate: "Start date",
+  endDate: "End date",
+  location: "Location",
+  bullets: "Bullets",
+};
+
 interface ExperienceCardProps {
   experience: ResumeDetailDTO["experiences"][number];
   onMoveUp?: () => void;
@@ -119,22 +131,26 @@ function ExperienceCard({ experience, onMoveUp, onMoveDown }: ExperienceCardProp
     useResumeWorkspace();
   const searchExperienceBullets = searches?.experienceBullets;
   const [editing, setEditing] = useState(false);
-  const [role, setRole] = useState(experience.role);
-  const [company, setCompany] = useState(experience.company);
-  const [startDate, setStartDate] = useState(experience.startDate);
-  const [endDate, setEndDate] = useState(experience.endDate);
-  const [location, setLocation] = useState(experience.location);
-  const [bullets, setBullets] = useState(experience.bullets.map((b) => b.text));
+  const { draft, setDraft, patch, conflicts, reset } = useSyncedDraft({
+    saved: {
+      role: experience.role,
+      company: experience.company,
+      startDate: experience.startDate,
+      endDate: experience.endDate,
+      location: experience.location,
+      bullets: experience.bullets.map((bullet) => bullet.text),
+    },
+  });
+  const { role, company, startDate, endDate, location, bullets } = draft;
   const [bulletPickOpen, setBulletPickOpen] = useState(false);
 
   function enterEdit() {
-    setRole(experience.role);
-    setCompany(experience.company);
-    setStartDate(experience.startDate);
-    setEndDate(experience.endDate);
-    setLocation(experience.location);
-    setBullets(experience.bullets.map((b) => b.text));
+    reset();
     setEditing(true);
+  }
+
+  function setBullets(change: (previous: string[]) => string[]) {
+    setDraft((previous) => ({ ...previous, bullets: change(previous.bullets) }));
   }
 
   const deleteMutation = useMutation({
@@ -268,11 +284,19 @@ function ExperienceCard({ experience, onMoveUp, onMoveDown }: ExperienceCardProp
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <Label className="text-xs">Job Title</Label>
-            <Input value={role} onChange={(e) => setRole(e.target.value)} className="mt-1" />
+            <Input
+              value={role}
+              onChange={(e) => patch({ role: e.target.value })}
+              className="mt-1"
+            />
           </div>
           <div>
             <Label className="text-xs">Company</Label>
-            <Input value={company} onChange={(e) => setCompany(e.target.value)} className="mt-1" />
+            <Input
+              value={company}
+              onChange={(e) => patch({ company: e.target.value })}
+              className="mt-1"
+            />
           </div>
         </div>
 
@@ -281,19 +305,27 @@ function ExperienceCard({ experience, onMoveUp, onMoveDown }: ExperienceCardProp
             <Label className="text-xs">Start Date</Label>
             <Input
               value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
+              onChange={(e) => patch({ startDate: e.target.value })}
               className="mt-1"
             />
           </div>
           <div>
             <Label className="text-xs">End Date</Label>
-            <Input value={endDate} onChange={(e) => setEndDate(e.target.value)} className="mt-1" />
+            <Input
+              value={endDate}
+              onChange={(e) => patch({ endDate: e.target.value })}
+              className="mt-1"
+            />
           </div>
         </div>
 
         <div>
           <Label className="text-xs">Location</Label>
-          <Input value={location} onChange={(e) => setLocation(e.target.value)} className="mt-1" />
+          <Input
+            value={location}
+            onChange={(e) => patch({ location: e.target.value })}
+            className="mt-1"
+          />
         </div>
 
         <div className="flex flex-col gap-2">
@@ -359,6 +391,11 @@ function ExperienceCard({ experience, onMoveUp, onMoveDown }: ExperienceCardProp
             )}
           </div>
         </div>
+
+        <ChangedElsewhere
+          fields={conflicts.map((key) => EXPERIENCE_FIELD_LABELS[key])}
+          onUseSaved={reset}
+        />
 
         <div className="flex gap-2">
           <Button

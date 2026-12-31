@@ -1,6 +1,7 @@
 import { unwrapUnknownError } from "@repo/utils/errors";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { useIncomingEdits } from "./synced-draft/use-synced-draft";
 
 const SAVE_DELAY_MS = 2000;
 
@@ -64,25 +65,36 @@ export function useResumeAutosave({
   return "saved";
 }
 
-/** Watches a draft object and autosaves it when it differs from the last saved copy. */
-export function DraftAutosave<T>({
+/**
+ * Watches a draft object and autosaves it when it differs from the last saved
+ * copy. Edits that land on the saved row meanwhile are merged into the draft
+ * through `apply`, so autosave never writes an old copy back over them.
+ */
+export function DraftAutosave<T extends object>({
   value,
   saved,
   canSave,
   blocked,
   save,
+  apply,
 }: {
   value: T;
   saved: T;
   canSave: boolean;
   blocked?: string;
   save: (value: T) => Promise<unknown>;
+  /** Puts merged values into the form. */
+  apply: (next: T) => void;
 }) {
+  const { markSaving } = useIncomingEdits({ saved, draft: value, apply });
   const status = useResumeAutosave({
     fingerprint: JSON.stringify(value),
     savedFingerprint: JSON.stringify(saved),
     canSave,
-    save: () => save(value),
+    save: () => {
+      markSaving(value);
+      return save(value);
+    },
   });
   return <AutosaveStatus status={status} blocked={canSave ? undefined : blocked} />;
 }

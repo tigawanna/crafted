@@ -15,8 +15,9 @@ import {
   normalizeLinkUrl,
 } from "@repo/isomorphic/links/link-form";
 import { Library, Plus, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
+import { useSyncedDraft } from "./synced-draft/use-synced-draft";
 import { AutosaveStatus, useResumeAutosave } from "./use-resume-autosave";
 
 interface LinkRow {
@@ -59,19 +60,16 @@ export function LinksForm() {
       url: l.url,
       icon: l.icon ?? undefined,
     })) ?? [];
-  const savedKey = JSON.stringify(saved);
 
-  const [links, setLinks] = useState<LinkRow[]>(saved);
+  const { draft, setDraft, markSaving } = useSyncedDraft<{ links: LinkRow[] }>({
+    saved: { links: saved },
+  });
+  const { links } = draft;
   const [pickOpen, setPickOpen] = useState(false);
   const drafts = linkDrafts(links);
   const savedDrafts = linkContent(saved);
   const savedDraftsKey = JSON.stringify(savedDrafts);
   const draftKey = drafts.ok ? JSON.stringify(drafts.drafts) : JSON.stringify(linkContent(links));
-
-  useEffect(() => {
-    if (!drafts.ok || draftKey !== savedDraftsKey) return;
-    if (JSON.stringify(links) !== savedKey) setLinks(saved);
-  }, [savedKey, savedDraftsKey, draftKey, drafts.ok, links, saved]);
 
   const status = useResumeAutosave({
     fingerprint: draftKey,
@@ -80,11 +78,16 @@ export function LinksForm() {
     save: () => {
       const next = linkDrafts(links);
       if (!next.ok) return Promise.resolve();
+      markSaving({ links });
       return updateLinks(next.drafts);
     },
   });
 
   if (!resume) return null;
+
+  function setLinks(change: (previous: LinkRow[]) => LinkRow[]) {
+    setDraft((previous) => ({ links: change(previous.links) }));
+  }
 
   function addLink() {
     setLinks((prev) => [...prev, { id: "", label: "", url: "" }]);

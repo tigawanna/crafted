@@ -14,6 +14,8 @@ import { useMutation } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, ExternalLink, Library, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { ChangedElsewhere } from "./synced-draft/ChangedElsewhere";
+import { useSyncedDraft } from "./synced-draft/use-synced-draft";
 import { z } from "zod";
 
 function parseLinks(raw: string): { label: string; url: string }[] {
@@ -124,6 +126,15 @@ export function TalksSection() {
 
 // ─── Single Talk Card (editable) ────────────────────────────
 
+/** Names for the "changed somewhere else" notice. */
+const TALK_FIELD_LABELS = {
+  title: "Title",
+  event: "Event",
+  date: "Date",
+  description: "Description",
+  links: "Links",
+};
+
 interface TalkCardProps {
   talk: ResumeDetailDTO["talks"][number];
   onMoveUp?: () => void;
@@ -133,13 +144,21 @@ interface TalkCardProps {
 function TalkCard({ talk, onMoveUp, onMoveDown }: TalkCardProps) {
   const { updateTalk, deleteTalk } = useResumeWorkspace();
   const [editing, setEditing] = useState(false);
-  const [title, setTitle] = useState(talk.title);
-  const [event, setEvent] = useState(talk.event);
-  const [date, setDate] = useState(talk.date);
-  const [description, setDescription] = useState(talk.description);
-  const [links, setLinks] = useState<{ label: string; url: string }[]>(() =>
-    parseLinks(talk.links),
-  );
+  const { draft, setDraft, patch, conflicts, reset } = useSyncedDraft({
+    saved: {
+      title: talk.title,
+      event: talk.event,
+      date: talk.date,
+      description: talk.description,
+      links: parseLinks(talk.links),
+    },
+  });
+  const { title, event, date, description, links } = draft;
+
+  function enterEdit() {
+    reset();
+    setEditing(true);
+  }
 
   const deleteMutation = useMutation({
     mutationFn: async () => deleteTalk(talk.id),
@@ -167,6 +186,10 @@ function TalkCard({ talk, onMoveUp, onMoveDown }: TalkCardProps) {
     },
     meta: { invalidates: [["resumes"]] },
   });
+
+  function setLinks(change: (previous: typeof links) => typeof links) {
+    setDraft((previous) => ({ ...previous, links: change(previous.links) }));
+  }
 
   function addLink() {
     setLinks((prev) => [...prev, { label: "", url: "" }]);
@@ -208,7 +231,7 @@ function TalkCard({ talk, onMoveUp, onMoveDown }: TalkCardProps) {
             >
               <ArrowDown className="size-3.5" />
             </Button>
-            <Button variant="ghost" size="icon" className="size-7" onClick={() => setEditing(true)}>
+            <Button variant="ghost" size="icon" className="size-7" onClick={enterEdit}>
               <Pencil className="size-3.5" />
             </Button>
             <Button
@@ -254,23 +277,35 @@ function TalkCard({ talk, onMoveUp, onMoveDown }: TalkCardProps) {
       <CardContent className="flex flex-col gap-3 pt-4">
         <div>
           <Label className="text-xs">Title</Label>
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} className="mt-1" />
+          <Input
+            value={title}
+            onChange={(e) => patch({ title: e.target.value })}
+            className="mt-1"
+          />
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <Label className="text-xs">Event</Label>
-            <Input value={event} onChange={(e) => setEvent(e.target.value)} className="mt-1" />
+            <Input
+              value={event}
+              onChange={(e) => patch({ event: e.target.value })}
+              className="mt-1"
+            />
           </div>
           <div>
             <Label className="text-xs">Date</Label>
-            <Input value={date} onChange={(e) => setDate(e.target.value)} className="mt-1" />
+            <Input
+              value={date}
+              onChange={(e) => patch({ date: e.target.value })}
+              className="mt-1"
+            />
           </div>
         </div>
         <div>
           <Label className="text-xs">Description</Label>
           <Textarea
             value={description}
-            onChange={(e) => setDescription(e.target.value)}
+            onChange={(e) => patch({ description: e.target.value })}
             className="mt-1"
             rows={2}
           />
@@ -307,6 +342,11 @@ function TalkCard({ talk, onMoveUp, onMoveDown }: TalkCardProps) {
             <Plus className="mr-1 size-3" /> Add Link
           </Button>
         </div>
+
+        <ChangedElsewhere
+          fields={conflicts.map((key) => TALK_FIELD_LABELS[key])}
+          onUseSaved={reset}
+        />
 
         <div className="flex gap-2">
           <Button

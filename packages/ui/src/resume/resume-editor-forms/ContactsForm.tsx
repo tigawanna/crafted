@@ -5,8 +5,9 @@ import { Input } from "../../ui/input";
 import { Label } from "../../ui/label";
 import { queryKeyPrefixes } from "@repo/isomorphic/query/query-keys";
 import { Library, Plus, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
+import { useSyncedDraft } from "./synced-draft/use-synced-draft";
 import { AutosaveStatus, useResumeAutosave } from "./use-resume-autosave";
 
 interface ContactRow {
@@ -28,24 +29,25 @@ export function ContactsForm() {
   const searchContacts = searches?.contacts;
   const saved =
     resume?.contacts.map((c) => ({ id: c.id, type: c.type, value: c.value, label: c.label })) ?? [];
-  const savedKey = JSON.stringify(saved);
-
-  const [contacts, setContacts] = useState<ContactRow[]>(saved);
+  const { draft, setDraft, markSaving } = useSyncedDraft({ saved: { contacts: saved } });
+  const { contacts } = draft;
   const [pickOpen, setPickOpen] = useState(false);
-
-  useEffect(() => {
-    if (JSON.stringify(contactContent(contacts)) !== JSON.stringify(contactContent(saved))) return;
-    if (JSON.stringify(contacts) !== savedKey) setContacts(saved);
-  }, [savedKey, contacts, saved]);
 
   const status = useResumeAutosave({
     fingerprint: JSON.stringify(contactContent(contacts)),
     savedFingerprint: JSON.stringify(contactContent(saved)),
     canSave: true,
-    save: () => updateContacts(contactContent(contacts)),
+    save: () => {
+      markSaving({ contacts });
+      return updateContacts(contactContent(contacts));
+    },
   });
 
   if (!resume) return null;
+
+  function setContacts(change: (previous: ContactRow[]) => ContactRow[]) {
+    setDraft((previous) => ({ contacts: change(previous.contacts) }));
+  }
 
   function addContact() {
     setContacts((prev) => [...prev, { id: "", type: "email", value: "", label: "" }]);

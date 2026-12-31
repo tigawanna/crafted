@@ -9,6 +9,8 @@ import { useMutation } from "@tanstack/react-query";
 import { Library, Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { ChangedElsewhere } from "./synced-draft/ChangedElsewhere";
+import { useSyncedDraft } from "./synced-draft/use-synced-draft";
 
 interface SkillGroupDraft {
   name: string;
@@ -33,7 +35,8 @@ export function SkillsForm() {
   const searchSkills = searches?.skills;
 
   const savedGroups = resume ? skillGroupsToDraft(resume.skillGroups) : [];
-  const [groups, setGroups] = useState<SkillGroupDraft[]>(savedGroups);
+  const { draft, setDraft, conflicts, reset } = useSyncedDraft({ saved: { groups: savedGroups } });
+  const { groups } = draft;
   const isDirty = !skillGroupDraftsEqual(groups, savedGroups);
   const [pickOpen, setPickOpen] = useState(false);
 
@@ -51,6 +54,10 @@ export function SkillsForm() {
   });
 
   if (!resume) return null;
+
+  function setGroups(change: (previous: SkillGroupDraft[]) => SkillGroupDraft[]) {
+    setDraft((previous) => ({ groups: change(previous.groups) }));
+  }
 
   function addGroup() {
     setGroups((prev) => [...prev, { name: "", items: [] }]);
@@ -131,6 +138,8 @@ export function SkillsForm() {
         </div>
       ))}
 
+      <ChangedElsewhere fields={conflicts.map(() => "Skills")} onUseSaved={reset} />
+
       <div className="flex gap-2">
         <Button type="button" variant="outline" size="sm" onClick={addGroup}>
           <Plus className="mr-1 size-3" /> Add Group
@@ -164,7 +173,7 @@ export function SkillsForm() {
           onPick={(rows) => {
             const names = rows.map((s) => s.name);
             if (groups.length === 0) {
-              setGroups([{ name: "Skills", items: names }]);
+              setGroups(() => [{ name: "Skills", items: names }]);
             } else {
               const lastIdx = groups.length - 1;
               setGroups((prev) =>

@@ -20,6 +20,8 @@ function educationDates(startDate: string | null | undefined, endDate: string | 
   return "";
 }
 import { toast } from "sonner";
+import { ChangedElsewhere } from "./synced-draft/ChangedElsewhere";
+import { useSyncedDraft } from "./synced-draft/use-synced-draft";
 import { z } from "zod";
 
 export function EducationSection() {
@@ -114,6 +116,16 @@ export function EducationSection() {
 
 // ─── Single Education Card (editable) ───────────────────────
 
+/** Names for the "changed somewhere else" notice. */
+const EDUCATION_FIELD_LABELS = {
+  school: "School",
+  degree: "Qualification",
+  field: "Field of study",
+  startDate: "Start date",
+  endDate: "End date",
+  description: "Description",
+};
+
 function EducationCard({
   education,
   onMoveUp,
@@ -125,12 +137,22 @@ function EducationCard({
 }) {
   const { updateEducation, deleteEducation } = useResumeWorkspace();
   const [editing, setEditing] = useState(false);
-  const [school, setSchool] = useState(education.school);
-  const [degree, setDegree] = useState(education.degree);
-  const [field, setField] = useState(education.field);
-  const [startDate, setStartDate] = useState(education.startDate);
-  const [endDate, setEndDate] = useState(education.endDate);
-  const [description, setDescription] = useState(education.description);
+  const { draft, patch, conflicts, reset } = useSyncedDraft({
+    saved: {
+      school: education.school,
+      degree: education.degree,
+      field: education.field,
+      startDate: education.startDate,
+      endDate: education.endDate,
+      description: education.description,
+    },
+  });
+  const { school, degree, field, startDate, endDate, description } = draft;
+
+  function enterEdit() {
+    reset();
+    setEditing(true);
+  }
 
   const deleteMutation = useMutation({
     mutationFn: async () => deleteEducation(education.id),
@@ -189,7 +211,7 @@ function EducationCard({
             >
               <ArrowDown className="size-3.5" />
             </Button>
-            <Button variant="ghost" size="icon" className="size-7" onClick={() => setEditing(true)}>
+            <Button variant="ghost" size="icon" className="size-7" onClick={enterEdit}>
               <Pencil className="size-3.5" />
             </Button>
             <Button
@@ -220,40 +242,61 @@ function EducationCard({
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <Label className="text-xs">School</Label>
-            <Input value={school} onChange={(e) => setSchool(e.target.value)} className="mt-1" />
+            <Input
+              value={school}
+              onChange={(e) => patch({ school: e.target.value })}
+              className="mt-1"
+            />
           </div>
           <div>
             <Label className="text-xs">Qualification</Label>
-            <Input value={degree} onChange={(e) => setDegree(e.target.value)} className="mt-1" />
+            <Input
+              value={degree}
+              onChange={(e) => patch({ degree: e.target.value })}
+              className="mt-1"
+            />
           </div>
         </div>
         <div>
           <Label className="text-xs">Field of Study</Label>
-          <Input value={field} onChange={(e) => setField(e.target.value)} className="mt-1" />
+          <Input
+            value={field}
+            onChange={(e) => patch({ field: e.target.value })}
+            className="mt-1"
+          />
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <Label className="text-xs">Start Date</Label>
             <Input
               value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
+              onChange={(e) => patch({ startDate: e.target.value })}
               className="mt-1"
             />
           </div>
           <div>
             <Label className="text-xs">End Date</Label>
-            <Input value={endDate} onChange={(e) => setEndDate(e.target.value)} className="mt-1" />
+            <Input
+              value={endDate}
+              onChange={(e) => patch({ endDate: e.target.value })}
+              className="mt-1"
+            />
           </div>
         </div>
         <div>
           <Label className="text-xs">Description</Label>
           <Textarea
             value={description}
-            onChange={(e) => setDescription(e.target.value)}
+            onChange={(e) => patch({ description: e.target.value })}
             className="mt-1"
             rows={3}
           />
         </div>
+        <ChangedElsewhere
+          fields={conflicts.map((key) => EDUCATION_FIELD_LABELS[key])}
+          onUseSaved={reset}
+        />
+
         <div className="flex gap-2">
           <Button
             size="sm"

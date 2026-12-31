@@ -15,6 +15,8 @@ import { useMutation } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, Library, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { ChangedElsewhere } from "./synced-draft/ChangedElsewhere";
+import { useSyncedDraft } from "./synced-draft/use-synced-draft";
 import { z } from "zod";
 
 function techLabel(raw: string) {
@@ -121,6 +123,24 @@ export function ProjectSection() {
 
 // ─── Single Project Card (editable) ─────────────────────────
 
+function parseTechTags(tech: string): string[] {
+  try {
+    const parsed: unknown = JSON.parse(tech);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Names for the "changed somewhere else" notice. */
+const PROJECT_FIELD_LABELS = {
+  name: "Project name",
+  url: "Repository URL",
+  homepageUrl: "Homepage URL",
+  description: "Description",
+  techTags: "Technologies",
+};
+
 function ProjectCard({
   project,
   onMoveUp,
@@ -132,18 +152,21 @@ function ProjectCard({
 }) {
   const { updateProject, deleteProject } = useResumeWorkspace();
   const [editing, setEditing] = useState(false);
-  const [name, setName] = useState(project.name);
-  const [url, setUrl] = useState(project.url);
-  const [homepageUrl, setHomepageUrl] = useState(project.homepageUrl);
-  const [description, setDescription] = useState(project.description);
-  const [techTags, setTechTags] = useState<string[]>(() => {
-    try {
-      const parsed: unknown = JSON.parse(project.tech);
-      return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
-    } catch {
-      return [];
-    }
+  const { draft, patch, conflicts, reset } = useSyncedDraft({
+    saved: {
+      name: project.name,
+      url: project.url,
+      homepageUrl: project.homepageUrl,
+      description: project.description,
+      techTags: parseTechTags(project.tech),
+    },
   });
+  const { name, url, homepageUrl, description, techTags } = draft;
+
+  function enterEdit() {
+    reset();
+    setEditing(true);
+  }
 
   const deleteMutation = useMutation({
     mutationFn: async () => deleteProject(project.id),
@@ -178,7 +201,7 @@ function ProjectCard({
       e.preventDefault();
       const val = e.currentTarget.value.trim();
       if (val && !techTags.includes(val)) {
-        setTechTags((prev) => [...prev, val]);
+        patch({ techTags: [...techTags, val] });
         e.currentTarget.value = "";
       }
     }
@@ -210,7 +233,7 @@ function ProjectCard({
             >
               <ArrowDown className="size-3.5" />
             </Button>
-            <Button variant="ghost" size="icon" className="size-7" onClick={() => setEditing(true)}>
+            <Button variant="ghost" size="icon" className="size-7" onClick={enterEdit}>
               <Pencil className="size-3.5" />
             </Button>
             <Button
@@ -246,18 +269,18 @@ function ProjectCard({
       <CardContent className="flex flex-col gap-3 pt-4">
         <div>
           <Label className="text-xs">Project Name</Label>
-          <Input value={name} onChange={(e) => setName(e.target.value)} className="mt-1" />
+          <Input value={name} onChange={(e) => patch({ name: e.target.value })} className="mt-1" />
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <Label className="text-xs">Repository URL</Label>
-            <Input value={url} onChange={(e) => setUrl(e.target.value)} className="mt-1" />
+            <Input value={url} onChange={(e) => patch({ url: e.target.value })} className="mt-1" />
           </div>
           <div>
             <Label className="text-xs">Homepage URL</Label>
             <Input
               value={homepageUrl}
-              onChange={(e) => setHomepageUrl(e.target.value)}
+              onChange={(e) => patch({ homepageUrl: e.target.value })}
               className="mt-1"
             />
           </div>
@@ -266,7 +289,7 @@ function ProjectCard({
           <Label className="text-xs">Description</Label>
           <Textarea
             value={description}
-            onChange={(e) => setDescription(e.target.value)}
+            onChange={(e) => patch({ description: e.target.value })}
             className="mt-1"
             rows={3}
           />
@@ -282,7 +305,7 @@ function ProjectCard({
                   <button
                     type="button"
                     className="ml-1"
-                    onClick={() => setTechTags((prev) => prev.filter((x) => x !== t))}
+                    onClick={() => patch({ techTags: techTags.filter((x) => x !== t) })}
                   >
                     <X className="size-3" />
                   </button>
@@ -291,6 +314,11 @@ function ProjectCard({
             </div>
           )}
         </div>
+        <ChangedElsewhere
+          fields={conflicts.map((key) => PROJECT_FIELD_LABELS[key])}
+          onUseSaved={reset}
+        />
+
         <div className="flex gap-2">
           <Button
             size="sm"
