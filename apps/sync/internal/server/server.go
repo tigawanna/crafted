@@ -9,6 +9,7 @@ import (
 
 	"github.com/pocketbase/dbx"
 	"github.com/tigawanna/crafted/apps/sync/internal/account"
+	"github.com/tigawanna/crafted/apps/sync/internal/admin"
 	"github.com/tigawanna/crafted/apps/sync/internal/auth"
 	"github.com/tigawanna/crafted/apps/sync/internal/claims"
 	"github.com/tigawanna/crafted/apps/sync/internal/events"
@@ -31,6 +32,7 @@ type Server struct {
 	log      events.Log
 	limiter  *limiter
 
+	admin     admin.Store
 	claims    claims.Service
 	handoff   handoff.Service
 	published publicresumes.Store
@@ -67,6 +69,7 @@ func New(options Options) (http.Handler, error) {
 		log:      events.Log{DB: db},
 		limiter:  newLimiter(requestsPerMinute, time.Minute),
 
+		admin:     admin.Store{DB: db},
 		claims:    projection,
 		handoff:   handoff.Service{DB: db, Signer: options.Firebase, Production: options.Production},
 		published: publicresumes.Store{DB: db},

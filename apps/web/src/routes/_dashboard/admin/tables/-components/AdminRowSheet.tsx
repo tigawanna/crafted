@@ -63,7 +63,8 @@ const modeCopy = {
   },
   readonly: {
     label: "Read-only",
-    description: "Sync bookkeeping. Editing it would break sync, so it is view-only.",
+    description:
+      "Sync fills this table, so it is view-only. A change made here would break sync or be overwritten by the next edit from a device.",
   },
 } as const;
 

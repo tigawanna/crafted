@@ -49,6 +49,27 @@ func (s *Server) routes() []route {
 		{pattern: "POST /api/public-resumes/{id}/unpublish", admin: s.unpublishAnyResume},
 
 		{pattern: "GET /api/admin/stats", admin: s.adminStats},
+		{pattern: "GET /api/admin/users", admin: s.adminUsers},
+
+		{pattern: "GET /api/admin/waitlist", admin: s.adminWaitlist},
+		{pattern: "GET /api/admin/waitlist/stats", admin: s.adminWaitlistStats},
+		{pattern: "GET /api/admin/waitlist/export", admin: s.exportWaitlist},
+		{pattern: "PATCH /api/admin/waitlist/entries/{id}", admin: s.updateWaitlistEntry},
+
+		{pattern: "GET /api/admin/credits/{userId}", admin: s.adminWallet},
+		{pattern: "GET /api/admin/credits/{userId}/ledger", admin: s.adminLedger},
+		{pattern: "POST /api/admin/credits/{userId}/grants", admin: s.grantCredits},
+		{pattern: "PATCH /api/admin/credits/{userId}", admin: s.adjustCredits},
+
+		{pattern: "GET /api/admin/events", admin: s.adminEvents},
+		{pattern: "GET /api/admin/events/collections", admin: s.adminEventCollections},
+		{pattern: "GET /api/admin/events/users", admin: s.adminEventUsers},
+
+		{pattern: "GET /api/admin/tables", admin: s.adminTables},
+		{pattern: "GET /api/admin/tables/{table}", admin: s.adminTable},
+		{pattern: "GET /api/admin/tables/{table}/rows/{rowKey}", admin: s.adminRow},
+		{pattern: "PATCH /api/admin/tables/{table}/rows/{rowKey}", admin: s.updateAdminRow},
+		{pattern: "DELETE /api/admin/tables/{table}/rows/{rowKey}", admin: s.deleteAdminRow},
 	}
 }
 

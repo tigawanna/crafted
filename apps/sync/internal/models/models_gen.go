@@ -11,6 +11,31 @@ const (
 	JobTable    = "job"
 )
 
+// SyncedTables are filled from the event log, never edited directly.
+var SyncedTables = []string{
+	"application_answer",
+	"assistant_skill",
+	"cover_letter",
+	"job",
+	"resume",
+	"resume_certification",
+	"resume_contact",
+	"resume_education",
+	"resume_education_bullet",
+	"resume_experience",
+	"resume_experience_bullet",
+	"resume_language",
+	"resume_link",
+	"resume_note",
+	"resume_project",
+	"resume_skill",
+	"resume_skill_group",
+	"resume_summary",
+	"resume_talk",
+	"resume_volunteer",
+	"saved_project",
+}
+
 // User is one row of the user table.
 type User struct {
 	ID            string     `db:"id" json:"id"`

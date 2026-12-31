@@ -38,6 +38,7 @@ func Open(url string, poolMax int) (*dbx.DB, error) {
 // Postgres error codes: https://www.postgresql.org/docs/current/errcodes-appendix.html
 const (
 	uniqueViolation    = "23505"
+	missingReference   = "23503"
 	dataExceptionClass = "22"
 )
 
@@ -48,6 +49,12 @@ func IsUniqueViolation(err error) bool {
 	// errors.As walks the chain of wrapped errors and, on a match, points
 	// pgErr at it. && stops at the first false, so pgErr is never nil here.
 	return errors.As(err, &pgErr) && pgErr.Code == uniqueViolation
+}
+
+// IsMissingReference reports whether a row points at one that does not exist.
+func IsMissingReference(err error) bool {
+	var pgErr *pgconn.PgError
+	return errors.As(err, &pgErr) && pgErr.Code == missingReference
 }
 
 // IsRejected reports whether Postgres answered and refused the statement, as
@@ -62,4 +69,12 @@ func IsRejected(err error) bool {
 func IsBadData(err error) bool {
 	var pgErr *pgconn.PgError
 	return errors.As(err, &pgErr) && strings.HasPrefix(pgErr.Code, dataExceptionClass)
+}
+
+// Contains matches rows where the column's text holds the search text, ignoring
+// case. column is a name from our own code; the search text stays a bound value.
+//
+// strpos looks for plain text. ILIKE would treat % and _ in it as wildcards.
+func Contains(column, search string) dbx.Expression {
+	return dbx.NewExp("strpos(lower(CAST("+column+" AS text)), lower({:search})) > 0", dbx.Params{"search": search})
 }

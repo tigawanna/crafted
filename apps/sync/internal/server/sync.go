@@ -7,7 +7,6 @@ import (
 	"github.com/tigawanna/crafted/apps/sync/internal/account"
 	"github.com/tigawanna/crafted/apps/sync/internal/events"
 	"github.com/tigawanna/crafted/apps/sync/internal/resumes"
-	"github.com/tigawanna/crafted/apps/sync/internal/stats"
 )
 
 // Reasons a user may not sync. The clients have a sentence for each.
@@ -100,9 +99,4 @@ func (s *Server) pull(w http.ResponseWriter, r *http.Request, user account.Accou
 		return
 	}
 	writeJSON(w, http.StatusOK, page)
-}
-
-func (s *Server) adminStats(w http.ResponseWriter, r *http.Request, _ account.Account) {
-	totals, err := stats.Read(r.Context(), s.db)
-	respond(w, r, http.StatusOK, totals, err)
 }

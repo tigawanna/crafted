@@ -26,6 +26,20 @@ export const SYNC_SERVER_PATHS: ReadonlySet<string> = new Set([
   "/api/sync/access",
   "/api/sync/events",
   "/api/admin/stats",
+  "/api/admin/users",
+  "/api/admin/waitlist",
+  "/api/admin/waitlist/stats",
+  "/api/admin/waitlist/export",
+  "/api/admin/waitlist/entries/{id}",
+  "/api/admin/credits/{userId}",
+  "/api/admin/credits/{userId}/ledger",
+  "/api/admin/credits/{userId}/grants",
+  "/api/admin/events",
+  "/api/admin/events/collections",
+  "/api/admin/events/users",
+  "/api/admin/tables",
+  "/api/admin/tables/{table}",
+  "/api/admin/tables/{table}/rows/{rowKey}",
 ]);
 
 /** Probes: public, outside `/api`, so not in the API description. */

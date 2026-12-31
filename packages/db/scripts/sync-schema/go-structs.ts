@@ -6,15 +6,18 @@
  *
  * Run through `pnpm --filter @repo/db db:generate:sync`; needs `gofmt`.
  */
-import { getTableColumns, getTableName } from "drizzle-orm";
-import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
+import { getTableColumns, getTableName, is } from "drizzle-orm";
+import { PgTable, type PgColumn } from "drizzle-orm/pg-core";
 import { fileURLToPath } from "node:url";
+import { applicationAnswer } from "../../src/postgres/schema/application-answer-schema.ts";
+import { assistantSkill } from "../../src/postgres/schema/assistant-skill-schema.ts";
 import {
   authClaimOutbox,
   authIdentity,
   userEntitlement,
 } from "../../src/postgres/schema/auth-access-schema.ts";
 import { user } from "../../src/postgres/schema/auth-schema.ts";
+import { coverLetter } from "../../src/postgres/schema/cover-letter-schema.ts";
 import {
   creditLedger,
   creditWallet,
@@ -23,7 +26,9 @@ import {
 import { desktopAuthCode } from "../../src/postgres/schema/desktop-auth-schema.ts";
 import { job } from "../../src/postgres/schema/job-schema.ts";
 import { publicResume } from "../../src/postgres/schema/resume/public-resume.ts";
+import * as resumeSchema from "../../src/postgres/schema/resume/index.ts";
 import { resume } from "../../src/postgres/schema/resume/resume.ts";
+import { savedProject } from "../../src/postgres/schema/saved-project-schema.ts";
 import { syncBackend, syncEvent, syncSquashState } from "../../src/postgres/schema/sync-schema.ts";
 import { writeGoStructs, type GoTable } from "../go-structs/render.ts";
 
@@ -45,6 +50,24 @@ const tables: Record<string, PgTable> = {
 
 /** Tables the admin stats only count, so a name is enough. */
 const counted = { Resume: resume, Job: job };
+
+/**
+ * Tables made from the event log, which the admin table browser must not edit:
+ * the next edit from a device would undo the change. Chats never sync, and
+ * shared résumés are written directly.
+ */
+const notSynced = new Set(["resume_ai_chat", "resume_ai_conversation", "resume_ai_message"]);
+const synced = [
+  ...Object.values(resumeSchema).filter((value) => is(value, PgTable)),
+  savedProject,
+  job,
+  coverLetter,
+  applicationAnswer,
+  assistantSkill,
+]
+  .map((table) => getTableName(table))
+  .filter((name) => !notSynced.has(name) && name !== getTableName(publicResume))
+  .sort();
 
 function goType({ column }: { column: PgColumn }): string {
   let base: string;
@@ -99,6 +122,11 @@ ${Object.entries(counted)
   .map(([name, table]) => `\t${name}Table = "${getTableName(table)}"`)
   .join("\n")}
 )
+
+// SyncedTables are filled from the event log, never edited directly.
+var SyncedTables = []string{
+${synced.map((name) => `\t"${name}",`).join("\n")}
+}
 `,
   tables: Object.entries(tables).map(([name, table]) => describe({ name, table })),
 });
