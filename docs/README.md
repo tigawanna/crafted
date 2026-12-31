@@ -44,6 +44,8 @@ only.
 These stay next to the code they describe:
 
 - [Nest README](../apps/nest/README.md)
+- [Sync server README](../apps/sync/README.md) — Go: push, pull, résumé credits,
+  admin stats
 - [AI implementation map (`@repo/ai-chat`)](../packages/ai-chat/README.md)
 - [Desktop store data flow](../apps/desktop/internal/store/README.md)
 - [Desktop install and release](../apps/desktop/docs/install.md)

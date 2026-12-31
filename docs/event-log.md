@@ -1,7 +1,7 @@
 # Event log
 
 The browser SQLite log is source of truth for anyone who never syncs. When
-**Managed sync** is on, Nest appends the same events to Postgres `sync_event`.
+**Managed sync** is on, the sync server appends the same events to Postgres `sync_event`.
 Projected tables (`resume`, `resume_experience`, …) are optional read models.
 Compaction is a Node process that talks to Postgres — it does not boot Nest.
 
@@ -9,7 +9,8 @@ Compaction is a Node process that talks to Postgres — it does not boot Nest.
 | ------- | ------------------------------------------------- | --------------------------------------- |
 | Domain  | `packages/event-log/`                             | Squash, checkpoints, advisory locks     |
 | Planner | `packages/isomorphic/src/sync/squash-plan.ts`     | Replay-safe delete plan                 |
-| Push    | `apps/nest/src/sync/sync-push.service.ts`         | Authenticated append + sequence         |
+| Push    | `apps/sync/internal/events/`                      | Authenticated append + sequence         |
+| Credits | `apps/sync/internal/resumes/`                     | How many résumés a user may hold        |
 | Job     | `apps/nest/src/jobs/event-log-compaction/main.ts` | Cloud Run entry: DB + `compactEventLog` |
 | Admin   | `EventLogCompactionService`                       | Manual / dry-run HTTP squash            |
 | SQL     | `packages/db` migrations `0003`, `0004`           | Compatibility projection harvester      |
@@ -17,14 +18,13 @@ Compaction is a Node process that talks to Postgres — it does not boot Nest.
 ```mermaid
 flowchart LR
   device[Device OPFS log]
-  nest[Nest POST /api/sync/events]
+  sync[Go sync server POST /api/sync/events]
   pg[(sync_event)]
   job[Cloud Run Job]
   proj[SQL harvester]
-  device -->|push JWT| nest
-  nest -->|advisory locks then insert| pg
+  device -->|push JWT| sync
+  sync -->|advisory locks then insert| pg
   job -->|compactEventLog| pg
-  nest -.->|only if SYNC_PROJECTION_ENABLED| proj
   proj -.-> pg
 ```
 
@@ -40,7 +40,7 @@ without it the UI is empty.
 The event log turns that around. The browser (OPFS + TanStack DB) materializes
 résumés, library rows, jobs, forms. Routes talk to **local** collections. The
 network only carries **diffs**: insert / update / delete events. Sync with
-another device and talk to the AI need Nest. Almost everything else does not.
+another device needs the sync server. Almost everything else does not.
 Desktop and mobile can reuse the same log later; the groundwork is already
 that split.
 
@@ -139,6 +139,9 @@ refuses to drop history that would leave only a patch.
 Postgres **advisory locks** serialize writers without locking the whole table.
 Keys are `hashtext('ajr:event-log')` (log-wide) and `hashtext('ajr:user:<id>')`
 (one user).
+
+Nest (compaction, and its own copy of push) and the Go sync server take the
+same keys, so they cannot write over each other.
 
 **Push waits** (`pg_advisory_xact_lock`). Sequence `N+1` must not commit
 before `N` or pull has a permanent hole.

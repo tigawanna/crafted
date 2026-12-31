@@ -209,7 +209,7 @@ Do **not** pass `-- --stage …` through pnpm. Extra `--` becomes Alchemy’s
 That **is** a production GCP apply (images, Cloud Run, Gateway). Land
 the workflow on `main` first. Then either **Actions → Alchemy GCP →
 Run workflow**, or a push to `main` that touches `apps/nest/**`,
-`infra/gcp/**`, the workflow file, or the lockfile.
+`apps/sync/**`, `infra/gcp/**`, the workflow file, or the lockfile.
 
 > **`Set repository variable ALCHEMY_STAGE`**: step 4 did not stick.
 > `pnpm gcp:github` then `gh variable list`.
