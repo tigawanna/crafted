@@ -9,9 +9,9 @@ record) and move answered owner rows into the step they unblock.
 ## Where things stand (2026-12-31)
 
 - Production runs from `main` only: web on Firebase Hosting, the API
-  on Cloud Run behind API Gateway (Alchemy, `infra/gcp`). Sync runs on the Go
-  server (`apps/sync`) since 2026-12-31. The rest of the API has moved there on
-  the branch `feat/retire-nest`, not merged yet; until then it runs on Nest.
+  on Cloud Run behind API Gateway (Alchemy, `infra/gcp`). Every API route runs
+  on the Go server (`apps/sync`) since 2026-12-31. Nest is still deployed, with
+  no routes pointing at it, as the way back.
   Feature branches push but never deploy. Postgres migrations need an explicit go-ahead each time.
 - AI runs in the page on web and desktop with the user's OpenRouter key; the
   server has no AI routes.
@@ -38,8 +38,6 @@ Fill in the last column; the next session acts on it and clears answered rows.
 | 3   | Run a compaction dry run in production, then unpause (queue 12)? | Production job; needs your go-ahead. The schedule stays paused and `COMPACTION_DRY_RUN=true` until then.                                                                                                                    |             |
 | 4   | Still want client-side compaction (queue 14)?                    | `compactOnClient` has been an empty stub since launch; server compaction covers the log today.                                                                                                                              |             |
 | 5   | What is the 40-résumé plan called, and what does it cost?        | The code calls it `max` (`apps/sync/internal/resumes/limit.go`). Nothing sells or grants it yet, so "upgrade" has nowhere to go.                                                                                            |             |
-| 6   | Merge `feat/retire-nest` (queue 13)?                             | Merging deploys: every route goes to the Go server, and Nest stays as the way back. No database change.                                                                                                                     |             |
-| 7   | Run the three Firebase setup commands (queue 13)?                | Desktop sign-in and custom claims (premium, admin, credits) cannot work in production without them, and only an owner of the Firebase project can: [Firebase](firebase.md#letting-the-server-act-in-firebase-once).         |             |
 
 ## Queue (in order)
 
@@ -130,12 +128,12 @@ Fill in the last column; the next session acts on it and clears answered rows.
     "received" time because the mock sync backend stamps `timestamp: 0`
     (`event-sourced-collection`).
 
-13. **Finish leaving Nest** (owner inputs 6 and 7). The code has moved; the record
-    is [Moving from Nest to the Go server](nest-to-go.md). After the merge:
+13. **Finish leaving Nest.** The code has moved and the Firebase setup
+    is done; the record is [Moving from Nest to the Go server](nest-to-go.md).
     - Check once in the browser: a public résumé, the waitlist form and claim, and
       the six [acceptance checks](nest-to-go.md#acceptance-checks) that need the
       live system.
-    - After the Firebase setup: sign in from the desktop app, then look for rows in
+    - Sign in from the desktop app, then look for rows in
       `auth_claim_outbox` that are not `delivered`.
     - Confirm that public rate limits see the visitor's address behind the
       Gateway (`clientAddress` in `apps/sync/internal/server/public.go` assumes

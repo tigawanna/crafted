@@ -1,7 +1,7 @@
 # Moving from Nest to the Go server
 
 Status: **approved 2026-12-31**, with the credit wallet and the Repositories
-page kept. Steps 1 to 7 are done on the branch `feat/retire-nest`, not merged.
+page kept. Steps 1 to 7 are done and merged (2026-12-31).
 Step 8 is open. Delete this file when Nest is gone.
 
 Goal: `apps/sync` answers every API call and `apps/nest` is deleted. Nest still
@@ -151,14 +151,14 @@ The move counts as a success only when all six work on the Go server. Run here o
 2026-12-31 with a throwaway Postgres and the Firebase Auth emulator; nothing has
 been checked in production.
 
-| #   | Feature                       | Run locally, and seen                                                                                                                                                                                           | Still to check live                                                                         |
-| --- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| 1   | Repositories page             | `repos.spec`: asks to connect, then searches, filters and saves. GitHub's answers and the token are stand-ins                                                                                                   | Connect a real GitHub account and see its repositories                                      |
-| 2   | Credits page                  | `credits.spec`: joining the waitlist gives 20 credits and a ledger line, and the page says spending is paused                                                                                                   | Open it with a premium account. New accounts need the Firebase setup first (input 7)        |
-| 3   | Credits block in Settings     | `credits.spec`: "20 résumé credits · spend paused"                                                                                                                                                              | Open Settings with a premium account. New accounts need the Firebase setup first (input 7)  |
-| 4   | Admin credit wallet page      | `admin.spec`: grants 5, takes 4 back, and a correction below zero changes nothing                                                                                                                               | Open one user as an admin                                                                   |
-| 5   | Admin button to empty a table | `admin.spec`: preview, typed name, rows older than a date, then all rows. `truncate_test.go`: refuses synced tables, tables synced rows depend on, a wrong name and half a date; logs who did it                | Open the preview only                                                                       |
-| 6   | Desktop sign-in               | `desktop-sign-in.spec`: browser, code, token, session; a code works once and only for the app that asked. Also run once with the desktop app's own Go sign-in code. The Gateway description contains both paths | A full sign-in from the installed app after the deploy **and** the Firebase setup (input 7) |
+| #   | Feature                       | Run locally, and seen                                                                                                                                                                                           | Still to check live                                    |
+| --- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| 1   | Repositories page             | `repos.spec`: asks to connect, then searches, filters and saves. GitHub's answers and the token are stand-ins                                                                                                   | Connect a real GitHub account and see its repositories |
+| 2   | Credits page                  | `credits.spec`: joining the waitlist gives 20 credits and a ledger line, and the page says spending is paused                                                                                                   | Open it with a premium account.                        |
+| 3   | Credits block in Settings     | `credits.spec`: "20 résumé credits · spend paused"                                                                                                                                                              | Open Settings with a premium account.                  |
+| 4   | Admin credit wallet page      | `admin.spec`: grants 5, takes 4 back, and a correction below zero changes nothing                                                                                                                               | Open one user as an admin                              |
+| 5   | Admin button to empty a table | `admin.spec`: preview, typed name, rows older than a date, then all rows. `truncate_test.go`: refuses synced tables, tables synced rows depend on, a wrong name and half a date; logs who did it                | Open the preview only                                  |
+| 6   | Desktop sign-in               | `desktop-sign-in.spec`: browser, code, token, session; a code works once and only for the app that asked. Also run once with the desktop app's own Go sign-in code. The Gateway description contains both paths | A full sign-in from the installed app after the deploy |
 
 ## How each step is checked
 
