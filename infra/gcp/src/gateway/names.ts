@@ -8,6 +8,8 @@ export const GATEWAY_ACCOUNT_ID = "cravfted-gateway";
 export const GATEWAY_CONFIG_ID = "cravfted-v1";
 export const GATEWAY_BACKEND_AUDIENCE = "https://cravfted-nest";
 export const SYNC_BACKEND_AUDIENCE = "https://cravfted-sync";
+/** Frankfurt: same region as Nest, next to Postgres. */
+export const SYNC_REGION = "europe-west3";
 /** Public origin (`SERVER_URL` / `VITE_NEST_API_URL`). Independent of Nest's run.app URI. */
 export const GATEWAY_URL = "https://cravfted-gateway-1039119674459.europe-west1.gateway.dev";
 export const FIREBASE_PROJECT_ID = "mkulima-mdogo-92c1b";

@@ -8,6 +8,7 @@ import {
   GATEWAY_ACCOUNT_ID,
   GATEWAY_URL,
   SYNC_BACKEND_AUDIENCE,
+  SYNC_REGION,
 } from "../gateway/names.ts";
 import { syncImage } from "../images/sync-image.ts";
 import { grantPostgresAccessor, nestSecrets, postgresUrlEnv } from "../nest/secrets.ts";
@@ -42,6 +43,9 @@ export default class SyncApi extends GCP.Run.Service<SyncApi>()(
 
     return {
       serviceId: "cravfted-sync",
+      // Named here because CI sets no region, and Alchemy then creates new
+      // services in us-central1, an ocean away from Postgres.
+      location: SYNC_REGION,
       invokerIamDisabled: false,
       customAudiences: [SYNC_BACKEND_AUDIENCE],
       template: {
