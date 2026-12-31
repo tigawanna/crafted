@@ -40,6 +40,8 @@ export default class EventLogCompactor extends GCP.Run.Job<EventLogCompactor>()(
         {
           name: "event-log-compactor",
           image: imageRef,
+          // Spelled out, to replace the command the Nest image used to need.
+          command: ["/sync"],
           args: ["compact"],
           env: [
             { name: "COMPACTION_RETENTION_MS", value: "604800000" },

@@ -43,7 +43,8 @@ func (s *Server) open(own *limiter, next http.HandlerFunc) http.HandlerFunc {
 // Every Google proxy appends the address it was called from to X-Forwarded-For.
 // Behind API Gateway the last entry is the gateway and the one before it is the
 // caller. Entries further left can be typed in by the caller, so they are never
-// used. A wrong guess here means people share a budget, never that they skip it.
+// used. That order still has to be confirmed on the live Gateway. If it is wrong,
+// the budget for everyone together (anonymousFlood) is what limits abuse.
 func clientAddress(r *http.Request) string {
 	hops := strings.Split(strings.Join(r.Header.Values("X-Forwarded-For"), ","), ",")
 	if len(hops) >= 2 {

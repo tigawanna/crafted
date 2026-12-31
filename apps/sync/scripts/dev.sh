@@ -7,10 +7,11 @@ if [ ! -f .env ]; then
   echo "apps/sync/.env is missing. Copy .env.example, or your old apps/nest/.env." >&2
   exit 1
 fi
+# Not `go run`: it does not pass a stop on, and the server would keep the port.
+go build -o bin/sync .
 exec node --env-file=.env -e '
   const { spawn } = require("node:child_process");
-  const server = spawn("go", ["run", "."], { stdio: "inherit" });
-  // Pass a stop on to the server, and end when it ends.
+  const server = spawn("bin/sync", { stdio: "inherit" });
   for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => server.kill(signal));
   server.on("exit", (code) => process.exit(code ?? 1));
 '

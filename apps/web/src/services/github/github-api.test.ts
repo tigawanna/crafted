@@ -32,7 +32,7 @@ describe("GitHub search query", () => {
 describe("GitHub API", () => {
   it("sends the token to api.github.com only", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
-      const body = String(input).endsWith("/user")
+      const body = new Request(input).url.endsWith("/user")
         ? { login: "ann" }
         : { items: [], total_count: 0, incomplete_results: false };
       return new Response(JSON.stringify(body));
@@ -44,7 +44,7 @@ describe("GitHub API", () => {
     });
     expect(fetchMock).toHaveBeenCalledTimes(2);
     for (const [url, init] of fetchMock.mock.calls) {
-      expect(new URL(String(url)).origin).toBe("https://api.github.com");
+      expect(new URL(new Request(url).url).origin).toBe("https://api.github.com");
       expect(new Headers(init?.headers).get("authorization")).toBe("Bearer t");
     }
   });

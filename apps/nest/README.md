@@ -21,18 +21,18 @@ This process is **not** proxied through the web app (`:3040`). Hit Nest directly
 
 ## What it serves
 
-| Area               | Routes (prefix `/api` unless noted) | Notes                                                                                                              |
-| ------------------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Auth               | `/me`, `/viewer`                    | Firebase bearer identity and stable Postgres user mapping                                                          |
-| Waitlist & credits | `/waitlist`, `/credits`             | Join/claim; wallet + ledger; résumé spend when `CREDITS_ENABLED=true`                                              |
-| Desktop sign-in    | `/auth/desktop/code`, `/token`      | PKCE handoff: the web app mints a one-time code, the desktop redeems it for a Firebase custom token                |
-| Managed sync       | `/sync/events`, `/sync/compact`     | Device event push/pull and compaction proposals                                                                    |
-| Sync preflight     | `GET /sync/access`                  | `{ allowed, reason }` with no side effects; web and desktop ask once per sync slot                                 |
-| Public résumés     | `/public-resumes`                   | `GET /:id` is anonymous; list/rename/unpublish-by-id are admin; publish is the owner                               |
-| GitHub             | `/github`                           | Search / list for import flows                                                                                     |
-| Legacy import      | `/legacy-import/*`                  | Migrated remote-library and résumé reads                                                                           |
+| Area               | Routes (prefix `/api` unless noted) | Notes                                                                                                  |
+| ------------------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Auth               | `/me`, `/viewer`                    | Firebase bearer identity and stable Postgres user mapping                                              |
+| Waitlist & credits | `/waitlist`, `/credits`             | Join/claim; wallet + ledger; résumé spend when `CREDITS_ENABLED=true`                                  |
+| Desktop sign-in    | `/auth/desktop/code`, `/token`      | PKCE handoff: the web app mints a one-time code, the desktop redeems it for a Firebase custom token    |
+| Managed sync       | `/sync/events`, `/sync/compact`     | Device event push/pull and compaction proposals                                                        |
+| Sync preflight     | `GET /sync/access`                  | `{ allowed, reason }` with no side effects; web and desktop ask once per sync slot                     |
+| Public résumés     | `/public-resumes`                   | `GET /:id` is anonymous; list/rename/unpublish-by-id are admin; publish is the owner                   |
+| GitHub             | `/github`                           | Search / list for import flows                                                                         |
+| Legacy import      | `/legacy-import/*`                  | Migrated remote-library and résumé reads                                                               |
 | Admin              | `/admin/*`                          | Stats, users, waitlist, credits, table browser, event-log — see [docs/server.md](../../docs/server.md) |
-| Probes             | `GET /health`, `GET /ready`         | Root paths, outside `/api` and OpenAPI                                                                             |
+| Probes             | `GET /health`, `GET /ready`         | Root paths, outside `/api` and OpenAPI                                                                 |
 
 Auth, waitlist, credits, rate limits, and sync details: [docs/server.md](../../docs/server.md).
 

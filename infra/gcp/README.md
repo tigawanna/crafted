@@ -374,7 +374,7 @@ audience.
 ## Cut 3 (landed 2026-12-03) — Event-log compaction, not a second HTTP Nest
 
 Alchemy: `event-log-compactor.ts` + `weekly-compactor.ts`. Same image as the
-Go server (`SyncImage`), **Job** with `args: ["compact"]`. Its
+Go server (`SyncImage`), **Job** with `command: ["/sync"]`, `args: ["compact"]`. Its
 settings are Postgres + compaction bounds only — do **not** copy the server's HTTP
 env (`PORT`, `GATEWAY_*`, Firebase). Jobs have no `*.run.app` URL and
 no HTTP probe.
