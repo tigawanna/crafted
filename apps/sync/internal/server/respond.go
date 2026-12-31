@@ -6,9 +6,11 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+
+	"github.com/tigawanna/crafted/apps/sync/internal/problem"
 )
 
-// errorBody has the shape of Nest's errors, which the clients already read.
+// errorBody is ApiErrorDto in api/openapi.yaml, which the clients read.
 type errorBody struct {
 	StatusCode int    `json:"statusCode"`
 	Message    string `json:"message"`
@@ -17,6 +19,26 @@ type errorBody struct {
 
 func writeError(w http.ResponseWriter, status int, message, code string) {
 	writeJSON(w, status, errorBody{StatusCode: status, Message: message, Code: code})
+}
+
+// respond writes a result, or the error that came instead of it.
+func respond(w http.ResponseWriter, r *http.Request, status int, body any, err error) {
+	if err != nil {
+		fail(w, r, err)
+		return
+	}
+	writeJSON(w, status, body)
+}
+
+// fail answers with the problem the caller caused, or with a plain 500 for
+// anything else.
+func fail(w http.ResponseWriter, r *http.Request, err error) {
+	var known *problem.Error
+	if errors.As(err, &known) {
+		writeError(w, known.Status, known.Message, known.Code)
+		return
+	}
+	serverError(w, r, err)
 }
 
 func writeJSON(w http.ResponseWriter, status int, body any) {

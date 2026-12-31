@@ -8,7 +8,14 @@ export const API_PREFIX = "/api";
  * Everything else goes to Nest, which still has these routes: remove a path
  * here and deploy to send it back.
  */
-export const SYNC_SERVER_PATHS = new Set([
+export const SYNC_SERVER_PATHS: ReadonlySet<string> = new Set([
+  "/health",
+  "/ready",
+  "/api/public-resumes",
+  "/api/public-resumes/mine",
+  "/api/public-resumes/unpublish",
+  "/api/public-resumes/{id}",
+  "/api/public-resumes/{id}/unpublish",
   "/api/sync/access",
   "/api/sync/events",
   "/api/admin/stats",

@@ -1,0 +1,69 @@
+package server
+
+import (
+	"net/http"
+	"time"
+
+	"github.com/tigawanna/crafted/apps/sync/internal/account"
+)
+
+// route is one line of the API: its method and path, and who may call it.
+// Exactly one of the three handlers is set.
+//
+// api/openapi.yaml describes the same list for the Gateway and the web client,
+// and TestRoutesMatchSpec fails when the two differ.
+type route struct {
+	pattern string
+	// public runs for anyone, and never learns who is asking.
+	public http.HandlerFunc
+	// user needs a signed-in account that is not banned.
+	user userHandler
+	// admin also needs the admin role.
+	admin userHandler
+	// perMinute is a budget for this route alone, on top of the shared one.
+	perMinute int
+}
+
+func (s *Server) routes() []route {
+	return []route{
+		{pattern: "GET /api/sync/access", user: s.access},
+		{pattern: "GET /api/sync/events", user: s.pull},
+		{pattern: "POST /api/sync/events", user: s.push},
+
+		{pattern: "GET /api/public-resumes/{id}", public: s.publicResume},
+		{pattern: "GET /api/public-resumes/mine", user: s.myPublicResume},
+		{pattern: "POST /api/public-resumes", user: s.publishResume},
+		{pattern: "POST /api/public-resumes/unpublish", user: s.unpublishResume},
+		{pattern: "GET /api/public-resumes", admin: s.listPublicResumes},
+		{pattern: "PATCH /api/public-resumes/{id}", admin: s.renamePublicResume},
+		{pattern: "POST /api/public-resumes/{id}/unpublish", admin: s.unpublishAnyResume},
+
+		{pattern: "GET /api/admin/stats", admin: s.adminStats},
+	}
+}
+
+// handler puts the checks a route asks for in front of it.
+func (s *Server) handler(route route) http.HandlerFunc {
+	var own *limiter // nil: the shared budget is the only one
+	if route.perMinute > 0 {
+		own = newLimiter(route.perMinute, time.Minute)
+	}
+	switch {
+	case route.public != nil:
+		return s.open(own, route.public)
+	case route.admin != nil:
+		return s.signedIn(own, adminOnly(route.admin))
+	default:
+		return s.signedIn(own, route.user)
+	}
+}
+
+func adminOnly(next userHandler) userHandler {
+	return func(w http.ResponseWriter, r *http.Request, user account.Account) {
+		if !user.HasRole("admin") {
+			writeError(w, http.StatusForbidden, "Admin access required", "")
+			return
+		}
+		next(w, r, user)
+	}
+}

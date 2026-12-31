@@ -10,7 +10,8 @@
   "scripts": {
     "check-types": "tsc --noEmit",
     "test": "vitest run",
-    "generate:row-schemas": "tsx scripts/row-json-schemas.ts"
+    "generate:row-schemas": "tsx scripts/row-json-schemas.ts",
+    "generate:resume-document": "tsx scripts/resume-document-schema.ts && pnpm -w exec vp fmt apps/sync/internal/publicresumes/document-schema.json"
   },
   "dependencies": {
     "@repo/isomorphic": "workspace:*",

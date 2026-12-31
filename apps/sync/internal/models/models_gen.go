@@ -7,9 +7,8 @@ import "time"
 
 // Tables the server only counts (admin stats).
 const (
-	ResumeTable       = "resume"
-	PublicResumeTable = "public_resume"
-	JobTable          = "job"
+	ResumeTable = "resume"
+	JobTable    = "job"
 )
 
 // User is one row of the user table.
@@ -106,6 +105,182 @@ var UserEntitlementCols = struct{ ID, UserID, Code, Tier, Status, Source, Starts
 	UpdatedAt:       "updated_at",
 }
 
+// AuthClaimOutbox is one row of the auth_claim_outbox table.
+type AuthClaimOutbox struct {
+	ID          string     `db:"id" json:"id"`
+	UserID      string     `db:"user_id" json:"userId"`
+	Version     int64      `db:"version" json:"version"`
+	Claims      JSONText   `db:"claims" json:"claims"`
+	Status      string     `db:"status" json:"status"`
+	Attempts    int64      `db:"attempts" json:"attempts"`
+	AvailableAt time.Time  `db:"available_at" json:"availableAt"`
+	DeliveredAt *time.Time `db:"delivered_at" json:"deliveredAt"`
+	LastError   *string    `db:"last_error" json:"lastError"`
+	CreatedAt   time.Time  `db:"created_at" json:"createdAt"`
+	UpdatedAt   time.Time  `db:"updated_at" json:"updatedAt"`
+}
+
+// TableName is the SQL table; dbx's Model and Select(...).From read it.
+func (AuthClaimOutbox) TableName() string { return "auth_claim_outbox" }
+
+// AuthClaimOutboxCols names auth_claim_outbox's SQL columns for dbx expressions, so a typo
+// is a compile error rather than a failed query.
+var AuthClaimOutboxCols = struct{ ID, UserID, Version, Claims, Status, Attempts, AvailableAt, DeliveredAt, LastError, CreatedAt, UpdatedAt string }{
+	ID:          "id",
+	UserID:      "user_id",
+	Version:     "version",
+	Claims:      "claims",
+	Status:      "status",
+	Attempts:    "attempts",
+	AvailableAt: "available_at",
+	DeliveredAt: "delivered_at",
+	LastError:   "last_error",
+	CreatedAt:   "created_at",
+	UpdatedAt:   "updated_at",
+}
+
+// DesktopAuthCode is one row of the desktop_auth_code table.
+type DesktopAuthCode struct {
+	CodeHash      string    `db:"code_hash" json:"codeHash"`
+	UserID        string    `db:"user_id" json:"userId"`
+	CodeChallenge string    `db:"code_challenge" json:"codeChallenge"`
+	RedirectURI   string    `db:"redirect_uri" json:"redirectUri"`
+	ExpiresAt     time.Time `db:"expires_at" json:"expiresAt"`
+	CreatedAt     time.Time `db:"created_at" json:"createdAt"`
+}
+
+// TableName is the SQL table; dbx's Model and Select(...).From read it.
+func (DesktopAuthCode) TableName() string { return "desktop_auth_code" }
+
+// DesktopAuthCodeCols names desktop_auth_code's SQL columns for dbx expressions, so a typo
+// is a compile error rather than a failed query.
+var DesktopAuthCodeCols = struct{ CodeHash, UserID, CodeChallenge, RedirectURI, ExpiresAt, CreatedAt string }{
+	CodeHash:      "code_hash",
+	UserID:        "user_id",
+	CodeChallenge: "code_challenge",
+	RedirectURI:   "redirect_uri",
+	ExpiresAt:     "expires_at",
+	CreatedAt:     "created_at",
+}
+
+// WaitlistEntry is one row of the waitlist_entry table.
+type WaitlistEntry struct {
+	ID        string     `db:"id" json:"id"`
+	Email     string     `db:"email" json:"email"`
+	Name      *string    `db:"name" json:"name"`
+	UserID    *string    `db:"user_id" json:"userId"`
+	Status    string     `db:"status" json:"status"`
+	Source    string     `db:"source" json:"source"`
+	ConsentAt time.Time  `db:"consent_at" json:"consentAt"`
+	ClaimedAt *time.Time `db:"claimed_at" json:"claimedAt"`
+	Notes     *string    `db:"notes" json:"notes"`
+	CreatedAt time.Time  `db:"created_at" json:"createdAt"`
+	UpdatedAt time.Time  `db:"updated_at" json:"updatedAt"`
+}
+
+// TableName is the SQL table; dbx's Model and Select(...).From read it.
+func (WaitlistEntry) TableName() string { return "waitlist_entry" }
+
+// WaitlistEntryCols names waitlist_entry's SQL columns for dbx expressions, so a typo
+// is a compile error rather than a failed query.
+var WaitlistEntryCols = struct{ ID, Email, Name, UserID, Status, Source, ConsentAt, ClaimedAt, Notes, CreatedAt, UpdatedAt string }{
+	ID:        "id",
+	Email:     "email",
+	Name:      "name",
+	UserID:    "user_id",
+	Status:    "status",
+	Source:    "source",
+	ConsentAt: "consent_at",
+	ClaimedAt: "claimed_at",
+	Notes:     "notes",
+	CreatedAt: "created_at",
+	UpdatedAt: "updated_at",
+}
+
+// CreditWallet is one row of the credit_wallet table.
+type CreditWallet struct {
+	UserID           string    `db:"user_id" json:"userId"`
+	MonthlyBalance   int64     `db:"monthly_balance" json:"monthlyBalance"`
+	BonusBalance     int64     `db:"bonus_balance" json:"bonusBalance"`
+	MonthlyPeriodKey *string   `db:"monthly_period_key" json:"monthlyPeriodKey"`
+	CreatedAt        time.Time `db:"created_at" json:"createdAt"`
+	UpdatedAt        time.Time `db:"updated_at" json:"updatedAt"`
+}
+
+// TableName is the SQL table; dbx's Model and Select(...).From read it.
+func (CreditWallet) TableName() string { return "credit_wallet" }
+
+// CreditWalletCols names credit_wallet's SQL columns for dbx expressions, so a typo
+// is a compile error rather than a failed query.
+var CreditWalletCols = struct{ UserID, MonthlyBalance, BonusBalance, MonthlyPeriodKey, CreatedAt, UpdatedAt string }{
+	UserID:           "user_id",
+	MonthlyBalance:   "monthly_balance",
+	BonusBalance:     "bonus_balance",
+	MonthlyPeriodKey: "monthly_period_key",
+	CreatedAt:        "created_at",
+	UpdatedAt:        "updated_at",
+}
+
+// CreditLedger is one row of the credit_ledger table.
+type CreditLedger struct {
+	ID              string    `db:"id" json:"id"`
+	UserID          string    `db:"user_id" json:"userId"`
+	Bucket          string    `db:"bucket" json:"bucket"`
+	Type            string    `db:"type" json:"type"`
+	Amount          int64     `db:"amount" json:"amount"`
+	PeriodKey       *string   `db:"period_key" json:"periodKey"`
+	ResumeID        *string   `db:"resume_id" json:"resumeId"`
+	IdempotencyKey  string    `db:"idempotency_key" json:"idempotencyKey"`
+	Reason          *string   `db:"reason" json:"reason"`
+	CreatedByUserID *string   `db:"created_by_user_id" json:"createdByUserId"`
+	CreatedAt       time.Time `db:"created_at" json:"createdAt"`
+}
+
+// TableName is the SQL table; dbx's Model and Select(...).From read it.
+func (CreditLedger) TableName() string { return "credit_ledger" }
+
+// CreditLedgerCols names credit_ledger's SQL columns for dbx expressions, so a typo
+// is a compile error rather than a failed query.
+var CreditLedgerCols = struct{ ID, UserID, Bucket, Type, Amount, PeriodKey, ResumeID, IdempotencyKey, Reason, CreatedByUserID, CreatedAt string }{
+	ID:              "id",
+	UserID:          "user_id",
+	Bucket:          "bucket",
+	Type:            "type",
+	Amount:          "amount",
+	PeriodKey:       "period_key",
+	ResumeID:        "resume_id",
+	IdempotencyKey:  "idempotency_key",
+	Reason:          "reason",
+	CreatedByUserID: "created_by_user_id",
+	CreatedAt:       "created_at",
+}
+
+// PublicResume is one row of the public_resume table.
+type PublicResume struct {
+	ID             string    `db:"id" json:"id"`
+	UserID         string    `db:"user_id" json:"userId"`
+	SourceResumeID string    `db:"source_resume_id" json:"sourceResumeId"`
+	Title          string    `db:"title" json:"title"`
+	Document       JSONText  `db:"document" json:"document"`
+	CreatedAt      time.Time `db:"created_at" json:"createdAt"`
+	UpdatedAt      time.Time `db:"updated_at" json:"updatedAt"`
+}
+
+// TableName is the SQL table; dbx's Model and Select(...).From read it.
+func (PublicResume) TableName() string { return "public_resume" }
+
+// PublicResumeCols names public_resume's SQL columns for dbx expressions, so a typo
+// is a compile error rather than a failed query.
+var PublicResumeCols = struct{ ID, UserID, SourceResumeID, Title, Document, CreatedAt, UpdatedAt string }{
+	ID:             "id",
+	UserID:         "user_id",
+	SourceResumeID: "source_resume_id",
+	Title:          "title",
+	Document:       "document",
+	CreatedAt:      "created_at",
+	UpdatedAt:      "updated_at",
+}
+
 // SyncEvent is one row of the sync_event table.
 type SyncEvent struct {
 	GlobalSeq          int64      `db:"global_seq" json:"globalSeq"`
@@ -168,4 +343,24 @@ var SyncBackendCols = struct{ ID, BackendID, LastProjectedSeq string }{
 	ID:               "id",
 	BackendID:        "backend_id",
 	LastProjectedSeq: "last_projected_seq",
+}
+
+// SyncSquashState is one row of the sync_squash_state table.
+type SyncSquashState struct {
+	UserID             string     `db:"user_id" json:"userId"`
+	SquashedThroughSeq int64      `db:"squashed_through_seq" json:"squashedThroughSeq"`
+	SquashedAt         *time.Time `db:"squashed_at" json:"squashedAt"`
+	RemovedEvents      int64      `db:"removed_events" json:"removedEvents"`
+}
+
+// TableName is the SQL table; dbx's Model and Select(...).From read it.
+func (SyncSquashState) TableName() string { return "sync_squash_state" }
+
+// SyncSquashStateCols names sync_squash_state's SQL columns for dbx expressions, so a typo
+// is a compile error rather than a failed query.
+var SyncSquashStateCols = struct{ UserID, SquashedThroughSeq, SquashedAt, RemovedEvents string }{
+	UserID:             "user_id",
+	SquashedThroughSeq: "squashed_through_seq",
+	SquashedAt:         "squashed_at",
+	RemovedEvents:      "removed_events",
 }

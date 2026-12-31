@@ -9,12 +9,22 @@
 import { getTableColumns, getTableName } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { fileURLToPath } from "node:url";
-import { authIdentity, userEntitlement } from "../../src/postgres/schema/auth-access-schema.ts";
+import {
+  authClaimOutbox,
+  authIdentity,
+  userEntitlement,
+} from "../../src/postgres/schema/auth-access-schema.ts";
 import { user } from "../../src/postgres/schema/auth-schema.ts";
+import {
+  creditLedger,
+  creditWallet,
+  waitlistEntry,
+} from "../../src/postgres/schema/credits-schema.ts";
+import { desktopAuthCode } from "../../src/postgres/schema/desktop-auth-schema.ts";
 import { job } from "../../src/postgres/schema/job-schema.ts";
 import { publicResume } from "../../src/postgres/schema/resume/public-resume.ts";
 import { resume } from "../../src/postgres/schema/resume/resume.ts";
-import { syncBackend, syncEvent } from "../../src/postgres/schema/sync-schema.ts";
+import { syncBackend, syncEvent, syncSquashState } from "../../src/postgres/schema/sync-schema.ts";
 import { writeGoStructs, type GoTable } from "../go-structs/render.ts";
 
 /** Only what the server touches. Add a table here when a query needs it. */
@@ -22,12 +32,19 @@ const tables: Record<string, PgTable> = {
   user,
   authIdentity,
   userEntitlement,
+  authClaimOutbox,
+  desktopAuthCode,
+  waitlistEntry,
+  creditWallet,
+  creditLedger,
+  publicResume,
   syncEvent,
   syncBackend,
+  syncSquashState,
 };
 
 /** Tables the admin stats only count, so a name is enough. */
-const counted = { Resume: resume, PublicResume: publicResume, Job: job };
+const counted = { Resume: resume, Job: job };
 
 function goType({ column }: { column: PgColumn }): string {
   let base: string;

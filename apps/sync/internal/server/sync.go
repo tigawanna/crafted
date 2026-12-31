@@ -1,8 +1,6 @@
 package server
 
 import (
-	"encoding/json"
-	"errors"
 	"net/http"
 	"strconv"
 
@@ -11,9 +9,6 @@ import (
 	"github.com/tigawanna/crafted/apps/sync/internal/resumes"
 	"github.com/tigawanna/crafted/apps/sync/internal/stats"
 )
-
-// maxBody matches Nest. Clients split a batch in half when they get a 413.
-const maxBody = 1 << 20 // 1 MiB
 
 // Reasons a user may not sync. The clients have a sentence for each.
 const (
@@ -68,15 +63,9 @@ func (s *Server) push(w http.ResponseWriter, r *http.Request, user account.Accou
 		writeError(w, http.StatusForbidden, "Premium access required to sync", reasonNoPremium)
 		return
 	}
-	var batch []events.Event
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBody)).Decode(&batch); err != nil {
-		// errors.As needs a pointer to a variable of the type it looks for.
-		var tooLarge *http.MaxBytesError
-		if errors.As(err, &tooLarge) {
-			writeError(w, http.StatusRequestEntityTooLarge, "Request entity too large", "")
-			return
-		}
-		writeError(w, http.StatusBadRequest, "The body must be a list of events", "")
+	batch, err := readBody[[]events.Event](w, r)
+	if err != nil {
+		fail(w, r, err)
 		return
 	}
 	if err := events.Validate(batch); err != nil {
@@ -110,15 +99,7 @@ func (s *Server) pull(w http.ResponseWriter, r *http.Request, user account.Accou
 	writeJSON(w, http.StatusOK, page)
 }
 
-func (s *Server) adminStats(w http.ResponseWriter, r *http.Request, user account.Account) {
-	if !user.HasRole("admin") {
-		writeError(w, http.StatusForbidden, "Admin access required", "")
-		return
-	}
+func (s *Server) adminStats(w http.ResponseWriter, r *http.Request, _ account.Account) {
 	totals, err := stats.Read(r.Context(), s.db)
-	if err != nil {
-		serverError(w, r, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, totals)
+	respond(w, r, http.StatusOK, totals, err)
 }

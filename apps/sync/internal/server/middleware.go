@@ -26,7 +26,7 @@ func allowOrigins(origins []string, next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		header.Set("Access-Control-Allow-Methods", "GET,HEAD,POST,OPTIONS")
+		header.Set("Access-Control-Allow-Methods", "GET,HEAD,POST,PATCH,DELETE,OPTIONS")
 		header.Set("Access-Control-Allow-Headers", "Authorization,Content-Type,Accept,X-Requested-With,X-Firebase-AppCheck,X-Run-Id")
 		// Browsers may reuse this answer for two hours (Chrome's maximum), so
 		// later syncs skip the extra request.

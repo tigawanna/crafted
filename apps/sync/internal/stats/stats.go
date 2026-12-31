@@ -11,8 +11,8 @@ import (
 	"github.com/tigawanna/crafted/apps/sync/internal/models"
 )
 
-// Stats has the same fields as AdminStatsDto in apps/nest, because the web app
-// reads it through the client generated from Nest's OpenAPI document.
+// Stats has the same fields as AdminStatsDto in api/openapi.yaml: the web app
+// reads it through the client generated from that file.
 type Stats struct {
 	Users             int64  `json:"users"`
 	Admins            int64  `json:"admins"`
@@ -55,7 +55,7 @@ func Read(ctx context.Context, database *dbx.DB) (Stats, error) {
 		into  *int64
 	}{
 		{models.ResumeTable, &stats.Resumes},
-		{models.PublicResumeTable, &stats.PublicResumes},
+		{models.PublicResume{}.TableName(), &stats.PublicResumes},
 		{models.JobTable, &stats.Jobs},
 	}
 	for _, count := range counts {

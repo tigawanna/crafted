@@ -1,5 +1,5 @@
 // Package server is the HTTP layer: routes, who may call them, and turning
-// results into JSON. The work itself is in the events, resumes and stats packages.
+// results into JSON. The work itself is in the packages next to this one.
 package server
 
 import (
@@ -11,9 +11,10 @@ import (
 	"github.com/tigawanna/crafted/apps/sync/internal/account"
 	"github.com/tigawanna/crafted/apps/sync/internal/auth"
 	"github.com/tigawanna/crafted/apps/sync/internal/events"
+	"github.com/tigawanna/crafted/apps/sync/internal/publicresumes"
 )
 
-// Requests per user per minute, the same budget Nest gives.
+// Requests per user (or per address, on public routes) per minute.
 const requestsPerMinute = 100
 
 // Server holds what the handlers share. Handlers run at the same time in
@@ -25,6 +26,8 @@ type Server struct {
 	accounts account.Service
 	log      events.Log
 	limiter  *limiter
+
+	published publicresumes.Store
 }
 
 // New builds the HTTP handler. origins are the web apps allowed to call it.
@@ -35,6 +38,8 @@ func New(db *dbx.DB, authenticator auth.Authenticator, origins []string) (http.H
 		accounts: account.Service{DB: db},
 		log:      events.Log{DB: db},
 		limiter:  newLimiter(requestsPerMinute, time.Minute),
+
+		published: publicresumes.Store{DB: db},
 	}
 
 	// Since Go 1.22 the standard router matches the method and path together,
@@ -42,10 +47,9 @@ func New(db *dbx.DB, authenticator auth.Authenticator, origins []string) (http.H
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", s.health)
 	mux.HandleFunc("GET /ready", s.ready)
-	mux.HandleFunc("GET /api/sync/access", s.signedIn(s.access))
-	mux.HandleFunc("GET /api/sync/events", s.signedIn(s.pull))
-	mux.HandleFunc("POST /api/sync/events", s.signedIn(s.push))
-	mux.HandleFunc("GET /api/admin/stats", s.signedIn(s.adminStats))
+	for _, route := range s.routes() {
+		mux.HandleFunc(route.pattern, s.handler(route))
+	}
 
 	// Part of the standard library since Go 1.25: refuses writes a browser
 	// sends on behalf of another site. Programs without a browser, such as the

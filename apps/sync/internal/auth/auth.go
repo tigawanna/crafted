@@ -28,6 +28,13 @@ type Authenticator interface {
 	Authenticate(ctx context.Context, header http.Header) (Identity, error)
 }
 
+// RemoveIdentity deletes the headers an identity is read from. Public routes use
+// it: nobody has checked those headers there.
+func RemoveIdentity(header http.Header) {
+	header.Del("Authorization")
+	header.Del(userinfoHeader)
+}
+
 func bearerToken(header http.Header) (string, bool) {
 	// Cut splits at the first space; ok is false when there is none.
 	scheme, token, ok := strings.Cut(header.Get("Authorization"), " ")

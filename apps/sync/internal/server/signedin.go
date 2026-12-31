@@ -16,7 +16,9 @@ type userHandler func(w http.ResponseWriter, r *http.Request, user account.Accou
 // signedIn wraps a userHandler: it identifies the caller, applies the rate
 // limit, loads the account and refuses banned ones. It returns a closure, a
 // function that keeps using s and next after signedIn itself has returned.
-func (s *Server) signedIn(next userHandler) http.HandlerFunc {
+//
+// own is the route's own budget, or nil when it only has the shared one.
+func (s *Server) signedIn(own *limiter, next userHandler) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		identity, err := s.auth.Authenticate(r.Context(), r.Header)
 		if err != nil {
@@ -26,9 +28,14 @@ func (s *Server) signedIn(next userHandler) http.HandlerFunc {
 		}
 		// Before any database work, so a runaway client costs no queries.
 		if wait, ok := s.limiter.allow(identity.UID); !ok {
-			w.Header().Set("Retry-After", strconv.Itoa(wait))
-			writeError(w, http.StatusTooManyRequests, "Too many requests", "")
+			tooManyRequests(w, wait)
 			return
+		}
+		if own != nil {
+			if wait, ok := own.allow(identity.UID); !ok {
+				tooManyRequests(w, wait)
+				return
+			}
 		}
 		user, err := s.accounts.Resolve(r.Context(), identity)
 		switch {
@@ -47,6 +54,11 @@ func (s *Server) signedIn(next userHandler) http.HandlerFunc {
 		}
 		next(w, r, user)
 	}
+}
+
+func tooManyRequests(w http.ResponseWriter, retryAfter int) {
+	w.Header().Set("Retry-After", strconv.Itoa(retryAfter))
+	writeError(w, http.StatusTooManyRequests, "Too many requests", "")
 }
 
 // Compile-time check that both authenticators satisfy the interface: the
