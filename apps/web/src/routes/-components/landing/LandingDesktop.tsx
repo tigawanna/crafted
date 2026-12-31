@@ -1,10 +1,15 @@
-import { ArrowUpRight, CircleHelp } from "lucide-react";
+import { ArrowUpRight, CircleHelp, Download } from "lucide-react";
 
 import { CopyTextButton } from "@/components/custom-ui/CopyTextButton";
 import { Laptop } from "@/components/ui/hairline";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
-import { DESKTOP_REPO, INSTALL_COMMANDS } from "./desktop-install/commands";
+import {
+  DESKTOP_REPO,
+  INSTALL_COMMANDS,
+  INSTALLER_DOWNLOADS,
+  INSTALLER_REPO,
+} from "./desktop-install/commands";
 import { FigureSplit, SectionIntro } from "./primitives";
 import { Reveal } from "./reveal/Reveal";
 
@@ -59,6 +64,38 @@ export function LandingDesktop() {
 
       <Reveal delay={280}>
         <div className="mt-8 flex max-w-xl flex-col gap-3" data-test="landing-desktop-install">
+          <div className="border border-border/60 bg-base-100">
+            <div className="border-b border-border/60 px-3 py-1.5 font-mono text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
+              Download the installer
+            </div>
+            <div className="flex flex-col gap-3 px-3 py-3">
+              <p className="text-sm text-muted-foreground">
+                A small app that installs, updates and removes CraVfted for you.{" "}
+                <a
+                  href={`${INSTALLER_REPO}#open-it-the-first-time`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline underline-offset-2 transition-colors hover:text-primary"
+                >
+                  Opening it the first time
+                </a>
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {INSTALLER_DOWNLOADS.map(({ platform, href }) => (
+                  <a
+                    key={platform}
+                    href={href}
+                    className="flex items-center gap-2 border border-border/60 px-4 py-2 font-mono text-xs text-base-content transition-colors hover:border-primary/40 hover:text-primary"
+                    data-test={`landing-desktop-installer-${platform.toLowerCase()}`}
+                  >
+                    <Download className="size-4" aria-hidden />
+                    {platform}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+          <p className="text-sm text-muted-foreground">Or run one command in a terminal:</p>
           {INSTALL.map(({ platform, command }) => (
             <div key={platform} className="border border-border/60 bg-base-100">
               <div className="border-b border-border/60 px-3 py-1.5 font-mono text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
@@ -107,7 +144,7 @@ export function LandingDesktop() {
             <TooltipTrigger asChild>
               <button
                 type="button"
-                aria-label="Install commands versus direct downloads"
+                aria-label="Installer and commands versus direct downloads"
                 className="flex size-11 items-center justify-center border border-border/60 text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
                 data-test="landing-desktop-install-help"
               >
@@ -115,8 +152,9 @@ export function LandingDesktop() {
               </button>
             </TooltipTrigger>
             <TooltipContent className="max-w-64">
-              The install commands put the app where it can update itself. Direct downloads from the
-              releases page (like the .deb) install fine, but a system install does not auto-update.
+              The installer and the commands put the app where it can update itself. Direct
+              downloads from the releases page (like the .deb) install fine, but a system install
+              does not auto-update.
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
