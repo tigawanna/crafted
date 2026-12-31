@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { syncEvent } from "@repo/db/postgres/schema/sync-schema";
-import { eq, max, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, max, sql } from "drizzle-orm";
 import type { AppEnv } from "../config/env.schema.js";
 import { DRIZZLE, type DrizzleDB } from "../database/database.module.js";
 import { EventLogProjectionService } from "./event-log-projection.service.js";
@@ -9,6 +9,7 @@ import type { CompactionProposal } from "./sync.dto.js";
 
 const COMPACTION_COLLECTION = "__compaction__";
 const CLIENT_ID = "compaction";
+const RESUME_COLLECTION = "resume";
 
 @Injectable()
 export class SyncCompactionService {
@@ -68,6 +69,7 @@ export class SyncCompactionService {
         .from(syncEvent)
         .where(eq(syncEvent.userId, userId));
       if ((current?.seq ?? 0) > proposal.baseSeq) return false;
+      if (!(await holdsEveryResume({ tx, userId, proposal }))) return false;
       for (const value of values) await tx.insert(syncEvent).values(value);
       return true;
     });
@@ -76,4 +78,36 @@ export class SyncCompactionService {
       await this.projection.catchUp();
     return { status: "accepted", events: proposal.ops.length };
   }
+}
+
+/**
+ * Compaction rewrites résumés; it must not add one, because the plan's résumé
+ * limit is only checked on a push (apps/sync). An op for a résumé the user does
+ * not hold was planned from an old copy, so the proposal is stale.
+ */
+async function holdsEveryResume({
+  tx,
+  userId,
+  proposal,
+}: {
+  tx: Pick<DrizzleDB, "selectDistinctOn">;
+  userId: string;
+  proposal: CompactionProposal;
+}): Promise<boolean> {
+  const keys = new Set(
+    proposal.ops.filter((op) => op.collectionId === RESUME_COLLECTION).map((op) => op.id),
+  );
+  if (keys.size === 0) return true;
+  const newest = await tx
+    .selectDistinctOn([syncEvent.key], { type: syncEvent.type })
+    .from(syncEvent)
+    .where(
+      and(
+        eq(syncEvent.userId, userId),
+        eq(syncEvent.collectionId, RESUME_COLLECTION),
+        inArray(syncEvent.key, [...keys]),
+      ),
+    )
+    .orderBy(syncEvent.key, desc(syncEvent.globalSeq));
+  return newest.filter((event) => event.type !== "delete").length === keys.size;
 }
