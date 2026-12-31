@@ -1,53 +1,52 @@
 ---
 name: promo-video
 description: >-
-  Render and edit the CraVfted HTML/GSAP promo in marketing/cravfted-promo.
-  Use when changing promo copy, timing, frames, FFmpeg output, MOTION.md, or
-  marketing/cravfted-promo assets. Do not use for the product landing page or
-  dashboard UI.
+  Edit and render CraVfted's existing Remotion promos in
+  marketing/remotion-promo (the web cut `Promo` and the desktop cut
+  `DesktopPromo`). Use when changing their copy, timing, scenes or
+  screenshots, or re-rendering the MP4s. To make a new promo from scratch use
+  app-promo-video. Do not use for the product landing page or dashboard UI.
 ---
 
 # Promo video
 
-Source: [nexu-io/openmotion](https://github.com/nexu-io/openmotion). The product
-promo is `marketing/cravfted-promo/` — HTML + CSS + a GSAP timeline. No video
-editor, API keys, or per-render cost.
+`marketing/remotion-promo/` is a standalone npm project, not a pnpm workspace
+member. Its `README.md` is the full reference, including how to recapture the
+screenshots safely; read it before touching `capture/`. Motion, type and demo
+data rules are in `app-promo-video`.
 
-## Current cut
+| Composition    | Length | Rendered copy                      |
+| -------------- | ------ | ---------------------------------- |
+| `Promo`        | 60 s   | `media/cravfted-promo.mp4`         |
+| `DesktopPromo` | 55 s   | `media/cravfted-desktop-promo.mp4` |
 
-- `marketing/cravfted-promo/dist/cravfted-promo-v2.mp4` — 30 s, 1920×1080, 24 fps, silent. Flow from "Let's get started" through pasting the job description, tailoring, and export.
-- `marketing/cravfted-promo/dist/cravfted-promo.mp4` — first cut, 24 s, reference only.
+Both are 1920×1080, 30 fps and silent. The root `README.md` links to
+`media/cravfted-promo.mp4` and `media/preview.gif`.
 
-## Render
-
-From the repo root:
-
-```bash
-cd marketing/cravfted-promo
-node render.mjs
-```
-
-Seeks the timeline frame by frame in Playwright Chromium, writes JPGs to `frames/`, then encodes with FFmpeg into `dist/cravfted-promo.mp4`.
-
-Spot-check without a full render (`seconds × 24`; frame 150 ≈ 6.25 s):
+## Preview and render
 
 ```bash
-PREVIEW_FRAMES=24,150,260 node render.mjs
+cd marketing/remotion-promo
+npm install
+npm run dev
+npm run lint
+npx remotion render Promo out/cravfted-promo.mp4
+npx remotion render DesktopPromo out/cravfted-desktop-promo.mp4
 ```
+
+Renders go to `out/`. Copy one into `media/` only when it replaces the
+published cut.
 
 ## What to edit
 
-| Change                     | File                                                                                    |
-| -------------------------- | --------------------------------------------------------------------------------------- |
-| On-screen words            | `marketing/cravfted-promo/index.html`                                                   |
-| Colors, fonts, spacing     | `marketing/cravfted-promo/assets/styles.css` (tokens from `packages/ui/src/styles.css`) |
-| Timing, order, animation   | `marketing/cravfted-promo/timeline.js` (absolute seconds)                               |
-| Shot list / open decisions | `marketing/cravfted-promo/MOTION.md`                                                    |
+| Change                        | `Promo`           | `DesktopPromo`                 |
+| ----------------------------- | ----------------- | ------------------------------ |
+| Scene order, length           | `src/Promo.tsx`   | `src/desktop/DesktopPromo.tsx` |
+| One scene                     | `src/scenes/`     | `src/desktop/scenes/`          |
+| Sample strings                | `src/data.ts`     | `src/desktop/data.ts`          |
+| Colors and fonts              | `src/theme.ts`    | `src/theme.ts`                 |
+| Screenshot zoom, ring, cursor | `src/zoom.tsx`    | `src/zoom.tsx`                 |
+| Screenshots                   | `public/screens/` | `public/screens/desktop/`      |
 
-Then rerun `node render.mjs`.
-
-## Assets
-
-From this repo: `apps/web/public/logo.svg`, `apps/web/public/icons/*.svg`, dark-theme CSS variables, DM Sans / DM Serif Display, and screenshots copied into `marketing/cravfted-promo/assets/screens/` so renders do not depend on the app build.
-
-The master is 16:9, silent, with no URL/CTA unless you add them.
+Overlay positions are measured on the 1440×900 captures, so recheck them after
+recapturing.

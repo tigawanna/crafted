@@ -16,12 +16,12 @@ File placement is `tanstack-src-layout`. Query/mutation style is `web-ui`.
 
 Paths below are relative to `packages/ui/src/`, imported as `@/components/...`.
 
-| Utility                       | Path                                          | Role                                                                    |
-| ----------------------------- | --------------------------------------------- | ----------------------------------------------------------------------- |
-| `usePageSearchQuery(routeID)` | `components/search/use-page-search-query.ts`  | Local input + debounced URL `q`; resets `page` on commit; `clearSearch` |
-| `SearchBox`                   | `components/search/SearchBox.tsx`             | Controlled search; spinner while `isDebouncing`                         |
-| `TSRListPagination`           | `components/pagination/TSRListPagination.tsx` | Reads `page` from route search; preserves other params                  |
-| `ADMIN_LIST_PER_PAGE`         | `components/pagination/constants.ts`          | Default page size for server-paginated admin lists                      |
+| Utility                       | Path                               | Role                                                                    |
+| ----------------------------- | ---------------------------------- | ----------------------------------------------------------------------- |
+| `usePageSearchQuery(routeID)` | `search/use-page-search-query.ts`  | Local input + debounced URL `q`; resets `page` on commit; `clearSearch` |
+| `SearchBox`                   | `search/SearchBox.tsx`             | Controlled search; spinner while `isDebouncing`                         |
+| `TSRListPagination`           | `pagination/TSRListPagination.tsx` | Reads `page` from route search; preserves other params                  |
+| `ADMIN_LIST_PER_PAGE`         | `pagination/constants.ts`          | Default page size for server-paginated admin lists                      |
 
 Pass the **file route id** (for example `"/_dashboard/admin/waitlist/"`), not the public path.
 

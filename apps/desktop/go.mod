@@ -10,7 +10,7 @@ require (
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/pocketbase/dbx v1.12.0
 	github.com/shirou/gopsutil/v4 v4.26.11
-	github.com/tigawanna/locally-first/packages/event-sourced-go v0.1.1
+	github.com/tigawanna/locally-first/packages/event-sourced-go v0.1.2
 	github.com/vladimirvivien/litert-go v0.5.2
 	github.com/wailsapp/wails/v3 v3.0.0
 	github.com/zalando/go-keyring v0.2.8
