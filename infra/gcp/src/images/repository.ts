@@ -8,11 +8,11 @@ import { promisify } from "node:util";
 const execFileAsync = promisify(execFile);
 
 /**
- * One Artifact Registry repo for every image (Nest API, compactor, spend guard).
+ * One Artifact Registry repo for every image (Nest API, compactor, sync server, spend guard).
  *
  * Cleanup keeps at most two versions of each image: the running one and the
  * one before it (to roll back to). Images build without attestations
- * (`nest-image.ts`, `spend-guard-image.ts`), so each deploy is one version.
+ * (`*-image.ts`), so each deploy is one version.
  * A version matching a KEEP rule is never deleted; every other version is
  * deleted regardless of age. GCP applies cleanup about once a day, so a third
  * version can sit in the repo until the next run.
@@ -26,7 +26,7 @@ export const imagesRepository = GCP.ArtifactRegistry.Repository("Images", {
     "keep-recent": {
       id: "keep-recent",
       action: "KEEP",
-      mostRecentVersions: { packageNamePrefixes: ["api", "spend-guard"], keepCount: 2 },
+      mostRecentVersions: { packageNamePrefixes: ["api", "sync", "spend-guard"], keepCount: 2 },
     },
     "delete-the-rest": {
       id: "delete-the-rest",
@@ -40,7 +40,7 @@ let pushToken: Promise<Redacted.Redacted<string>> | undefined;
 
 /**
  * Laptop-only `gcloud` access token for `docker push`, fetched once per run.
- * Both images must share one value so their registry props stay identical.
+ * Every image must share one value so their registry props stay identical.
  */
 export const registryPushToken = Effect.promise(() => {
   pushToken ??= execFileAsync("gcloud", ["auth", "print-access-token"], {

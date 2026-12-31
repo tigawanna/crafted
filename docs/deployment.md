@@ -37,7 +37,8 @@ warm instance).
 - Reachable Postgres (staging empty DB is fine). Backup before migrate.
 - Alchemy state lives in `gs://alchemy-state-cravfted/`; your ADC needs access.
 
-Only the API Gateway service account gets `roles/run.invoker` on Nest. Never
+Only the API Gateway service account gets `roles/run.invoker` on Nest and on
+the sync server. Never
 bind `allUsers`. The web app is **not** a Cloud Run service.
 
 ## 2. Nest environment and database
@@ -95,8 +96,8 @@ cutover if you ever turn projection on.
 ## 3. Build and publish the images
 
 From the repo root, Docker running, `gcloud` logged in. `pnpm gcp:images:push`
-builds `apps/nest/Dockerfile` (repo-root context, `linux/amd64`) and the
-spend-guard image, and pushes both to Artifact Registry (`nest` repository in
+builds `apps/nest/Dockerfile` (repo-root context, `linux/amd64`), the Go sync
+server (`apps/sync/Dockerfile`) and the spend-guard image, and pushes them to Artifact Registry (`nest` repository in
 the stack's region). Push one image at a time if a push dies.
 
 ```bash
@@ -118,6 +119,7 @@ pnpm gcp:deploy                               # explicit approval
 
 Gateway policy (which operations are public) is
 `infra/gcp/src/gateway/openapi/policy.ts`; review it when public routes change.
+The same file lists the paths that go to the Go sync server.
 The weekly compactor schedule stays paused and `COMPACTION_DRY_RUN=true` until
 a dry run and a failure alert exist.
 
@@ -128,6 +130,10 @@ internal-only Run); IAM still blocks stray `run.app` callers.
 The deploy prints **`gatewayUrl`**. That is `VITE_NEST_API_URL` and the origin
 for `SERVER_URL`. Do not give the browser the raw `*.run.app` URL (it answers
 403 without a Gateway token).
+
+The sync server (`cravfted-sync`) is a second Cloud Run service with its own
+service account: `min=0`, max 2, 1 vCPU / 256 MiB, pool 2, startup on `/health`.
+It needs no setup of its own; it reads the same Postgres secret.
 
 ## 5. Web environment and Hosting
 
@@ -271,13 +277,18 @@ Use the **gateway** URL.
 
 ## Cost (about 100 users)
 
-Nest `min=0` / max 2 / concurrency 20 / 512 MiB. Pool cap 2. Weekly compaction
+Nest `min=0` / max 2 / concurrency 20 / 512 MiB, and the sync server `min=0` /
+max 2 / 256 MiB. Pool cap 2 each. Weekly compaction
 job. Web is static Hosting (plus whatever you pay for the Hosting plan).
-Postgres, registry, and logs bill separately. The spend guard can scale Nest to
-zero, pause compaction, and disable API Gateway; it cannot stop Hosting,
+Postgres, registry, and logs bill separately. The spend guard can scale Nest and
+the sync server to zero, pause compaction, and disable API Gateway; it cannot stop Hosting,
 Postgres, or logging.
 
 ## Rollback
+
+Sync server trouble: remove its paths from `SYNC_SERVER_PATHS`
+(`infra/gcp/src/gateway/openapi/policy.ts`) and deploy. Nest answers them again
+on the same address; résumé limits are not checked until it is switched back.
 
 Roll Cloud Run revisions, not the event log. Restore a compatible DB snapshot
 before crossing migrations `0002`–`0004`. Pause Scheduler before destructive

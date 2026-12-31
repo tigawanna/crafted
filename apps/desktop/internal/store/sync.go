@@ -42,9 +42,13 @@ func (s *Service) Sync(manual bool) (SyncSummary, error) {
 // nanoseconds, so constants multiply like numbers.
 const localEventHorizon = 7 * 24 * time.Hour
 
-// maintain trims history after a clean sync. Failures are logged, never
+// maintain resends résumés that fit now (resumelimit.go) and trims history
+// after a clean sync. Failures are logged, never
 // surfaced: they only mean the local log stays a little longer.
 func (s *Service) maintain(ctx context.Context, db *opened) {
+	if err := s.retryRefusedResumes(ctx, db); err != nil && s.log != nil {
+		s.log.Warn("store: resend refused resumes", "error", err)
+	}
 	if _, err := db.engine.PruneSyncedEvents(ctx, es.PruneOptions{OlderThan: localEventHorizon}); err != nil && s.log != nil {
 		s.log.Warn("store: prune synced events", "error", err)
 	}

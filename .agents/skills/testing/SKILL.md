@@ -89,6 +89,9 @@ Vitest → each app creates `nest_test_<uuid>`, migrates, seeds `personas`,
 drops on close. Direct `vitest` without `POSTGRES_URL` fails instead of using
 dev data. `test:e2e:pgbox` aliases `test:e2e`.
 
+**Go sync server.** `sh scripts/test-e2e.sh -race` in `apps/sync` does the same
+for the Go tests. Plain `go test ./...` skips the ones that need Postgres.
+
 **Browser E2E.** `apps/web/playwright.config.ts` does not reuse a stale
 Nest/web server on the test ports. URL order: `E2E_POSTGRES_URL`, then
 `TEST_DATABASE_URL`, else `pgboxdb run --json`. `apps/web/scripts/setup-postgres.ts`

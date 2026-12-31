@@ -3,9 +3,11 @@ import { fileURLToPath } from "node:url";
 import { artifactImage, artifactRegistryHost } from "../src/images/registry.ts";
 
 const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
+const syncRoot = fileURLToPath(new URL("../../../apps/sync/", import.meta.url));
 const spendGuardRoot = fileURLToPath(new URL("../spend-guard/", import.meta.url));
 
 const nestRef = artifactImage({ name: "api" });
+const syncRef = artifactImage({ name: "sync" });
 const spendGuardRef = artifactImage({ name: "spend-guard" });
 
 /**
@@ -28,12 +30,19 @@ await run({ command: "docker", args: ["push", nestRef], cwd: repoRoot });
 
 await run({
   command: "docker",
+  args: ["build", "--platform", "linux/amd64", "-f", "Dockerfile", "-t", syncRef, "."],
+  cwd: syncRoot,
+});
+await run({ command: "docker", args: ["push", syncRef], cwd: repoRoot });
+
+await run({
+  command: "docker",
   args: ["build", "--platform", "linux/amd64", "-f", "Dockerfile", "-t", spendGuardRef, "."],
   cwd: spendGuardRoot,
 });
 await run({ command: "docker", args: ["push", spendGuardRef], cwd: repoRoot });
 
-process.stdout.write(`Pushed ${nestRef}\nPushed ${spendGuardRef}\n`);
+process.stdout.write(`Pushed ${nestRef}\nPushed ${syncRef}\nPushed ${spendGuardRef}\n`);
 
 function run({ command, args, cwd }: { command: string; args: string[]; cwd: string }) {
   return new Promise<void>((resolve, reject) => {

@@ -16,6 +16,7 @@ import { unwrapUnknownError } from "@repo/utils/errors";
 import { Link } from "@tanstack/react-router";
 import { RefreshCw } from "lucide-react";
 import { ResetLocalCopyButton } from "./ResetLocalCopyButton";
+import { ResumeUsageNotice } from "./ResumeUsageNotice";
 import { SyncAccessNotice } from "./SyncAccessNotice";
 import { SyncBatchSizeControl } from "./SyncBatchSizeControl";
 import { SyncTransferProgress } from "./SyncTransferProgress";
@@ -133,6 +134,7 @@ export function ManagedSyncControls({
         />
       </div>
       {isAuthenticated && settings.syncEnabled ? <SyncAccessNotice /> : null}
+      {isAuthenticated && settings.syncEnabled ? <ResumeUsageNotice /> : null}
       {isSyncing ? (
         <SyncTransferProgress />
       ) : (

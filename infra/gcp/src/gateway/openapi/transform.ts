@@ -1,28 +1,34 @@
 import { parse, stringify } from "yaml";
-import { HTTP_METHODS, PUBLIC_OPERATIONS, REQUIRED_PUBLIC_OPERATIONS } from "./policy.ts";
+import {
+  HTTP_METHODS,
+  PUBLIC_OPERATIONS,
+  REQUIRED_PUBLIC_OPERATIONS,
+  SYNC_SERVER_PATHS,
+} from "./policy.ts";
 import {
   ensurePathParameters,
   opaqueJsonRequestBodies,
   stripOpenApi31ForGateway,
 } from "./sanitize.ts";
 
-/** Nest OpenAPI → Gateway spec: Firebase security, `/api` prefix, Nest backend. */
+/** One Cloud Run service behind the Gateway. */
+export type GatewayBackend = { address: string; audience: string; timeoutSeconds: number };
+
+/** Nest OpenAPI → Gateway spec: Firebase security, `/api` prefix, Nest and sync backends. */
 export type GatewayOpenApiConfig = {
   serverUrl: string;
   firebaseProjectId: string;
-  gatewayBackendAudience: string;
-  nestTimeoutSeconds: number;
+  nest: GatewayBackend;
+  sync: GatewayBackend;
   nestOpenApiPathPrefix?: string;
 };
 
 export function transformOpenApi({
   source,
   config,
-  backendAddress,
 }: {
   source: string;
   config: GatewayOpenApiConfig;
-  backendAddress: string;
 }) {
   const parsed: unknown = parse(source);
   const document = requireRecord({ value: parsed, label: "OpenAPI document" });
@@ -37,13 +43,8 @@ export function transformOpenApi({
   document["x-google-backend"] = "nest-api";
   document["x-google-api-management"] = {
     backends: {
-      "nest-api": {
-        address: backendAddress,
-        jwtAudience: config.gatewayBackendAudience,
-        pathTranslation: "APPEND_PATH_TO_ADDRESS",
-        protocol: "http/1.1",
-        deadline: config.nestTimeoutSeconds,
-      },
+      "nest-api": backendEntry(config.nest),
+      "sync-api": backendEntry(config.sync),
     },
   };
 
@@ -56,6 +57,7 @@ export function transformOpenApi({
 
   for (const [route, value] of Object.entries(paths)) {
     const pathItem = requireRecord({ value, label: route });
+    const backend = SYNC_SERVER_PATHS.has(route) ? "sync-api" : "nest-api";
     for (const method of HTTP_METHODS) {
       const operation = pathItem[method];
       if (method === "options") continue;
@@ -70,8 +72,10 @@ export function transformOpenApi({
       operationRecord.security = PUBLIC_OPERATIONS.has(`${method} ${route}`)
         ? []
         : [{ firebase: [] }];
+      // Nest is the document's default backend, so only the others are named.
+      if (backend !== "nest-api") operationRecord["x-google-backend"] = backend;
     }
-    pathItem.options = corsOperation({ route });
+    pathItem.options = corsOperation({ route, backend });
     paths[route] = pathItem;
   }
 
@@ -79,6 +83,16 @@ export function transformOpenApi({
   opaqueJsonRequestBodies({ paths });
   document.openapi = "3.0.3";
   return stringify(stripOpenApi31ForGateway({ value: document }));
+}
+
+function backendEntry({ address, audience, timeoutSeconds }: GatewayBackend) {
+  return {
+    address,
+    jwtAudience: audience,
+    pathTranslation: "APPEND_PATH_TO_ADDRESS",
+    protocol: "http/1.1",
+    deadline: timeoutSeconds,
+  };
 }
 
 function normalizePaths({
@@ -132,7 +146,7 @@ function withFirebaseSecurity({
   return components;
 }
 
-function corsOperation({ route }: { route: string }) {
+function corsOperation({ route, backend }: { route: string; backend: string }) {
   const headers = {
     "Access-Control-Allow-Origin": { schema: { type: "string" } },
     "Access-Control-Allow-Methods": { schema: { type: "string" } },
@@ -143,7 +157,7 @@ function corsOperation({ route }: { route: string }) {
   return {
     operationId: `cors${route.replace(/[^A-Za-z0-9]+/g, "_")}`,
     security: [],
-    "x-google-backend": "nest-api",
+    "x-google-backend": backend,
     responses: { "204": { description: "CORS preflight", headers } },
   };
 }

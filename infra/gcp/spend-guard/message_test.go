@@ -46,7 +46,7 @@ func TestDecodeBudgetNotificationRejects(t *testing.T) {
 
 func TestParseConfig(t *testing.T) {
 	env := map[string]string{
-		"GCP_PROJECT": "p", "NEST_API_SERVICE": "n", "WEEKLY_COMPACTOR_JOB": "j",
+		"GCP_PROJECT": "p", "NEST_API_SERVICE": "n", "SYNC_API_SERVICE": "s", "WEEKLY_COMPACTOR_JOB": "j",
 		"BUDGET_ID": "b", "BILLING_ACCOUNT_ID": "a", "EXPECTED_SUBSCRIPTION": "s",
 		"PUSH_SERVICE_ACCOUNT": "sa", "PUSH_AUDIENCE": "https://x", "SPEND_GUARD_THRESHOLD": "1",
 		"CURRENCY_CODE": "USD",

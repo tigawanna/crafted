@@ -1,6 +1,6 @@
 # Production GCP (`@repo/gcp`)
 
-> **This is the production GCP app.** Alchemy deploys Nest, API Gateway, and
+> **This is the production GCP app.** Alchemy deploys Nest, the Go sync server, API Gateway, and
 > related Cloud Run jobs. Do not confuse it with the Pulumi experiment in
 > [`infra/experimental-gcp-pulumi`](../experimental-gcp-pulumi/README.md) or
 > the AWS CDK experiment in [`infra/experimental-aws-cdk`](../experimental-aws-cdk/README.md).
@@ -352,6 +352,27 @@ lines are **spam** (internal Google auth); ignore them until the `kind: ERROR` l
 | Docker push timeout mid-Gateway-fail                      | Image is broken                                          | Follow-on / registry flake. Retry.                                                                                                                                                                                                           |
 
 `pnpm alchemy:gateway-spec` (`openapi:export`) refreshes `infra/gcp/nest.openapi.json` before a config replace.
+
+## Cut 5 (not deployed yet) — Go sync server
+
+`apps/sync` runs as `cravfted-sync`, because Nest's cold start was the slowest
+part of a sync. Same doors as Nest: IAM on, only the Gateway may call it, its own
+audience.
+
+| Resource                | Alchemy id             | GCP                                            |
+| ----------------------- | ---------------------- | ---------------------------------------------- |
+| Image                   | `SyncImage`            | `nest/sync:latest`, context `apps/sync`        |
+| Cloud Run               | `SyncApi`              | `cravfted-sync`, gen1, 256Mi, 0 to 2 instances |
+| Runtime service account | `SyncRuntime`          | reads the Postgres secret, nothing else        |
+| Secret accessor         | `SyncReadsPostgresUrl` | on the shared `cravfted-postgres-url`          |
+| Invoker                 | `GatewayInvokesSync`   | `run.invoker` for `cravfted-gateway`           |
+
+- The Gateway spec now has two backends. `SYNC_SERVER_PATHS` in
+  `src/gateway/openapi/policy.ts` picks which paths go to `sync-api`, preflight
+  included; the rest default to `nest-api`. The public address does not change.
+- The routes are still documented by Nest's OpenAPI export, so Nest keeps them.
+- Way back: take a path out of `SYNC_SERVER_PATHS` and deploy.
+- The spend guard scales this service to zero too (`SYNC_API_SERVICE`).
 
 ## Cut 3 (landed 2026-12-03) — Event-log compaction, not a second HTTP Nest
 

@@ -15,6 +15,7 @@ the page with the user's own key. See [Firebase](../firebase.md).
 | HTTP, token verification, guards, sync, admin | `apps/nest`                                     |
 | Firebase identity mapping and claim outbox    | `packages/db` + `apps/nest`                     |
 | Edge JWT validation and Cloud Run ingress     | API Gateway + `infra/gcp`                       |
+| Sync push/pull, résumé credits, admin stats   | `apps/sync` (Go)                                |
 | Scheduled event-log compaction                | Cloud Run Job; manual action remains in Nest    |
 
 `apps/nest` does not run Drizzle Kit; generate/apply SQL from `packages/db`.
@@ -156,7 +157,40 @@ Ledger idempotency keys remain `monthly-grant:<userId>:<period>` and
 projection and only charges when `CREDITS_ENABLED=true`. Keep the web
 `VITE_CREDITS_ENABLED` flag synchronized. Credit balances never live in JWT claims.
 
+## Résumé credits
+
+What a plan sells is **résumés held on the server at once**. One credit is one
+résumé: deleting one frees its credit, and editing one is always free. The Go
+sync server ([`apps/sync`](../../apps/sync/README.md)) decides this on each push
+from the event log itself, so there is no counter table to keep in step.
+
+| `user_entitlement.tier` | Résumés |
+| ----------------------- | ------- |
+| `pro`, or no tier       | 20      |
+| `max` (not sold yet)    | 40      |
+
+- Only the `resume` collection counts. Bullets, skills and projects are a shared
+  library and never use a credit.
+- Over the limit, only the new résumé is refused (`RESUME_LIMIT`, not
+  retryable); everything else in the batch is stored. The device keeps the
+  résumé and parks its event in the dead letter.
+- After a clean sync a device with parked résumés asks for the balance and sends
+  the oldest ones that fit, so an upgrade or a delete is enough to continue.
+- After a downgrade the user keeps and edits every résumé they hold, and can add
+  one again once they are under the new limit.
+- `GET /api/sync/access` returns the balance as `resumes: { used, limit }`.
+- Compaction cannot add a résumé: a plan naming one the user does not hold is
+  stale.
+
+This replaces the monthly wallet described under Credits above, which stays off
+(`CREDITS_ENABLED=false`).
+
 ## Managed sync
+
+In production the Gateway sends `/api/sync/access`, `/api/sync/events` and
+`/api/admin/stats` to `apps/sync`. Nest still has the same routes, for local
+development and rollback; it does not count résumés. `/api/sync/compact` is
+Nest only.
 
 `POST /api/sync/events` stamps the stable application `userId` from the verified
 principal, never the body. It scopes writes by owner, deduplicates `eventId`,
@@ -173,7 +207,7 @@ email, an active premium entitlement, and not overdrawn. Overdrawn means
 `CREDITS_ENABLED=true`, this month's wallet at 0, and a `resume_overdraft`
 ledger row this month; a new month or a bonus clears it. Pull stays open so
 users can always download their data. `GET /api/sync/access` returns
-`{ allowed, reason }` with no side effects. Web (`ensureSyncAllowed` in the
+`{ allowed, reason, resumes }` with no side effects. Web (`ensureSyncAllowed` in the
 transport) and desktop (`store/access.go`, the auto-sync gate) ask once per
 15-minute slot and send nothing when refused. Web refuses locally with an error
 that has no HTTP status, and desktop skips the run, so a refused outbox keeps

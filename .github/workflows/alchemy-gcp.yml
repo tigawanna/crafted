@@ -1,4 +1,4 @@
-# Alchemy GCP product stack (Nest, Gateway, jobs, spend-guard).
+# Alchemy GCP product stack (Nest, sync server, Gateway, jobs, spend-guard).
 # No PR preview stages: physical GCP ids are shared (cravfted-nest, Gateway,
 # adopted Postgres secret). A second stage would collide or clone prod.
 name: Alchemy GCP
@@ -10,6 +10,7 @@ on:
     branches: [main]
     paths:
       - apps/nest/**
+      - apps/sync/**
       - infra/gcp/**
       # Workspace packages the Nest image copies (apps/nest/Dockerfile).
       - packages/db/**
@@ -43,6 +44,20 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts
+      # Gate the deploy on the Go server's tests. They are steps here, not a
+      # workflow of their own, so they reuse this checkout and install and run
+      # only when something is about to deploy.
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: apps/sync/go.mod
+          cache-dependency-path: apps/sync/go.sum
+      - name: Test the Go sync server
+        working-directory: apps/sync
+        timeout-minutes: 5
+        # The workspace also lists the desktop app, whose modules are not needed.
+        env:
+          GOWORK: "off"
+        run: go vet ./... && sh scripts/test-e2e.sh
       # --ignore-scripts skips prepare; @repo/event-log only exports dist/.
       - name: Build event-log for Nest
         run: pnpm --filter @repo/event-log... build

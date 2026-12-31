@@ -24,10 +24,15 @@ type actions struct {
 	sleep  func(time.Duration)
 }
 
-// disableWorkloads scales Nest to zero, pauses the compactor, and disables
+// disableWorkloads scales Nest and the sync server to zero, pauses the compactor, and disables
 // API Gateway. There is no resume path; a human re-enables after review.
 func (a actions) disableWorkloads(ctx context.Context) error {
-	steps := []func(context.Context) error{a.disableNest, a.pauseCompactor, a.disableGateway}
+	steps := []func(context.Context) error{
+		func(ctx context.Context) error { return a.scaleToZero(ctx, a.config.NestAPIService) },
+		func(ctx context.Context) error { return a.scaleToZero(ctx, a.config.SyncAPIService) },
+		a.pauseCompactor,
+		a.disableGateway,
+	}
 	errs := make([]error, len(steps))
 	var wg sync.WaitGroup
 	for index, step := range steps {
@@ -53,8 +58,9 @@ func (s runService) scaledToZero() bool {
 		s.Scaling.ManualInstanceCount != nil && *s.Scaling.ManualInstanceCount == 0
 }
 
-func (a actions) disableNest(ctx context.Context) error {
-	url := "https://run.googleapis.com/v2/" + a.config.NestAPIService
+// scaleToZero stops one Cloud Run service, given its resource name.
+func (a actions) scaleToZero(ctx context.Context, service string) error {
+	url := "https://run.googleapis.com/v2/" + service
 	var current runService
 	if err := a.api.Do(ctx, http.MethodGet, url, nil, &current); err != nil {
 		return err

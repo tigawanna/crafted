@@ -9,6 +9,7 @@ var testConfig = Config{
 	Port:                 8080,
 	Project:              "cravfted",
 	NestAPIService:       "projects/cravfted/locations/europe-west3/services/cravfted-nest",
+	SyncAPIService:       "projects/cravfted/locations/europe-west3/services/cravfted-sync",
 	WeeklyCompactorJob:   "projects/cravfted/locations/europe-west3/jobs/cravfted-weekly-compactor",
 	BudgetID:             "budget-1",
 	BillingAccountID:     "billing-1",

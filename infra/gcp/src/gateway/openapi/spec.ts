@@ -5,6 +5,8 @@ import {
   GATEWAY_BACKEND_AUDIENCE,
   NEST_OPENAPI_PATH_PREFIX,
   NEST_TIMEOUT_SECONDS,
+  SYNC_BACKEND_AUDIENCE,
+  SYNC_TIMEOUT_SECONDS,
 } from "../names.ts";
 import { transformOpenApi } from "./transform.ts";
 
@@ -19,21 +21,30 @@ export function nestOpenApiSource() {
 }
 
 export function gatewayOpenApiYaml({
-  backendAddress,
+  nestAddress,
+  syncAddress,
   serverUrl,
 }: {
-  backendAddress: string;
+  nestAddress: string;
+  syncAddress: string;
   serverUrl: string;
 }) {
   const { source } = nestOpenApiSource();
   return transformOpenApi({
     source,
-    backendAddress,
     config: {
       serverUrl,
       firebaseProjectId: FIREBASE_PROJECT_ID,
-      gatewayBackendAudience: GATEWAY_BACKEND_AUDIENCE,
-      nestTimeoutSeconds: NEST_TIMEOUT_SECONDS,
+      nest: {
+        address: nestAddress,
+        audience: GATEWAY_BACKEND_AUDIENCE,
+        timeoutSeconds: NEST_TIMEOUT_SECONDS,
+      },
+      sync: {
+        address: syncAddress,
+        audience: SYNC_BACKEND_AUDIENCE,
+        timeoutSeconds: SYNC_TIMEOUT_SECONDS,
+      },
       nestOpenApiPathPrefix: NEST_OPENAPI_PATH_PREFIX,
     },
   });

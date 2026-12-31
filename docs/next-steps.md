@@ -9,7 +9,8 @@ record) and move answered owner rows into the step they unblock.
 ## Where things stand (2026-12-20)
 
 - Production runs from `main` only: web on Firebase Hosting, Nest on Cloud Run
-  behind API Gateway (Alchemy, `infra/gcp`). Feature branches push but never
+  behind API Gateway (Alchemy, `infra/gcp`). The Go sync server (`apps/sync`)
+  and its Gateway routes are written and tested but not deployed. Feature branches push but never
   deploy. Postgres migrations need an explicit go-ahead each time.
 - AI runs in the page on web and desktop with the user's OpenRouter key; Nest
   has no AI routes.
@@ -35,6 +36,7 @@ Fill in the last column; the next session acts on it and clears answered rows.
 | 2   | Sign desktop updates before the next release (queue 7)?          | `go run ./cmd/release-sign keygen …`, add `UPDATER_SIGNING_KEY` as a repo secret, commit the public key ([install.md](../apps/desktop/docs/install.md#signing-updates)). Unsigned still checks the release's checksum file. |             |
 | 3   | Run a compaction dry run in production, then unpause (queue 12)? | Production job; needs your go-ahead. The schedule stays paused and `COMPACTION_DRY_RUN=true` until then.                                                                                                                    |             |
 | 4   | Still want client-side compaction (queue 14)?                    | `compactOnClient` has been an empty stub since launch; server compaction covers the log today.                                                                                                                              |             |
+| 5   | What is the 40-résumé plan called, and what does it cost?        | The code calls it `max` (`apps/sync/internal/resumes/limit.go`). Nothing sells or grants it yet, so "upgrade" has nowhere to go.                                                                                            |             |
 
 ## Queue (in order)
 
@@ -62,6 +64,10 @@ Fill in the last column; the next session acts on it and clears answered rows.
      a restart; sign-out clears the keychain entry.
 
 3. **Live production checks.**
+   - Sync server, right after its first deploy: a signed-in web and desktop
+     sync through the Gateway, preflight from the web origin, the balance in
+     Settings, admin stats, and a cold start after 15 idle minutes. Way back:
+     `docs/deployment.md`, Rollback.
    - Sync preflight: a verified account syncs; an unverified one is told why
      before any push.
    - Sync slots: runs at :00/:15/:30/:45 (+≤30 s); a web edit reaches desktop
@@ -104,13 +110,18 @@ Fill in the last column; the next session acts on it and clears answered rows.
    alert; add a flag so a deploy after a spend-guard trip does not re-enable
    API Gateway.
 
-10. **Server hardening** (`apps/nest`). GitHub OAuth token exchange and
+10. **Selling résumé credits** (owner input 5). Payments, granting the bigger
+    plan, and an upgrade link where the limit is shown. Then remove the old
+    monthly wallet: `CREDITS_ENABLED`, `CREDIT_POLICY`, `resume-credit-guard`
+    and the credits pages.
+
+11. **Server hardening** (`apps/nest`). GitHub OAuth token exchange and
     storage (Firebase sign-in doesn't provide the GitHub REST token; `/repos` shows
     nothing until then and `e2e/repos.spec.ts` is `fixme`);
     coordinated account deletion, revocation policy, claim reconciliation,
     admin ban/entitlement controls, forced-refresh retries and cache clearing.
 
-11. **Client event log** (owner input 4). Client compaction proposals (web's
+12. **Client event log** (owner input 4). Client compaction proposals (web's
     `compactOnClient`, then desktop), unsent outbox coalescing, multi-device
     convergence tests, library prune UX. Seeded sample rows show a 1970
     "received" time because the mock sync backend stamps `timestamp: 0`

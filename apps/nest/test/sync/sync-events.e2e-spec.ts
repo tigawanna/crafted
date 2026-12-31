@@ -155,4 +155,26 @@ describe("managed sync events", () => {
       .expect(200);
     expect(stale.body).toEqual({ status: "stale" });
   });
+
+  it("does not let compaction add a résumé, which would skip the plan's limit", async () => {
+    const [current] = await db
+      .select({ seq: max(syncEvent.globalSeq) })
+      .from(syncEvent)
+      .where(eq(syncEvent.userId, personas.member.id));
+    const id = "never-pushed-resume";
+    const refused = await request(app.getHttpServer())
+      .post("/api/sync/compact")
+      .set("x-mock-user", personas.member.id)
+      .send({
+        compactionId: crypto.randomUUID(),
+        baseSeq: current?.seq ?? 0,
+        prune: false,
+        merged: {},
+        pruned: {},
+        ops: [{ collectionId: "resume", type: "update", id, row: { id, name: "Extra" } }],
+      })
+      .expect(200);
+    expect(refused.body).toEqual({ status: "stale" });
+    expect(await db.select().from(syncEvent).where(eq(syncEvent.key, id))).toEqual([]);
+  });
 });

@@ -134,7 +134,13 @@ export function createFakeStoreClient({
       defaultUrl: "http://localhost:5040/api/sync/events",
     }),
     setSyncTarget: async () => ({ uploaded: 0, backupPath: "" }),
-    syncSchedule: async () => ({ slotSeconds: 900, jitterSeconds: 30, active: false, paused: "" }),
+    syncSchedule: async () => ({
+      slotSeconds: 900,
+      jitterSeconds: 30,
+      active: false,
+      paused: "",
+      resumes: null,
+    }),
     onChange: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
