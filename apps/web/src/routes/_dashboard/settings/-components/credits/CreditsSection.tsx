@@ -21,7 +21,11 @@ export function CreditsSection() {
       id="credits"
       icon={Coins}
       title="Credits"
-      description="Each new résumé uses a credit. Monthly credits reset on the 1st (UTC)."
+      description={
+        spendEnabled
+          ? "Each new résumé uses a credit. Monthly credits reset on the 1st (UTC)."
+          : "Nothing uses credits yet. Monthly credits reset on the 1st (UTC)."
+      }
       testId="settings-credits-section"
     >
       <CreditsValue auth={auth} spendEnabled={spendEnabled} readable={readable} />

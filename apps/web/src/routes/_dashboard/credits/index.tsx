@@ -31,19 +31,20 @@ function CreditsPage() {
     <div className="flex min-h-full w-full flex-col gap-6" data-test="credits-page">
       <div className="flex flex-col gap-1 p-4 md:p-6">
         <h1 className="text-2xl font-semibold text-base-content">Résumé credits</h1>
-        <p className="text-sm text-muted-foreground">
-          Editing is always free. Credits are only spent when you create a new résumé.
-        </p>
-        {spendEnabled ? null : (
-          <p className="text-sm text-base-content" data-test="credits-spend-paused">
-            Spending is paused: creating a résumé does not use a credit right now.
+        {spendEnabled ? (
+          <p className="text-sm text-muted-foreground">
+            Editing is always free. Credits are only spent when you create a new résumé.
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground" data-test="credits-spend-paused">
+            Nothing uses credits yet: creating and editing résumés is free right now.
           </p>
         )}
       </div>
       <div className="flex flex-col gap-6 px-4 md:px-6">
-        <CreditsSummaryCard access={access} userId={userId} />
+        <CreditsSummaryCard access={access} userId={userId} spendEnabled={spendEnabled} />
         <CreditsWaitlistCard access={access} />
-        <HowCreditsWorkCard />
+        <HowCreditsWorkCard spendEnabled={spendEnabled} />
         <CreditsLedgerList access={access} userId={userId} />
       </div>
     </div>

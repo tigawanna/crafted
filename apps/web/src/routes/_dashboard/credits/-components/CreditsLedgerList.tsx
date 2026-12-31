@@ -108,9 +108,7 @@ function LedgerBody({ ledger }: { ledger: CreditLedgerResponse }) {
       <Empty>
         <EmptyHeader>
           <EmptyTitle>No credit activity yet</EmptyTitle>
-          <EmptyDescription>
-            Grants, expiries, and résumé spends will show up here.
-          </EmptyDescription>
+          <EmptyDescription>Every change to your credits will show up here.</EmptyDescription>
         </EmptyHeader>
       </Empty>
     );

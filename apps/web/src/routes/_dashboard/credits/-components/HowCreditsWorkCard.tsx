@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CREDIT_POLICY } from "@/config/credits";
 
-const RULES = [
+const BALANCE_RULES = [
   {
     title: `${CREDIT_POLICY.monthlyCredits} credits every month with Premium`,
     body: "On the first of each month your monthly balance refills to 20. Unused monthly credits do not carry over.",
@@ -10,6 +10,9 @@ const RULES = [
     title: "Bonus credits carry over",
     body: "Credits granted by the team (make-goods, beta thanks) never expire at the monthly reset.",
   },
+] as const;
+
+const SPEND_RULES = [
   {
     title: "1 credit = 1 résumé",
     body: "For Premium accounts, creating, cloning, importing, or AI-generating a résumé costs one credit. Edits, previews, exports, and local-only writing are free.",
@@ -20,8 +23,9 @@ const RULES = [
   },
 ] as const;
 
-/** Static explanation of the credit rules. */
-export function HowCreditsWorkCard() {
+/** The credit rules. What a résumé costs is left out while nothing spends credits. */
+export function HowCreditsWorkCard({ spendEnabled }: { spendEnabled: boolean }) {
+  const rules = spendEnabled ? [...BALANCE_RULES, ...SPEND_RULES] : BALANCE_RULES;
   return (
     <Card data-test="credits-how-it-works">
       <CardHeader>
@@ -29,7 +33,7 @@ export function HowCreditsWorkCard() {
       </CardHeader>
       <CardContent>
         <ul className="flex flex-col gap-3">
-          {RULES.map((rule) => (
+          {rules.map((rule) => (
             <li key={rule.title} className="flex flex-col gap-0.5">
               <p className="text-sm font-medium text-base-content">{rule.title}</p>
               <p className="text-sm text-muted-foreground">{rule.body}</p>

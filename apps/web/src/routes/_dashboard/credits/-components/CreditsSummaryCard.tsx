@@ -12,9 +12,11 @@ import { CalendarClock, Coins, Gift, LockKeyhole } from "lucide-react";
 export function CreditsSummaryCard({
   access,
   userId,
+  spendEnabled,
 }: {
   access: CreditsAccess;
   userId: string | null;
+  spendEnabled: boolean;
 }) {
   const auth = useAuth();
 
@@ -27,7 +29,7 @@ export function CreditsSummaryCard({
       </CardHeader>
       <CardContent>
         {access === "premium" && userId ? (
-          <WalletSummary userId={userId} />
+          <WalletSummary userId={userId} spendEnabled={spendEnabled} />
         ) : (
           <LockedSummary access={access} waitlisted={auth.claims.waitlist} />
         )}
@@ -36,7 +38,7 @@ export function CreditsSummaryCard({
   );
 }
 
-function WalletSummary({ userId }: { userId: string }) {
+function WalletSummary({ userId, spendEnabled }: { userId: string; spendEnabled: boolean }) {
   const query = useQuery(creditWalletQueryOptions({ userId, enabled: true }));
   if (query.isPending) return <p className="text-sm text-muted-foreground">Loading…</p>;
   if (query.error || !query.data) {
@@ -61,9 +63,11 @@ function WalletSummary({ userId }: { userId: string }) {
             <Gift className="size-3.5 text-primary" /> {wallet.bonus} bonus (carry over)
           </span>
         ) : null}
-        <span className="inline-flex items-center gap-1">
-          <CalendarClock className="size-3.5" />1 credit = 1 résumé
-        </span>
+        {spendEnabled ? (
+          <span className="inline-flex items-center gap-1">
+            <CalendarClock className="size-3.5" />1 credit = 1 résumé
+          </span>
+        ) : null}
       </div>
     </div>
   );
