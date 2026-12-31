@@ -11,6 +11,8 @@ only.
 
 - [Architecture](architecture.md) — local-first event log, Firebase Auth +
   Gateway, Cloud Run, and scale bets.
+- **[Moving from Nest to the Go server](nest-to-go.md)** — the plan, waiting for
+  approval: which routes move, which are dropped, and in what order.
 - **[Event log](event-log.md)** — local-first outbox, managed sync, `sync_event`,
   locks, compaction, projection.
 - **[Firebase](firebase.md)** — Auth, emulator, Console, client session,
