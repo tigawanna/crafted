@@ -5,6 +5,7 @@ import { useCanSync } from "@/modules/sync/sync-target";
 import { desktopAuth, Status } from "@/services/auth/desktop-auth";
 import { useDesktopAuth } from "@/services/auth/use-desktop-auth";
 import { KeyRound, UserRound } from "lucide-react";
+import { AgentItem } from "./AgentItem";
 import { BackgroundTasksItem } from "./BackgroundTasksItem";
 import { PerfItem } from "./PerfItem";
 import { SyncItem } from "./SyncItem";
@@ -55,6 +56,7 @@ export function StatusBar() {
         ) : (
           <span className="px-1.5">Browser preview · in-memory data</span>
         )}
+        {desktop ? <AgentItem itemClass={itemClass} /> : null}
         {desktop ? <BackgroundTasksItem itemClass={itemClass} /> : null}
       </div>
       <div className="flex min-w-0 items-center gap-0.5">

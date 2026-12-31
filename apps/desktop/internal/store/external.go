@@ -10,10 +10,10 @@ import (
 )
 
 // externalPoll is how often the app looks for events another process wrote
-// to local.db (the headless `cravfted mcp` while the window is open). An
-// agent's edits showing up within ten seconds is fine, and the read is one
-// indexed range query. A var, not a const, so tests can shorten it.
-var externalPoll = 10 * time.Second
+// to local.db (the headless `cravfted mcp` while the app's own MCP server is
+// off or its port is taken). The read is one indexed range query, so once a
+// second costs next to nothing. A var, not a const, so tests can shorten it.
+var externalPoll = time.Second
 
 // ownEventTTL is how long an event this process wrote stays in the "mine"
 // set. The next poll normally removes it; the TTL only cleans up

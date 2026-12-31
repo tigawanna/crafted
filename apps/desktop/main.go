@@ -57,6 +57,8 @@ func init() {
 	// CPU/RAM samples and spikes, for the status bar and Settings → Performance.
 	application.RegisterEvent[telemetry.Sample](telemetry.SampleEvent)
 	application.RegisterEvent[telemetry.Spike](telemetry.SpikeEvent)
+	// What an outside agent just did, for the status bar and Follow agent.
+	application.RegisterEvent[mcpserver.Activity](mcpserver.ActivityEvent)
 }
 
 // main function serves as the application's entry point. It initializes the application, creates a window,
@@ -185,14 +187,19 @@ func main() {
 				logger,
 			)),
 			// Outside agents over MCP (docs/desktop.md, MCP): loopback only,
-			// off unless CRAVFTED_MCP=1. Last in the list, so it stops first
+			// switched in Settings → Agents. Last in the list, so it stops first
 			// on shutdown, before the store it reads and writes closes.
 			application.NewService(mcpserver.NewService(mcpserver.Deps{
 				Store:   storeService,
 				Search:  embeddingService.Search, // a method value: Search bound to this service
 				Version: buildinfo.Version,
 				Log:     logger,
-			})),
+				OnActivity: func(activity mcpserver.Activity) {
+					if app := application.Get(); app != nil {
+						app.Event.Emit(mcpserver.ActivityEvent, activity)
+					}
+				},
+			}, filepath.Join(xdg.ConfigHome, "CraVfted", "mcp.json"))),
 		},
 		// Linux and Windows start a new process per deep-link open; forward its
 		// URL to the running instance instead of opening a second window.

@@ -1,6 +1,7 @@
 package mcpserver
 
 import (
+	"context"
 	"fmt"
 	"maps"
 	"time"
@@ -14,6 +15,10 @@ import (
 // of the batch is known, and the whole batch is one store.Apply: one
 // transaction, so either every event lands or none does.
 type batch struct {
+	// ctx is the tool call's context: it carries the recorder (activity.go).
+	// Go advises against keeping a context in a struct because structs tend to
+	// outlive the call; a batch is made and dropped inside one.
+	ctx   context.Context
 	store *store.Service
 	v     *validator
 	now   int64
@@ -22,11 +27,14 @@ type batch struct {
 	// ops and the reference check see rows that aren't in the database yet.
 	rows    map[string]map[string]map[string]any
 	deleted map[string]map[string]bool
+	// texts and newResume describe the change to the window (activity.go).
+	texts     []string
+	newResume bool
 }
 
-func newBatch(st *store.Service, v *validator) *batch {
+func newBatch(ctx context.Context, st *store.Service, v *validator) *batch {
 	return &batch{
-		store: st, v: v, now: time.Now().UnixMilli(),
+		ctx: ctx, store: st, v: v, now: time.Now().UnixMilli(),
 		rows: map[string]map[string]map[string]any{}, deleted: map[string]map[string]bool{},
 	}
 }
@@ -88,6 +96,7 @@ func (b *batch) insert(collection string, fields map[string]any) (string, error)
 		return "", fmt.Errorf("insert %w", err)
 	}
 	b.remember(collection, id, row)
+	b.noteTexts(collection, nil, row)
 	b.ops = append(b.ops, store.Op{Type: store.OpInsert, Collection: collection, Key: id, Row: row})
 	return id, nil
 }
@@ -119,6 +128,7 @@ func (b *batch) update(collection, key string, patch map[string]any) error {
 		return fmt.Errorf("update %w", err)
 	}
 	b.remember(collection, key, merged)
+	b.noteTexts(collection, existing, merged)
 	b.ops = append(b.ops, store.Op{Type: store.OpUpdate, Collection: collection, Key: key, Row: changes})
 	return nil
 }
@@ -177,5 +187,9 @@ func (b *batch) commit() error {
 			}
 		}
 	}
-	return b.store.Apply(b.ops)
+	if err := b.store.Apply(b.ops); err != nil {
+		return err
+	}
+	b.record()
+	return nil
 }

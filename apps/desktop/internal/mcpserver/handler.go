@@ -17,6 +17,9 @@ type Deps struct {
 	Search  SearchFunc // nil: semantic_search answers that it is off
 	Version string
 	Log     *slog.Logger
+	// OnActivity hears about every tool call after it ran; nil when there is
+	// no window to tell. It runs on the call's goroutine, so it must be quick.
+	OnActivity func(Activity)
 
 	validator *validator // built by NewHandler from the embedded row schemas
 }
@@ -29,6 +32,10 @@ Write only through save_job, save_resume and write_rows. Every write is checked
 against the app's own row schemas and references; a rejected call writes
 nothing, so read the error, fix the input and try again. Show the user what you
 are about to save before calling a write tool.
+The user may have the app open and be watching: your edits show there at once,
+and they may edit the same résumé while you work. Make one change per call
+rather than one large rewrite, read a row again before changing it, and call
+finish_work when you are done.
 Before writing résumé wording (bullets, summaries), read the user's assistant
 skills (query_collection assistantSkill) and follow them: they hold the
 user's rules for tense, verbs and which facts may be added.`
@@ -46,10 +53,14 @@ func newServer(deps Deps) (*mcp.Server, error) {
 		Title:   "CraVfted desktop",
 		Version: deps.Version,
 	}, &mcp.ServerOptions{Instructions: instructions})
+	if deps.OnActivity != nil {
+		server.AddReceivingMiddleware(watchCalls(deps.OnActivity))
+	}
 	addReadTools(server, deps)
 	addSaveJob(server, deps)
 	addSaveResume(server, deps)
 	addWriteRows(server, deps)
+	addFinishWork(server)
 	return server, nil
 }
 

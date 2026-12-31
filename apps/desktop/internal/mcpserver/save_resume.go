@@ -60,8 +60,8 @@ func addSaveResume(server *mcp.Server, deps Deps) {
 		Name:        "save_resume",
 		Description: saveResumeDescription,
 		Annotations: &mcp.ToolAnnotations{DestructiveHint: new(false), OpenWorldHint: new(false)},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input saveResumeInput) (*mcp.CallToolResult, saveResumeOutput, error) {
-		b := newBatch(deps.Store, deps.validator)
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input saveResumeInput) (*mcp.CallToolResult, saveResumeOutput, error) {
+		b := newBatch(ctx, deps.Store, deps.validator)
 		id, err := buildResume(b, input)
 		if err == nil {
 			err = b.commit()

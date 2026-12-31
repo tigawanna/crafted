@@ -7,6 +7,9 @@ import { JSONUIProvider, Renderer } from "@json-render/react";
 export const RESUME_PAPER_WIDTH = 794;
 const RESUME_PAPER_MIN_HEIGHT = 1123;
 
+/** Finds the paper from outside React, to highlight what an agent changed on it. */
+export const RESUME_PAPER_SELECTOR = "[data-resume-paper]";
+
 export function ResumeComponentPaper({
   spec,
   theme,
@@ -21,6 +24,7 @@ export function ResumeComponentPaper({
       className={cn("mx-auto text-base-content", theme === "dark" && "dark", className)}
       style={{ width: RESUME_PAPER_WIDTH, minHeight: RESUME_PAPER_MIN_HEIGHT }}
       data-theme={theme}
+      data-resume-paper=""
     >
       <JSONUIProvider registry={resumeRegistry}>
         <Renderer spec={spec} registry={resumeRegistry} />

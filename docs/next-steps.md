@@ -47,8 +47,9 @@ Fill in the last column; the next session acts on it and clears answered rows.
    - Settings → Performance: status bar CPU · memory updates every 2 s, charts
      fill, a startup catch-up pass doesn't pin a core, a failing assistant
      tool shows under Assistant tools and in `agent-runs/*.jsonl`.
-   - MCP through the running app (`CRAVFTED_MCP=1`): reads, a refused write,
-     and a `save_job` that appears in the window within 10 s.
+   - An outside agent while the app is open (connect it from Settings →
+     Agents): the preview opens and highlights each edit, the status bar says
+     working and then finished, and nothing moves while you type.
 
 2. **Desktop exit checks.**
    - Store, offline: create / edit / reorder / delete résumé rows with and
@@ -83,8 +84,10 @@ Fill in the last column; the next session acts on it and clears answered rows.
    quarantine and Windows DLL search paths). Show the model licence link
    before a model download.
 
-6. **MCP follow-ups.** Settings → MCP (on/off, port, a per-install token,
-   copy-ready client config) instead of env vars; an export tool that writes a
+6. **MCP follow-ups.** A per-install token (the server is on by default, and
+   other accounts on a shared computer can reach the port); small résumé edits
+   such as "set the summary" or "reorder a section"; a picture of the PDF for
+   the agent, so it sees a spill onto page two; an export tool that writes a
    résumé's PDF or JSON to a chosen path or returns a deep link; deleting a
    library row leaves it listed in résumé layouts (same as the page today).
 

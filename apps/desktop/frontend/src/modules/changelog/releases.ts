@@ -19,6 +19,36 @@ export type ChangelogRelease = {
 
 export const CHANGELOG: ChangelogRelease[] = [
   {
+    id: "2026-12-31-agents",
+    label: "Preview",
+    date: "2026-12-31",
+    headline: "Watch your agent work",
+    groups: [
+      {
+        title: "Added",
+        items: [
+          "While Claude Code or another agent edits a résumé, the app opens its preview and highlights each change.",
+          "The status bar says what the agent is doing, and when it has finished.",
+          "Follow agent waits while you type and stops when you go to another page. You can turn it off.",
+          "Settings → Agents: the command to connect an agent, and a switch for letting agents work in the open app.",
+        ],
+      },
+      {
+        title: "Changed",
+        items: [
+          "Agents can work in the open app by default, and their edits show at once.",
+          "You can open or close Cravfted while an agent is working.",
+        ],
+      },
+      {
+        title: "Fixed",
+        items: [
+          "An open résumé no longer puts its old text back over an edit made by an agent or another device.",
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-12-sync-server",
     label: "Preview",
     date: "2026-12-12",

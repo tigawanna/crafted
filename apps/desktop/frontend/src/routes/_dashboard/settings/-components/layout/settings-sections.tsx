@@ -1,8 +1,18 @@
 /* The settings map: categories in the left rail, and the sections each one shows.
    Titles and keywords here only drive the rail and the search box; each section renders its own copy. */
 import { CatIcon } from "@/components/icon/cat/CatIcon";
-import { Activity, Brain, Database, Info, Palette, RefreshCw, type LucideIcon } from "lucide-react";
+import {
+  Activity,
+  Bot,
+  Brain,
+  Database,
+  Info,
+  Palette,
+  RefreshCw,
+  type LucideIcon,
+} from "lucide-react";
 import type { ComponentType } from "react";
+import { AgentsCard } from "../AgentsCard";
 import { AiCard } from "../AiCard";
 import { ColorsCard } from "../ColorsCard";
 import { AboutAppCard } from "../about/AboutAppCard";
@@ -23,6 +33,7 @@ import { ThemeModeCard } from "../ThemeModeCard";
 export type SettingsCategoryId =
   | "appearance"
   | "ai"
+  | "agents"
   | "embeddings"
   | "sync"
   | "backup"
@@ -55,6 +66,12 @@ export const SETTINGS_CATEGORIES: SettingsCategory[] = [
     icon: Palette,
   },
   { id: "ai", label: "AI", description: "Assistant key, model and prompt", icon: CatIcon },
+  {
+    id: "agents",
+    label: "Agents",
+    description: "Claude Code and other agents working in your library",
+    icon: Bot,
+  },
   {
     id: "embeddings",
     label: "Embeddings",
@@ -110,6 +127,13 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
     title: "AI assistants",
     keywords: "openrouter key model prompt",
     Component: AiCard,
+  },
+  {
+    id: "agents",
+    category: "agents",
+    title: "Outside agents",
+    keywords: "mcp claude code codex cursor connect server port follow live",
+    Component: AgentsCard,
   },
   {
     id: "embeddings",

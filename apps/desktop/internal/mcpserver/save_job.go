@@ -31,7 +31,7 @@ func addSaveJob(server *mcp.Server, deps Deps) {
 		Name:        "save_job",
 		Description: "Saves a job posting to the user's library and returns its jobId, for save_resume. Search the job collection first: if the posting is already saved, use its id instead.",
 		Annotations: &mcp.ToolAnnotations{DestructiveHint: new(false), OpenWorldHint: new(false)},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input saveJobInput) (*mcp.CallToolResult, saveJobOutput, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input saveJobInput) (*mcp.CallToolResult, saveJobOutput, error) {
 		for name, value := range map[string]string{"title": input.Title, "company": input.Company, "description": input.Description} {
 			if strings.TrimSpace(value) == "" {
 				return nil, saveJobOutput{}, fmt.Errorf("%s can't be empty", name)
@@ -41,7 +41,7 @@ func addSaveJob(server *mcp.Server, deps Deps) {
 		if status == "" {
 			status = "saved"
 		}
-		b := newBatch(deps.Store, deps.validator)
+		b := newBatch(ctx, deps.Store, deps.validator)
 		// The status enum, lengths and types are checked by the job schema
 		// inside insert, exactly as the page's jobSchema would.
 		id, err := b.insert("job", map[string]any{

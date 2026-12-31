@@ -9,6 +9,11 @@ import type {} from "../github.com/wailsapp/wails/v3/internal/eventdata.js";
 import "../github.com/wailsapp/wails/v3/internal/eventcreate.js";
 
 /**
+ * Name of the custom event "agent:activity".
+ */
+export const AgentActivity = "agent:activity";
+
+/**
  * Name of the custom event "auth:changed".
  */
 export const AuthChanged = "auth:changed";

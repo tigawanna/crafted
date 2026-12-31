@@ -17,6 +17,7 @@ import { useTabSync } from "./-components/shell/hooks/use-tab-sync";
 import { KeepAliveTabs } from "./-components/shell/keep-alive/KeepAliveTabs";
 import { CommandPalette } from "./-components/shell/palette/CommandPalette";
 import { StatusBar } from "./-components/shell/StatusBar";
+import { useAgentLive } from "@/modules/agents/follow/use-agent-live";
 import { useEmbeddingsLive } from "@/modules/embeddings/use-embeddings-live";
 import { useTelemetryLive } from "@/modules/telemetry/use-telemetry-live";
 import { TabStrip } from "./-components/shell/tabs/TabStrip";
@@ -63,6 +64,8 @@ function DesktopChrome() {
   useEmbeddingsLive();
   // CPU/RAM samples for the status bar and Settings → Performance.
   useTelemetryLive();
+  // Outside agents: the status bar item, Follow agent and the preview highlight.
+  useAgentLive();
   // The assistant's Settings tools read sync, embeddings, telemetry and themes through this.
   useEffect(() => installAppSettingsProvider(), []);
   useShellShortcuts({ commands, onShowShortcuts: () => setShortcutsOpen(true) });

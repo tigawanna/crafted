@@ -120,8 +120,9 @@ run maintenance.
 
 ## MCP (`internal/mcpserver`)
 
-Outside agents (Claude Code, Claude Desktop, any MCP client) get headless Go
-tools against the store, with no window and no bridge to the WebView.
+Outside agents (Claude Code, Claude Desktop, any MCP client) get Go tools
+against the store. The tools need no window and no bridge to the WebView; when
+the app is open, the window follows along.
 
 - **Reads are generic:** `list_collections`, `query_collection`, `get_rows`,
   `semantic_search`. Rows come back without vectors, `searchableText` or
@@ -132,12 +133,29 @@ tools against the store, with no window and no bridge to the WebView.
   Schema of the page's Zod row schemas (`row-schemas.json`, generated), checks
   references, and writes the whole call as one `Apply`. A rejected call writes
   nothing. A new Zod `.refine` does not reach Go and needs a hand-written check.
-- **Transports:** Streamable HTTP on `127.0.0.1:47821/mcp` while the app runs
-  with `CRAVFTED_MCP=1` (`CRAVFTED_MCP_PORT` to change; loopback only, any
-  `Origin` gets 403), and `cravfted mcp` over stdio. The stdio command forwards
-  to the running app when its server is on; otherwise it opens `local.db`
-  itself with no sync and no compaction. The app polls the outbox every 10 s
-  for events another process wrote (`store/external.go`).
+- **Transports:** Streamable HTTP on `127.0.0.1:47821/mcp` while the app is open
+  (loopback only, any `Origin` gets 403), and `cravfted mcp` over stdio. HTTP is
+  on by default; Settings → Agents turns it off (`mcp.json` in the config
+  folder), and `CRAVFTED_MCP=1` / `0` overrides that. `CRAVFTED_MCP_PORT`
+  changes the port. There is no token yet, so any program on the computer can
+  connect.
+- **The stdio command decides per call:** the app when it is open, else
+  `local.db` itself with no sync and no compaction. The user can open or close
+  the app in the middle of an agent's session. A call already sent to the app
+  is never run again, since it may have written.
+- With HTTP off or its port taken, the app finds another process's events by
+  polling the outbox every second (`store/external.go`).
+- **Following an agent:** after each tool call the app emits `agent:activity`
+  (who, which rows, which wording; `mcpserver/activity.go`). The page
+  (`modules/agents`) shows it in the status bar, opens the page that shows the
+  change and highlights the wording in the preview. It never moves someone who
+  is typing, and stops when they go elsewhere. Agents call `finish_work` when
+  done; a minute without calls counts as stopped.
+- **Open forms** merge edits from elsewhere into their draft
+  (`resume-editor-forms/synced-draft` in `@repo/ui`), field by field. When both
+  sides changed one field, the user's text stays, with a button to take the
+  other version. A new autosaving form must do the same, or it writes its old
+  copy over the agent's edit.
 - Connect: `claude mcp add cravfted -- /path/to/cravfted mcp`, or
   `claude mcp add --transport http cravfted http://127.0.0.1:47821/mcp`.
 
@@ -183,7 +201,7 @@ checksum-verified until a signing key is committed
 | D11 | Sync every 15 minutes on UTC slots with 0–30 s jitter, in both sync packages.                                                                                                                   |
 | D13 | Embeddings run in Go next to the store, on LiteRT with EmbeddingGemma 2 (not ONNX Runtime). Derived data stays local and never syncs.                                                           |
 | D14 | MCP writes are approved in the MCP client: write tools carry `destructiveHint` / `readOnlyHint` annotations.                                                                                    |
-| D15 | `cravfted mcp` opens the library headless when the app isn't running and forwards to the app when it is.                                                                                        |
+| D15 | `cravfted mcp` opens the library headless when the app isn't running and forwards to the app when it is, per call.                                                                              |
 | D16 | MCP uses Go tools against the store (generic reads, schema-checked writes), not the page's tools over a bridge.                                                                                 |
 | —   | Generic store accessor (`Query` / `Count` / `Get`) for collection-agnostic code; feature reads are named dbx functions over generated structs; writes always go through `Apply`.                |
 | —   | Zod stays the source of truth on the TypeScript side; Go structs and row JSON Schemas are generated from it, never the reverse.                                                                 |

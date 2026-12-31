@@ -39,7 +39,7 @@ func (l *changeLog) keys(collection string) []string {
 // must reach the app's subscribers; the app's own writes must not echo twice.
 func TestExternalWritesReachTheApp(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "CraVfted", "local.db")
-	// Poll fast so the test doesn't wait ten seconds. Set before Open, which
+	// Poll fast so the test doesn't wait a whole second. Set before Open, which
 	// starts the poll goroutine, so no goroutine reads it while it changes.
 	defer func(was time.Duration) { externalPoll = was }(externalPoll)
 	externalPoll = 100 * time.Millisecond

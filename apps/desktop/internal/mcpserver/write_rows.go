@@ -45,11 +45,11 @@ func addWriteRows(server *mcp.Server, deps Deps) {
 		Name:        "write_rows",
 		Description: writeRowsDescription,
 		Annotations: &mcp.ToolAnnotations{DestructiveHint: new(true), OpenWorldHint: new(false)},
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input writeRowsInput) (*mcp.CallToolResult, writeRowsOutput, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, input writeRowsInput) (*mcp.CallToolResult, writeRowsOutput, error) {
 		if len(input.Ops) == 0 || len(input.Ops) > maxOps {
 			return nil, writeRowsOutput{}, fmt.Errorf("send between 1 and %d ops", maxOps)
 		}
-		b := newBatch(deps.Store, deps.validator)
+		b := newBatch(ctx, deps.Store, deps.validator)
 		output := writeRowsOutput{Written: make([]writtenRow, 0, len(input.Ops))}
 		// range over a slice gives the index too; i+1 makes errors read
 		// "op 1", "op 2" for the agent.
