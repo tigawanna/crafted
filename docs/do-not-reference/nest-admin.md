@@ -1,3 +1,7 @@
+> **DO NOT REFERENCE — ARCHIVED.** This document describes the old Nest server.
+> The API is now the Go server in `apps/sync`. Use the root `AGENTS.md`,
+> `docs/server.md`, and `docs/firebase.md`.
+
 # Admin API
 
 All `/api/admin/*` product routes require an authenticated, unbanned user whose

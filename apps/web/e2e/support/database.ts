@@ -25,13 +25,12 @@ export async function queryServerDb(sql: string, args: unknown[] = []): Promise<
 export async function snapshotServerDb({ filePath, userId }: { filePath: string; userId: string }) {
   const pool = new Pool({ connectionString: serverDatabaseUrl, max: 1 });
   try {
-    const [user, events, resumes] = await Promise.all([
+    const [user, events] = await Promise.all([
       pool.query('select * from "user" where id = $1', [userId]),
       pool.query(
-        "select global_seq, collection_id, type, key, payload, previous, projected_at from sync_event where user_id = $1 order by global_seq",
+        "select global_seq, collection_id, type, key, payload, previous from sync_event where user_id = $1 order by global_seq",
         [userId],
       ),
-      pool.query("select * from resume where user_id = $1 order by updated_at desc", [userId]),
     ]);
     writeFileSync(
       filePath,
@@ -40,7 +39,6 @@ export async function snapshotServerDb({ filePath, userId }: { filePath: string;
           userId,
           user: user.rows,
           events: events.rows,
-          projectedResumes: resumes.rows,
         },
         null,
         2,
@@ -66,7 +64,7 @@ export async function getUserIdByEmail(email: string) {
 
 /**
  * Gives a test user an active premium entitlement, as an admin grant would.
- * Managed sync needs premium (Nest `SyncAccessService`).
+ * Managed sync needs premium (`apps/sync/internal/account`).
  */
 export async function grantPremium(userId: string) {
   await queryServerDb(

@@ -16,7 +16,7 @@ Tables are inserted in foreign-key order, and serial sequences are advanced afte
 # preview, writes nothing
 pnpm --dir packages/db db:seed:postgres --dry-run
 
-# local Postgres (POSTGRES_URL from the environment or apps/nest/.env)
+# local Postgres (POSTGRES_URL from the environment or apps/sync/.env)
 pnpm --dir packages/db db:seed:postgres
 
 # a different target, e.g. staging or production

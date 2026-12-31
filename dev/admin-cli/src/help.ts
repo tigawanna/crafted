@@ -11,7 +11,7 @@ Usage:
 
 migrate-events options:
   --from <path>      SQLite dump (default: .local-db/json-resume-latest.db)
-  --to <url>         Postgres URL (default: POSTGRES_URL or apps/nest/.env)
+  --to <url>         Postgres URL (default: POSTGRES_URL or apps/sync/.env)
   --email <email>    Dump user email (default: the account that owns events)
   --batch <n>        Rows per INSERT (default: 250)
   --dry-run          Read dump + Firebase, write nothing

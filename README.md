@@ -6,7 +6,7 @@ Résumé as typed JSON. Tweak it with any LLM, edit it by hand. Export a clean P
 
 [Watch the 60-second walkthrough](marketing/remotion-promo/media/cravfted-promo.mp4) (MP4, no sound). The video is a Remotion project in [`marketing/remotion-promo/`](marketing/remotion-promo/), built from screenshots of the app with a fictional résumé.
 
-> **Runtime status:** web (Firebase Hosting) and Nest (Cloud Run behind API
+> **Runtime status:** web (Firebase Hosting) and the Go API (Cloud Run behind API
 > Gateway, deployed with Alchemy from `infra/gcp`) run in production on Firebase
 > Auth; only `main` deploys. The desktop app ships from GitHub Releases. What to
 > do next is in [docs/next-steps.md](docs/next-steps.md). Documents under
@@ -49,7 +49,7 @@ No vendor lock-in, no waiting for some background service, no proprietary format
 | App framework | TanStack Start (SSR-capable React 19 + compiler)                         |
 | Routing       | TanStack Router (file-based)                                             |
 | Data fetching | TanStack Query + TanStack DB (local collections)                         |
-| API           | Nest (`apps/nest`) for auth, sync, admin, credits                        |
+| API           | Go (`apps/sync`) for sync, sign-in handoff, admin, credits               |
 | Database      | Drizzle ORM on Postgres: native local dev, PGBoxDB disposable tests      |
 | Auth          | Firebase Auth with bearer JWTs; Postgres owns application authorization  |
 | AI            | TanStack AI + OpenRouter (BYO key), run in the page (`packages/ai-chat`) |
@@ -64,7 +64,8 @@ No vendor lock-in, no waiting for some background service, no proprietary format
 | Path                              | Role                                                            |
 | --------------------------------- | --------------------------------------------------------------- |
 | `apps/web`                        | TanStack Start app: UI, routes, local collections, PDF pipeline |
-| `apps/nest`                       | Nest API: auth, sync, admin, credits, desktop sign-in handoff   |
+| `apps/sync`                       | The API (Go): sync, admin, credits, desktop sign-in handoff     |
+| `apps/nest`                       | The old API, unused; removed soon ([plan](docs/nest-to-go.md))  |
 | `apps/desktop`                    | Wails desktop app (Go) and its React frontend                   |
 | `infra/gcp`                       | **Production GCP** (Alchemy: Cloud Run, API Gateway, jobs)      |
 | `dev/admin-cli`                   | Laptop admin CLI: Firebase lookup + event-log import            |
@@ -72,21 +73,22 @@ No vendor lock-in, no waiting for some background service, no proprietary format
 | `infra/experimental-aws-cdk`      | Experiment: CDK sketch (unused)                                 |
 | `packages/db`                     | Drizzle schemas (Postgres, SQLite, desktop tables), migrations  |
 | `packages/event-log`              | Server event-log compaction, checkpoints, locks                 |
-| `packages/isomorphic`             | Pure logic shared by web, desktop and Nest (tools, schemas)     |
+| `packages/isomorphic`             | Pure logic shared by web and desktop (tools, schemas)           |
 | `packages/app-db`                 | Local database contract shared by web, desktop and Storybook    |
 | `packages/ai-chat`                | AI agent loop, client tools, chat persistence (browser-safe)    |
 | `packages/ui`                     | Shared React components (dashboard, editor, AI UI)              |
 | `packages/libs`, `packages/utils` | TanStack wrappers; standalone helpers                           |
 | `packages/typescript-config`      | Shared tsconfig presets                                         |
 
-Data flow: the browser (or the desktop's Go store) keeps sections in local collections and syncs events to Nest; Nest owns auth, the server event log, admin, credits and public résumés. The AI assistants run in the page and call OpenRouter directly; they read and write the local collections, so their edits sync like any other.
+Data flow: the browser (or the desktop's Go store) keeps sections in local collections and syncs events to the Go server, which owns authorization, the server event log, admin, credits and public résumés. The AI assistants run in the page and call OpenRouter directly; they read and write the local collections, so their edits sync like any other.
 
 ## Getting started
 
 ```bash
 pnpm install
-pnpm --filter nest start   # Nest on :5040
-pnpm --filter web dev      # web on :3040
+cp apps/sync/.env.example apps/sync/.env   # then fill it in
+sh apps/sync/scripts/dev.sh                # API on :5040, needs Go
+pnpm --filter web dev                      # web on :3040
 ```
 
 ### Local databases — read this before running tests
@@ -95,13 +97,13 @@ There are three distinct database modes. Do not mix them up.
 
 **1. Persistent dev database (native Postgres, never Docker).**
 The local Postgres server on `:5432` has a `dennis` role and an
-`agentic_json_resume_nest` database. `apps/nest/.env` already points at it over
+`agentic_json_resume_nest` database. `apps/sync/.env` points at it over
 TCP with a local-only dummy credential; nothing here is shipped to production.
 Check it and apply migrations with:
 
 ```bash
-psql "$(grep '^POSTGRES_URL=' apps/nest/.env | cut -d= -f2-)" -c 'select 1'
-POSTGRES_URL="$(grep '^POSTGRES_URL=' apps/nest/.env | cut -d= -f2-)" \
+psql "$(grep '^POSTGRES_URL=' apps/sync/.env | cut -d= -f2-)" -c 'select 1'
+POSTGRES_URL="$(grep '^POSTGRES_URL=' apps/sync/.env | cut -d= -f2-)" \
   pnpm --filter @repo/db db:migrate:postgres
 ```
 
@@ -113,17 +115,16 @@ PGBoxDB is installed as a root dev dependency and its agent skill lives at
 pnpm exec pgboxdb run                  # picks/keeps its own port; use PGBOXDB_PORT=55430 on a fresh home
 ```
 
-There is only **one** database env var: `POSTGRES_URL`. The Nest E2E wrapper
+There is only **one** database env var: `POSTGRES_URL`. The server test script
 always overrides it with a PGBoxDB URL, so tests never write to the native dev
-database. Direct `vitest` invocation has no DB URL and fails loudly instead of
+database. Plain `go test` has no DB URL and skips the tests that need one instead of
 silently falling back to your dev data.
 
-Nest E2E uses the wrapper; browser E2E provisions its database directly from
+Server tests use the script; browser E2E provisions its database directly from
 `pgboxdb run --json`. Neither prints or commits the URL:
 
 ```bash
-pnpm --filter nest test:e2e            # all core E2E on PGBoxDB, no Docker
-pnpm --filter nest test:e2e -- test/sync
+sh apps/sync/scripts/test-e2e.sh       # all server tests on PGBoxDB, no Docker
 pnpm test:e2e                           # browser journeys, also PGBoxDB
 ```
 
@@ -132,12 +133,12 @@ Tests create and drop their own databases inside PGBoxDB. The native
 migrations. Full env details are in [`.agents/skills/testing/SKILL.md`](.agents/skills/testing/SKILL.md).
 
 **3. Docker is only the final shipping gate.**
-Do not start Docker for routine tests or migrations. Build the Nest image (the
+Do not start Docker for routine tests or migrations. Build the server image (the
 one Cloud Run runs) and smoke-test it only when validating the deployable
 artifact. The web app ships as static Firebase Hosting files, not an image.
 
 ```bash
-docker build -f apps/nest/Dockerfile -t ajr-nest:cloudrun-test .
+docker build -t cravfted-server:test apps/sync
 ```
 
 See [Deployment](docs/deployment.md) for the deploy runbook.
@@ -156,17 +157,17 @@ default.
 
 ## Scripts
 
-| Command                       | What it does                                                 |
-| ----------------------------- | ------------------------------------------------------------ |
-| `pnpm dev`                    | Turbo dev across workspaces                                  |
-| `pnpm build`                  | Build all packages and apps                                  |
-| `pnpm lint`                   | `vp lint` (deny warnings)                                    |
-| `pnpm format`                 | Formats files in place; use `vp fmt --check` to inspect only |
-| `pnpm test`                   | Vitest unit tests                                            |
-| `pnpm test:e2e`               | Playwright e2e on PGBoxDB                                    |
-| `pnpm --filter nest test:e2e` | Nest E2E on disposable PGBoxDB                               |
-| `pnpm check-types`            | Typecheck all packages                                       |
-| `pnpm quality`                | Lint + mutating format; not a read-only check                |
+| Command                            | What it does                                                 |
+| ---------------------------------- | ------------------------------------------------------------ |
+| `pnpm dev`                         | Turbo dev across workspaces                                  |
+| `pnpm build`                       | Build all packages and apps                                  |
+| `pnpm lint`                        | `vp lint` (deny warnings)                                    |
+| `pnpm format`                      | Formats files in place; use `vp fmt --check` to inspect only |
+| `pnpm test`                        | Vitest unit tests                                            |
+| `pnpm test:e2e`                    | Playwright e2e on PGBoxDB                                    |
+| `sh apps/sync/scripts/test-e2e.sh` | Go server tests on disposable PGBoxDB                        |
+| `pnpm check-types`                 | Typecheck all packages                                       |
+| `pnpm quality`                     | Lint + mutating format; not a read-only check                |
 
 Use **`vp`** from the repo root for per-task lint/format/test (e.g. `vp check`).
 
@@ -192,7 +193,7 @@ See `packages/ai-chat/README.md` for the AI implementation map.
 - [`.agents/skills/testing/SKILL.md`](.agents/skills/testing/SKILL.md) — test commands, PGBoxDB, and environment rules.
 - [`.agents/skills/testing-strategy/SKILL.md`](.agents/skills/testing-strategy/SKILL.md) — ownership and security test invariants.
 - [`docs/firebase.md`](docs/firebase.md) — Firebase Auth, Analytics, Hosting rewrites.
-- [`docs/deployment.md`](docs/deployment.md) — Nest env, GCP, Hosting, Actions secrets.
+- [`docs/deployment.md`](docs/deployment.md) — server env, GCP, Hosting, Actions secrets.
 - [`docs/do-not-reference/README.md`](docs/do-not-reference/README.md) — archive index; not implementation guidance.
 - `AGENTS.md` — authoritative agent guidance (`CLAUDE.md` links to it).
 - `.agents/skills/pgboxdb/SKILL.md` — disposable Postgres skill and hard rules.

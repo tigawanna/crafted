@@ -5,7 +5,11 @@ description: How apps/nest is wired - DTOs built from drizzle-zod schemas with n
 
 # apps/nest conventions
 
-Generic Nest guidance lives in `nestjs`, `nestjs-feature`, `nestjs-data`. This skill covers what this repo does on top. Long-form reference: `docs/nestjs/auth-waitlist-credits.md`.
+**Nothing calls `apps/nest` any more.** `apps/sync` (Go) answers every route, and
+this app stays only as a way back until it is removed (`docs/nest-to-go.md`). Do
+not add features here.
+
+Generic Nest guidance lives in `nestjs`, `nestjs-feature`, `nestjs-data`. This skill covers what this repo does on top. Long-form reference: `docs/server.md`.
 
 ## DTOs: drizzle-zod + nestjs-zod
 

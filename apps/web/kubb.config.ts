@@ -4,14 +4,7 @@ import { defineConfig } from "kubb/config";
 
 // Kubb consumes the API description kept beside the Go server. Firebase client
 // auth is implemented separately in `services/auth/firebase`.
-const include = [
-  "auth",
-  "public-resumes",
-  "credits",
-  "waitlist",
-  "admin",
-  "sync",
-].map((tag) => ({
+const include = ["auth", "public-resumes", "credits", "waitlist", "admin", "sync"].map((tag) => ({
   type: "tag" as const,
   pattern: `^${tag}$`,
 }));

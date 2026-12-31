@@ -6,6 +6,11 @@
       "command": ["go", "build", "-o", "bin/sync", "."],
       "outputs": ["bin/**"]
     },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "command": ["sh", "scripts/dev.sh"]
+    },
     "test": {
       "dependsOn": [],
       "command": ["go", "test", "./..."]

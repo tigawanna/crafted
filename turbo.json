@@ -57,8 +57,7 @@
         "TEST_DATABASE_URL",
         "PGBOXDB_PORT",
         "PLAYWRIGHT_PORT",
-        "PLAYWRIGHT_NEST_PORT",
-        "PLAYWRIGHT_GITHUB_MOCK_PORT"
+        "PLAYWRIGHT_API_PORT"
       ]
     },
     "test:e2e:smoke": {
@@ -69,8 +68,7 @@
         "TEST_DATABASE_URL",
         "PGBOXDB_PORT",
         "PLAYWRIGHT_PORT",
-        "PLAYWRIGHT_NEST_PORT",
-        "PLAYWRIGHT_GITHUB_MOCK_PORT"
+        "PLAYWRIGHT_API_PORT"
       ]
     },
     "dev": {

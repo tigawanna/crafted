@@ -1,7 +1,8 @@
 # Moving from Nest to the Go server
 
 Status: **approved 2026-12-31**, with the credit wallet and the Repositories
-page kept. Delete this file when Nest is gone.
+page kept. Steps 1 to 7 are done on the branch `feat/retire-nest`, not merged.
+Step 8 is open. Delete this file when Nest is gone.
 
 Goal: `apps/sync` answers every API call and `apps/nest` is deleted. Nest still
 serves 70 operations. **34 move to Go, 2 (GitHub) become direct calls from the
@@ -21,10 +22,12 @@ reading the code and need a look in production.
    a leftover from Better Auth. A preflight to `/api/auth/desktop/code` and to
    `/api/auth/desktop/token` on the live Gateway returns 404, the same as a path
    that does not exist. Fixed in step 1.
-2. **Custom claims may not be reaching Firebase.** Setting them needs a Firebase
-   Auth role, and nothing in this repo grants one to the Nest service account.
-   If nobody granted it by hand, `auth_claim_outbox` is full of `failed` rows.
-   Fixed in step 3.
+2. **Custom claims and desktop sign-in lack rights in Firebase.** The Firebase
+   project (`mkulima-mdogo-92c1b`) is not the one the servers run in (`cravfted`).
+   Nothing in this repo grants the Nest account rights there, and Firebase refuses
+   sign-in tokens signed from outside its own project. The code for step 3 is
+   ready; the owner has to run a
+   [one-time setup](firebase.md#letting-the-server-act-in-firebase-once).
 3. **"Export CSV" on the admin waitlist** is a plain link, so it sends no token
    and the Gateway should refuse it. Fixed in step 3.
 4. **Public rate limits are probably shared by all visitors.** Nest only trusts

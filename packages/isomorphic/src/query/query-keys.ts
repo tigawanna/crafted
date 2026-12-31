@@ -20,7 +20,6 @@ export const queryKeyPrefixes = {
   pinnedProjects: "pinned-projects",
   savedProjects: "saved-projects",
   apiKeys: "api-keys",
-  githubAccessToken: "github-access-token",
   experiments: "experiments",
   oneResume: "one-resume",
   githubRepos: "github-repos",

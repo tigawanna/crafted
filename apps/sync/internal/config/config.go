@@ -50,7 +50,7 @@ func Load(getenv func(string) string) (Config, error) {
 	// errs starts as a nil slice; append works on nil and allocates on first
 	// use. Collecting every problem means one restart fixes them all.
 	var errs []error
-	c.Port, errs = intSetting(getenv, "PORT", 5050, errs)
+	c.Port, errs = intSetting(getenv, "PORT", 5040, errs)
 	c.PoolMax, errs = intSetting(getenv, "POSTGRES_POOL_MAX", 2, errs)
 	if c.PostgresURL == "" {
 		errs = append(errs, errors.New("POSTGRES_URL is required"))

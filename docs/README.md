@@ -11,25 +11,23 @@ only.
 
 - [Architecture](architecture.md) — local-first event log, Firebase Auth +
   Gateway, Cloud Run, and scale bets.
-- **[Moving from Nest to the Go server](nest-to-go.md)** — the plan, waiting for
-  approval: which routes move, which are dropped, and in what order.
+- **[Moving from Nest to the Go server](nest-to-go.md)** — which routes moved,
+  which were dropped, and what is left before Nest can be deleted.
 - **[Event log](event-log.md)** — local-first outbox, managed sync, `sync_event`,
   locks, compaction, projection.
 - **[Firebase](firebase.md)** — Auth, emulator, Console, client session,
   claims, Analytics, Hosting rewrites.
-- **[Deployment](deployment.md)** — Nest `.env` and Postgres, images and the
+- **[Deployment](deployment.md)** — server `.env` and Postgres, images and the
   Alchemy deploy, Gateway URL into `VITE_NEST_API_URL`, Hosting, GitHub Actions
   secrets.
 - **[CI](ci.md)** — Workload Identity, Alchemy `admin` profile,
   `pnpm gcp:github`, and the Alchemy GCP workflow (step-by-step, with
   the error that belongs next to each command).
 
-## NestJS
+## Server
 
-- [Auth, waitlist, credits, and sync](nestjs/auth-waitlist-credits.md) — current
-  Firebase-only runtime, entitlement policy, and sync access.
-- [Admin API](nestjs/admin.md) — admin endpoints, Postgres table browser, event
-  maintenance, and audit logging.
+- [Server](server.md) — accounts, plans, résumé credits, the waitlist, managed
+  sync and the admin routes.
 
 ## Desktop
 
@@ -45,9 +43,8 @@ only.
 
 These stay next to the code they describe:
 
-- [Nest README](../apps/nest/README.md)
-- [Sync server README](../apps/sync/README.md) — Go: push, pull, résumé credits,
-  admin stats
+- [Server README](../apps/sync/README.md) — the Go API: routes, folders, rules,
+  how to run and test it
 - [AI implementation map (`@repo/ai-chat`)](../packages/ai-chat/README.md)
 - [Desktop store data flow](../apps/desktop/internal/store/README.md)
 - [Desktop install and release](../apps/desktop/docs/install.md)

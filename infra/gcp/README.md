@@ -325,8 +325,7 @@ the previous one. `alchemy destroy` leaves the Gateway and Api — run
 
 First hashed apply is **slow** (service-config minutes + Gateway
 update). Later applies with the same spec are a describe + no-op
-attach. Refresh `infra/gcp/nest.openapi.json` with
-`pnpm alchemy:gateway-spec` when Nest routes change.
+attach. The routes come from `apps/sync/api/openapi.yaml`.
 
 ### Cut 2 — converter and gcloud challenges
 
@@ -351,35 +350,32 @@ lines are **spam** (internal Google auth); ignore them until the `kind: ERROR` l
 | `PostgresUrl` no change after `versions add`              | Alchemy must update the secret                           | Secret **id** is unchanged. Cloud Run reads `latest` at **instance start**. Bounce Nest (new revision or scale 0→1). Host must not be localhost (Neon pooler is fine).                                                                       |
 | Docker push timeout mid-Gateway-fail                      | Image is broken                                          | Follow-on / registry flake. Retry.                                                                                                                                                                                                           |
 
-`pnpm alchemy:gateway-spec` (`openapi:export`) refreshes `infra/gcp/nest.openapi.json` before a config replace.
+## Cut 5 (landed 2026-12-31) — the Go server
 
-## Cut 5 (not deployed yet) — Go sync server
-
-`apps/sync` runs as `cravfted-sync`, because Nest's cold start was the slowest
-part of a sync. Same doors as Nest: IAM on, only the Gateway may call it, its own
+`apps/sync` runs as `cravfted-sync` and answers every route. Nest still runs,
+without traffic, as the way back. Same doors as Nest: IAM on, only the Gateway may call it, its own
 audience.
 
-| Resource                | Alchemy id             | GCP                                            |
-| ----------------------- | ---------------------- | ---------------------------------------------- |
-| Image                   | `SyncImage`            | `nest/sync:latest`, context `apps/sync`        |
-| Cloud Run               | `SyncApi`              | `cravfted-sync`, gen1, 256Mi, 0 to 2 instances |
-| Runtime service account | `SyncRuntime`          | reads the Postgres secret, nothing else        |
-| Secret accessor         | `SyncReadsPostgresUrl` | on the shared `cravfted-postgres-url`          |
-| Invoker                 | `GatewayInvokesSync`   | `run.invoker` for `cravfted-gateway`           |
+| Resource                | Alchemy id             | GCP                                                                                                                                                     |
+| ----------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Image                   | `SyncImage`            | `nest/sync:latest`, context `apps/sync`                                                                                                                 |
+| Cloud Run               | `SyncApi`              | `cravfted-sync`, gen1, 256Mi, 0 to 2 instances                                                                                                          |
+| Runtime service account | `SyncRuntime`          | reads the Postgres secret; may act as `cravfted-auth` in the Firebase project ([setup](../../docs/firebase.md#letting-the-server-act-in-firebase-once)) |
+| Secret accessor         | `SyncReadsPostgresUrl` | on the shared `cravfted-postgres-url`                                                                                                                   |
+| Invoker                 | `GatewayInvokesSync`   | `run.invoker` for `cravfted-gateway`                                                                                                                    |
 
 - The Gateway spec now has two backends. `SYNC_SERVER_PATHS` in
   `src/gateway/openapi/policy.ts` picks which paths go to `sync-api`, preflight
   included; the rest default to `nest-api`. The public address does not change.
-- The routes are still documented by Nest's OpenAPI export, so Nest keeps them.
+- The routes are described in `apps/sync/api/openapi.yaml`.
 - Way back: take a path out of `SYNC_SERVER_PATHS` and deploy.
 - The spend guard scales this service to zero too (`SYNC_API_SERVICE`).
 
 ## Cut 3 (landed 2026-12-03) — Event-log compaction, not a second HTTP Nest
 
-Alchemy: `event-log-compactor.ts` + `weekly-compactor.ts`. Same Nest
-image (`Images` / `api:latest`), **Job** with `command: ["node"]` and
-`args: ["apps/nest/dist/jobs/event-log-compaction/main.js"]`. That job
-schema is Postgres + compaction bounds only — do **not** copy Nest HTTP
+Alchemy: `event-log-compactor.ts` + `weekly-compactor.ts`. Same image as the
+Go server (`SyncImage`), **Job** with `args: ["compact"]`. Its
+settings are Postgres + compaction bounds only — do **not** copy the server's HTTP
 env (`PORT`, `GATEWAY_*`, Firebase). Jobs have no `*.run.app` URL and
 no HTTP probe.
 
@@ -393,7 +389,7 @@ no HTTP probe.
 | Cloud Scheduler           | `WeeklyCompactor`           | `cravfted-weekly-compactor`, `0 3 * * 0` Etc/UTC |
 
 Defaults: `taskCount: 1`, `maxRetries: 0`, `timeout: 300s`,
-`POSTGRES_POOL_MAX=1`, `COMPACTION_DRY_RUN=true`, schedule **paused**.
+`COMPACTION_DRY_RUN=true`, schedule **paused**.
 Scheduler `attemptDeadline` is 60s (API call only). Unpause and turn
 dry-run off only after a manual `gcloud run jobs execute` looks right.
 
@@ -414,9 +410,6 @@ dry-run off only after a manual `gcloud run jobs execute` looks right.
   `cloudscheduler.googleapis.com` if create fails on API.
 - **Paused + dry-run** is the landed default. Cron does not fire until
   you unpause; even then `COMPACTION_DRY_RUN=true` does not mutate.
-- **Image push still runs** when Nest HTTP is unchanged (`NestImage`
-  updated while `NestApi` was no change). The job uses the same
-  `api:latest` tag.
 
 Landed stack printout: `compactorJobId: cravfted-event-log-compactor`,
 `weeklyScheduleId: cravfted-weekly-compactor`,

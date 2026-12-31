@@ -1,12 +1,12 @@
 import type { Page } from "@playwright/test";
 import { z } from "zod";
 
-const nestOrigin = `http://127.0.0.1:${process.env.PLAYWRIGHT_NEST_PORT ?? 5041}`;
+const apiOrigin = `http://127.0.0.1:${process.env.PLAYWRIGHT_API_PORT ?? 5041}`;
 const authEmulatorOrigin = "http://127.0.0.1:9199";
 const firebaseProjectId = "test-firebase";
 
 /** Signs in through the Auth Emulator's REST API and returns a fresh ID token. */
-async function emulatorIdToken({ email, password }: { email: string; password: string }) {
+export async function emulatorIdToken({ email, password }: { email: string; password: string }) {
   const signIn = await fetch(
     `${authEmulatorOrigin}/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=e2e`,
     {
@@ -48,17 +48,19 @@ export async function signUp(page: Page) {
 }
 
 /**
- * Web reaches Nest only when it first needs the server (sync, credits), so a
+ * Web reaches the server only when it first needs it (sync), so a
  * fresh sign-up has no Postgres `user` row yet. Make that first authenticated
  * call now, with a Firebase ID token from the Auth Emulator, so tests can look
  * the user up before the page has synced anything.
  */
 export async function ensureServerUser({ email, password }: { email: string; password: string }) {
   const idToken = await emulatorIdToken({ email, password });
-  const me = await fetch(`${nestOrigin}/api/me`, {
+  const access = await fetch(`${apiOrigin}/api/sync/access`, {
     headers: { Authorization: `Bearer ${idToken}` },
   });
-  if (!me.ok) throw new Error(`GET /api/me failed: ${me.status} ${await me.text()}`);
+  if (!access.ok) {
+    throw new Error(`GET /api/sync/access failed: ${access.status} ${await access.text()}`);
+  }
 }
 
 /**

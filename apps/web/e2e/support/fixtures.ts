@@ -19,13 +19,13 @@ export const SERVER_DB_FILE = "server.json";
  * of sync, plus `artifacts.json` describing them:
  *
  * - `browser.sqlite` — this browser's OPFS database (collections, outbox, inbox)
- * - `server.json` — Nest/Postgres diagnostics (`sync_event` + projected rows)
+ * - `server.json` — Postgres diagnostics (the user and their `sync_event` log)
  */
 export const test = base.extend<{ account: Account }>({
   account: async ({ page }, use, testInfo) => {
     const credentials = await signUp(page);
     // A synced account: verified email, a Postgres user and premium, the three
-    // things Nest checks before it accepts a push.
+    // things the server checks before it accepts a push.
     await verifyEmail(page, credentials);
     await ensureServerUser(credentials);
     const account = { ...credentials, userId: await getUserIdByEmail(credentials.email) };
@@ -61,7 +61,7 @@ export const test = base.extend<{ account: Account }>({
         ],
         serverDb: [
           "Postgres diagnostics for this test user.",
-          "events is the sync_event log; projectedResumes contains the server-side resume rows.",
+          "events is the sync_event log.",
           "Filter events by collection_id and inspect payload/previous JSON.",
         ],
       },

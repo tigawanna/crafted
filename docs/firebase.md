@@ -1,38 +1,38 @@
 # Firebase
 
-Single runbook for Auth, Analytics, Hosting rewrite rules, and how Nest uses
-Firebase. **Deploy order** (Nest, Gateway URL, web `VITE_NEST_API_URL`, GitHub
+Single runbook for Auth, Analytics, Hosting rewrite rules, and how the server uses
+Firebase. **Deploy order** (server, Gateway URL, web `VITE_NEST_API_URL`, GitHub
 secrets) lives in [Deployment](deployment.md).
 
-Firebase is the only product identity. The browser session is Firebase; Nest
+Firebase is the only product identity. The browser session is Firebase; the server
 never owns login. Postgres still owns application `user.id`, roles, bans,
 entitlements, and credits. Custom claims are a compact projection of that SQL
 state, not a second source of truth.
 
 Status: Firebase-only auth is implemented and in production (web on Hosting,
-Nest behind API Gateway). Production changes still need explicit approval; see
+the API behind API Gateway). Production changes still need explicit approval; see
 [Deployment](deployment.md).
 
 ## Topology
 
 ```text
 Direct/local:
-Browser → Firebase Auth → Nest (verify Firebase ID token) → Postgres
+Browser → Firebase Auth → Go server (verify Firebase ID token) → Postgres
 
 Gateway:
 Browser → Firebase Auth → API Gateway (Firebase JWT)
-        → Cloud Run/Nest (Google backend IAM + claim guards) → Postgres
+        → Cloud Run/Go server (Google backend IAM + account checks) → Postgres
 ```
 
 - Browser `Authorization` on local/direct calls is `Bearer <Firebase ID token>`.
 - Behind API Gateway, `Authorization` is a Google backend ID token.
   `X-Apigateway-Api-Userinfo` holds gateway-validated Firebase claims (base64url).
-  Nest checks `GATEWAY_BACKEND_AUDIENCE` and `GATEWAY_SERVICE_ACCOUNT_EMAIL`
+  The server checks `GATEWAY_BACKEND_AUDIENCE` and `GATEWAY_SERVICE_ACCOUNT_EMAIL`
   before parsing user info. User info alone is never trusted.
 - Gateway checks signature, issuer, audience, and expiry. It does **not**
-  authorize premium, waitlist, ban, or admin. Nest and Postgres do.
-- Public Nest routes ignore forwarded identity and accept only a directly
-  verified Firebase token.
+  authorize premium, waitlist, ban, or admin. The server and Postgres do.
+- Public routes remove every identity header, the forwarded one included, before
+  they run. Nobody is signed in there.
 - Web config (`apiKey`, `authDomain`, …) is public. Never commit Admin JSON,
   OAuth secrets, database URLs, or deploy secrets.
 
@@ -41,22 +41,23 @@ Project ID in this repo: **`mkulima-mdogo-92c1b`**. `.firebaserc` `default` and
 
 ## Files
 
-| Path                                 | Role                                                        |
-| ------------------------------------ | ----------------------------------------------------------- |
-| `firebase.json`                      | Auth providers, Hosting `public`/`rewrites`, emulator ports |
-| `.firebaserc`                        | CLI project ID                                              |
-| `apps/web/src/lib/firebase/`         | App, Auth SDK, Analytics SDK, public config                 |
-| `apps/web/src/services/auth/`        | `authService` singleton; Firebase session is the viewer     |
-| `apps/web/src/lib/env/client-env.ts` | Validated `VITE_*`                                          |
-| `apps/nest` Auth modules             | `verifyIdToken`, identity map, claims outbox                |
+| Path                                   | Role                                                        |
+| -------------------------------------- | ----------------------------------------------------------- |
+| `firebase.json`                        | Auth providers, Hosting `public`/`rewrites`, emulator ports |
+| `.firebaserc`                          | CLI project ID                                              |
+| `apps/web/src/lib/firebase/`           | App, Auth SDK, Analytics SDK, public config                 |
+| `apps/web/src/services/auth/`          | `authService` singleton; Firebase session is the viewer     |
+| `apps/web/src/lib/env/client-env.ts`   | Validated `VITE_*`                                          |
+| `apps/sync/internal/{auth,account}`    | Token check, identity map                                   |
+| `apps/sync/internal/{claims,firebase}` | Claims outbox, calls to Google                              |
 
 There is no `VITE_AUTH_PROVIDER` / `AUTH_PROVIDER` switch.
 
 ## Client session
 
 `AuthService` is Firebase-only. `useViewer` reads that snapshot. Login does not
-call Nest `/viewer` or `/me`. Nest still receives the ID token on product APIs
-(credits, waitlist, sync).
+call the server. The server receives the ID token on product APIs
+(waitlist, sync, admin).
 
 | Operation                  | Contract                                        |
 | -------------------------- | ----------------------------------------------- |
@@ -98,7 +99,7 @@ Claim projection v1:
 ```
 
 Free users: `entitlements: []`, `premium: null`, `creditsAvailable: false`.
-`creditsAvailable` is a UX hint; Nest checks SQL before paid work. Never put
+`creditsAvailable` is a UX hint; the server checks SQL before paid work. Never put
 balances, ledger rows, or prices in the token.
 
 Admin user list/detail, ban↔Firebase disable, and claim editors are still
@@ -180,7 +181,8 @@ VITE_FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
 ```
 
 Restart `pnpm --dir apps/web dev` after changing `VITE_*`. Leave the emulator
-host unset to use the live project. Nest `FIREBASE_AUTH_EMULATOR_HOST` is
+host unset to use the live project. The server's
+`FIREBASE_AUTH_EMULATOR_HOST` is
 local-only and must be empty in production.
 
 Seed users in the Emulator UI or REST (`/identitytoolkit.googleapis.com/v1`,

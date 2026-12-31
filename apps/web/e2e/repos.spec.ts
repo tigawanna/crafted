@@ -1,18 +1,20 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { expectToast, reloadAfterLocalWrites, waitForLocalDb } from "./resume-data/local-db";
-import { ensureServerUser, signUp } from "./support/auth";
-import { addGitHubAccountForUser } from "./support/github";
+import { emulatorIdToken, signUp } from "./support/auth";
+import { connectGitHub, mockGitHub } from "./support/github";
 
 const agenticRepoUrl = "https://github.com/playwright-user/agentic-json-resume";
 
-// Blocked: Nest has no GitHub REST token to call GitHub with (Firebase GitHub
-// sign-in doesn't provide one, and `GithubService.accessToken()` returns null),
-// and the `account` table this seeds was removed with Better Auth. Re-enable
-// once GitHub token storage lands (docs/next-steps.md, "Server hardening").
-test.fixme("searches and shortlists GitHub repositories", async ({ page }) => {
+test("asks to connect GitHub first", async ({ page }) => {
+  await signUp(page);
+  await page.goto("/repos");
+  await expect(page.getByTestId("repos-connect-github")).toBeVisible();
+});
+
+test("searches and shortlists GitHub repositories", async ({ page }) => {
   const credentials = await signUp(page);
-  await ensureServerUser(credentials);
-  await addGitHubAccountForUser(credentials.email);
+  await mockGitHub(page);
+  await connectGitHub(page, { idToken: await emulatorIdToken(credentials) });
 
   await page.goto("/repos");
   await waitForLocalDb(page);

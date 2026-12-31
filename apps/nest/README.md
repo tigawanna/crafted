@@ -1,5 +1,9 @@
 # Nest API (`apps/nest`)
 
+**The old API. Nothing calls it:** [`apps/sync`](../sync/README.md) answers every
+route. It stays only as a way back until it is removed
+([plan](../../docs/nest-to-go.md)).
+
 > **Authentication:** Firebase bearer identity is the only product auth runtime.
 > Better Auth was removed after the dev-only dataset was retired. API Gateway
 > identity forwarding lives in `docs/firebase.md`; deploy steps in
@@ -27,10 +31,10 @@ This process is **not** proxied through the web app (`:3040`). Hit Nest directly
 | Public résumés     | `/public-resumes`                   | `GET /:id` is anonymous; list/rename/unpublish-by-id are admin; publish is the owner                               |
 | GitHub             | `/github`                           | Search / list for import flows                                                                                     |
 | Legacy import      | `/legacy-import/*`                  | Migrated remote-library and résumé reads                                                                           |
-| Admin              | `/admin/*`                          | Stats, users, waitlist, credits, table browser, event-log — see [docs/nestjs/admin.md](../../docs/nestjs/admin.md) |
+| Admin              | `/admin/*`                          | Stats, users, waitlist, credits, table browser, event-log — see [docs/server.md](../../docs/server.md) |
 | Probes             | `GET /health`, `GET /ready`         | Root paths, outside `/api` and OpenAPI                                                                             |
 
-Auth, waitlist, credits, rate limits, and sync details: [docs/nestjs/auth-waitlist-credits.md](../../docs/nestjs/auth-waitlist-credits.md).
+Auth, waitlist, credits, rate limits, and sync details: [docs/server.md](../../docs/server.md).
 
 ## Setup
 

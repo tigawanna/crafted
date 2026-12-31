@@ -1,7 +1,7 @@
 # CI
 
 GitHub Actions deploys two different things. Hosting is the static web
-app. Alchemy is Nest, API Gateway, jobs, and the spend guard on GCP.
+app. Alchemy is the API servers, API Gateway, jobs, and the spend guard on GCP.
 This chapter is the laptop walkthrough that makes Alchemy CI work
 **without a service-account JSON in GitHub**. Hosting secrets stay in
 [Deployment](deployment.md).
@@ -198,7 +198,7 @@ Expect `ALCHEMY_STAGE=live_dennis`, `GCP_PROJECT_ID=cravfted`,
 ## 5. Product deploy from Actions
 
 Workflow: `.github/workflows/alchemy-gcp.yml`. It checks out, installs
-pnpm, exports Nest OpenAPI, federates to `cravfted-gh-actions`, logs
+pnpm, runs the Go server tests, federates to `cravfted-gh-actions`, logs
 Docker into `europe-west3-docker.pkg.dev`, then:
 
 `ALCHEMY_STAGE=live_dennis pnpm --filter @repo/gcp alchemy:deploy --yes --no-input`
@@ -224,11 +224,6 @@ Run workflow**, or a push to `main` that touches `apps/nest/**`,
 > **Alchemy `live_runner` / OwnedBySomeoneElse on `cravfted-nest`**:
 > stage was not pinned. The workflow must use `vars.ALCHEMY_STAGE`.
 > Stop. Do not destroy. Fix the variable and re-run.
->
-> **`Cannot find module '@repo/event-log'` during Export Nest OpenAPI**:
-> install used `--ignore-scripts`, so `packages/event-log/dist` was never
-> built. The workflow must `pnpm --filter @repo/event-log... build` before
-> `alchemy:gateway-spec`. `nest.openapi.json` is gitignored.
 >
 > **`gcloud auth print-access-token` / `USER_PROJECT_DENIED` /
 > `roles/serviceusage.serviceUsageConsumer`**: Alchemy still shells out to

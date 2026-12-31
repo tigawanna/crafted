@@ -62,7 +62,7 @@ const mutation = useMutation({
 });
 ```
 
-The generated Nest client throws `ResponseError`; do not use a raw
+The generated API client throws `ResponseError`; do not use a raw
 `res.ok` / `res.json()` shape or add a second product API client.
 
 `catch` bindings and mutation `onError` take `unknown`. Do not use `any`.
@@ -92,4 +92,4 @@ A single ternary is fine. For more than three outcomes, or any nested ternary, u
 
 ## Legacy server code
 
-Do not add `createServerFn`, `src/routes/api/*`, or `*.server.ts` data access. Product API work belongs in `apps/nest`; load `nest-app`. TanStack Start import protection still applies to leftover server functions: `*.server.*` stays off the client, helpers used outside `createServerFn().handler` belong in `createServerOnlyFn` / `createIsomorphicFn`, and `getRequest` / `setResponseHeaders` run only on the server.
+Do not add `createServerFn`, `src/routes/api/*`, or `*.server.ts` data access. Product API work belongs in `apps/sync` (`apps/sync/README.md`). TanStack Start import protection still applies to leftover server functions: `*.server.*` stays off the client, helpers used outside `createServerFn().handler` belong in `createServerOnlyFn` / `createIsomorphicFn`, and `getRequest` / `setResponseHeaders` run only on the server.

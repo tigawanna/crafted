@@ -1,3 +1,7 @@
+> **DO NOT REFERENCE — ARCHIVED.** This document describes the old Nest server.
+> The API is now the Go server in `apps/sync`. Use the root `AGENTS.md`,
+> `docs/server.md`, and `docs/firebase.md`.
+
 # Nest auth, waitlist, credits, and sync
 
 Status: `apps/nest` is Firebase-only; Better Auth, cookies, provider switching,

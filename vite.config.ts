@@ -2,7 +2,7 @@ import { defineConfig } from "vite-plus";
 
 export default defineConfig({
   fmt: {
-    ignorePatterns: ["**/routeTree.gen.ts", "**/services/nest/generated/**"],
+    ignorePatterns: ["**/routeTree.gen.ts", "**/services/nest/generated/**", "**/testdata/**"],
   },
   staged: {
     "*": (files: readonly string[]) => {
@@ -12,7 +12,7 @@ export default defineConfig({
     },
   },
   lint: {
-    ignorePatterns: ["**/services/nest/generated/**"],
+    ignorePatterns: ["**/services/nest/generated/**", "**/testdata/**"],
     options: { typeAware: true, typeCheck: true },
     jsPlugins: ["@shadcn/lint"],
     categories: { correctness: "error" },

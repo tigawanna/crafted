@@ -37,11 +37,6 @@ test(
     expect(serverEvents[0]?.type).toBe("insert");
     expect(serverEvents.at(-1)?.payload).toMatchObject({ name, headline });
 
-    const projected = await queryServerDb("select name, headline from resume where user_id = ?", [
-      account.userId,
-    ]);
-    expect(projected).toEqual([{ name, headline }]);
-
     const browserDb = await exportBrowserDb(page, testInfo.outputPath(BROWSER_DB_FILE));
     const localResumes = queryBrowserDb(
       browserDb,

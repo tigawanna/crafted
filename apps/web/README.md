@@ -1,7 +1,7 @@
 # Web app (`apps/web`)
 
 TanStack Start app: landing page, dashboard, résumé editor, local event-sourced
-database (OPFS SQLite) and managed sync to Nest.
+database (OPFS SQLite) and managed sync to our server.
 
 # Getting Started
 
@@ -28,27 +28,24 @@ This project uses [Vitest](https://vitest.dev/) for testing. You can run the tes
 pnpm test
 ```
 
-## Nest API client
+## API client
 
-The web app's Nest client is generated with Kubb from the live OpenAPI document.
-Start Nest (`pnpm --dir apps/nest dev`), then run:
+The client in `src/services/nest/generated/` is generated with Kubb from
+`apps/sync/api/openapi.yaml`, the description of the API. No server needs to run:
 
 ```bash
 pnpm --dir apps/web gen:api
 pnpm --dir apps/web gen:api:check
 ```
 
-Nest's Swagger/OpenAPI document is the API contract. `kubb.config.ts` derives
-the web-only types and Fetch client into `src/services/nest/generated/`; there
-is no hand-maintained interface package. Set `NEST_OPENAPI_URL` to generate from
-another Nest origin. `VITE_NEST_API_URL` is the public Nest/Gateway origin. The
-generated product client uses `${origin}/api` and sends a fresh Firebase ID token
-with `credentials: "omit"`; there are no auth cookies or SSR token fallback.
+There is no hand-maintained interface package. `VITE_NEST_API_URL` is the public
+address of the API (the Gateway in production). The client uses `${origin}/api`
+and sends a fresh Firebase ID token with `credentials: "omit"`; there are no auth
+cookies or SSR token fallback. The folder and the variable keep the name of the
+old Nest server.
 
-Viewer/auth, GitHub search/list, public-résumé snapshots, credits and waitlist,
-admin tables/events/library actions, event-log maintenance, and managed sync all
-use Nest. Legacy remote-library reads are migrated through the same Swagger →
-Kubb path as their controllers land.
+GitHub is the exception: Repositories calls `api.github.com` from the page with
+the user's own token (`src/services/github/`), which never reaches our server.
 
 ## Styling
 
@@ -56,15 +53,15 @@ This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
 
 ## Auth and database ownership
 
-Nest owns Firebase identity mapping, Postgres access, authorization, and API
-secrets. Configure `apps/nest/.env` from `apps/nest/.env.example`; the web app
+The Go server owns Firebase identity mapping, Postgres access, authorization, and API
+secrets. Configure `apps/sync/.env` from `apps/sync/.env.example`; the web app
 uses `services/auth/firebase` and the generated product client. Web must not
 create a server-side Drizzle/Pool client.
 
 Apply Postgres migrations from the repository root:
 
 ```bash
-pnpm --dir apps/nest db:migrate:postgres
+pnpm --filter @repo/db db:migrate:postgres
 ```
 
 Browser OPFS/local event-sourced databases remain client-side and are not server

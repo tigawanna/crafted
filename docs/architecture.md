@@ -1,20 +1,20 @@
 # Technical architecture
 
-> **Runtime status (2026-12-20):** web and Nest are Firebase-only and run in
-> production: Hosting for the web app, Nest on Cloud Run behind API Gateway,
+> **Runtime status (2026-12-31):** Hosting serves the web app; the API is one Go
+> server (`apps/sync`) on Cloud Run behind API Gateway,
 > deployed by Alchemy from `infra/gcp` on pushes to `main`. Pulumi in
 > `infra/experimental-gcp-pulumi` is an unused experiment. See
 > [Firebase](firebase.md), [Deployment](deployment.md), and
 > [Event log](event-log.md).
 
 CraVfted is a JSON résumé workbench. The browser (and the desktop app) is the
-product. Nest, Firebase, and Postgres exist so a signed-in user can sync across
+product. The server, Firebase, and Postgres exist so a signed-in user can sync across
 devices — not so the UI can exist at all. AI runs in the page with the user's
 own key, so it needs no server either.
 
 ## Why this shape
 
-This is not a long-running server we can pack with traffic. Nest is meant to
+This is not a long-running server we can pack with traffic. The API is meant to
 run on **Cloud Run**: scale toward zero, pay when it is up. The database we
 point at in the cloud is **serverless too** (Neon today). Auth storms, junk
 JWTs, and anonymous probing would wake Cloud Run, which would wake the
@@ -24,15 +24,15 @@ we have scale.
 **Firebase Auth** takes identity off our instance. We could have used another
 IdP; Firebase is on GCP and **API Gateway can verify the Firebase JWT**
 (signature, issuer, audience, expiry) and drop garbage before it ever invokes
-Cloud Run. Nest still authorizes claims, bans, and entitlements from Postgres.
+Cloud Run. The server still authorizes claims, bans, and entitlements from Postgres.
 Gateway does not. Direct `run.app` stays IAM-locked to the gateway service
 account. Auth details: [Firebase](firebase.md).
 
 **Local-first event sourcing** takes product data off the instance. The client
 keeps an event log, materializes its own tables (TanStack DB + OPFS), and
-keeps working if Nest, Gateway, and Postgres are gone. A user can copy JSON,
+keeps working if the server, Gateway, and Postgres are gone. A user can copy JSON,
 paste it elsewhere, or park a backup on Google Drive and restore on another
-device. They are not locked to our platform. Sync still needs Nest; editing
+device. They are not locked to our platform. Sync still needs the server; editing
 and AI do not. See [Event log](event-log.md). The desktop app runs the same
 event log in Go (`event-sourced-go`) over a local SQLite file
 ([desktop](desktop.md)).
@@ -47,9 +47,8 @@ that can drift toward twenty. We send whole objects, not patches, so squash
 does not have to reconstruct state from diffs.
 
 The server log (`sync_event`) is authoritative for anyone who turns **Managed
-sync** on. Launch mode does not project SQL `resume` tables
-(`SYNC_PROJECTION_ENABLED=false`). Compaction is a Cloud Run Job talking to
-Postgres, not Nest on the request path.
+sync** on. The server does not fill the SQL `resume` tables from it. Compaction
+is a Cloud Run Job talking to Postgres, not part of a request.
 
 Per-user volume is expected to stay small: even a heavy user is on the order
 of **~100 résumés**, which compaction and a single `sync_event` table can
@@ -70,11 +69,11 @@ LLM chat runs **in the page**: the TanStack AI loop in `packages/ai-chat` calls
 OpenRouter directly with the user's own key, kept in the local `settings` row.
 No sign-in or credits are needed for it, and the key never reaches our servers.
 Tools execute in the browser against local collections, so AI edits sync as
-ordinary events. Nest has no AI routes (the module was removed on 2026-12-12).
+ordinary events. The server has no AI routes.
 
 Web product surfaces: [direction](web/direction.md).
 
-## Nest and GCP
+## Server and GCP
 
 ```text
 Browser (SPA + local event log)
@@ -84,23 +83,24 @@ Browser (SPA + local event log)
 API Gateway — verify Firebase JWT, reject junk
         │  Google backend token + userinfo header
         ▼
-Cloud Run / Nest  — claims, bans, sync append, desktop sign-in handoff
+Cloud Run / Go server — bans, plans, sync, admin, desktop sign-in handoff
         │
         ▼
 Serverless Postgres (Neon) — user, entitlements, sync_event
 ```
 
-Local/dev skips Gateway: Nest verifies the Firebase ID token itself.
+Local/dev skips Gateway: the server verifies the Firebase ID token itself.
 
-All product HTTP is under `/api` except `/health` and `/ready`. OpenAPI from
-Nest; Kubb client in `apps/web/src/services/nest/generated`. Nest has no AI
+All product HTTP is under `/api` except `/health` and `/ready`. The API is
+described in `apps/sync/api/openapi.yaml`, which makes the Gateway config and the
+web client in `apps/web/src/services/nest/generated`. The server has no AI
 routes: the assistants run in the page with the user's own key.
 
 ## If we outgrow this
 
 Not a commitment. We look at **metrics, logs, and history** first: request
 shape, cold starts, DB wake cost, bytes per user, and whether junk is still
-reaching Nest after Gateway.
+reaching the server after Gateway.
 
 Serverless (Cloud Run + Neon) is the right default for **spotty** traffic.
 If traffic becomes **predictable**, the next step is usually still Cloud Run:
@@ -129,12 +129,13 @@ Firebase (or equivalent) identity in front of the API.
 | Path                            | Role                                |
 | ------------------------------- | ----------------------------------- |
 | `apps/web`                      | UI, routes, local collections, PDF  |
-| `apps/nest`                     | Auth mapping, sync, admin, credits  |
+| `apps/sync`                     | The API (Go), compaction job        |
+| `apps/nest`                     | The old API, about to be removed    |
 | `apps/desktop`                  | Wails desktop app (Go + React)      |
 | `infra/gcp`                     | **Production GCP** (Alchemy)        |
 | `infra/experimental-gcp-pulumi` | Experiment: Pulumi topology sketch  |
 | `infra/experimental-aws-cdk`    | Experiment: CDK sketch (unused)     |
-| `packages/event-log`            | Compaction, checkpoints, locks      |
+| `packages/event-log`            | The old compaction, for comparison  |
 | `packages/db`                   | Drizzle schema and migrations       |
 | `packages/isomorphic`           | Shared tools, schemas, sync planner |
 | `packages/app-db`               | Local database contract (all hosts) |

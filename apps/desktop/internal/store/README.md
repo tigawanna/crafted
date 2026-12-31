@@ -4,7 +4,7 @@
 file (`$XDG_DATA_HOME/CraVfted/local.db`, `~/.local/share/...` on Linux),
 runs the `event-sourced-go` engine on top of it, and exposes it to the React
 frontend as a Wails service. The engine records every write as an event and
-syncs those events with Nest at `/api/sync/events`.
+syncs those events with the server at `/api/sync/events`.
 
 The database driver is [liustack/sqlite](https://github.com/liustack/sqlite):
 SQLite in pure Go (no cgo), opened in `open.go` with `vec.Option()` so every
@@ -25,7 +25,7 @@ says why it replaced Turso.
 | `sync.go`             | `Sync`, `Status`, `History`, `Forget`, and post-sync maintenance (pruning).                                      |
 | `autosync.go`         | Background sync loop, the sign-in gate, `SyncNow`.                                                               |
 | `deadletter.go`       | `DeadLetters`, `RetryDeadLetter`, `DiscardDeadLetter` for the events page.                                       |
-| `transport.go`        | HTTP transport to Nest, adding the Firebase ID token to every request.                                           |
+| `transport.go`        | HTTP transport to the server, adding the Firebase ID token to every request.                                           |
 | `target.go`           | Per-request server choice (official or custom), URL check, keychain token store.                                 |
 | `owner.go`            | Fills an empty `userId` with the signed-in uid on pushed events (wire copy only).                                |
 | `target_store.go`     | `SyncTarget`: the saved custom URL (`desktop_sync_target`) and token.                                            |
@@ -81,7 +81,7 @@ flowchart LR
     A["auth.Service"]
   end
   DB[("SQLite<br/>local.db")]
-  N["Nest<br/>/api/sync/events"]
+  N["Go server<br/>/api/sync/events"]
 
   SC -- "Store.Open / Query / Apply ..." --> B --> S
   S -- "reads (pool)" --> DB
@@ -196,7 +196,7 @@ sequenceDiagram
 
 ## 5. Syncing
 
-A sync run pushes outbox events to Nest, then pulls events from other devices
+A sync run pushes outbox events to the server, then pulls events from other devices
 into the inbox and applies them. Pulled rows emit `store:changed` the same
 way local writes do.
 

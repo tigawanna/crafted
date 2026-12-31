@@ -16,7 +16,7 @@ func TestLoad(t *testing.T) {
 		"FRONTEND_URL": "https://app.test/path", "SERVER_URL": "https://api.test",
 	}
 	config, err := load(good)
-	if err != nil || config.Port != 5050 || config.PoolMax != 2 || config.BehindGateway() {
+	if err != nil || config.Port != 5040 || config.PoolMax != 2 || config.BehindGateway() {
 		t.Fatalf("%+v, %v", config, err)
 	}
 	if strings.Join(config.TrustedOrigins, " ") != "https://app.test https://api.test" {

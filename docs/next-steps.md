@@ -6,14 +6,15 @@ explanatory docs ([docs/README.md](README.md)); this file holds only open work.
 At the end of a session, delete finished queue items (git history is the
 record) and move answered owner rows into the step they unblock.
 
-## Where things stand (2026-12-20)
+## Where things stand (2026-12-31)
 
-- Production runs from `main` only: web on Firebase Hosting, Nest on Cloud Run
-  behind API Gateway (Alchemy, `infra/gcp`). The Go sync server (`apps/sync`)
-  and its Gateway routes are written and tested but not deployed. Feature branches push but never
-  deploy. Postgres migrations need an explicit go-ahead each time.
-- AI runs in the page on web and desktop with the user's OpenRouter key; Nest
-  has no AI routes.
+- Production runs from `main` only: web on Firebase Hosting, the API
+  on Cloud Run behind API Gateway (Alchemy, `infra/gcp`). Sync runs on the Go
+  server (`apps/sync`) since 2026-12-31. The rest of the API has moved there on
+  the branch `feat/retire-nest`, not merged yet; until then it runs on Nest.
+  Feature branches push but never deploy. Postgres migrations need an explicit go-ahead each time.
+- AI runs in the page on web and desktop with the user's OpenRouter key; the
+  server has no AI routes.
 - Desktop ([docs/desktop.md](desktop.md)) has sign-in, the Go store on liustack
   with typed tables and slot sync, the shared dashboard and AI, on-device
   embeddings with the Ctrl+K palette, local telemetry, the in-app updater and
@@ -37,6 +38,8 @@ Fill in the last column; the next session acts on it and clears answered rows.
 | 3   | Run a compaction dry run in production, then unpause (queue 12)? | Production job; needs your go-ahead. The schedule stays paused and `COMPACTION_DRY_RUN=true` until then.                                                                                                                    |             |
 | 4   | Still want client-side compaction (queue 14)?                    | `compactOnClient` has been an empty stub since launch; server compaction covers the log today.                                                                                                                              |             |
 | 5   | What is the 40-résumé plan called, and what does it cost?        | The code calls it `max` (`apps/sync/internal/resumes/limit.go`). Nothing sells or grants it yet, so "upgrade" has nowhere to go.                                                                                            |             |
+| 6   | Merge `feat/retire-nest` (queue 13)?                             | Merging deploys: every route goes to the Go server, and Nest stays as the way back. No database change.                                                                                                                     |             |
+| 7   | Run the three Firebase setup commands (queue 13)?                | Desktop sign-in and custom claims cannot work in production without them, and only an owner of the Firebase project can: [Firebase](firebase.md#letting-the-server-act-in-firebase-once).                                   |             |
 
 ## Queue (in order)
 
@@ -60,7 +63,7 @@ Fill in the last column; the next session acts on it and clears answered rows.
      web appears on desktop after the next slot.
    - Sign-in on real devices: `cravfted://` opens the running app from the
      `.deb`, macOS and Windows installs; the loopback fallback works; both
-     against Nest directly and through the Gateway; the refresh token survives
+     against a local server and through the Gateway; the refresh token survives
      a restart; sign-out clears the keychain entry.
 
 3. **Live production checks.**
@@ -72,7 +75,7 @@ Fill in the last column; the next session acts on it and clears answered rows.
      before any push.
    - Sync slots: runs at :00/:15/:30/:45 (+≤30 s); a web edit reaches desktop
      by the next slot.
-   - Custom sync server: point desktop at a local Nest, try both auth modes,
+   - Custom sync server: point desktop at a local server, try both auth modes,
      switch back, confirm backup and re-insert.
 
 4. **AI with a real key** (owner input 1).
@@ -112,8 +115,8 @@ Fill in the last column; the next session acts on it and clears answered rows.
 
 10. **Selling résumé credits** (owner input 5). Payments, granting the bigger
     plan, and an upgrade link where the limit is shown. Then remove the old
-    monthly wallet: `CREDITS_ENABLED`, `CREDIT_POLICY`, `resume-credit-guard`
-    and the credits pages.
+    monthly wallet: `CREDIT_POLICY`, `internal/wallet`, the `/api/credits` routes,
+    `resume-credit-guard` and the credits pages.
 
 11. **Server hardening.** Coordinated account deletion, revocation policy, claim reconciliation,
     admin ban/entitlement controls, forced-refresh retries and cache clearing.
@@ -124,9 +127,18 @@ Fill in the last column; the next session acts on it and clears answered rows.
     "received" time because the mock sync backend stamps `timestamp: 0`
     (`event-sourced-collection`).
 
-13. **Move the rest of Nest into the Go server**, so there is one backend. Routes, order and checks:
-    [Moving from Nest to the Go server](nest-to-go.md). Includes a fix for
-    desktop sign-in, which the live Gateway answers with 404 today.
+13. **Finish leaving Nest** (owner inputs 6 and 7). The code has moved; the record
+    is [Moving from Nest to the Go server](nest-to-go.md). After the merge:
+    - Check once in the browser: a public résumé, the waitlist form and claim,
+      Repositories with a real GitHub account, and each admin page.
+    - After the Firebase setup: sign in from the desktop app, then look for rows in
+      `auth_claim_outbox` that are not `delivered`.
+    - Confirm that public rate limits see the visitor's address behind the
+      Gateway (`clientAddress` in `apps/sync/internal/server/public.go` assumes
+      the order of `X-Forwarded-For`).
+    - After a week with no requests in Nest's Cloud Run log, and a separate yes
+      from the owner: delete Nest as listed in the plan, step 8. Then rename what
+      still carries its name (`VITE_NEST_API_URL`, `services/nest`).
 
 ## Later (roadmap, not scheduled)
 

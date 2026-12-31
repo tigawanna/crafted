@@ -8,26 +8,27 @@ Open work: [next steps](next-steps.md).
 The app is a Go + Wails v3 shell (module `github.com/tigawanna/crafted/apps/desktop`)
 around a React frontend (`apps/desktop/frontend`, package `@repo/desktop`). It
 signs in to the same CraVfted account as the web app, keeps the library in a
-local SQLite file that works with no network, syncs through Nest when signed in,
+local SQLite file that works with no network, syncs through our server when signed in,
 and runs the same AI assistants as the web app.
 
 ## Sign-in (`internal/auth`)
 
-Firebase cannot redirect to a desktop app, so Nest runs a small PKCE handoff
-(`apps/nest/src/auth/desktop-handoff/`, contract in
+Firebase cannot redirect to a desktop app, so our server runs a small PKCE handoff
+(`apps/sync/internal/handoff/`, contract in
 `packages/isomorphic/src/auth/desktop-handoff.ts`):
 
 1. The app opens the system browser at the web page `/auth/desktop` with a PKCE
    challenge and a callback (`cravfted://`, `cravfted-dev://` outside
    production, or an RFC 8252 loopback URL as fallback).
-2. The signed-in web page asks Nest for a one-time code (`POST
+2. The signed-in web page asks the server for a one-time code (`POST
    /api/auth/desktop/code`, Firebase-authenticated) and hands it to the callback.
 3. The app redeems code + verifier (`POST /api/auth/desktop/token`, public at
    the Gateway) for a Firebase custom token, exchanges it for Firebase ID and
    refresh tokens, and keeps the refresh token in the OS keychain.
 
 From then on the app sends its Firebase ID token as `Bearer`, like the web app.
-Nest's runtime service account signs custom tokens on itself (`signBlob`).
+The server signs custom tokens as a service account in the Firebase project,
+which needs a [one-time setup](firebase.md#letting-the-server-act-in-firebase-once).
 Wails single-instance mode delivers the deep link to the running app. Desktop
 is free locally; sync keeps the server's entitlement checks.
 
@@ -47,7 +48,7 @@ Data flow and file map: [`internal/store/README.md`](../apps/desktop/internal/st
   [liustack/sqlite](https://github.com/liustack/sqlite) (pure Go, `ext/vec`
   vector functions) and run by [`event-sourced-go`](https://github.com/tigawanna/locally-first)
   (`packages/event-sourced-go`, published), which is wire-compatible with
-  `event-sourced-collection` and Nest `/api/sync/events`.
+  `event-sourced-collection` and `/api/sync/events`.
 - Collections are typed SQL tables generated from the Drizzle schema
   (`packages/db/src/sqlite/desktop.ts`) by `wails3 task generate:schema`.
   `settings` stays a JSON table. Foreign keys are off: the event log is the
@@ -59,7 +60,7 @@ Data flow and file map: [`internal/store/README.md`](../apps/desktop/internal/st
   same Zod schemas as web. In a plain browser (`pnpm desktop:ui`) a seeded
   memory database stands in.
 - Sync runs on 15-minute UTC slots (:00/:15/:30/:45, 0–30 s jitter), the same
-  schedule as web, so Nest wakes once per slot. App start, sign-in and "Sync
+  schedule as web, so the server wakes once per slot. App start, sign-in and "Sync
   now" sync at once. A preflight (`GET /api/sync/access`) runs once per slot;
   a refused user sends nothing. A custom sync server can be set in Settings.
 - Local JSON backup and restore use the same file format as web.
@@ -70,7 +71,7 @@ Data flow and file map: [`internal/store/README.md`](../apps/desktop/internal/st
   signed-in uid on those events (`internal/store/owner.go`). Only the wire copy
   changes, not the local row. Signed-out users can create and clone résumés
   here (`ownerlessResumes` on `AppDbProvider`); web still asks them to sign in,
-  because it has no such stamping. Nest takes the owner of `sync_event` from the
+  because it has no such stamping. The server takes the owner of `sync_event` from the
   verified token, never from the payload.
 
 ## AI
@@ -193,11 +194,11 @@ checksum-verified until a signing key is committed
 | #   | Decision                                                                                                                                                                                        |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | D1  | Callback `cravfted://` (`cravfted-dev://` outside production), RFC 8252 loopback as fallback in every environment.                                                                              |
-| D2  | Session: Nest-minted Firebase custom token via the PKCE handoff. No second auth runtime.                                                                                                        |
+| D2  | Session: server-minted Firebase custom token via the PKCE handoff. No second auth runtime.                                                                                                      |
 | D4  | Desktop is free locally; sync and anything server-side keep the entitlement checks.                                                                                                             |
 | D5a | SQLite driver is liustack (2026-12-15), replacing Turso: same vector functions, background `queue` package, Linux release 41 → 27 MB. No sqlc, no goose: dbx plus the Drizzle migration runner. |
 | D6  | No import of a browser (OPFS) database: pull from managed sync instead.                                                                                                                         |
-| D9  | No Go AI library: chat runs in the page on web and desktop (2026-12-10). Nest's AI module was removed.                                                                                          |
+| D9  | No Go AI library: chat runs in the page on web and desktop (2026-12-10). The server has no AI routes.                                                                                           |
 | D11 | Sync every 15 minutes on UTC slots with 0–30 s jitter, in both sync packages.                                                                                                                   |
 | D13 | Embeddings run in Go next to the store, on LiteRT with EmbeddingGemma 2 (not ONNX Runtime). Derived data stays local and never syncs.                                                           |
 | D14 | MCP writes are approved in the MCP client: write tools carry `destructiveHint` / `readOnlyHint` annotations.                                                                                    |

@@ -1,16 +1,15 @@
 import { defineConfig } from "drizzle-kit";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 function postgresUrl() {
   if (process.env.POSTGRES_URL) return process.env.POSTGRES_URL;
-  const envFile = resolve(__dirname, "../../apps/nest/.env");
-  let text: string;
-  try {
-    text = readFileSync(envFile, "utf8");
-  } catch {
-    throw new Error("POSTGRES_URL is required for the Postgres migration track");
-  }
+  // apps/nest/.env still counts until Nest is removed.
+  const envFile = ["apps/sync/.env", "apps/nest/.env"]
+    .map((path) => resolve(__dirname, "../..", path))
+    .find((path) => existsSync(path));
+  if (!envFile) throw new Error("POSTGRES_URL is required for the Postgres migration track");
+  const text = readFileSync(envFile, "utf8");
   for (const line of text.split("\n")) {
     const trimmed = line.trim();
     if (!trimmed.startsWith("POSTGRES_URL=")) continue;

@@ -2,18 +2,17 @@
 
 The browser SQLite log is source of truth for anyone who never syncs. When
 **Managed sync** is on, the sync server appends the same events to Postgres `sync_event`.
-Projected tables (`resume`, `resume_experience`, …) are optional read models.
-Compaction is a Node process that talks to Postgres — it does not boot Nest.
+The SQL tables `resume`, `resume_experience`, … are not filled from it.
+Compaction is a job in the same Go program: `sync compact`.
 
-| Layer   | Path                                              | Role                                    |
-| ------- | ------------------------------------------------- | --------------------------------------- |
-| Domain  | `packages/event-log/`                             | Squash, checkpoints, advisory locks     |
-| Planner | `packages/isomorphic/src/sync/squash-plan.ts`     | Replay-safe delete plan                 |
-| Push    | `apps/sync/internal/events/`                      | Authenticated append + sequence         |
-| Credits | `apps/sync/internal/resumes/`                     | How many résumés a user may hold        |
-| Job     | `apps/nest/src/jobs/event-log-compaction/main.ts` | Cloud Run entry: DB + `compactEventLog` |
-| Admin   | `EventLogCompactionService`                       | Manual / dry-run HTTP squash            |
-| SQL     | `packages/db` migrations `0003`, `0004`           | Compatibility projection harvester      |
+| Layer   | Path                                    | Role                             |
+| ------- | --------------------------------------- | -------------------------------- |
+| Compact | `apps/sync/internal/compaction/`        | Delete plan, checkpoints, locks  |
+| Push    | `apps/sync/internal/events/`            | Authenticated append + sequence  |
+| Credits | `apps/sync/internal/resumes/`           | How many résumés a user may hold |
+| Job     | `apps/sync/main.go`, `compact`          | Weekly Cloud Run job             |
+| Admin   | `apps/sync/internal/server/squash.go`   | Manual / dry-run HTTP squash     |
+| SQL     | `packages/db` migrations `0003`, `0004` | Projection functions, unused     |
 
 ```mermaid
 flowchart LR
@@ -21,11 +20,9 @@ flowchart LR
   sync[Go sync server POST /api/sync/events]
   pg[(sync_event)]
   job[Cloud Run Job]
-  proj[SQL harvester]
   device -->|push JWT| sync
   sync -->|advisory locks then insert| pg
-  job -->|compactEventLog| pg
-  proj -.-> pg
+  job -->|sync compact| pg
 ```
 
 ---
@@ -44,8 +41,7 @@ another device needs the sync server. Almost everything else does not.
 Desktop and mobile can reuse the same log later; the groundwork is already
 that split.
 
-We do **not** materialize SQL `resume` tables on the server today
-(`SYNC_PROJECTION_ENABLED=false`). Nothing on the server reads those rows for
+We do **not** materialize SQL `resume` tables on the server today. Nothing on the server reads those rows for
 the product UI. Projecting them would be extra write load for no reader.
 
 An AI agent is the interesting future reader. Exposing normalized tables over
@@ -140,15 +136,15 @@ Postgres **advisory locks** serialize writers without locking the whole table.
 Keys are `hashtext('ajr:event-log')` (log-wide) and `hashtext('ajr:user:<id>')`
 (one user).
 
-Nest (compaction, and its own copy of push) and the Go sync server take the
-same keys, so they cannot write over each other.
+Push, compaction and the admin row editor take the same keys, so they cannot
+write over each other.
 
 **Push waits** (`pg_advisory_xact_lock`). Sequence `N+1` must not commit
 before `N` or pull has a permanent hole.
 
-```ts
-await tx.execute(sql`select pg_advisory_xact_lock_shared(hashtext('ajr:event-log'))`);
-await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`ajr:user:${userId}`}))`);
+```sql
+SELECT pg_advisory_xact_lock_shared(hashtext('ajr:event-log'));
+SELECT pg_advisory_xact_lock(hashtext('ajr:user:' || :user));
 ```
 
 Shared on the global key: many users can push at once. Exclusive on the user
@@ -157,29 +153,15 @@ key: that user's push, sequence assignment, and squash are one-at-a-time.
 **Compaction tries** (`pg_try_advisory_xact_lock`). A busy user is skipped,
 not blocked for the whole job.
 
-```ts
-const globalLock = await tx.execute(
-  sql`select pg_try_advisory_xact_lock_shared(${GLOBAL_LOCK}) as locked`,
-);
-if (globalLock.rows[0]?.locked !== true) return false;
-const userLock = await tx.execute(
-  sql`select pg_try_advisory_xact_lock(hashtext(${`ajr:user:${userId}`})) as locked`,
-);
-return userLock.rows[0]?.locked === true;
-```
+The code is `tryLock` in `apps/sync/internal/compaction/compaction.go`.
 
-**Destructive admin** (rebuild, backup, truncate) takes the **exclusive**
+**Admin row edits** take the **exclusive**
 global lock. Shared push/compaction cannot run in that window, so events
 cannot land between a snapshot and a delete.
 
-```ts
-await db.execute(sql`select pg_advisory_xact_lock(hashtext('ajr:event-log'))`);
+```sql
+SELECT pg_advisory_xact_lock(hashtext('ajr:event-log'));
 ```
-
-**Projection** (when enabled) uses a third key, `hashtext('ajr:projection')`,
-inside `harvest_pending`, so harvesters cannot apply `global_seq` ranges out
-of order. Charge workers use `FOR UPDATE SKIP LOCKED` on
-`sync_projection_charge`.
 
 Same lock **order** everywhere: global, then user. No deadlock from crossed
 acquire.
@@ -291,55 +273,33 @@ must not treat `{ name }` patches as snapshots.
 
 ---
 
-## 5. Projection (compatibility, launch off)
+## 5. Projection (not used)
 
-`SYNC_PROJECTION_ENABLED=false` at launch: SQL functions stay installed;
-ordinary pushes do not harvest; projected readers 503.
-
-When on: `POST /api/sync/events` still only inserts the log. Nest then calls
-`harvest_pending`. There is **no `AFTER INSERT` trigger**.
-
-1. Advisory lock `ajr:projection`, claim a `global_seq` batch.
-2. `materialize_sync_event` upserts/deletes the allowlisted table.
-   CamelCase payload → snake_case columns; `embedding` never from the client.
-3. Child rows (`resumeExperienceBullet`, …) lock and verify the parent owner.
-4. Successful `resume` insert writes `sync_projection_charge` in the same
-   transaction as `projected_at`.
-5. Loop until drained (50-round cap returns backlog, not fake completion).
-
-Failures stay on `sync_event`: `projection_attempts`, `projection_failed_at`,
-`projection_error`. Terminal failures get `projected_at` so they stop blocking
-the queue, stay pinned during squash, and admin `applied=yes` excludes them.
-
-```sql
-select global_seq, event_id, collection_id, projection_attempts, projection_error
-from sync_event
-where projection_failed_at is not null
-order by global_seq;
-```
-
-`requeue_failed_events(user_id)` replays from the first failure so order is
-preserved. Charge timestamps use **server** time, not client `createdAt`.
+Migrations `0003` and `0004` can fill the SQL `resume` tables from the log
+(`harvest_pending`, `materialize_sync_event`). Only the old Nest server could
+turn that on, and production never did. The Go server does not call them; the
+functions and the `projected_at` / `projection_*` columns are still in the
+database.
 
 ---
 
 ## 6. Who calls it
 
-| Caller                                           | Nest runtime?         |
-| ------------------------------------------------ | --------------------- |
-| Cloud Run Job → `main.ts`                        | No. Image reuse only. |
-| Admin `POST …/squash`                            | Yes. Thin adapter.    |
-| `packages/event-log` tests / `scripts/manual.ts` | No.                   |
+| Caller                | How                                            |
+| --------------------- | ---------------------------------------------- |
+| Weekly Cloud Run job  | The server's image with the argument `compact` |
+| Admin `POST …/squash` | A request, stopped after 40 seconds            |
 
 ```bash
-POSTGRES_URL="$POSTGRES_URL" COMPACTION_DRY_RUN=true \
-  node apps/nest/dist/jobs/event-log-compaction/main.js
+cd apps/sync && POSTGRES_URL="$POSTGRES_URL" COMPACTION_DRY_RUN=true go run . compact
 ```
+
+`COMPACTION_DRY_RUN` must be exactly `false` before the job deletes anything.
 
 | Variable                         | Default              |
 | -------------------------------- | -------------------- |
 | `COMPACTION_RETENTION_MS`        | `604800000` (7 days) |
-| `COMPACTION_DRY_RUN`             | `false`              |
+| `COMPACTION_DRY_RUN`             | `true`               |
 | `COMPACTION_MAX_USERS`           | `100`                |
 | `COMPACTION_MAX_EVENTS_PER_USER` | `5000`               |
 | `COMPACTION_TIME_BUDGET_MS`      | `120000`             |
@@ -347,7 +307,7 @@ POSTGRES_URL="$POSTGRES_URL" COMPACTION_DRY_RUN=true \
 Alchemy (`infra/gcp/src/compactor/`): Cloud Run Job `cravfted-event-log-compactor`, one task, no retries, 512 MiB.
 Scheduler `cravfted-weekly-compactor` starts **paused** and dry-run. Scheduler
 HTTP success is “execution started,” not “squash finished.” Alert on
-`event_log_compaction_failed`.
+a failed job execution.
 
 Weekly five minutes at 1 vCPU / 512 MiB is designed to stay inside Cloud Run
 Jobs' free tier. Paused Scheduler jobs still count toward the

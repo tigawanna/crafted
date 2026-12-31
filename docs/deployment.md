@@ -1,6 +1,6 @@
 # Deployment
 
-Walkthrough from a local Nest `.env` to a live Gateway URL, then a web bundle
+Walkthrough from a local server `.env` to a live Gateway URL, then a web bundle
 that points at that URL, then GitHub Actions so later pushes reuse the same
 secrets. Firebase Console and rewrite rules: [Firebase](firebase.md). Resource
 map and deploy log: [infra/gcp/README.md](../infra/gcp/README.md) (production,
@@ -11,15 +11,13 @@ experiment; never apply it.
 explicit approval.** Production is live: Hosting and the Alchemy stack deploy
 from `main` through GitHub Actions; feature branches never deploy.
 
-Launch mode is **event-log-only**: `SYNC_PROJECTION_ENABLED=false` on Nest and
-`VITE_SYNC_PROJECTION_ENABLED=false` on web. Leave `CREDITS_ENABLED` empty.
-Do not enable compatibility projection casually (it starts pollers that want a
-warm instance).
+The API is one Go server (`apps/sync`). The old Nest service is still deployed,
+without traffic, until it is removed ([plan](nest-to-go.md)).
 
 ```text
-1. Postgres + Nest env
+1. Postgres + server env
 2. Migrate
-3. Build/push Nest image
+3. Build/push the images
 4. Secret Manager + Alchemy (API Gateway + Cloud Run)
 5. Copy gateway URL
 6. Web env + Hosting build
@@ -37,56 +35,36 @@ warm instance).
 - Reachable Postgres (staging empty DB is fine). Backup before migrate.
 - Alchemy state lives in `gs://alchemy-state-cravfted/`; your ADC needs access.
 
-Only the API Gateway service account gets `roles/run.invoker` on Nest and on
-the sync server. Never
+Only the API Gateway service account gets `roles/run.invoker` on the servers. Never
 bind `allUsers`. The web app is **not** a Cloud Run service.
 
-## 2. Nest environment and database
+## 2. Server environment and database
 
-Copy `apps/nest/.env.example` → `apps/nest/.env`. Shell values win over the
-file.
+Copy `apps/sync/.env.example` → `apps/sync/.env`. Shell values win over the
+file. An existing `apps/nest/.env` works too: copy it over.
 
-Local:
+Run it with `sh apps/sync/scripts/dev.sh` (needs Go), or everything with
+`pnpm dev`. Leave `GATEWAY_*` empty locally: the server then checks the Firebase
+token itself.
 
-```ini
-NODE_ENV=development
-PORT=5040
-POSTGRES_URL=postgresql://USER:PASS@127.0.0.1:5432/agentic_json_resume_nest
-POSTGRES_POOL_MAX=2
-SERVER_URL=http://localhost:5040
-FRONTEND_URL=http://localhost:3040
-SYNC_PROJECTION_ENABLED=false
-CREDITS_ENABLED=
-FIREBASE_PROJECT_ID=mkulima-mdogo-92c1b
-FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
-```
+In production `infra/gcp/src/sync/sync-api.ts` sets the environment:
 
-Leave `GATEWAY_*` empty locally (direct Firebase bearer). Leave
-`ADMIN_BYPASS_SECRET` empty outside explicit local admin tests.
+| Setting                          | Notes                                                     |
+| -------------------------------- | --------------------------------------------------------- |
+| `POSTGRES_URL`                   | Secret Manager                                            |
+| `FIREBASE_PROJECT_ID`            | Same as the web config                                    |
+| `FIREBASE_SERVICE_ACCOUNT_EMAIL` | The account it acts as in the Firebase project, not a key |
+| `SERVER_URL`, `FRONTEND_URL`     | Public API and web origins                                |
+| `GATEWAY_BACKEND_AUDIENCE`       | Must match the Gateway's `jwtAudience` for this server    |
+| `GATEWAY_SERVICE_ACCOUNT_EMAIL`  | Gateway service account **email**, not a key file         |
 
-Production/staging (Cloud Run, via Secret Manager + runtime env — not a committed
-file):
-
-| Required                        | Notes                                                                      |
-| ------------------------------- | -------------------------------------------------------------------------- |
-| `FIREBASE_PROJECT_ID`           | Same as the web config                                                     |
-| `POSTGRES_URL`                  | Secret Manager                                                             |
-| `SERVER_URL`                    | Public API origin (Gateway URL once DNS exists)                            |
-| `FRONTEND_URL`                  | Public web origin (Hosting / custom domain)                                |
-| `GATEWAY_BACKEND_AUDIENCE`      | Must match Gateway OpenAPI `jwtAudience` (default `https://cravfted-nest`) |
-| `GATEWAY_SERVICE_ACCOUNT_EMAIL` | Gateway SA **email**, not a key file                                       |
-| `NODE_ENV=production`           |                                                                            |
-| `PORT=8080`                     | Cloud Run                                                                  |
-| `POSTGRES_POOL_MAX=2`           |                                                                            |
-| `SYNC_PROJECTION_ENABLED=false` | Event-log-only                                                             |
-
-Unset: `FIREBASE_AUTH_EMULATOR_HOST`,
-`BETTER_AUTH_*` (removed). Optional: both Observe keys or neither.
+`FIREBASE_AUTH_EMULATOR_HOST` must stay unset there; the server refuses to start
+with it behind the Gateway.
 
 Migrate from a control-plane machine (the runtime image has no Drizzle CLI):
 
 ```bash
-POSTGRES_URL="$POSTGRES_URL" pnpm --dir apps/nest db:migrate:postgres
+POSTGRES_URL="$POSTGRES_URL" pnpm --filter @repo/db db:migrate:postgres
 ```
 
 Forward-only. Crossing `0002`/`0003`/`0004` needs a compatible snapshot, not
@@ -112,14 +90,12 @@ secret and grants the runtime service account access. Cloud Run uses **ADC**
 for Firebase Admin — no service-account JSON in the container.
 
 ```bash
-pnpm --filter @repo/gcp alchemy:gateway-spec   # = nest openapi:export
-pnpm gcp:deploy                               # explicit approval
-# or both steps: pnpm gcp:release
+pnpm gcp:deploy   # explicit approval
 ```
 
 Gateway policy (which operations are public) is
 `infra/gcp/src/gateway/openapi/policy.ts`; review it when public routes change.
-The same file lists the paths that go to the Go sync server.
+The routes themselves come from `apps/sync/api/openapi.yaml`.
 The weekly compactor schedule stays paused and `COMPACTION_DRY_RUN=true` until
 a dry run and a failure alert exist.
 
@@ -131,9 +107,10 @@ The deploy prints **`gatewayUrl`**. That is `VITE_NEST_API_URL` and the origin
 for `SERVER_URL`. Do not give the browser the raw `*.run.app` URL (it answers
 403 without a Gateway token).
 
-The sync server (`cravfted-sync`) is a second Cloud Run service with its own
-service account: `min=0`, max 2, 1 vCPU / 256 MiB, pool 2, startup on `/health`.
-It needs no setup of its own; it reads the same Postgres secret.
+That is Nest. The Go server (`cravfted-sync`) has its own service and service
+account: `min=0`, max 2, 1 vCPU / 256 MiB, pool 2, startup on `/health`.
+It reads the same Postgres secret. Desktop sign-in and custom claims also need a
+[one-time setup in the Firebase project](firebase.md#letting-the-server-act-in-firebase-once).
 
 ## 5. Web environment and Hosting
 
@@ -141,7 +118,6 @@ It needs no setup of its own; it reads the same Postgres secret.
 
 ```ini
 VITE_NEST_API_URL=http://localhost:5040
-VITE_SYNC_PROJECTION_ENABLED=false
 # VITE_FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
 ```
 
@@ -151,7 +127,6 @@ export the vars so they override the file):
 ```bash
 export VITE_NEST_API_URL="https://YOUR_GATEWAY_URL"   # no trailing slash
 unset VITE_FIREBASE_AUTH_EMULATOR_HOST
-export VITE_SYNC_PROJECTION_ENABLED=false
 
 pnpm --dir apps/web build
 # expect apps/web/.output/public/{index,privacy/index,terms/index,spa-shell/index}.html
@@ -162,7 +137,7 @@ firebase deploy --only hosting --project mkulima-mdogo-92c1b
 ```
 
 Default Hosting URL: `https://mkulima-mdogo-92c1b.web.app` (and
-`*.firebaseapp.com`). Put that origin in Nest `FRONTEND_URL`, Firebase
+`*.firebaseapp.com`). Put that origin in `FRONTEND_URL`, Firebase
 authorized domains, and email-action templates (`<origin>/auth/action`).
 
 `pnpm --dir apps/web firebase:deploy` runs `prefirebase:deploy` → web build.
@@ -178,7 +153,7 @@ Workflows already in the repo:
 
 - `.github/workflows/firebase-hosting-merge.yml` — push to `main` (or
   **Run workflow** with branch `main`) → live Hosting channel
-- `.github/workflows/alchemy-gcp.yml` — push to `main` (Nest/GCP paths) or
+- `.github/workflows/alchemy-gcp.yml` — push to `main` (server/GCP paths) or
   **Run workflow** with branch `main` → product Alchemy stack via Workload
   Identity (no JSON key)
 
@@ -228,7 +203,7 @@ Same command for later Hosting `VITE_*` if you add them to the workflow env:
 Do **not** set `VITE_FIREBASE_AUTH_EMULATOR_HOST` or `VITE_DESKTOP` in Actions.
 
 When the Gateway URL changes: update `VITE_NEST_API_URL`, then push (or re-run
-the Hosting workflow). Nest `FRONTEND_URL` / CORS must already include the
+the Hosting workflow). `FRONTEND_URL` / CORS on the server must already include the
 Hosting origin.
 
 Connect Hosting in Firebase Console → Hosting → GitHub, or
@@ -255,9 +230,9 @@ WIF for `tigawanna/crafted`, and writes Actions **variables** (not secrets):
 
 ## 7. Event-log compactor
 
-Cloud Run Job `cravfted-event-log-compactor` (not the Nest HTTP service). Same Nest
-image, command `node apps/nest/dist/jobs/event-log-compaction/main.js`, one
-task, no retries, 300s, `POSTGRES_POOL_MAX=1`, `COMPACTION_DRY_RUN=true` first.
+Cloud Run Job `cravfted-event-log-compactor` (not the HTTP service). Same
+image as the server with the argument `compact`, one task, no retries, 300s,
+`COMPACTION_DRY_RUN=true` first.
 Cloud Scheduler `cravfted-weekly-compactor` starts paused. Details:
 [Event log](event-log.md).
 
@@ -266,13 +241,13 @@ Cloud Scheduler `cravfted-weekly-compactor` starts paused. Details:
 Use the **gateway** URL.
 
 1. `/health` OK, `/ready` 200. Direct `run.app` denied.
-2. Bad/expired/wrong-project Firebase tokens never reach Nest. Forged
+2. Bad/expired/wrong-project Firebase tokens never reach the server. Forged
    user-info headers fail without a valid Google backend token.
 3. Browser: sign up/in, résumé edit, sync across two sessions, waitlist,
    public résumé, CORS preflight from `FRONTEND_URL`.
-4. Event-log-only: no new projected `resume` row; legacy import 503.
+4. Desktop sign-in, and a claim row in `auth_claim_outbox` marked `delivered`.
 5. Production changes still need explicit approval. Budgets are alerts, not
-   hard caps (the spend guard can scale Nest to zero). Recovery is a Firebase-only image or a
+   hard caps (the spend guard can scale the servers to zero). Recovery is a Firebase-only image or a
    forward fix — there is no Better Auth rollback.
 
 ## Cost (about 100 users)
@@ -286,9 +261,11 @@ Postgres, or logging.
 
 ## Rollback
 
-Sync server trouble: remove its paths from `SYNC_SERVER_PATHS`
-(`infra/gcp/src/gateway/openapi/policy.ts`) and deploy. Nest answers them again
-on the same address; résumé limits are not checked until it is switched back.
+Trouble with a route on the Go server: remove its path from `SYNC_SERVER_PATHS`
+(`infra/gcp/src/gateway/openapi/policy.ts`) and deploy. Nest answers it again
+on the same address, for as long as Nest is deployed; it does not check résumé
+limits. The compaction job goes back by reverting
+`infra/gcp/src/compactor/event-log-compactor.ts`.
 
 Roll Cloud Run revisions, not the event log. Restore a compatible DB snapshot
 before crossing migrations `0002`–`0004`. Pause Scheduler before destructive
