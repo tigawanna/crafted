@@ -65,6 +65,8 @@ func (s *Server) routes() []route {
 		{pattern: "GET /api/admin/events/collections", admin: s.adminEventCollections},
 		{pattern: "GET /api/admin/events/users", admin: s.adminEventUsers},
 
+		{pattern: "POST /api/admin/event-log/squash", admin: s.squash},
+
 		{pattern: "GET /api/admin/tables", admin: s.adminTables},
 		{pattern: "GET /api/admin/tables/{table}", admin: s.adminTable},
 		{pattern: "GET /api/admin/tables/{table}/rows/{rowKey}", admin: s.adminRow},

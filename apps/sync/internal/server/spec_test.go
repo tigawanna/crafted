@@ -51,4 +51,7 @@ func TestRoutesMatchSpec(t *testing.T) {
 		}
 		delete(spec, route.pattern)
 	}
+	for pattern := range spec {
+		t.Errorf("%s is in api/openapi.yaml but the server does not have it", pattern)
+	}
 }

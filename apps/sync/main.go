@@ -1,9 +1,9 @@
-// Command sync is the backend's sync server. Devices push and pull their edits
-// through it, and it answers how many résumés a user may still add. Everything
-// else (sign-up, waitlist, public résumés, compaction) is apps/nest.
+// Command sync is the backend: sync, sign-in for the desktop app, the waitlist,
+// shared résumés, credits and the admin pages. `sync compact` is the weekly job
+// that shortens the event log.
 //
 // It is a small Go program so it can sleep: Cloud Run stops it when nobody is
-// syncing and starts it again within milliseconds of the next request.
+// using the app and starts it again within milliseconds of the next request.
 package main
 
 import (
@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/tigawanna/crafted/apps/sync/internal/auth"
+	"github.com/tigawanna/crafted/apps/sync/internal/compaction"
 	"github.com/tigawanna/crafted/apps/sync/internal/config"
 	"github.com/tigawanna/crafted/apps/sync/internal/database"
 	"github.com/tigawanna/crafted/apps/sync/internal/firebase"
@@ -29,8 +30,13 @@ func main() {
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
 	// run returns an error instead of exiting, so its deferred cleanup runs:
 	// os.Exit skips defer.
-	if err := run(); err != nil {
-		slog.Error("sync server stopped", "error", err)
+	// The weekly job runs this same program as `sync compact`.
+	command := run
+	if len(os.Args) > 1 && os.Args[1] == "compact" {
+		command = compact
+	}
+	if err := command(); err != nil {
+		slog.Error("stopped", "error", err)
 		os.Exit(1)
 	}
 }
@@ -89,6 +95,25 @@ func run() error {
 	if err := httpServer.Shutdown(shutdown); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		return fmt.Errorf("shutdown: %w", err)
 	}
+	return nil
+}
+
+// compact shortens the event log once and exits. It needs only the database.
+func compact() error {
+	options, err := compaction.FromEnv(os.Getenv)
+	if err != nil {
+		return fmt.Errorf("invalid environment: %w", err)
+	}
+	db, err := database.Open(os.Getenv("POSTGRES_URL"), 1)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	result, err := compaction.Run(context.Background(), db, options)
+	if err != nil {
+		return fmt.Errorf("compaction: %w", err)
+	}
+	slog.Info("event log compacted", "dryRun", options.DryRun, "result", result)
 	return nil
 }
 

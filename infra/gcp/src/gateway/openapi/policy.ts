@@ -37,6 +37,7 @@ export const SYNC_SERVER_PATHS: ReadonlySet<string> = new Set([
   "/api/admin/events",
   "/api/admin/events/collections",
   "/api/admin/events/users",
+  "/api/admin/event-log/squash",
   "/api/admin/tables",
   "/api/admin/tables/{table}",
   "/api/admin/tables/{table}/rows/{rowKey}",

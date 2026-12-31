@@ -100,6 +100,22 @@ func TestAdminUsersAndEvents(t *testing.T) {
 	a.expect(200, `"email":"ann@example.test","events":2,"unprojected":1,"lastEventAt":1`)(a.call("GET", base+"/users", "boss", ""))
 }
 
+func TestAdminSquash(t *testing.T) {
+	a := newAPI(t)
+	makeAdmin(t, a, "boss")
+	testdb.AddUser(t, a.db, "ann", "pro")
+	full := `{"id":"r1","createdAt":1,"updatedAt":1}`
+	batch := strings.ReplaceAll("["+resumeEvent("e1", "r1")+","+resumeEvent("e2", "r1")+"]", `{"id":"r1"}`, full)
+	a.expect(200, "confirmed")(a.call("POST", "/api/sync/events", "ann", batch))
+	run(t, a, `UPDATE sync_event SET server_timestamp = now() - interval '2 days'`)
+	const path = "/api/admin/event-log/squash"
+	a.expect(200, `"removed":0`)(a.call("POST", path, "boss", `{}`)) // a week by default
+	a.expect(200, `"removed":1`)(a.call("POST", path, "boss", `{"retentionMs":86400000,"dryRun":true}`))
+	a.expect(200, `"users":1,"scanned":2,"removed":1,"reasons":{"superseded":1,"deleted":0}`)(a.call("POST", path, "boss", `{"retentionMs":86400000,"userId":"ann"}`))
+	a.expect(400, "retentionMs")(a.call("POST", path, "boss", `{"retentionMs":-1}`))
+	a.expect(200, `"e2"`)(a.call("GET", "/api/sync/events", "ann", ""))
+}
+
 func TestAdminTables(t *testing.T) {
 	a := newAPI(t)
 	makeAdmin(t, a, "boss")
