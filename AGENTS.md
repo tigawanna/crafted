@@ -42,8 +42,10 @@ implementation maps.
   `docs/firebase.md` (server identity).
 - `docs/do-not-reference/**` is archived history. Never use it for architecture,
   commands, environment variables, or implementation decisions.
-- `apps/nest` is the product/auth backend; there is no other API app (the legacy
-  Hono `apps/api` was removed). `infra/gcp` is production GCP (Alchemy). `infra/experimental-gcp-pulumi`
+- `apps/nest` is the product/auth backend. `apps/sync` is the small Go server
+  for sync push/pull, the résumé credit balance and admin stats
+  (`apps/sync/README.md`). There is no other API app (the legacy Hono
+  `apps/api` was removed). `infra/gcp` is production GCP (Alchemy). `infra/experimental-gcp-pulumi`
   and `infra/experimental-aws-cdk` are experiments — do not add product/auth code
   there and do not deploy them unless the user explicitly asks.
 - Client auth must go through `apps/web/src/services/auth/`; Firebase SDK wrappers
@@ -53,13 +55,13 @@ implementation maps.
   `infra/experimental-gcp-pulumi`. Do not deploy, run scheduled jobs, or use
   production credentials unless the user explicitly authorizes it.
 - In production, API Gateway validates Firebase JWTs but does not
-  authorize custom claims. Premium/waitlist/admin enforcement stays in Nest;
-  Postgres remains the source of truth. Never put Admin credentials or
+  authorize custom claims. Premium/waitlist/admin enforcement stays in Nest
+  and `apps/sync`; Postgres remains the source of truth. Never put Admin credentials or
   service-account JSON in the repo.
 
 ## Stack
 
-React 19 (compiler; no `useMemo` / `useCallback`), Tailwind CSS v4, TanStack Router / Query / Form, NestJS in `apps/nest` for product/auth, Firebase Authentication for product identity, DaisyUI themes, shadcn/ui, Zod v4 (`z.email()`, `z.url()`), Sonner, Lucide. Urgentry is the local Sentry-compatible store via `VITE_SENTRY_DSN`; do not read `~/.urgentry` SQLite. AI runs in the page (TanStack AI + OpenRouter with the user's own key, `packages/ai-chat`); Nest has no AI routes. Vite+: `vp dev` / `vp build` for web and libraries, and `nest build` for `apps/nest`. Production GCP is Alchemy in `infra/gcp`. Pulumi (`infra/experimental-gcp-pulumi`) and AWS CDK (`infra/experimental-aws-cdk`) are experiments, not active deploy targets.
+React 19 (compiler; no `useMemo` / `useCallback`), Tailwind CSS v4, TanStack Router / Query / Form, NestJS in `apps/nest` for product/auth, Go + dbx in `apps/sync` for sync, Firebase Authentication for product identity, DaisyUI themes, shadcn/ui, Zod v4 (`z.email()`, `z.url()`), Sonner, Lucide. Urgentry is the local Sentry-compatible store via `VITE_SENTRY_DSN`; do not read `~/.urgentry` SQLite. AI runs in the page (TanStack AI + OpenRouter with the user's own key, `packages/ai-chat`); Nest has no AI routes. Vite+: `vp dev` / `vp build` for web and libraries, and `nest build` for `apps/nest`. Production GCP is Alchemy in `infra/gcp`. Pulumi (`infra/experimental-gcp-pulumi`) and AWS CDK (`infra/experimental-aws-cdk`) are experiments, not active deploy targets.
 
 ## Desktop (`apps/desktop`)
 
@@ -86,13 +88,21 @@ The user is learning Go. In Go code, add comments that teach as well as describe
 - Point out where the code relies on a Wails primitive: exported methods on a registered service become generated TypeScript functions; `ServiceStartup` / `ServiceShutdown` are lifecycle hooks; `application.RegisterEvent` plus `app.Event.Emit` push typed events to the frontend; package-level functions stay unbound on purpose.
 - Explain _why_, not just _what_. Skip comments that only restate the line below them.
 
+## Sync server (`apps/sync`)
+
+- Postgres reads and writes use `pocketbase/dbx`. Raw SQL only through dbx's `NewQuery(...).Bind(...)`, and only for what the builder cannot express.
+- Tables come from Drizzle. After changing one the server uses, run `pnpm --filter @repo/db db:generate:sync`; never hand-edit `internal/models/models_gen.go`.
+- The Go teaching comments rule above applies here too.
+- Verify with `go vet ./...` and `sh scripts/test-e2e.sh -race` from `apps/sync`.
+
 ## Always
 
 - One named object parameter for functions and components. Positional args only to match a required third-party signature.
 - One ternary for a yes/no choice. More than three outcomes, or any nested ternary, uses `if` / `else if` or `switch`.
 - Group related files in a named folder. Do not keep adding loose files to `utils/`, `hooks/`, `lib/`, or `modules/`.
 - Aim for files under ~150 lines, with 200 as the ceiling, when you write new code or when the task is an explicit refactor. Then split by responsibility into a named folder (for example `route.ts`, `list.ts`, `schema.ts`, `helpers.ts`, `*.test.ts`) instead of growing one file or adding loose siblings. The ceiling does not apply when porting, migrating, or adding comments to existing code: keep the existing file shape and don't split as a side task.
-- New product/auth backend code goes in `apps/nest`. Do not add `createServerFn`, `src/routes/api/*`, or `*.server.ts` data access.
+- New product/auth backend code goes in `apps/nest`; sync push/pull and résumé
+  credits go in `apps/sync`. A change to a route both serve is made in both. Do not add `createServerFn`, `src/routes/api/*`, or `*.server.ts` data access.
 - No `any` and no casts that hide type errors. `catch` and `onError` use `unknown`.
 - Schema changes go through Drizzle. Do not hand-edit SQL migrations unless explicitly allowed.
 - Invalidate React Query with `meta.invalidates`. Do not call `invalidateQueries` inside `onSuccess`.
