@@ -15,25 +15,21 @@ declare module "@tanstack/react-query" {
   }
 }
 
-// Do NOT import this directly inot components fro query invalidatio use useQueryClient instead
-export const queryClient = new QueryClient({
-  mutationCache: new MutationCache({
-    onSuccess: async (_, __, ___, mutation) => {
-      if (Array.isArray(mutation.meta?.invalidates)) {
-        mutation.meta?.invalidates.forEach((queryKey) => {
-          return queryClient.invalidateQueries({
-            queryKey,
-          });
-        });
-      }
-    },
-  }),
-  defaultOptions: {
-    queries: {
-      staleTime: 1000 * 60 * 60,
-      refetchOnWindowFocus: false,
-      refetchOnReconnect: false,
-      gcTime: 1000 * 60 * 60 * 24, // 24 hours
-    },
-  },
-});
+/**
+ * The query client with this repo's rule built in: after a mutation succeeds,
+ * the keys in its `meta.invalidates` are refetched. A plain `new QueryClient()`
+ * ignores that field, so a list would keep showing what it held before.
+ *
+ * The app has one, from `getTanstackQueryContext`; do not create a second.
+ */
+export function createQueryClient() {
+  return new QueryClient({
+    mutationCache: new MutationCache({
+      onSuccess: (_data, _variables, _onMutateResult, mutation, { client }) => {
+        const invalidates = mutation.meta?.invalidates;
+        if (!Array.isArray(invalidates)) return;
+        for (const queryKey of invalidates) void client.invalidateQueries({ queryKey });
+      },
+    }),
+  });
+}

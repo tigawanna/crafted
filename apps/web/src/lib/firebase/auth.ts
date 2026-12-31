@@ -187,6 +187,9 @@ export function createFirebaseAuthGateway({
       return readSession({ user, forceRefresh: true });
     },
     async getIdToken({ forceRefresh }) {
+      // Right after a page load Firebase is still restoring the saved user.
+      // Without waiting, the first requests go out with no token and get a 401.
+      await auth().authStateReady();
       const user = auth().currentUser;
       return user ? getIdToken(user, forceRefresh) : null;
     },

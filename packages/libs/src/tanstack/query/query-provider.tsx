@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createQueryClient } from "./queryclient";
 
 let queryClientInstance: QueryClient | null = null;
 
 export function getTanstackQueryContext() {
   if (!queryClientInstance) {
-    queryClientInstance = new QueryClient();
+    queryClientInstance = createQueryClient();
   }
   return {
     queryClient: queryClientInstance,

@@ -77,6 +77,19 @@ describe("Firebase claim refresh", () => {
     expect(mocks.getIdTokenResult).toHaveBeenCalledWith(mocks.user, false);
   });
 
+  it("waits for the saved user before giving out an ID token", async () => {
+    const auth: { currentUser: typeof mocks.user | null; authStateReady: () => Promise<void> } = {
+      currentUser: null,
+      authStateReady: async () => {
+        auth.currentUser = mocks.user;
+      },
+    };
+    mocks.getAuth.mockReturnValue(auth);
+    const gateway = createFirebaseAuthGateway({ config });
+
+    await expect(gateway.getIdToken({ forceRefresh: false })).resolves.toBe("fresh-id-token");
+  });
+
   it("does not read claims without an authenticated user", async () => {
     mocks.getAuth.mockReturnValue({
       currentUser: null,

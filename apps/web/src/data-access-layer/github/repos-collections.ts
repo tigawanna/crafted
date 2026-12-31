@@ -1,5 +1,5 @@
 import { tanstackDBPersistence } from "@repo/libs/tanstack/db/browser-presistor";
-import { queryClient } from "@repo/libs/tanstack/query/queryclient";
+import { getTanstackQueryContext } from "@repo/libs/tanstack/query/query-provider";
 import { listGithubRepos } from "@/services/github/github-api";
 import { persistedCollectionOptions } from "@tanstack/browser-db-sqlite-persistence";
 import { createCollection } from "@tanstack/db";
@@ -27,7 +27,9 @@ export const githubReposCollection = createCollection(
         return repos;
       },
       getKey: (item) => item.id,
-      queryClient,
+      queryClient: getTanstackQueryContext().queryClient,
+      staleTime: 60 * 60 * 1000,
+      gcTime: 24 * 60 * 60 * 1000,
     }),
   }),
 );
