@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { eventSourcedListSearchSchema } from "@repo/app-db/query/list-search";
 import { ResumeList } from "@/components/library/resumes/ResumeList";
-import { ImportFromLegacyButton } from "../-components/ImportFromLegacyButton";
 import { ImportResumeJsonButton } from "./-components/ImportResumeJsonButton";
 
 export const Route = createFileRoute("/_dashboard/resumes/")({
@@ -19,14 +18,5 @@ export const Route = createFileRoute("/_dashboard/resumes/")({
 });
 
 function RouteComponent() {
-  return (
-    <ResumeList
-      extraActions={
-        <>
-          <ImportFromLegacyButton importer="resumes" />
-          <ImportResumeJsonButton />
-        </>
-      }
-    />
-  );
+  return <ResumeList extraActions={<ImportResumeJsonButton />} />;
 }

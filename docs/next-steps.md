@@ -37,8 +37,6 @@ Fill in the last column; the next session acts on it and clears answered rows.
 | 3   | Run a compaction dry run in production, then unpause (queue 12)? | Production job; needs your go-ahead. The schedule stays paused and `COMPACTION_DRY_RUN=true` until then.                                                                                                                    |             |
 | 4   | Still want client-side compaction (queue 14)?                    | `compactOnClient` has been an empty stub since launch; server compaction covers the log today.                                                                                                                              |             |
 | 5   | What is the 40-résumé plan called, and what does it cost?        | The code calls it `max` (`apps/sync/internal/resumes/limit.go`). Nothing sells or grants it yet, so "upgrade" has nowhere to go.                                                                                            |             |
-| 6   | Approve the Nest-to-Go plan (queue 13)?                          | [Moving from Nest to the Go server](nest-to-go.md): 27 routes move, 43 are dropped.                                                                                                                                         |             |
-| 7   | Remove the old credit wallet and the Repositories page with it?  | Both are switched off or a dead end today. Keeping them means porting 9 more routes that nobody can use yet.                                                                                                                |             |
 
 ## Queue (in order)
 
@@ -117,10 +115,7 @@ Fill in the last column; the next session acts on it and clears answered rows.
     monthly wallet: `CREDITS_ENABLED`, `CREDIT_POLICY`, `resume-credit-guard`
     and the credits pages.
 
-11. **Server hardening** (`apps/nest`). GitHub OAuth token exchange and
-    storage (Firebase sign-in doesn't provide the GitHub REST token; `/repos` shows
-    nothing until then and `e2e/repos.spec.ts` is `fixme`);
-    coordinated account deletion, revocation policy, claim reconciliation,
+11. **Server hardening.** Coordinated account deletion, revocation policy, claim reconciliation,
     admin ban/entitlement controls, forced-refresh retries and cache clearing.
 
 12. **Client event log** (owner input 4). Client compaction proposals (web's
@@ -129,8 +124,7 @@ Fill in the last column; the next session acts on it and clears answered rows.
     "received" time because the mock sync backend stamps `timestamp: 0`
     (`event-sourced-collection`).
 
-13. **Move the rest of Nest into the Go server** (owner input 6 and 7), so
-    there is one backend. Routes, order and checks:
+13. **Move the rest of Nest into the Go server**, so there is one backend. Routes, order and checks:
     [Moving from Nest to the Go server](nest-to-go.md). Includes a fix for
     desktop sign-in, which the live Gateway answers with 404 today.
 

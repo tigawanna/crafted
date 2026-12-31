@@ -1,5 +1,5 @@
-import { NEST_API_ORIGIN } from "@/lib/env/client-env";
 import {
+  adminWaitlistControllerExport,
   adminWaitlistControllerFindAll,
   adminWaitlistControllerStats,
   adminWaitlistControllerUpdate,
@@ -24,7 +24,11 @@ export type JoinWaitlistInput = {
   website?: string;
 };
 
-export const ADMIN_WAITLIST_EXPORT_URL = `${NEST_API_ORIGIN}/api/admin/waitlist/export`;
+/** Fetched rather than linked: a plain link would not carry the sign-in token. */
+export const adminWaitlistExportMutationOptions = mutationOptions<string, unknown, void>({
+  mutationKey: ["waitlist", "admin", "export"],
+  mutationFn: () => adminWaitlistControllerExport<true>(),
+});
 
 /** Public join. The API returns the same body for new and existing emails. */
 export const joinWaitlistMutationOptions = mutationOptions<

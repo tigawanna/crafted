@@ -61,8 +61,6 @@ jobs:
       # --ignore-scripts skips prepare; @repo/event-log only exports dist/.
       - name: Build event-log for Nest
         run: pnpm --filter @repo/event-log... build
-      - name: Export Nest OpenAPI
-        run: pnpm --filter @repo/gcp alchemy:gateway-spec
       - id: auth
         uses: google-github-actions/auth@v2
         with:

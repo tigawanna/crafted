@@ -1,6 +1,7 @@
 import { clientEnv } from "@/lib/env/client-env";
 import { createFirebaseAuthGateway } from "@/lib/firebase/auth";
 import { firebaseConfig } from "@/lib/firebase/config";
+import { githubTokenStore } from "@/services/github/token-store";
 import { createFirebaseAdapter } from "./firebase/adapter";
 
 export const authService = createFirebaseAdapter({
@@ -11,6 +12,7 @@ export const authService = createFirebaseAdapter({
     },
     emulatorHost: clientEnv.VITE_FIREBASE_AUTH_EMULATOR_HOST,
   }),
+  githubTokens: githubTokenStore,
 });
 
 export { AuthError } from "./types";

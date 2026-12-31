@@ -1,1 +1,0 @@
-export { appControllerGetHello } from "./appControllerGetHello";

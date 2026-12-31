@@ -1,10 +1,5 @@
 import { parse, stringify } from "yaml";
-import {
-  HTTP_METHODS,
-  PUBLIC_OPERATIONS,
-  REQUIRED_PUBLIC_OPERATIONS,
-  SYNC_SERVER_PATHS,
-} from "./policy.ts";
+import { API_PREFIX, HTTP_METHODS, PROBE_PATHS, SYNC_SERVER_PATHS } from "./policy.ts";
 import {
   ensurePathParameters,
   opaqueJsonRequestBodies,
@@ -14,13 +9,15 @@ import {
 /** One Cloud Run service behind the Gateway. */
 export type GatewayBackend = { address: string; audience: string; timeoutSeconds: number };
 
-/** Nest OpenAPI → Gateway spec: Firebase security, `/api` prefix, Nest and sync backends. */
+/**
+ * API description (`apps/sync/api/openapi.yaml`) → Gateway spec: Firebase
+ * security, `/api` prefix, Nest and sync backends.
+ */
 export type GatewayOpenApiConfig = {
   serverUrl: string;
   firebaseProjectId: string;
   nest: GatewayBackend;
   sync: GatewayBackend;
-  nestOpenApiPathPrefix?: string;
 };
 
 export function transformOpenApi({
@@ -32,7 +29,7 @@ export function transformOpenApi({
 }) {
   const parsed: unknown = parse(source);
   const document = requireRecord({ value: parsed, label: "OpenAPI document" });
-  const paths = normalizePaths({ document, config });
+  const paths = prefixPaths({ document });
   document.paths = paths;
   document.servers = [{ url: config.serverUrl, "x-google-endpoint": { allowCors: true } }];
   document.security = [{ firebase: [] }];
@@ -48,11 +45,8 @@ export function transformOpenApi({
     },
   };
 
-  for (const { route, method } of REQUIRED_PUBLIC_OPERATIONS) {
-    const pathItem = requireRecord({ value: paths[route] ?? {}, label: route });
-    if (pathItem[method] === undefined)
-      pathItem[method] = { responses: { "200": { description: "OK" } } };
-    paths[route] = pathItem;
+  for (const route of PROBE_PATHS) {
+    paths[route] = { get: { security: [], responses: { "200": { description: "OK" } } } };
   }
 
   for (const [route, value] of Object.entries(paths)) {
@@ -69,9 +63,8 @@ export function transformOpenApi({
       ) {
         operationRecord.operationId = `${method}${route.replace(/[^A-Za-z0-9]+/g, "_")}`;
       }
-      operationRecord.security = PUBLIC_OPERATIONS.has(`${method} ${route}`)
-        ? []
-        : [{ firebase: [] }];
+      // Firebase is required unless the description says exactly `security: []`.
+      operationRecord.security = isPublic({ operation: operationRecord }) ? [] : [{ firebase: [] }];
       // Nest is the document's default backend, so only the others are named.
       if (backend !== "nest-api") operationRecord["x-google-backend"] = backend;
     }
@@ -95,28 +88,15 @@ function backendEntry({ address, audience, timeoutSeconds }: GatewayBackend) {
   };
 }
 
-function normalizePaths({
-  document,
-  config,
-}: {
-  document: Record<string, unknown>;
-  config: GatewayOpenApiConfig;
-}) {
+function prefixPaths({ document }: { document: Record<string, unknown> }) {
   const source = requireRecord({ value: document.paths, label: "OpenAPI paths" });
-  const prefix = config.nestOpenApiPathPrefix?.replace(/\/$/, "");
-  const apiRoot = prefix || "/api";
-  const paths: Record<string, unknown> = {};
+  return Object.fromEntries(
+    Object.entries(source).map(([route, value]) => [`${API_PREFIX}${route}`, value]),
+  );
+}
 
-  for (const [sourceRoute, value] of Object.entries(source)) {
-    const prefixed =
-      prefix && !sourceRoute.startsWith(`${prefix}/`) ? `${prefix}${sourceRoute}` : sourceRoute;
-    const route = prefixed.length > 1 && prefixed.endsWith("/") ? prefixed.slice(0, -1) : prefixed;
-    if (paths[route] !== undefined && route !== prefixed) continue;
-    if (route === `${apiRoot}/test-users` || route.startsWith(`${apiRoot}/test-users/`)) continue;
-    if (route === `${apiRoot}/auth` || route.startsWith(`${apiRoot}/auth/`)) continue;
-    paths[route] = value;
-  }
-  return paths;
+function isPublic({ operation }: { operation: Record<string, unknown> }) {
+  return Array.isArray(operation.security) && operation.security.length === 0;
 }
 
 function withFirebaseSecurity({

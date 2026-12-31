@@ -1,13 +1,13 @@
 # Moving from Nest to the Go server
 
-Status: **waiting for approval, no code written yet** (2026-12-31). Open
-decisions are in [next steps](next-steps.md). Delete this file when Nest is gone.
+Status: **approved 2026-12-31**, with the credit wallet and the Repositories
+page kept. Delete this file when Nest is gone.
 
 Goal: `apps/sync` answers every API call and `apps/nest` is deleted. Nest still
-serves 70 operations. **27 move to Go and 43 are dropped.** Of the dropped ones,
-19 already answer 503 in production because `SYNC_PROJECTION_ENABLED=false`, and
-the others are switched off, a dead end, or have no caller, except the truncate
-button and the credits views.
+serves 70 operations. **34 move to Go, 2 (GitHub) become direct calls from the
+page, and 34 are dropped.** Of the dropped ones, 19 already answer 503 in
+production because `SYNC_PROJECTION_ENABLED=false`, and nearly all the others
+have no caller. The exception is the button that empties a whole table.
 
 No step changes a database table.
 
@@ -35,7 +35,7 @@ reading the code and need a look in production.
    header the caller wrote is not documented. The Go server never reads it on a
    public route, which settles it.
 
-## Routes that move (27)
+## Routes that move (34)
 
 | Route                                                              | Called by                        | Step |
 | ------------------------------------------------------------------ | -------------------------------- | ---- |
@@ -50,6 +50,8 @@ reading the code and need a look in production.
 | `POST /api/waitlist/claim`                                         | Web, claim button in the profile | 3    |
 | `GET /api/admin/waitlist`, `…/stats`, `…/export`                   | Web, admin waitlist              | 3    |
 | `PATCH /api/admin/waitlist/entries/{id}`                           | Web, admin waitlist              | 3    |
+| `GET /api/credits`, `…/ledger`, `POST …/checks`                    | Web, Credits page and Settings   | 3    |
+| `GET`, `PATCH /api/admin/credits/{userId}`, `…/ledger`, `…/grants` | Web, admin user page             | 4    |
 | `GET /api/admin/users`                                             | Web, admin users and pickers     | 4    |
 | `GET /api/admin/events`, `…/collections`, `…/users`                | Web, admin data                  | 4    |
 | `GET /api/admin/tables`, `…/{table}`                               | Web, admin tables                | 4    |
@@ -59,7 +61,21 @@ reading the code and need a look in production.
 Row edits keep working for ordinary tables (user, entitlement, waitlist). Edits
 to synced tables stay refused, as in production today.
 
-## Routes that are dropped (43)
+## GitHub repositories (2 routes become page calls)
+
+Repositories shows nothing today because Nest never gets a GitHub token. Firebase
+does hand one over, but only to the page, at the moment the user connects GitHub.
+So the page keeps it and calls `api.github.com` itself, the way AI already works
+with the user's own OpenRouter key:
+
+- "Connect GitHub" links GitHub to the signed-in account (or confirms it again if
+  it is already linked). It never switches the user to another account.
+- The token stays in that browser and is removed on sign-out. It is never sent to
+  our server, so there is no token table and nothing to leak from a log.
+- No extra permission is requested, so only public repositories are listed.
+  Private ones need GitHub's `repo` scope, which also allows writing.
+
+## Routes that are dropped (34)
 
 | Routes                                                                                               | Count | Why                                                                                                |
 | ---------------------------------------------------------------------------------------------------- | ----- | -------------------------------------------------------------------------------------------------- |
@@ -68,9 +84,6 @@ to synced tables stay refused, as in production today.
 | `admin/event-log/backups`: list, create, drop                                                        | 3     | Only used by those hidden buttons, and a backup cannot be restored. Neon's own restore covers this |
 | `admin/library/compact`, `…/prune`                                                                   | 2     | Hidden, and no client acts on the request they write                                               |
 | `sync/compact`                                                                                       | 1     | Nothing calls it: `compactOnClient` is an empty stub                                               |
-| `credits`, `credits/checks`, `credits/ledger`                                                        | 3     | The old monthly wallet, off in production. Résumé credits replaced it                              |
-| `admin/credits/*`                                                                                    | 4     | Same wallet, from the admin side                                                                   |
-| `github/repos`, `github/repos/search`                                                                | 2     | Always answer "no token": Firebase gives us no GitHub token to use                                 |
 | `admin/tables/{table}/truncate`: preview, run                                                        | 2     | Empties a whole table from a web page. Safer as SQL                                                |
 | `admin/waitlist`: add, read one, remove                                                              | 3     | No caller; `PATCH` already sets "removed"                                                          |
 | `me`, `viewer`, `admin/session`                                                                      | 3     | No caller except one test helper, which can call `/api/sync/access`                                |
@@ -79,9 +92,8 @@ to synced tables stay refused, as in production today.
 `/api/docs` and `/api/docs-json` are generated by Nest and go with it. The API
 description becomes a file in the repo.
 
-What users would notice: the **Repositories** page (a dead end today), the
-**Credits** page and the credits block in Settings go away. Admins lose the
-wallet page and the truncate button.
+What people notice: Repositories starts working, and admins lose the truncate
+button.
 
 ## What depends on Nest without being a route
 
@@ -104,23 +116,23 @@ Each step is its own commit, so each can be merged and deployed alone. Nest stay
 deployed until step 8: to undo a step, remove its paths from `SYNC_SERVER_PATHS`
 and deploy. **Every merge to `main` deploys, so every one needs a go-ahead.**
 
-0. **Deploy the Go server that exists.** Merge `feat/go-sync-server` and
-   `ci/go-sync-tests`, then run the live checks in next steps, item 3.
+0. **Deploy the Go server that exists.** Merged to `main` on 2026-12-31; the live
+   checks in next steps, item 3, are still to do.
 1. **API description in the repo.** Add `openapi.yaml`, point the Gateway and
    Kubb at it, and stop dropping `/api/auth/desktop/*`. Desktop sign-in starts
    working, still on Nest. Nothing moves yet.
 2. **Health and public résumés.** The first public route, so this adds the
    public handler that never looks at identity headers, limits by address, and
    allows `PATCH` and `DELETE` from the web app.
-3. **Sign-in handoff, waitlist and claims.** Together, because they share the
+3. **Sign-in handoff, waitlist, wallet and claims.** Together, because they share the
    Google client. The Go service account gets permission to sign as itself and
    to manage Firebase users. Check problem 2 before and after.
-4. **Admin users, events and tables.** Every change is logged with who made it,
+4. **Admin users, wallets, events and tables.** Every change is logged with who made it,
    as now.
 5. **Compaction.** The admin squash and the weekly job. Before the switch, both
    versions do a dry run on the same database copy and must plan the same
    deletions. This is the only step that can delete user history.
-6. **Remove the dropped features from the web app.**
+6. **Web app:** remove the dropped features and make Repositories work.
 7. **Local development, end-to-end tests and docs** use the Go server.
 8. **Remove Nest**, after a separate approval and a week with no requests in its
    Cloud Run log: the service, its account and image, `apps/nest`,

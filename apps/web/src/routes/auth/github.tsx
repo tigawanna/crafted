@@ -1,11 +1,13 @@
 import { ResponsiveGenericToolbar } from "@/routes/auth/-components/ResponsiveGenericToolbar";
-import { githubAuthMutationOptions } from "@/data-access-layer/github/auth";
-import { queryKeyPrefixes } from "@/data-access-layer/query-keys";
-import { sanitizeReturnTo } from "@/services/auth/return-to";
+import { connectGithubMutationOptions } from "@/data-access-layer/github/auth";
+import { readGithubToken } from "@/data-access-layer/github/github-session";
+import { returnToNavigate } from "@/services/auth/return-to";
 import { AppConfig } from "@/utils/system";
+import { unwrapUnknownError } from "@repo/utils/errors";
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, redirect, useNavigate, useRouter } from "@tanstack/react-router";
 import { GithubIcon } from "lucide-react";
+import { toast } from "sonner";
 import { z } from "zod";
 
 const searchparams = z.object({
@@ -19,10 +21,7 @@ export const Route = createFileRoute("/auth/github")({
   async beforeLoad(ctx) {
     const viewer = ctx.context?.viewer;
     const returnTo = ctx.search?.returnTo ?? "/";
-    const hasGithubToken = !!ctx.context?.queryClient.getQueryData<string>([
-      queryKeyPrefixes.githubAccessToken,
-    ]);
-    if (viewer?.user && hasGithubToken) {
+    if (viewer?.user && readGithubToken()) {
       throw redirect({ to: returnTo });
     }
   },
@@ -38,20 +37,18 @@ export const Route = createFileRoute("/auth/github")({
 
 function RouteComponent() {
   const { returnTo } = Route.useSearch();
-  const destination = sanitizeReturnTo({ value: returnTo });
   const router = useRouter();
-  const navigate = useNavigate({ from: "/auth/github" });
+  const navigate = useNavigate();
   const mutation = useMutation({
-    ...githubAuthMutationOptions,
+    ...connectGithubMutationOptions,
     async onSuccess() {
       await router.invalidate();
-      void navigate({ to: destination, search: { returnTo: destination } });
+      void navigate(returnToNavigate({ value: returnTo }));
+    },
+    onError(error: unknown) {
+      toast.error("Could not connect GitHub", { description: unwrapUnknownError(error).message });
     },
   });
-
-  const handleGitHubSignin = () => {
-    mutation.mutate({ callbackURL: returnTo });
-  };
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center">
@@ -66,7 +63,7 @@ function RouteComponent() {
               </div>
               <h1 className="text-2xl font-semibold tracking-tight">Sign in with GitHub</h1>
               <p className="text-base-content/70 text-sm">
-                Connect your account to sync repositories and export your resume data.
+                Connect your account to list your public repositories.
               </p>
             </div>
 
@@ -75,10 +72,10 @@ function RouteComponent() {
               data-test="github-signin-btn"
               disabled={mutation.isPending}
               className="btn btn-primary mt-7 w-full"
-              onClick={handleGitHubSignin}
+              onClick={() => mutation.mutate()}
             >
               <GithubIcon className="size-4" />
-              {mutation.isPending ? "Redirecting to GitHub..." : "Continue with GitHub"}
+              {mutation.isPending ? "Waiting for GitHub..." : "Continue with GitHub"}
             </button>
           </div>
         </div>

@@ -17,4 +17,3 @@ export const FIREBASE_PROJECT_ID = "mkulima-mdogo-92c1b";
 export const FRONTEND_URL = "https://crafted.tigawanna.vip";
 export const NEST_TIMEOUT_SECONDS = 300;
 export const SYNC_TIMEOUT_SECONDS = 60;
-export const NEST_OPENAPI_PATH_PREFIX = "/api";

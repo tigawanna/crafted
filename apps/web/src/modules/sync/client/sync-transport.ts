@@ -1,9 +1,5 @@
-/* Cookie-authenticated HTTP sync transport against /api/sync/events, plus compaction upload, behind the access preflight. */
+/* HTTP sync transport against /api/sync/events, behind the access preflight. */
 import { NEST_API_ORIGIN } from "@/lib/env/client-env";
-import type {
-  CompactionOutcome,
-  CompactionProposal,
-} from "@/modules/sync/shared/compaction-protocol";
 import type {
   PullResponse,
   PushConfirmation,
@@ -22,32 +18,6 @@ import {
 } from "./sync-progress";
 
 const SYNC_URL = `${NEST_API_ORIGIN}/api/sync/events`;
-const COMPACT_URL = `${NEST_API_ORIGIN}/api/sync/compact`;
-
-function parseCompactionOutcome(value: unknown): CompactionOutcome {
-  if (value != null && typeof value === "object" && "status" in value) {
-    if (value.status === "stale") return { status: "stale" };
-    if (value.status === "accepted" && "events" in value && typeof value.events === "number") {
-      return { status: "accepted", events: value.events };
-    }
-  }
-  throw new Error("Sync compaction failed: invalid response");
-}
-
-/** Sends a planned library compaction; the server appends it unless the log moved on. */
-export async function proposeCompaction(proposal: CompactionProposal): Promise<CompactionOutcome> {
-  await ensureSyncAllowed();
-  const response = await fetch(COMPACT_URL, {
-    method: "POST",
-    credentials: "include",
-    headers: await syncAuthHeaders({ extra: { "Content-Type": "application/json" } }),
-    body: JSON.stringify(proposal),
-  });
-  if (!response.ok) {
-    throw new Error(`Sync compaction failed (${response.status}): ${await response.text()}`);
-  }
-  return parseCompactionOutcome(await readJson(response));
-}
 
 export type PushOutcome = { events: number; bytes: number; status: "ok" | "too-large" };
 

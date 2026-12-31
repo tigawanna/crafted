@@ -1,3 +1,3 @@
-export { syncControllerCompact } from "./syncControllerCompact";
+export { syncControllerCheckAccess } from "./syncControllerCheckAccess";
 export { syncControllerPullEvents } from "./syncControllerPullEvents";
 export { syncControllerPushEvents } from "./syncControllerPushEvents";

@@ -1,5 +1,5 @@
 import {
-  ADMIN_WAITLIST_EXPORT_URL,
+  adminWaitlistExportMutationOptions,
   adminWaitlistQueryOptions,
 } from "@/data-access-layer/waitlist/waitlist-query-options";
 import { ADMIN_LIST_PER_PAGE } from "@/components/pagination/constants";
@@ -14,8 +14,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useQuery } from "@tanstack/react-query";
+import { saveFile } from "@/components/files/save-file";
+import { unwrapUnknownError } from "@repo/utils/errors";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { AdminPageHeader } from "../../-components/AdminPageHeader";
 import { WaitlistListBody } from "./WaitlistListBody";
 
@@ -39,6 +42,17 @@ export function AdminWaitlistList() {
       hasAccount: search.hasAccount,
     }),
   );
+
+  const exportMutation = useMutation({
+    ...adminWaitlistExportMutationOptions,
+    onSuccess: (csv) =>
+      saveFile({ blob: new Blob([csv], { type: "text/csv" }), fileName: "waitlist.csv" }),
+    onError(error: unknown) {
+      toast.error("Could not export the waitlist", {
+        description: unwrapUnknownError(error).message,
+      });
+    },
+  });
 
   const hasFilters = Boolean(q || search.status || search.hasAccount);
   const items = data?.items ?? [];
@@ -75,8 +89,15 @@ export function AdminWaitlistList() {
             value={search.hasAccount}
             onChange={(hasAccount) => patchSearch({ hasAccount })}
           />
-          <Button type="button" variant="outline" size="sm" asChild data-test="waitlist-export">
-            <a href={ADMIN_WAITLIST_EXPORT_URL}>Export CSV</a>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={exportMutation.isPending}
+            onClick={() => exportMutation.mutate()}
+            data-test="waitlist-export"
+          >
+            Export CSV
           </Button>
         </div>
       </div>

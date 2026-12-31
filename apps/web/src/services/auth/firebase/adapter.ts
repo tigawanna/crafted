@@ -1,4 +1,9 @@
-import type { FirebaseAuthEvent, FirebaseAuthGateway } from "@/lib/firebase/auth";
+import type {
+  FirebaseAuthEvent,
+  FirebaseAuthGateway,
+  FirebaseOAuthSession,
+} from "@/lib/firebase/auth";
+import type { GithubTokenStore } from "@/services/github/token-store";
 import { waitForAuthUser } from "../read-viewer";
 import {
   type AuthService,
@@ -8,7 +13,13 @@ import {
 } from "../types";
 import { firebaseLoadingSnapshot, firebaseResult, firebaseSessionSnapshot } from "./snapshot";
 
-export function createFirebaseAdapter({ gateway }: { gateway: FirebaseAuthGateway }): AuthService {
+export function createFirebaseAdapter({
+  gateway,
+  githubTokens,
+}: {
+  gateway: FirebaseAuthGateway;
+  githubTokens: GithubTokenStore;
+}): AuthService {
   const listeners = new Set<(snapshot: AuthSnapshot) => void>();
   const serverSnapshot = firebaseLoadingSnapshot();
   let snapshot = serverSnapshot;
@@ -43,6 +54,12 @@ export function createFirebaseAdapter({ gateway }: { gateway: FirebaseAuthGatewa
     } catch (error: unknown) {
       if (version === eventVersion) applyEvent({ session: null, error });
     }
+  };
+
+  const applyOAuth = ({ session, githubToken }: FirebaseOAuthSession) => {
+    eventVersion += 1; // Google/GitHub can finish after the first hydrate already started.
+    if (githubToken) githubTokens.save({ userId: session.user.uid, token: githubToken });
+    emit(firebaseSessionSnapshot({ session }));
   };
 
   const reload = async () => {
@@ -92,12 +109,17 @@ export function createFirebaseAdapter({ gateway }: { gateway: FirebaseAuthGatewa
     },
     async signInWithOAuth(input) {
       try {
-        const session = await gateway.signInWithOAuth({ provider: input.provider });
-        eventVersion += 1; // Google/GitHub can finish after the first hydrate already started.
-        emit(firebaseSessionSnapshot({ session }));
+        applyOAuth(await gateway.signInWithOAuth({ provider: input.provider }));
         return firebaseResult({ snapshot });
       } catch (error: unknown) {
         throw normalizeAuthError({ error, fallback: "Could not sign in with OAuth" });
+      }
+    },
+    async connectGithub() {
+      try {
+        applyOAuth(await gateway.connectGithub());
+      } catch (error: unknown) {
+        throw normalizeAuthError({ error, fallback: "Could not connect GitHub" });
       }
     },
     async requestPasswordReset(input) {
@@ -139,6 +161,7 @@ export function createFirebaseAdapter({ gateway }: { gateway: FirebaseAuthGatewa
     async signOut() {
       try {
         await gateway.signOut();
+        githubTokens.clear();
         emit(signedOutSnapshot({ provider: "firebase" }));
       } catch (error: unknown) {
         throw normalizeAuthError({ error, fallback: "Could not sign out" });
@@ -169,6 +192,7 @@ export function createFirebaseAdapter({ gateway }: { gateway: FirebaseAuthGatewa
     async deleteAccount() {
       try {
         await gateway.deleteAccount();
+        githubTokens.clear();
         emit(signedOutSnapshot({ provider: "firebase" }));
       } catch (error: unknown) {
         throw normalizeAuthError({ error, fallback: "Could not delete your account" });

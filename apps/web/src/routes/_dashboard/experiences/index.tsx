@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { resumeFilteredListSearchSchema } from "@repo/app-db/query/list-search";
 import { ExperienceList } from "@/components/library/experiences/ExperienceList";
-import { ImportFromLegacyButton } from "../-components/ImportFromLegacyButton";
 
 export const Route = createFileRoute("/_dashboard/experiences/")({
   component: RouteComponent,
@@ -13,5 +12,5 @@ export const Route = createFileRoute("/_dashboard/experiences/")({
 });
 
 function RouteComponent() {
-  return <ExperienceList extraActions={<ImportFromLegacyButton importer="experiences" />} />;
+  return <ExperienceList />;
 }

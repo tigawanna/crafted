@@ -1,20 +1,24 @@
+import { queryKeyPrefixes } from "@/data-access-layer/query-keys";
 import { authService } from "@/services/auth";
-import { sanitizeReturnTo } from "@/services/auth/return-to";
 import { mutationOptions } from "@tanstack/react-query";
 
 export const githubAuthRedirect = {
   to: "/auth/github",
-  search: { returnTo: "/dashboard/projects" },
+  search: { returnTo: "/projects" },
 } as const;
 
 /**
- * GitHub data access needs a Firebase GitHub session. The popup keeps the
- * browser on the frontend, so returnTo is sanitized before navigation.
+ * Connects GitHub to the signed-in account, or signs in with GitHub when nobody
+ * is. Either way Firebase returns the GitHub token the repository pages use.
  */
-export const githubAuthMutationOptions = mutationOptions({
-  mutationFn: async ({ callbackURL }: { callbackURL: string }) =>
-    authService.signInWithOAuth({
-      provider: "github",
-      returnTo: sanitizeReturnTo({ value: callbackURL }),
-    }),
+export const connectGithubMutationOptions = mutationOptions<void, unknown, void>({
+  mutationKey: ["github", "connect"],
+  mutationFn: async () => {
+    if (authService.getSnapshot().user) {
+      await authService.connectGithub();
+      return;
+    }
+    await authService.signInWithOAuth({ provider: "github", returnTo: "/" });
+  },
+  meta: { invalidates: [[queryKeyPrefixes.githubRepos], [queryKeyPrefixes.github]] },
 });

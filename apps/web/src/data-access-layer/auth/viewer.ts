@@ -1,3 +1,4 @@
+import { queryKeyPrefixes } from "@/data-access-layer/query-keys";
 import { authService } from "@/services/auth";
 import type { AuthUser, PasswordInput } from "@/services/auth/types";
 import { useAuth } from "@/services/auth/use-auth";
@@ -24,6 +25,8 @@ export function useViewer() {
       await authService.signOut();
       qc.removeQueries({ queryKey: ["wallet"] });
       qc.removeQueries({ queryKey: ["credits"] });
+      qc.removeQueries({ queryKey: [queryKeyPrefixes.githubRepos] });
+      qc.removeQueries({ queryKey: [queryKeyPrefixes.github] });
       throw redirect({ to: "/dashboard" });
     },
   });

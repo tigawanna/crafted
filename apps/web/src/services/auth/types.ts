@@ -75,6 +75,8 @@ export interface AuthService {
   signInWithPassword(input: PasswordInput): Promise<AuthResult>;
   signUpWithPassword(input: SignupInput): Promise<AuthResult>;
   signInWithOAuth(input: OAuthInput): Promise<AuthResult>;
+  /** Connects GitHub to the signed-in account and keeps its API token in this browser. */
+  connectGithub(): Promise<void>;
   requestPasswordReset(input: { email: string }): Promise<void>;
   confirmPasswordReset(input: { oobCode: string; newPassword: string }): Promise<void>;
   sendEmailVerification(): Promise<void>;

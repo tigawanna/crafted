@@ -21,6 +21,7 @@ const firebaseMessages: Record<string, string> = {
   "auth/requires-recent-login": "Sign in again to continue.",
   "auth/too-many-requests": "Too many attempts. Wait a moment and try again.",
   "auth/user-disabled": "This account has been disabled. Contact support for help.",
+  "auth/user-mismatch": "That is a different GitHub account from the one connected here.",
   "auth/user-not-found": "The email or password is incorrect.",
   "auth/weak-password": "This password is too weak. Try a longer one.",
   "auth/wrong-password": "The email or password is incorrect.",

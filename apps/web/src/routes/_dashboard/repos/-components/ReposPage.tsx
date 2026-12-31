@@ -22,13 +22,13 @@ import {
 import { RouterPendingComponent } from "@repo/libs/tanstack/router/RouterPendingComponent";
 import { useViewer } from "@/data-access-layer/auth/viewer";
 import { useEventSourcedDb } from "@/data-access-layer/event-sourced/provider";
-import { authService } from "@/services/auth";
+import { connectGithubMutationOptions } from "@/data-access-layer/github/auth";
 import { unwrapUnknownError } from "@repo/utils/errors";
 import { eq, useLiveQuery } from "@tanstack/react-db";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { ArrowUpRight, Bookmark, BookmarkCheck, Code2, Github, Loader, Star } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { toast } from "sonner";
 import { adoptSavedProjects } from "../../-utils/adopt-saved-projects";
 import { joinSearchable, libraryRowBase } from "../../-utils/row-helpers";
@@ -65,7 +65,7 @@ export function ReposPage() {
   const reposQuery = useQuery(githubReposQueryOptions(filters));
   const repos = reposQuery.data?.repos || [];
 
-  if (reposQuery.data && !reposQuery.data.hasToken) {
+  if (reposQuery.data === null) {
     return (
       <div className="flex min-h-full w-full flex-col gap-6" data-test="github-repos-page">
         <ReposHeading />
@@ -98,7 +98,13 @@ export function ReposPage() {
           <span>GitHub marked this search incomplete.</span>
         ) : null}
       </div>
-      {repoResults({ isLoading: reposQuery.isLoading, repos })}
+      {reposQuery.error ? (
+        <p className="text-error text-sm" data-test="repos-error">
+          {reposQuery.error.message}
+        </p>
+      ) : (
+        repoResults({ isLoading: reposQuery.isLoading, repos })
+      )}
     </div>
   );
 }
@@ -291,28 +297,31 @@ function RepoCard({ repo }: { repo: GithubRepo }) {
 }
 
 function GitHubConnectButton() {
-  const [isPending, setIsPending] = useState(false);
-
-  const handleConnect = async () => {
-    setIsPending(true);
-    try {
-      await authService.signInWithOAuth({
-        provider: "github",
-        returnTo: window.location.pathname,
-      });
+  const mutation = useMutation({
+    ...connectGithubMutationOptions,
+    onSuccess() {
       toast.success("GitHub connected");
-    } catch (error: unknown) {
+    },
+    onError(error: unknown) {
       toast.error("Failed to connect GitHub", {
         description: unwrapUnknownError(error).message,
       });
-    } finally {
-      setIsPending(false);
-    }
-  };
+    },
+  });
 
   return (
-    <Button onClick={handleConnect} disabled={isPending} size="sm" className="gap-2">
-      {isPending ? <Loader className="size-4 animate-spin" /> : <Github className="size-4" />}
+    <Button
+      onClick={() => mutation.mutate()}
+      disabled={mutation.isPending}
+      size="sm"
+      className="gap-2"
+      data-test="repos-connect-github-btn"
+    >
+      {mutation.isPending ? (
+        <Loader className="size-4 animate-spin" />
+      ) : (
+        <Github className="size-4" />
+      )}
       Connect with GitHub
     </Button>
   );

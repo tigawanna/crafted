@@ -10,7 +10,6 @@
     "alchemy:deploy": "GOOGLE_CLOUD_QUOTA_PROJECT=cravfted alchemy deploy",
     "alchemy:github": "GOOGLE_CLOUD_QUOTA_PROJECT=cravfted alchemy deploy --config stacks/github.ts --stage ci --profile admin",
     "release": "pnpm images:push && pnpm alchemy:deploy --yes",
-    "alchemy:gateway-spec": "pnpm --dir ../../apps/nest openapi:export",
     "alchemy:destroy": "GOOGLE_CLOUD_QUOTA_PROJECT=cravfted alchemy destroy",
     "gateway:destroy": "node scripts/gateway-destroy.ts",
     "budget:setup": "node scripts/budget-setup.ts"

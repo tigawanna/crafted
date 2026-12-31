@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { resumeFilteredListSearchSchema } from "@repo/app-db/query/list-search";
 import { ContactList } from "@/components/library/contacts/ContactList";
-import { ImportFromLegacyButton } from "../-components/ImportFromLegacyButton";
 
 export const Route = createFileRoute("/_dashboard/contacts/")({
   component: RouteComponent,
@@ -13,5 +12,5 @@ export const Route = createFileRoute("/_dashboard/contacts/")({
 });
 
 function RouteComponent() {
-  return <ContactList extraActions={<ImportFromLegacyButton importer="contacts" />} />;
+  return <ContactList />;
 }

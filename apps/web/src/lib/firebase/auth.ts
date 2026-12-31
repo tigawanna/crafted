@@ -10,12 +10,15 @@ import {
   getAuth,
   getIdToken,
   getIdTokenResult,
+  linkWithPopup,
   onIdTokenChanged,
+  reauthenticateWithPopup,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
+  type UserCredential,
   updateProfile,
 } from "@firebase/auth";
 import { getFirebaseApp } from "./app";
@@ -36,6 +39,9 @@ export type FirebaseSession = {
   claims: Record<string, unknown>;
 };
 
+/** githubToken: for GitHub's own API. Firebase returns it once and never again. */
+export type FirebaseOAuthSession = { session: FirebaseSession; githubToken: string | null };
+
 export type FirebaseAuthEvent = {
   session: FirebaseSession | null;
   error: unknown;
@@ -50,7 +56,9 @@ export interface FirebaseAuthGateway {
     password: string;
     name: string;
   }): Promise<FirebaseSession>;
-  signInWithOAuth(input: { provider: "github" | "google" }): Promise<FirebaseSession>;
+  signInWithOAuth(input: { provider: "github" | "google" }): Promise<FirebaseOAuthSession>;
+  /** Adds GitHub to the signed-in account, or confirms it again if already added. */
+  connectGithub(): Promise<FirebaseOAuthSession>;
   requestPasswordReset(input: { email: string; continueUrl?: string }): Promise<void>;
   confirmPasswordReset(input: { oobCode: string; newPassword: string }): Promise<void>;
   sendEmailVerification(input?: { continueUrl?: string }): Promise<void>;
@@ -128,7 +136,25 @@ export function createFirebaseAuthGateway({
       const authProvider =
         provider === "github" ? new GithubAuthProvider() : new GoogleAuthProvider();
       const credential = await signInWithPopup(auth(), authProvider);
-      return readSession({ user: credential.user });
+      return {
+        session: await readSession({ user: credential.user }),
+        githubToken: provider === "github" ? readGithubToken({ credential }) : null,
+      };
+    },
+    async connectGithub() {
+      const user = auth().currentUser;
+      if (!user) throw new Error("No authenticated user");
+      const provider = new GithubAuthProvider();
+      const linked = user.providerData.some(({ providerId }) => providerId === provider.providerId);
+      // Signing in again would switch to whichever account owns that GitHub
+      // login. These two keep the current one.
+      const credential = linked
+        ? await reauthenticateWithPopup(user, provider)
+        : await linkWithPopup(user, provider);
+      return {
+        session: await readSession({ user: credential.user }),
+        githubToken: readGithubToken({ credential }),
+      };
     },
     async requestPasswordReset(input) {
       await sendPasswordResetEmail(auth(), input.email, {
@@ -182,6 +208,10 @@ export function createFirebaseAuthGateway({
       await deleteUser(user);
     },
   };
+}
+
+function readGithubToken({ credential }: { credential: UserCredential }): string | null {
+  return GithubAuthProvider.credentialFromResult(credential)?.accessToken ?? null;
 }
 
 async function readSession({

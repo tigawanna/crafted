@@ -1,12 +1,10 @@
 import {
-  adminEventLogControllerListBackups,
   adminEventLogControllerSquash,
   adminEventsControllerByCollection,
   adminEventsControllerList,
   adminEventsControllerUsers,
   adminStatsControllerRead,
   adminTablesControllerList,
-  adminTablesControllerPreviewTruncate,
   adminTablesControllerReadRow,
   adminTablesControllerTablePage,
   adminUsersControllerFindAll,
@@ -60,25 +58,6 @@ export function adminRowQueryOptions(input: { table: string; rowKey: string }) {
     queryFn: () => adminTablesControllerReadRow({ path: input }),
   });
 }
-
-export function adminTruncatePreviewQueryOptions(input: {
-  table: string;
-  cutoff?: { column: string; before: number };
-}) {
-  return queryOptions({
-    queryKey: ["admin", "truncate-preview", input],
-    queryFn: () =>
-      adminTablesControllerPreviewTruncate({
-        path: { table: input.table },
-        query: input.cutoff,
-      }),
-  });
-}
-
-export const adminEventLogBackupsQueryOptions = queryOptions({
-  queryKey: ["admin", "event-log-backups"],
-  queryFn: () => adminEventLogControllerListBackups(),
-});
 
 export function adminSquashPreviewQueryOptions(input: { userId?: string; retentionMs: number }) {
   return queryOptions({

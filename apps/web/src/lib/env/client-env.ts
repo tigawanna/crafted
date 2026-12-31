@@ -17,8 +17,6 @@ const envSchema = z.object({
     .min(1, "VITE_NEST_API_URL is required")
     .pipe(originSchema),
   VITE_SENTRY_DSN: optionalUrl,
-  /** Legacy projected read models and maintenance actions. Off for event-log-only launch. */
-  VITE_SYNC_PROJECTION_ENABLED: z.enum(["true", "false"]).default("false"),
   /** Master switch for résumé credits, mirrored client-side. Explicit false disables it. */
   VITE_CREDITS_ENABLED: z.enum(["true", "false"]).optional(),
   /** Desktop builds keep local, un-metered use. */
@@ -39,7 +37,6 @@ const envSchema = z.object({
 const raw = {
   VITE_NEST_API_URL: import.meta.env.VITE_NEST_API_URL,
   VITE_SENTRY_DSN: import.meta.env.VITE_SENTRY_DSN,
-  VITE_SYNC_PROJECTION_ENABLED: import.meta.env.VITE_SYNC_PROJECTION_ENABLED,
   VITE_CREDITS_ENABLED: import.meta.env.VITE_CREDITS_ENABLED,
   VITE_DESKTOP: import.meta.env.VITE_DESKTOP,
   VITE_FIREBASE_AUTH_EMULATOR_HOST: import.meta.env.VITE_FIREBASE_AUTH_EMULATOR_HOST,

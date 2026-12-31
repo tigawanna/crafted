@@ -33,7 +33,8 @@ function createGateway() {
     getCurrentSession: vi.fn(async (): Promise<FirebaseSession | null> => session),
     signInWithPassword: vi.fn(async () => session),
     signUpWithPassword: vi.fn(async () => session),
-    signInWithOAuth: vi.fn(async () => session),
+    signInWithOAuth: vi.fn(async () => ({ session, githubToken: "gh-token" })),
+    connectGithub: vi.fn(async () => ({ session, githubToken: "gh-token" })),
     requestPasswordReset: vi.fn(async () => undefined),
     confirmPasswordReset: vi.fn(async () => undefined),
     sendEmailVerification: vi.fn(async () => undefined),
@@ -51,10 +52,25 @@ function createGateway() {
   return { gateway, emitEvent: (event: FirebaseAuthEvent) => emit?.(event) };
 }
 
+const githubTokens = { read: vi.fn(() => null), save: vi.fn(), clear: vi.fn() };
+
 describe("Firebase adapter", () => {
+  it("keeps the GitHub token until sign-out", async () => {
+    const { gateway } = createGateway();
+    const adapter = createFirebaseAdapter({ gateway, githubTokens });
+    await adapter.connectGithub();
+    expect(githubTokens.save).toHaveBeenCalledWith({
+      userId: "firebase-user-1",
+      token: "gh-token",
+    });
+    expect(adapter.getSnapshot().status).toBe("authenticated");
+    await adapter.signOut();
+    expect(githubTokens.clear).toHaveBeenCalled();
+  });
+
   it("maps Firebase identity and custom claims", async () => {
     const { gateway } = createGateway();
-    const adapter = createFirebaseAdapter({ gateway });
+    const adapter = createFirebaseAdapter({ gateway, githubTokens });
     await adapter.signInWithPassword({ email: "person@example.com", password: "secret" });
 
     expect(adapter.getSnapshot()).toMatchObject({
@@ -73,14 +89,14 @@ describe("Firebase adapter", () => {
 
   it("forwards forced token refresh", async () => {
     const { gateway } = createGateway();
-    const adapter = createFirebaseAdapter({ gateway });
+    const adapter = createFirebaseAdapter({ gateway, githubTokens });
     await expect(adapter.getIdToken({ forceRefresh: true })).resolves.toBe("firebase-id-token");
     expect(gateway.getIdToken).toHaveBeenCalledWith({ forceRefresh: true });
   });
 
   it("reacts to token changes and sign-out", async () => {
     const { gateway, emitEvent } = createGateway();
-    const adapter = createFirebaseAdapter({ gateway });
+    const adapter = createFirebaseAdapter({ gateway, githubTokens });
     const onChange = vi.fn();
     const unsubscribe = adapter.observe({ onChange });
 
@@ -98,7 +114,7 @@ describe("Firebase adapter", () => {
       code: "auth/network-request-failed",
       message: "Network unavailable",
     });
-    const adapter = createFirebaseAdapter({ gateway });
+    const adapter = createFirebaseAdapter({ gateway, githubTokens });
     adapter.observe({ onChange: vi.fn() });
 
     await vi.waitFor(() => {
@@ -112,7 +128,7 @@ describe("Firebase adapter", () => {
 
   it("clears an authenticated session when a token read emits an error", async () => {
     const { gateway, emitEvent } = createGateway();
-    const adapter = createFirebaseAdapter({ gateway });
+    const adapter = createFirebaseAdapter({ gateway, githubTokens });
     const unsubscribe = adapter.observe({ onChange: vi.fn() });
     await adapter.signInWithPassword({ email: "person@example.com", password: "secret" });
 
@@ -128,7 +144,7 @@ describe("Firebase adapter", () => {
 
   it("forwards Google sign-in to the gateway", async () => {
     const { gateway } = createGateway();
-    const adapter = createFirebaseAdapter({ gateway });
+    const adapter = createFirebaseAdapter({ gateway, githubTokens });
     await adapter.signInWithOAuth({ provider: "google", returnTo: "/dashboard" });
 
     expect(gateway.signInWithOAuth).toHaveBeenCalledWith({ provider: "google" });
@@ -144,7 +160,7 @@ describe("Firebase adapter", () => {
           finishHydrate = resolve;
         }),
     );
-    const adapter = createFirebaseAdapter({ gateway });
+    const adapter = createFirebaseAdapter({ gateway, githubTokens });
     adapter.observe({ onChange: vi.fn() });
     await adapter.signInWithOAuth({ provider: "google", returnTo: "/dashboard" });
     finishHydrate(null);
@@ -156,7 +172,7 @@ describe("Firebase adapter", () => {
   it("does not let a later observer hydrate away a successful Google session", async () => {
     const { gateway } = createGateway();
     gateway.getCurrentSession.mockResolvedValue(null);
-    const adapter = createFirebaseAdapter({ gateway });
+    const adapter = createFirebaseAdapter({ gateway, githubTokens });
     adapter.observe({ onChange: vi.fn() });
     await adapter.signInWithOAuth({ provider: "google", returnTo: "/dashboard" });
 
@@ -176,7 +192,7 @@ describe("Firebase adapter", () => {
 
   it("forwards password reset and email verification", async () => {
     const { gateway } = createGateway();
-    const adapter = createFirebaseAdapter({ gateway });
+    const adapter = createFirebaseAdapter({ gateway, githubTokens });
     await adapter.requestPasswordReset({ email: "person@example.com" });
     await adapter.confirmPasswordReset({ oobCode: "code", newPassword: "new-secret" });
     await adapter.sendEmailVerification();
@@ -195,7 +211,7 @@ describe("Firebase adapter", () => {
       ...session,
       user: { ...session.user, emailVerified: true },
     });
-    const adapter = createFirebaseAdapter({ gateway });
+    const adapter = createFirebaseAdapter({ gateway, githubTokens });
     await adapter.applyEmailVerification({ oobCode: "verify-code" });
 
     expect(gateway.applyEmailVerification).toHaveBeenCalledWith({ oobCode: "verify-code" });
@@ -209,7 +225,7 @@ describe("Firebase adapter", () => {
       code: "auth/invalid-credential",
       message: "Invalid credentials",
     });
-    const adapter = createFirebaseAdapter({ gateway });
+    const adapter = createFirebaseAdapter({ gateway, githubTokens });
 
     await expect(
       adapter.signInWithPassword({ email: "person@example.com", password: "wrong" }),
