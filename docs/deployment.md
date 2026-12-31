@@ -197,8 +197,9 @@ gh secret list
 | `FIREBASE_SERVICE_ACCOUNT_MKULIMA_MDOGO_92C1B` | Hosting deploy | JSON from Firebase Hosting GitHub connection; never commit |
 
 Same command for later Hosting `VITE_*` if you add them to the workflow env:
-`VITE_CREDITS_ENABLED` (`true`/`false`), `VITE_FIREBASE_ANALYTICS_ENABLED`
-(`true`/`false`). `GITHUB_TOKEN` is provided by Actions; do not set it.
+`VITE_CREDITS_ENABLED` (`true` makes a new résumé cost a credit and stops free
+accounts from creating one; leave it unset until spending is live),
+`VITE_FIREBASE_ANALYTICS_ENABLED` (`true`/`false`). `GITHUB_TOKEN` is provided by Actions; do not set it.
 
 Do **not** set `VITE_FIREBASE_AUTH_EMULATOR_HOST` or `VITE_DESKTOP` in Actions.
 

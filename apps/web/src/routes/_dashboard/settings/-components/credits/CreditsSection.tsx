@@ -51,7 +51,7 @@ function CreditsValue({
   return (
     <div className="flex items-center justify-between gap-4 text-sm">
       <span data-test="settings-credits-value">{value}</span>
-      {spendEnabled && readable ? (
+      {readable ? (
         <Link className="text-primary underline-offset-4 hover:underline" to="/credits">
           History →
         </Link>

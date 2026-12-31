@@ -1,6 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { creditWalletQueryOptions } from "@/data-access-layer/credits/credits-query-options";
-import { clientEnv } from "@/lib/env/client-env";
 import { CreditsAccess } from "@/modules/credits/access";
 import { PROFILE_WAITLIST_RETURN_TO } from "@/modules/waitlist/claim";
 import { useAuth } from "@/services/auth/use-auth";
@@ -71,7 +70,6 @@ function WalletSummary({ userId }: { userId: string }) {
 }
 
 function LockedSummary({ access, waitlisted }: { access: CreditsAccess; waitlisted: boolean }) {
-  if (clientEnv.VITE_CREDITS_ENABLED !== "true") return null;
   return (
     <div className="flex flex-col items-start gap-2" data-test="credits-summary-locked">
       <LockKeyhole className="size-5 text-muted-foreground" />

@@ -36,7 +36,7 @@ pnpm --dir apps/web test:e2e:smoke
 # list browser tests without running them
 pnpm --dir apps/web exec playwright test --list
 
-# the Credits page, which is off by default as in production
+# credits with spending on, which is off by default as in production
 E2E_CREDITS_ENABLED=true pnpm --dir apps/web exec playwright test credits.spec
 ```
 

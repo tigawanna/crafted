@@ -25,14 +25,7 @@ function CreditsPage() {
   const { viewer } = useViewer();
   const access = classifyCreditsAccess({ snapshot: auth });
   const userId = viewer.user?.id ?? null;
-
-  if (clientEnv.VITE_CREDITS_ENABLED !== "true") {
-    return (
-      <div className="p-6 text-sm text-muted-foreground" data-test="credits-disabled">
-        Credits are not enabled yet.
-      </div>
-    );
-  }
+  const spendEnabled = clientEnv.VITE_CREDITS_ENABLED === "true";
 
   return (
     <div className="flex min-h-full w-full flex-col gap-6" data-test="credits-page">
@@ -41,6 +34,11 @@ function CreditsPage() {
         <p className="text-sm text-muted-foreground">
           Editing is always free. Credits are only spent when you create a new résumé.
         </p>
+        {spendEnabled ? null : (
+          <p className="text-sm text-base-content" data-test="credits-spend-paused">
+            Spending is paused: creating a résumé does not use a credit right now.
+          </p>
+        )}
       </div>
       <div className="flex flex-col gap-6 px-4 md:px-6">
         <CreditsSummaryCard access={access} userId={userId} />

@@ -17,7 +17,7 @@ const envSchema = z.object({
     .min(1, "VITE_NEST_API_URL is required")
     .pipe(originSchema),
   VITE_SENTRY_DSN: optionalUrl,
-  /** Master switch for résumé credits, mirrored client-side. Explicit false disables it. */
+  /** Makes a new résumé cost a credit. The Credits page shows either way. */
   VITE_CREDITS_ENABLED: z.enum(["true", "false"]).optional(),
   /** Desktop builds keep local, un-metered use. */
   VITE_DESKTOP: z.enum(["true"]).optional(),

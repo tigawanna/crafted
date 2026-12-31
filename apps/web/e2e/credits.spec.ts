@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { signUp, verifyEmail } from "./support/auth";
 
-/** Production hides the Credits page unless the web app is built with this on. */
-const creditsPageEnabled = process.env.E2E_CREDITS_ENABLED === "true";
+/** Off, as in production: the wallet shows, but a new résumé costs nothing. */
+const spendEnabled = process.env.E2E_CREDITS_ENABLED === "true";
 
 /** Joins the waitlist from the profile, which gives the account premium and this month's credits. */
 async function getPremium(page: Page) {
@@ -17,23 +17,16 @@ test("shows the wallet in Settings", async ({ page }) => {
   await getPremium(page);
   await page.goto("/settings");
   await expect(page.getByTestId("settings-credits-value")).toHaveText(
-    creditsPageEnabled ? "20 résumé credits" : "20 résumé credits · spend paused",
+    spendEnabled ? "20 résumé credits" : "20 résumé credits · spend paused",
   );
 });
 
 test("shows the wallet and ledger on the Credits page", async ({ page }) => {
-  test.skip(!creditsPageEnabled, "run with E2E_CREDITS_ENABLED=true");
   await getPremium(page);
   await page.goto("/credits");
   await expect(page.getByTestId("credits-summary")).toContainText("20credits available");
   await expect(page.getByTestId("credits-summary")).toContainText("20 monthly");
   await expect(page.getByTestId("credits-ledger-row")).toHaveCount(1);
   await expect(page.getByTestId("credits-ledger-row")).toContainText("Monthly grant");
-});
-
-test("says so when the Credits page is switched off", async ({ page }) => {
-  test.skip(creditsPageEnabled, "run without E2E_CREDITS_ENABLED");
-  await signUp(page);
-  await page.goto("/credits");
-  await expect(page.getByTestId("credits-disabled")).toBeVisible();
+  await expect(page.getByTestId("credits-spend-paused")).toHaveCount(spendEnabled ? 0 : 1);
 });
