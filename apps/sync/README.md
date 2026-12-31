@@ -66,3 +66,7 @@ go vet ./... && sh scripts/test-e2e.sh -race
 
 `test-e2e.sh` starts a throwaway PGBoxDB database and applies the real Drizzle
 migrations. Plain `go test ./...` skips the tests that need Postgres.
+
+The deploy workflow (`.github/workflows/alchemy-gcp.yml`) runs the same checks
+without `-race` before it deploys, so a failing test stops the deploy. Nothing
+runs on feature branches or pull requests.
