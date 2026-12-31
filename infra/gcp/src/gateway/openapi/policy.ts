@@ -41,6 +41,7 @@ export const SYNC_SERVER_PATHS: ReadonlySet<string> = new Set([
   "/api/admin/tables",
   "/api/admin/tables/{table}",
   "/api/admin/tables/{table}/rows/{rowKey}",
+  "/api/admin/tables/{table}/truncate",
 ]);
 
 /** Probes: public, outside `/api`, so not in the API description. */

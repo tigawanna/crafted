@@ -100,4 +100,8 @@ In the table browser:
 - Columns that hold passwords, tokens, secrets or keys are masked and not
   searched.
 - Primary keys, `updated_at` and binary columns cannot be edited.
-- Emptying a table is not offered. Use SQL, after a backup.
+- **Truncate** empties a table, or deletes its rows older than a date. The admin
+  sees what would go and types the table's name; the server then counts again and
+  checks everything itself. View-only tables are refused. So is a table that
+  synced rows or assistant chats still point at, because Postgres would delete
+  those with it. There is no undo: take a backup first.

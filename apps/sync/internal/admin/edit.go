@@ -71,9 +71,7 @@ func (s Store) DeleteRow(ctx context.Context, name, rowKey string) (RowDeletion,
 // statement up to its WHERE.
 func (s Store) change(ctx context.Context, name, rowKey string, build func(table) (string, dbx.Params, error)) error {
 	err := s.DB.WithContext(ctx).TransactionalContext(ctx, nil, func(tx *dbx.Tx) error {
-		// The lock compaction takes too, and pushes share: nobody writes events
-		// while a row they may belong to changes. See events.lockUser.
-		if _, err := tx.NewQuery(`SELECT pg_advisory_xact_lock(hashtext('ajr:event-log'))`).Execute(); err != nil {
+		if err := lockEvents(tx); err != nil {
 			return err
 		}
 		t, err := find(tx, name)
@@ -103,7 +101,20 @@ func (s Store) change(ctx context.Context, name, rowKey string, build func(table
 		}
 		return nil
 	})
-	// Postgres's own words are the useful answer here, and the reader is an admin.
+	return explain(err)
+}
+
+// lockEvents takes the lock compaction takes too, and pushes share: until the
+// transaction ends, nobody writes events for rows that are being changed.
+// See events.lockUser.
+func lockEvents(tx *dbx.Tx) error {
+	_, err := tx.NewQuery(`SELECT pg_advisory_xact_lock(hashtext('ajr:event-log'))`).Execute()
+	return err
+}
+
+// explain passes on Postgres's own words when it refused the statement. They
+// are the useful answer here, and the reader is an admin.
+func explain(err error) error {
 	if database.IsRejected(err) {
 		return problem.BadRequest("The database refused this change: " + err.Error())
 	}

@@ -1,5 +1,6 @@
 import {
   adminTablesControllerDeleteRow,
+  adminTablesControllerTruncateTable,
   adminTablesControllerUpdateRow,
 } from "@/services/nest/client";
 
@@ -18,4 +19,16 @@ export function updateAdminRow({
 
 export function deleteAdminRow({ table, rowKey }: RowRef) {
   return adminTablesControllerDeleteRow({ path: { table, rowKey } });
+}
+
+export function truncateAdminTable({
+  table,
+  confirm,
+  cutoff,
+}: {
+  table: string;
+  confirm: string;
+  cutoff?: { column: string; before: number };
+}) {
+  return adminTablesControllerTruncateTable({ path: { table }, body: { confirm, cutoff } });
 }

@@ -35,6 +35,9 @@ pnpm --dir apps/web test:e2e:smoke
 
 # list browser tests without running them
 pnpm --dir apps/web exec playwright test --list
+
+# the Credits page, which is off by default as in production
+E2E_CREDITS_ENABLED=true pnpm --dir apps/web exec playwright test credits.spec
 ```
 
 Do not set database env vars for those commands. The server test script and Playwright

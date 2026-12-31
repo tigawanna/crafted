@@ -1196,6 +1196,114 @@ paths:
       summary: Delete a database row and its owned sync children
       tags:
         - admin
+  /admin/tables/{table}/truncate:
+    get:
+      operationId: AdminTablesController_previewTruncate
+      parameters:
+        - name: table
+          required: true
+          in: path
+          schema:
+            minLength: 1
+            maxLength: 255
+            type: string
+        - name: column
+          required: false
+          in: query
+          schema:
+            minLength: 1
+            maxLength: 255
+            type: string
+        - name: before
+          required: false
+          in: query
+          description: Unix milliseconds. Goes together with column.
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminTruncatePreviewDto"
+        "400":
+          description: Not a date column, or column without before
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorDto"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorDto"
+        "403":
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorDto"
+        "404":
+          description: Table not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorDto"
+      summary: Preview emptying a table, or deleting its rows older than a cutoff
+      tags:
+        - admin
+    post:
+      operationId: AdminTablesController_truncateTable
+      parameters:
+        - name: table
+          required: true
+          in: path
+          schema:
+            minLength: 1
+            maxLength: 255
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TruncateAdminTableDto"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminTruncateResultDto"
+        "400":
+          description: Confirmation mismatch, read-only table or blocked references
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorDto"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorDto"
+        "403":
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorDto"
+        "404":
+          description: Table not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorDto"
+      summary: Empty a table, or delete its rows older than a cutoff
+      tags:
+        - admin
   /admin/tables/{table}:
     get:
       operationId: AdminTablesController_tablePage
@@ -3195,6 +3303,95 @@ components:
       required:
         - mode
         - deletedReferences
+    TruncateAdminTableDto:
+      type: object
+      properties:
+        confirm:
+          type: string
+          maxLength: 255
+          description: The table's name, typed by the admin
+        cutoff:
+          type: object
+          properties:
+            column:
+              type: string
+              minLength: 1
+              maxLength: 255
+            before:
+              type: integer
+              description: Unix milliseconds
+          required:
+            - column
+            - before
+      required:
+        - confirm
+    AdminTruncatePreviewDto:
+      type: object
+      properties:
+        table:
+          type: string
+        mode:
+          type: string
+          enum:
+            - direct
+            - readonly
+        cutoffColumns:
+          type: array
+          items:
+            type: string
+        rows:
+          type: number
+        blockedBy:
+          description: Rows elsewhere that stop this
+          type: array
+          items:
+            type: object
+            properties:
+              table:
+                type: string
+              column:
+                type: string
+              rows:
+                type: number
+            required:
+              - table
+              - column
+              - rows
+        cascades:
+          description: Rows elsewhere that are deleted too
+          type: array
+          items:
+            type: object
+            properties:
+              table:
+                type: string
+              column:
+                type: string
+              rows:
+                type: number
+            required:
+              - table
+              - column
+              - rows
+      required:
+        - table
+        - mode
+        - cutoffColumns
+        - rows
+        - blockedBy
+        - cascades
+    AdminTruncateResultDto:
+      type: object
+      properties:
+        mode:
+          type: string
+          enum:
+            - direct
+        deleted:
+          type: number
+      required:
+        - mode
+        - deleted
     AdminTablePageDto:
       type: object
       properties:

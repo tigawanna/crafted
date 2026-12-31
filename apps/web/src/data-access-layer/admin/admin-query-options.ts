@@ -5,6 +5,7 @@ import {
   adminEventsControllerUsers,
   adminStatsControllerRead,
   adminTablesControllerList,
+  adminTablesControllerPreviewTruncate,
   adminTablesControllerReadRow,
   adminTablesControllerTablePage,
   adminUsersControllerFindAll,
@@ -56,6 +57,20 @@ export function adminRowQueryOptions(input: { table: string; rowKey: string }) {
   return queryOptions({
     queryKey: ["admin", "row", input],
     queryFn: () => adminTablesControllerReadRow({ path: input }),
+  });
+}
+
+export function adminTruncatePreviewQueryOptions(input: {
+  table: string;
+  cutoff?: { column: string; before: number };
+}) {
+  return queryOptions({
+    queryKey: ["admin", "truncate-preview", input],
+    queryFn: () =>
+      adminTablesControllerPreviewTruncate({
+        path: { table: input.table },
+        query: input.cutoff,
+      }),
   });
 }
 

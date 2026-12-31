@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "nest-api": {
-      "hash": "06516bfc7da75ce3ac77b6eda7091bf0888871a14056885e15bda19716dabebd",
+      "hash": "378008031108d713510577c3d542b51bca551ecd2c754cc403550427c58394af",
       "sources": [
         "../sync/api/openapi.yaml"
       ]
@@ -97,6 +97,10 @@
       "source": "7152e82a7db4a80d4b25c076b1f29eee111f15e8589eba16bbf9b6cad6baf798",
       "output": "1c09cab6a712f80f129f8b86a004087e290b5bb55b2a1384d5101891b7568166"
     },
+    "src/services/nest/generated/clients/admin/adminTablesControllerPreviewTruncate.ts": {
+      "source": "7155d2d617c4a992e211108b05fd21abb584d6e15b73da0bf7b46654543bf4b0",
+      "output": "bcf36fb4981f5ba879642f2939f1bdaccb1bc1f41a8de8ad0b7c9b4f8ac683ae"
+    },
     "src/services/nest/generated/clients/admin/adminTablesControllerReadRow.ts": {
       "source": "93877e6b6c100f3725620cb5b1e363e8c1d146ef3c54fde6cbf8fc9a66972a64",
       "output": "34d31919cc12e3d16d1099cf3ab3f70afe9ad7740d8b89d0c13325e3d56144f8"
@@ -104,6 +108,10 @@
     "src/services/nest/generated/clients/admin/adminTablesControllerTablePage.ts": {
       "source": "2f8a09c1bfcddb8583b56609db5b46fbee20e105ed0a50508e3e54a438928e30",
       "output": "c30c93a45a7d94767239448f39fc289799b199d198e154cc7618f19e8d318738"
+    },
+    "src/services/nest/generated/clients/admin/adminTablesControllerTruncateTable.ts": {
+      "source": "a5fc7adbf3d4205a427298c883f94ce4ddaf7016aac8bd22cd9f8d455dc721fe",
+      "output": "6ab8a01193d280a9b981976438dcd38e3514e154c7f03c3a94609c74c79ffd85"
     },
     "src/services/nest/generated/clients/admin/adminTablesControllerUpdateRow.ts": {
       "source": "51e2d99c109417331fa5855cfc88b8df910ee0e40c76c0e60a21f3d8e0423855",
@@ -130,8 +138,8 @@
       "output": "d3a8b80d39e9836ceaf5f66c93d8a68e4b838f364ce30120ca8426be08099e0c"
     },
     "src/services/nest/generated/clients/admin/index.ts": {
-      "source": "9c77112f331c1e370df0e46122b69c58eec356d8673159bb6b3f0bbdd894e2db",
-      "output": "7bcb52ac0f8fefb5c8a236768f02c40f58ac2b06a3e1f0c94291962f711be91c"
+      "source": "2e411adf050cf66f9a5ce43d5d71b477dc089720a15263fb94e13abcc7296382",
+      "output": "fbb0841a751db52fa4035bea44bf1ab1d267e856dad83967e0f0d1ca2672f1ee"
     },
     "src/services/nest/generated/clients/auth/desktopHandoffControllerCreateCode.ts": {
       "source": "5a7877243869b72270f91585575640c6d217ee09174d35fe3c169e5e87140db6",
@@ -162,8 +170,8 @@
       "output": "6da736ed20ec88bb27443497c2395b2fcba0f04f525c12af5e26ba234a84c0a0"
     },
     "src/services/nest/generated/clients/index.ts": {
-      "source": "23ef3aebff4b2ae6a88f4343b3536454e0b789850e4b048922662e17d1c6f7c4",
-      "output": "72bc2bce923d8c3af4dc607e1786cb117e46a4b6fbaea20973df98617fc9f360"
+      "source": "f8405c30477770902ddc5f19854f8f8aad22dc94d5151217ee9d033d357afffc",
+      "output": "994bc7e492e01f643083064934c4c1e5795e2e51f1baa62378b19c5bb1351d6e"
     },
     "src/services/nest/generated/clients/publicResumes/index.ts": {
       "source": "c219b867e55bce696ab9eccaf80c5c8955dced1438d302893015a8f92b411471",
@@ -321,6 +329,10 @@
       "source": "e85f4c2958e3434e94eb4d4d8a83c0acd501f941336cc9b69faecc1a368b877e",
       "output": "41c667918cc82cf2b43ce922172e958016cc997f9d5445b1ce8ccab734a3d0c7"
     },
+    "src/services/nest/generated/models/AdminTablesControllerPreviewTruncate.ts": {
+      "source": "fd5203fc8ccababac59a30385e41e3e8ffd6af0ea10a85d122cf41a04ca3a4bb",
+      "output": "1595e0127d0765e700145ad7960b7ad758110d7036f5196a604d46f0266db28a"
+    },
     "src/services/nest/generated/models/AdminTablesControllerReadRow.ts": {
       "source": "ca9bd30dffe54cc640b45b311c4c9e846b9572dc6b6d5717b33d1e980516040a",
       "output": "aaef7b99ebd83599800b6411f3885105129f8ffb0c6e02a613ef908d4fcd0613"
@@ -329,9 +341,21 @@
       "source": "4ae139d1e46fbe155d1439d44b31bada812ac78c4c417392030ecc9c412c48fe",
       "output": "3025ecfc30f33217aa0b80fc4b3cfdccb16c6ffe9fcdef3398cfb2a52e254169"
     },
+    "src/services/nest/generated/models/AdminTablesControllerTruncateTable.ts": {
+      "source": "681ba9b2a6bfbef85a1c9ed61bbcd0b5b17ae2cfe6c418c45019a16540e683fa",
+      "output": "4d26ead28d36a8f41f8ecac154767d320c20fcc7571de07d6cd611c89a006a02"
+    },
     "src/services/nest/generated/models/AdminTablesControllerUpdateRow.ts": {
       "source": "b8b1f7086e927d7a58df9a5037559c04ef1879532f1ccbda1bd3304791c7315b",
       "output": "869ad66b83614272911cb129e17b0fc8b97dad87c448d6f9a54844870fcafe05"
+    },
+    "src/services/nest/generated/models/AdminTruncatePreviewDto.ts": {
+      "source": "016e608329364047604574b3c2cd2b53421a7f0de45cc1f73b922cbf8471440e",
+      "output": "47157a2dbf99aaad154a67dafd9e9baf9eaf7596a6dbef75cffaf102f9cd10a3"
+    },
+    "src/services/nest/generated/models/AdminTruncateResultDto.ts": {
+      "source": "2964c0d6383d59a9ee25c5da9d24a28573a82821840c701987d65d3e3fc5643f",
+      "output": "6c8b1ad84ba72edcf099f1391c1f81563bdde004c963554cef39139be7d280d6"
     },
     "src/services/nest/generated/models/AdminUserDto.ts": {
       "source": "512c1cf0ba058d9c63d0bd8fb9fd0afbb720a0bc30bc17b9a52a186b042f9495",
@@ -513,6 +537,10 @@
       "source": "fa01959945db8ba5ea51c78d1087484e554c18fca2d4a8d5149f7a484798b6e1",
       "output": "e80bf022d1b680e0865e05a2972ade659ed6235d20e7fc2253c42f08a1c97497"
     },
+    "src/services/nest/generated/models/TruncateAdminTableDto.ts": {
+      "source": "3ac93d602637c761735ec1d7f11872cbc4879a51cb45e905b19c4dfa56f6db10",
+      "output": "dde5d06aa5b4d78ed626b46f3b2c07c4e419f8f9218b962a0bd46b86d6f1752d"
+    },
     "src/services/nest/generated/models/UnpublishPublicResumeDto.ts": {
       "source": "d5ffbbc99999ef91d741f869a1bc94327771d3fee6adc6910a23b7eaba6ad1e0",
       "output": "01675cfe6776f546e5af6c7faf3bfefb89ffed1dfe82d913a829142043a9a2d1"
@@ -550,8 +578,8 @@
       "output": "f5ad23de37f1b29fc9f24e119ed84115996e09fff2d3df27f9d7cfb94968f83a"
     },
     "src/services/nest/generated/models/index.ts": {
-      "source": "90c86d6aa3ef156eb52917231787f02be069cdd95e125f03961fc730756832ff",
-      "output": "11cafe16532576519d945a5439621a901e5f13567ae5d14e5227fecb690792f7"
+      "source": "165d1005c693084d1df52d6d3f355a85b73ed93ccfe5b43ea2d3823d3caa58bc",
+      "output": "ba25a31d5d628c9832a85fda3f95fbc6430e9c8cccd1e6d70a2ab823194192f6"
     }
   }
 }

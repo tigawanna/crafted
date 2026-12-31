@@ -3,9 +3,11 @@ package server
 import (
 	"net/http"
 	"slices"
+	"strconv"
 
 	"github.com/tigawanna/crafted/apps/sync/internal/account"
 	"github.com/tigawanna/crafted/apps/sync/internal/admin"
+	"github.com/tigawanna/crafted/apps/sync/internal/problem"
 )
 
 func (s *Server) adminTables(w http.ResponseWriter, r *http.Request, _ account.Account) {
@@ -58,4 +60,36 @@ func (s *Server) deleteAdminRow(w http.ResponseWriter, r *http.Request, user acc
 	deletion, err := audited(r, user, "delete-row", map[string]any{"table": table, "rowKey": key},
 		func() (admin.RowDeletion, error) { return s.admin.DeleteRow(r.Context(), table, key) })
 	respond(w, r, http.StatusOK, deletion, err)
+}
+
+func (s *Server) previewTruncate(w http.ResponseWriter, r *http.Request, _ account.Account) {
+	query := r.URL.Query()
+	var cutoff *admin.Cutoff // nil means every row
+	if query.Has("column") || query.Has("before") {
+		before, err := strconv.ParseInt(query.Get("before"), 10, 64)
+		if err != nil || query.Get("column") == "" {
+			fail(w, r, problem.BadRequest("column and before must be supplied together, before in Unix milliseconds"))
+			return
+		}
+		cutoff = &admin.Cutoff{Column: query.Get("column"), Before: &before}
+	}
+	preview, err := s.admin.PreviewTruncate(r.Context(), r.PathValue("table"), cutoff)
+	respond(w, r, http.StatusOK, preview, err)
+}
+
+func (s *Server) truncateAdminTable(w http.ResponseWriter, r *http.Request, user account.Account) {
+	body, err := readBody[struct {
+		Confirm string        `json:"confirm"`
+		Cutoff  *admin.Cutoff `json:"cutoff"`
+	}](w, r)
+	if err != nil {
+		fail(w, r, err)
+		return
+	}
+	table := r.PathValue("table")
+	done, err := audited(r, user, "truncate-table", map[string]any{"table": table, "cutoff": body.Cutoff},
+		func() (admin.Truncation, error) {
+			return s.admin.Truncate(r.Context(), table, body.Confirm, body.Cutoff)
+		})
+	respond(w, r, http.StatusOK, done, err)
 }

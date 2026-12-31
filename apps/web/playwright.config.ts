@@ -87,7 +87,8 @@ export default defineConfig({
         VITE_NEST_API_URL: apiOrigin,
         VITE_FIREBASE_AUTH_EMULATOR_HOST: "127.0.0.1:9199",
         VITE_FIREBASE_PROJECT_ID: "test-firebase",
-        VITE_CREDITS_ENABLED: "false",
+        // Off, as in production. On, making a résumé asks the credit wallet first.
+        VITE_CREDITS_ENABLED: process.env.E2E_CREDITS_ENABLED ?? "false",
         VITE_E2E: "true",
       },
     },

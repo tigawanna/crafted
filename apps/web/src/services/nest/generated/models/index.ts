@@ -139,6 +139,18 @@ export type {
   AdminTablesControllerListStatus403,
 } from "./AdminTablesControllerList";
 export type {
+  AdminTablesControllerPreviewTruncateOptions,
+  AdminTablesControllerPreviewTruncatePath,
+  AdminTablesControllerPreviewTruncateQuery,
+  AdminTablesControllerPreviewTruncateResponse,
+  AdminTablesControllerPreviewTruncateResponses,
+  AdminTablesControllerPreviewTruncateStatus200,
+  AdminTablesControllerPreviewTruncateStatus400,
+  AdminTablesControllerPreviewTruncateStatus401,
+  AdminTablesControllerPreviewTruncateStatus403,
+  AdminTablesControllerPreviewTruncateStatus404,
+} from "./AdminTablesControllerPreviewTruncate";
+export type {
   AdminTablesControllerReadRowOptions,
   AdminTablesControllerReadRowPath,
   AdminTablesControllerReadRowResponse,
@@ -162,6 +174,18 @@ export type {
   AdminTablesControllerTablePageStatus404,
 } from "./AdminTablesControllerTablePage";
 export type {
+  AdminTablesControllerTruncateTableBody,
+  AdminTablesControllerTruncateTableOptions,
+  AdminTablesControllerTruncateTablePath,
+  AdminTablesControllerTruncateTableResponse,
+  AdminTablesControllerTruncateTableResponses,
+  AdminTablesControllerTruncateTableStatus200,
+  AdminTablesControllerTruncateTableStatus400,
+  AdminTablesControllerTruncateTableStatus401,
+  AdminTablesControllerTruncateTableStatus403,
+  AdminTablesControllerTruncateTableStatus404,
+} from "./AdminTablesControllerTruncateTable";
+export type {
   AdminTablesControllerUpdateRowBody,
   AdminTablesControllerUpdateRowOptions,
   AdminTablesControllerUpdateRowPath,
@@ -172,6 +196,11 @@ export type {
   AdminTablesControllerUpdateRowStatus401,
   AdminTablesControllerUpdateRowStatus403,
 } from "./AdminTablesControllerUpdateRow";
+export type {
+  AdminTruncatePreviewDto,
+  AdminTruncatePreviewDtoModeEnumKey,
+} from "./AdminTruncatePreviewDto";
+export type { AdminTruncateResultDto } from "./AdminTruncateResultDto";
 export type { AdminUserDto } from "./AdminUserDto";
 export type {
   AdminUsersControllerFindAllOptions,
@@ -397,6 +426,7 @@ export type {
   SyncControllerPushEventsStatus401,
   SyncControllerPushEventsStatus403,
 } from "./SyncControllerPushEvents";
+export type { TruncateAdminTableDto } from "./TruncateAdminTableDto";
 export type { UnpublishPublicResumeDto } from "./UnpublishPublicResumeDto";
 export type { UpdateAdminRowDto } from "./UpdateAdminRowDto";
 export type {
@@ -437,6 +467,7 @@ export {
 export { adminRowDeleteResultDtoModeEnum } from "./AdminRowDeleteResultDto";
 export { adminRowDtoFieldsKindEnum, adminRowDtoModeEnum } from "./AdminRowDto";
 export { adminRowUpdateResultDtoModeEnum } from "./AdminRowUpdateResultDto";
+export { adminTruncatePreviewDtoModeEnum } from "./AdminTruncatePreviewDto";
 export {
   adminWaitlistControllerFindAllHasAccountEnum,
   adminWaitlistControllerFindAllStatusEnum,

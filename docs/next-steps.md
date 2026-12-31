@@ -31,15 +31,16 @@ record) and move answered owner rows into the step they unblock.
 
 Fill in the last column; the next session acts on it and clears answered rows.
 
-| #   | Question                                                         | Context                                                                                                                                                                                                                     | Your answer |
-| --- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| 1   | Run the AI checks with a real key (queue 5)?                     | Add your OpenRouter key yourself in Settings → AI; the session never sees it.                                                                                                                                               |             |
-| 2   | Sign desktop updates before the next release (queue 7)?          | `go run ./cmd/release-sign keygen …`, add `UPDATER_SIGNING_KEY` as a repo secret, commit the public key ([install.md](../apps/desktop/docs/install.md#signing-updates)). Unsigned still checks the release's checksum file. |             |
-| 3   | Run a compaction dry run in production, then unpause (queue 12)? | Production job; needs your go-ahead. The schedule stays paused and `COMPACTION_DRY_RUN=true` until then.                                                                                                                    |             |
-| 4   | Still want client-side compaction (queue 14)?                    | `compactOnClient` has been an empty stub since launch; server compaction covers the log today.                                                                                                                              |             |
-| 5   | What is the 40-résumé plan called, and what does it cost?        | The code calls it `max` (`apps/sync/internal/resumes/limit.go`). Nothing sells or grants it yet, so "upgrade" has nowhere to go.                                                                                            |             |
-| 6   | Merge `feat/retire-nest` (queue 13)?                             | Merging deploys: every route goes to the Go server, and Nest stays as the way back. No database change.                                                                                                                     |             |
-| 7   | Run the three Firebase setup commands (queue 13)?                | Desktop sign-in and custom claims cannot work in production without them, and only an owner of the Firebase project can: [Firebase](firebase.md#letting-the-server-act-in-firebase-once).                                   |             |
+| #   | Question                                                         | Context                                                                                                                                                                                                                                                          | Your answer |
+| --- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| 1   | Run the AI checks with a real key (queue 5)?                     | Add your OpenRouter key yourself in Settings → AI; the session never sees it.                                                                                                                                                                                    |             |
+| 2   | Sign desktop updates before the next release (queue 7)?          | `go run ./cmd/release-sign keygen …`, add `UPDATER_SIGNING_KEY` as a repo secret, commit the public key ([install.md](../apps/desktop/docs/install.md#signing-updates)). Unsigned still checks the release's checksum file.                                      |             |
+| 3   | Run a compaction dry run in production, then unpause (queue 12)? | Production job; needs your go-ahead. The schedule stays paused and `COMPACTION_DRY_RUN=true` until then.                                                                                                                                                         |             |
+| 4   | Still want client-side compaction (queue 14)?                    | `compactOnClient` has been an empty stub since launch; server compaction covers the log today.                                                                                                                                                                   |             |
+| 5   | What is the 40-résumé plan called, and what does it cost?        | The code calls it `max` (`apps/sync/internal/resumes/limit.go`). Nothing sells or grants it yet, so "upgrade" has nowhere to go.                                                                                                                                 |             |
+| 6   | Merge `feat/retire-nest` (queue 13)?                             | Merging deploys: every route goes to the Go server, and Nest stays as the way back. No database change.                                                                                                                                                          |             |
+| 7   | Run the three Firebase setup commands (queue 13)?                | Desktop sign-in and custom claims (premium, admin, credits) cannot work in production without them, and only an owner of the Firebase project can: [Firebase](firebase.md#letting-the-server-act-in-firebase-once).                                              |             |
+| 8   | Show the Credits page in production?                             | It is hidden until the web app is built with `VITE_CREDITS_ENABLED=true`. That one setting also stops signed-in free accounts from creating résumés (`resume-credit-guard`), and nothing deducts credits yet. Showing the page alone needs a small change first. |             |
 
 ## Queue (in order)
 
@@ -118,7 +119,10 @@ Fill in the last column; the next session acts on it and clears answered rows.
     monthly wallet: `CREDIT_POLICY`, `internal/wallet`, the `/api/credits` routes,
     `resume-credit-guard` and the credits pages.
 
-11. **Server hardening.** Coordinated account deletion, revocation policy, claim reconciliation,
+11. **Server hardening.** The web app's own admin check never runs
+    (`routes/_dashboard/admin/route.tsx` is not a layout; the file should be
+    `layout.tsx`), so a non-admin sees empty admin pages; the server refuses the
+    data. Coordinated account deletion, revocation policy, claim reconciliation,
     admin ban/entitlement controls, forced-refresh retries and cache clearing.
 
 12. **Client event log** (owner input 4). Client compaction proposals (web's
@@ -129,8 +133,9 @@ Fill in the last column; the next session acts on it and clears answered rows.
 
 13. **Finish leaving Nest** (owner inputs 6 and 7). The code has moved; the record
     is [Moving from Nest to the Go server](nest-to-go.md). After the merge:
-    - Check once in the browser: a public résumé, the waitlist form and claim,
-      Repositories with a real GitHub account, and each admin page.
+    - Check once in the browser: a public résumé, the waitlist form and claim, and
+      the six [acceptance checks](nest-to-go.md#acceptance-checks) that need the
+      live system.
     - After the Firebase setup: sign in from the desktop app, then look for rows in
       `auth_claim_outbox` that are not `delivered`.
     - Confirm that public rate limits see the visitor's address behind the

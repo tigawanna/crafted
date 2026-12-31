@@ -1,8 +1,8 @@
 import type { Page } from "@playwright/test";
 import { z } from "zod";
 
-const apiOrigin = `http://127.0.0.1:${process.env.PLAYWRIGHT_API_PORT ?? 5041}`;
-const authEmulatorOrigin = "http://127.0.0.1:9199";
+export const apiOrigin = `http://127.0.0.1:${process.env.PLAYWRIGHT_API_PORT ?? 5041}`;
+export const authEmulatorOrigin = "http://127.0.0.1:9199";
 const firebaseProjectId = "test-firebase";
 
 /** Signs in through the Auth Emulator's REST API and returns a fresh ID token. */

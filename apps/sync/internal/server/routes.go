@@ -69,6 +69,8 @@ func (s *Server) routes() []route {
 
 		{pattern: "GET /api/admin/tables", admin: s.adminTables},
 		{pattern: "GET /api/admin/tables/{table}", admin: s.adminTable},
+		{pattern: "GET /api/admin/tables/{table}/truncate", admin: s.previewTruncate},
+		{pattern: "POST /api/admin/tables/{table}/truncate", admin: s.truncateAdminTable},
 		{pattern: "GET /api/admin/tables/{table}/rows/{rowKey}", admin: s.adminRow},
 		{pattern: "PATCH /api/admin/tables/{table}/rows/{rowKey}", admin: s.updateAdminRow},
 		{pattern: "DELETE /api/admin/tables/{table}/rows/{rowKey}", admin: s.deleteAdminRow},
