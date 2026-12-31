@@ -20,6 +20,10 @@ type Config struct {
 	// EmulatorHost is set only for local work against the Auth Emulator, whose
 	// tokens are unsigned.
 	EmulatorHost string
+	// FirebaseServiceAccount is the account in the Firebase project this server
+	// acts as to sign tokens and store claims. Not needed with a key file
+	// (GOOGLE_APPLICATION_CREDENTIALS) or the emulator.
+	FirebaseServiceAccount string
 	// GatewayAudience and GatewayServiceAccount are set only behind API Gateway.
 	GatewayAudience       string
 	GatewayServiceAccount string
@@ -36,11 +40,12 @@ func (c Config) BehindGateway() bool { return c.GatewayAudience != "" }
 // own function, so tests never change the real environment.
 func Load(getenv func(string) string) (Config, error) {
 	c := Config{
-		PostgresURL:           getenv("POSTGRES_URL"),
-		FirebaseProjectID:     getenv("FIREBASE_PROJECT_ID"),
-		EmulatorHost:          getenv("FIREBASE_AUTH_EMULATOR_HOST"),
-		GatewayAudience:       getenv("GATEWAY_BACKEND_AUDIENCE"),
-		GatewayServiceAccount: getenv("GATEWAY_SERVICE_ACCOUNT_EMAIL"),
+		PostgresURL:            getenv("POSTGRES_URL"),
+		FirebaseProjectID:      getenv("FIREBASE_PROJECT_ID"),
+		EmulatorHost:           getenv("FIREBASE_AUTH_EMULATOR_HOST"),
+		FirebaseServiceAccount: getenv("FIREBASE_SERVICE_ACCOUNT_EMAIL"),
+		GatewayAudience:        getenv("GATEWAY_BACKEND_AUDIENCE"),
+		GatewayServiceAccount:  getenv("GATEWAY_SERVICE_ACCOUNT_EMAIL"),
 	}
 	// errs starts as a nil slice; append works on nil and allocates on first
 	// use. Collecting every problem means one restart fixes them all.

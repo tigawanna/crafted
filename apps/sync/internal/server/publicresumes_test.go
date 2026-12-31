@@ -103,7 +103,8 @@ func TestPublishRefusesBadDocuments(t *testing.T) {
 		"missing section":  strings.Replace(good, `"summary"`, `"summery"`, 1),
 	} {
 		t.Run(name, func(t *testing.T) {
-			a := api{t: t, handler: a.handler, db: a.db} // report on this subtest
+			a := a // a copy that reports on this subtest
+			a.t = t
 			a.expect(400, "document")(a.call("POST", "/api/public-resumes", "ann", `{"sourceResumeId":"r","title":"t","document":`+document+`}`))
 		})
 	}

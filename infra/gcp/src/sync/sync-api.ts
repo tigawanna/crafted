@@ -4,6 +4,7 @@ import * as Output from "alchemy/Output";
 import * as Effect from "effect/Effect";
 import {
   FIREBASE_PROJECT_ID,
+  FIREBASE_SERVICE_ACCOUNT_EMAIL,
   FRONTEND_URL,
   GATEWAY_ACCOUNT_ID,
   GATEWAY_URL,
@@ -14,10 +15,11 @@ import { syncImage } from "../images/sync-image.ts";
 import { grantPostgresAccessor, nestSecrets, postgresUrlEnv } from "../nest/secrets.ts";
 
 /**
- * Go sync server (`apps/sync`): push, pull, résumé credits and admin stats.
+ * Go server (`apps/sync`): sync, sign-in handoff, waitlist, credits, admin.
  * Same shape as Nest: IAM on, only GatewayRuntime has `run.invoker`, and the
  * Gateway sends it the routes in `../gateway/openapi/policy.ts`.
- * Its own service account can read the Postgres secret and nothing else.
+ * Its own service account can read the Postgres secret, and may act as
+ * FIREBASE_SERVICE_ACCOUNT_EMAIL once that is set up by hand (docs/firebase.md).
  */
 export default class SyncApi extends GCP.Run.Service<SyncApi>()(
   "SyncApi",
@@ -26,6 +28,12 @@ export default class SyncApi extends GCP.Run.Service<SyncApi>()(
 
     const runtime = yield* GCP.IAM.ServiceAccount("SyncRuntime", {
       displayName: "cravfted-sync Cloud Run",
+    });
+
+    // The IAM API that signs desktop sign-in tokens; disabled by default.
+    // Same logical id as in nest-api.ts, so both services share the resource.
+    yield* GCP.ServiceUsage.ProjectService("IamCredentialsApi", {
+      service: "iamcredentials.googleapis.com",
     });
 
     const gatewayRuntime = yield* GCP.IAM.ServiceAccount("GatewayRuntime", {
@@ -61,6 +69,7 @@ export default class SyncApi extends GCP.Run.Service<SyncApi>()(
             resources: { limits: { cpu: "1", memory: "256Mi" }, cpuIdle: true },
             env: [
               { name: "FIREBASE_PROJECT_ID", value: FIREBASE_PROJECT_ID },
+              { name: "FIREBASE_SERVICE_ACCOUNT_EMAIL", value: FIREBASE_SERVICE_ACCOUNT_EMAIL },
               { name: "POSTGRES_POOL_MAX", value: "2" },
               { name: "GATEWAY_BACKEND_AUDIENCE", value: SYNC_BACKEND_AUDIENCE },
               {

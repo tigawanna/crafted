@@ -30,6 +30,16 @@ func (s *Server) routes() []route {
 		{pattern: "GET /api/sync/events", user: s.pull},
 		{pattern: "POST /api/sync/events", user: s.push},
 
+		{pattern: "POST /api/auth/desktop/code", user: s.desktopCode, perMinute: 10},
+		{pattern: "POST /api/auth/desktop/token", public: s.desktopToken, perMinute: 20},
+
+		{pattern: "POST /api/waitlist", public: s.joinWaitlist, perMinute: 5},
+		{pattern: "POST /api/waitlist/claim", user: s.claimWaitlist, perMinute: 5},
+
+		{pattern: "GET /api/credits", user: premiumOnly(s.credits)},
+		{pattern: "POST /api/credits/checks", user: premiumOnly(s.checkCredits)},
+		{pattern: "GET /api/credits/ledger", user: premiumOnly(s.creditLedger)},
+
 		{pattern: "GET /api/public-resumes/{id}", public: s.publicResume},
 		{pattern: "GET /api/public-resumes/mine", user: s.myPublicResume},
 		{pattern: "POST /api/public-resumes", user: s.publishResume},

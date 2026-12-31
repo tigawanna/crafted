@@ -65,8 +65,13 @@ call Nest `/viewer` or `/me`. Nest still receives the ID token on product APIs
 | `getIdToken`               | Fresh bearer or `null`; never in SSR HTML       |
 | `refreshClaims`            | Force refresh after entitlement changes         |
 
-Remaining client work: coordinated account deletion; GitHub REST token storage
-(Firebase sign-in does not yield it); retry only on token-expiry failures.
+GitHub sign-in or **Connect GitHub** also returns a GitHub access token. The page
+keeps it in this browser (`services/github/token-store.ts`), calls
+`api.github.com` with it directly, and drops it on sign-out. It asks for no extra
+scope, so it sees public repositories only. The server never receives it.
+
+Remaining client work: coordinated account deletion; retry only on token-expiry
+failures.
 
 ## Server identity and claims
 
@@ -74,9 +79,10 @@ Remaining client work: coordinated account deletion; GitHub REST token storage
   Postgres ID. New subjects create a user; email collisions fail closed with
   `IDENTITY_LINK_REQUIRED` (no auto-link).
 - Better Auth is gone. There is nothing to import.
-- Merge claims before `setCustomUserClaims`, stay under 1,000 bytes, deliver
-  through an idempotent outbox. SQL remains authoritative for balances and
-  expiry.
+- Merge claims before storing them, stay under 1,000 bytes, deliver through the
+  `auth_claim_outbox` table (`apps/sync/internal/claims`). A failed delivery is
+  tried again on the user's next `/api/sync/access`. SQL remains authoritative
+  for balances and expiry.
 
 Claim projection v1:
 
@@ -98,6 +104,33 @@ balances, ledger rows, or prices in the token.
 Admin user list/detail, ban↔Firebase disable, and claim editors are still
 incomplete. Postgres already holds bans and roles. Do not add Admin JSON to the
 repo; Cloud Run uses ADC.
+
+## Letting the server act in Firebase (once)
+
+Two things need rights inside the Firebase project: signing desktop sign-in
+tokens and storing claims. The server runs in another Google Cloud project
+(`cravfted`), and Firebase refuses tokens signed by an account from outside its
+own project. So the Go server borrows an account that lives inside it. Until this
+is done, desktop sign-in answers 503 `CUSTOM_TOKEN_UNAVAILABLE` and claims wait in
+`auth_claim_outbox` as `failed`.
+
+Run once, signed in to `gcloud` as an owner of both projects:
+
+```bash
+gcloud iam service-accounts create cravfted-auth --project mkulima-mdogo-92c1b --display-name "CraVfted server"
+```
+
+```bash
+gcloud projects add-iam-policy-binding mkulima-mdogo-92c1b --member "serviceAccount:cravfted-auth@mkulima-mdogo-92c1b.iam.gserviceaccount.com" --role roles/firebaseauth.admin --condition None
+```
+
+```bash
+gcloud iam service-accounts add-iam-policy-binding cravfted-auth@mkulima-mdogo-92c1b.iam.gserviceaccount.com --project mkulima-mdogo-92c1b --role roles/iam.serviceAccountTokenCreator --member "serviceAccount:$(gcloud run services describe cravfted-sync --project cravfted --region europe-west3 --format 'value(spec.template.spec.serviceAccountName)')"
+```
+
+The address is `FIREBASE_SERVICE_ACCOUNT_EMAIL` in `infra/gcp/src/gateway/names.ts`.
+No key file is created. Locally, use the Auth Emulator, or point
+`GOOGLE_APPLICATION_CREDENTIALS` at a key file outside the repo.
 
 ## Project and Console
 

@@ -1,4 +1,5 @@
 import {
+  claimWaitlistMutationOptions,
   joinWaitlistMutationOptions,
   type WaitlistSource,
 } from "@/data-access-layer/waitlist/waitlist-query-options";
@@ -39,13 +40,18 @@ export function WaitlistJoinForm({
   const [joined, setJoined] = useState(false);
   const websiteRef = useRef<HTMLInputElement>(null);
   const auth = useAuth();
+  const claimMutation = useMutation(claimWaitlistMutationOptions);
   const joinMutation = useMutation({
     ...joinWaitlistMutationOptions,
     async onSuccess() {
       setJoined(true);
       onJoined?.();
       if (auth.status !== "authenticated" || !auth.user?.emailVerified) return;
+      // Joining is anonymous on the server, so a signed-in person's place is
+      // claimed separately. Nothing to claim if they typed another address.
       try {
+        const { claimed } = await claimMutation.mutateAsync();
+        if (!claimed) return;
         await refreshWaitlistAccess({ requireCredits: true });
       } catch (error: unknown) {
         toast.error("Joined, but premium access could not be refreshed", {

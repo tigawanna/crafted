@@ -10,8 +10,12 @@ import (
 	"github.com/pocketbase/dbx"
 	"github.com/tigawanna/crafted/apps/sync/internal/account"
 	"github.com/tigawanna/crafted/apps/sync/internal/auth"
+	"github.com/tigawanna/crafted/apps/sync/internal/claims"
 	"github.com/tigawanna/crafted/apps/sync/internal/events"
+	"github.com/tigawanna/crafted/apps/sync/internal/handoff"
 	"github.com/tigawanna/crafted/apps/sync/internal/publicresumes"
+	"github.com/tigawanna/crafted/apps/sync/internal/waitlist"
+	"github.com/tigawanna/crafted/apps/sync/internal/wallet"
 )
 
 // Requests per user (or per address, on public routes) per minute.
@@ -27,19 +31,47 @@ type Server struct {
 	log      events.Log
 	limiter  *limiter
 
+	claims    claims.Service
+	handoff   handoff.Service
 	published publicresumes.Store
+	waitlist  waitlist.Service
+	wallet    wallet.Service
 }
 
-// New builds the HTTP handler. origins are the web apps allowed to call it.
-func New(db *dbx.DB, authenticator auth.Authenticator, origins []string) (http.Handler, error) {
+// Firebase is what the server changes in Firebase. An interface can be built
+// from others: this one has the methods of both.
+type Firebase interface {
+	claims.Firebase
+	handoff.Signer
+}
+
+// Options is everything the server is built from.
+type Options struct {
+	DB       *dbx.DB
+	Auth     auth.Authenticator
+	Firebase Firebase
+	// Origins are the web apps allowed to call the server.
+	Origins []string
+	// Production refuses what only development builds may do.
+	Production bool
+}
+
+// New builds the HTTP handler.
+func New(options Options) (http.Handler, error) {
+	db, origins := options.DB, options.Origins
+	projection := claims.Service{DB: db, Firebase: options.Firebase}
 	s := &Server{
 		db:       db,
-		auth:     authenticator,
+		auth:     options.Auth,
 		accounts: account.Service{DB: db},
 		log:      events.Log{DB: db},
 		limiter:  newLimiter(requestsPerMinute, time.Minute),
 
+		claims:    projection,
+		handoff:   handoff.Service{DB: db, Signer: options.Firebase, Production: options.Production},
 		published: publicresumes.Store{DB: db},
+		waitlist:  waitlist.Service{DB: db, Claims: projection},
+		wallet:    wallet.Service{DB: db, Claims: projection},
 	}
 
 	// Since Go 1.22 the standard router matches the method and path together,

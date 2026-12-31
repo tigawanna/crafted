@@ -20,10 +20,12 @@ import (
 	"github.com/tigawanna/crafted/apps/sync/internal/auth"
 	"github.com/tigawanna/crafted/apps/sync/internal/config"
 	"github.com/tigawanna/crafted/apps/sync/internal/database"
+	"github.com/tigawanna/crafted/apps/sync/internal/firebase"
 	"github.com/tigawanna/crafted/apps/sync/internal/server"
 )
 
 func main() {
+	time.Local = time.UTC // every timestamp in an answer or a log line ends in Z
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
 	// run returns an error instead of exiting, so its deferred cleanup runs:
 	// os.Exit skips defer.
@@ -44,7 +46,13 @@ func run() error {
 	}
 	defer db.Close()
 
-	handler, err := server.New(db, authenticator(settings), settings.TrustedOrigins)
+	handler, err := server.New(server.Options{
+		DB:         db,
+		Auth:       authenticator(settings),
+		Firebase:   firebase.New(settings.FirebaseProjectID, settings.EmulatorHost, settings.FirebaseServiceAccount),
+		Origins:    settings.TrustedOrigins,
+		Production: settings.BehindGateway(),
+	})
 	if err != nil {
 		return err
 	}

@@ -37,6 +37,9 @@ func refusal(user account.Account) string {
 
 // access is the check clients make before each sync, and the credit balance.
 func (s *Server) access(w http.ResponseWriter, r *http.Request, user account.Account) {
+	// Claims that Firebase did not take earlier get another try here: every
+	// client makes this call, and Cloud Run gives no time between requests.
+	s.claims.Deliver(r.Context(), user.ID)
 	if reason := refusal(user); reason != "" {
 		writeJSON(w, http.StatusOK, accessResponse{Reason: &reason})
 		return

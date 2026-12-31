@@ -11,6 +11,13 @@ export const API_PREFIX = "/api";
 export const SYNC_SERVER_PATHS: ReadonlySet<string> = new Set([
   "/health",
   "/ready",
+  "/api/auth/desktop/code",
+  "/api/auth/desktop/token",
+  "/api/waitlist",
+  "/api/waitlist/claim",
+  "/api/credits",
+  "/api/credits/checks",
+  "/api/credits/ledger",
   "/api/public-resumes",
   "/api/public-resumes/mine",
   "/api/public-resumes/unpublish",

@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -32,20 +33,44 @@ func (fakeAuth) Authenticate(_ context.Context, header http.Header) (auth.Identi
 	}, nil
 }
 
+// fakeFirebase remembers what the server would have sent to Firebase.
+type fakeFirebase struct {
+	claims map[string]string
+	down   bool
+}
+
+func (f *fakeFirebase) CustomToken(_ context.Context, uid string) (string, error) {
+	if f.down {
+		return "", errors.New("firebase is down")
+	}
+	return "token-for-" + uid, nil
+}
+
+func (f *fakeFirebase) SetClaims(_ context.Context, uid string, claims map[string]any) error {
+	if f.down {
+		return errors.New("firebase is down")
+	}
+	encoded, err := json.Marshal(claims)
+	f.claims[uid] = string(encoded)
+	return err
+}
+
 type api struct {
-	t       *testing.T
-	handler http.Handler
-	db      *dbx.DB
+	t        *testing.T
+	handler  http.Handler
+	db       *dbx.DB
+	firebase *fakeFirebase
 }
 
 func newAPI(t *testing.T) api {
 	t.Helper()
 	db := testdb.Open(t)
-	handler, err := New(db, fakeAuth{}, []string{webApp})
+	firebase := &fakeFirebase{claims: map[string]string{}}
+	handler, err := New(Options{DB: db, Auth: fakeAuth{}, Firebase: firebase, Origins: []string{webApp}, Production: true})
 	if err != nil {
 		t.Fatal(err)
 	}
-	return api{t: t, handler: handler, db: db}
+	return api{t: t, handler: handler, db: db, firebase: firebase}
 }
 
 // call sends a request and returns the status and the body without its newline.
