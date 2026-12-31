@@ -30,7 +30,7 @@ function SyncControls() {
   const enabled = settingsRows?.[0]?.syncEnabled ?? false;
   const status = useQuery(storeStatusQueryOptions);
   // The server's last sync preflight answer (cached in Go; this never asks the server).
-  const paused = useQuery(syncScheduleQueryOptions).data?.paused;
+  const { paused, resumes } = useQuery(syncScheduleQueryOptions).data ?? {};
   const toggle = useMutation({
     mutationFn: (next: boolean) => setManagedSync({ db, client: goStoreClient, enabled: next }),
     onError(err: unknown) {
@@ -83,6 +83,14 @@ function SyncControls() {
         >
           Sync is paused. {paused} Your changes stay on this computer and upload once sync is
           allowed.
+        </p>
+      ) : null}
+      {resumes ? (
+        <p className="text-sm text-base-content/70" data-test="desktop-resume-usage">
+          {resumes.used} of {resumes.limit} résumés synced.
+          {resumes.used >= resumes.limit
+            ? " Résumé limit reached. New ones stay on this computer until you delete a résumé or upgrade for more."
+            : null}
         </p>
       ) : null}
       <div className="flex items-center gap-2">

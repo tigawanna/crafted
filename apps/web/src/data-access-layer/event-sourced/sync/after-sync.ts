@@ -5,6 +5,7 @@ import { compactOnClient } from "@/modules/sync/client/compaction/sync-compactio
 import { subscribeSyncComplete, type AppDb } from "../collection";
 import { mergeEventHistory, squashLocalEvents } from "../resume/event-history";
 import { wipeLocalDatabase } from "../recovery/local-reset";
+import { retryRefusedResumes } from "./resume-limit";
 
 /** Synced events older than this leave the device entirely; the server keeps its own copy. */
 const LOCAL_EVENT_HORIZON_MS = 7 * 24 * 60 * 60 * 1000;
@@ -32,7 +33,8 @@ export function waitForAfterSync(): Promise<void> {
 
 /**
  * A server whose log was rebuilt wipes this device (when nothing is unsent).
- * After a clean sync this device may plan and propose a library compaction;
+ * After a clean sync, résumés the server refused for the plan's limit are sent
+ * again if there is room now. This device may also plan and propose a library compaction;
  * synced events replaced by a later event for the same row are squashed once
  * they leave the retention window, and anything past the horizon is pruned.
  * Restore can reach back as far as what is left.
@@ -45,6 +47,11 @@ async function runAfterSync({ db, result }: { db: AppDb; result: SyncResult }) {
   }
   if (result.deferred || result.errors.length > 0) return;
 
+  try {
+    await retryRefusedResumes({ db });
+  } catch (err: unknown) {
+    console.warn("[sync] could not resend résumés held back by the limit", err);
+  }
   try {
     await compactOnClient(db);
   } catch (err: unknown) {

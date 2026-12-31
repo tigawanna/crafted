@@ -17,6 +17,9 @@ type SyncSchedule struct {
 	// Paused says why the server refused sync at the last check ("" when it
 	// didn't). Read from the cached answer: this poll never asks the server.
 	Paused string `json:"paused"`
+	// Resumes is the credit balance from the same cached answer (nil before
+	// the first check).
+	Resumes *ResumeUsage `json:"resumes"`
 }
 
 // SyncSchedule is an exported method on a registered Wails service, so Wails
@@ -37,7 +40,9 @@ func (s *Service) SyncSchedule() SyncSchedule {
 	enabled, err := db.engine.SyncEnabled(context.Background())
 	schedule.Active = err == nil && enabled
 	if check := s.usesAccessCheck(); check != nil && schedule.Active {
-		if access := check.snapshot(); access.Checked && !access.Allowed {
+		access := check.snapshot()
+		schedule.Resumes = access.Resumes
+		if access.Checked && !access.Allowed {
 			schedule.Active = false
 			schedule.Paused = access.Message
 		}

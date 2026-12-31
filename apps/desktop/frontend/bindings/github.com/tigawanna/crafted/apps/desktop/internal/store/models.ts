@@ -87,6 +87,15 @@ export interface ResetResult {
 }
 
 /**
+ * ResumeUsage is the user's credit balance: résumés held on the server against
+ * the number their plan allows.
+ */
+export interface ResumeUsage {
+    "used": number;
+    "limit": number;
+}
+
+/**
  * SwitchResult reports a server change.
  */
 export interface SwitchResult {
@@ -129,6 +138,12 @@ export interface SyncSchedule {
      * didn't). Read from the cached answer: this poll never asks the server.
      */
     "paused": string;
+
+    /**
+     * Resumes is the credit balance from the same cached answer (nil before
+     * the first check).
+     */
+    "resumes": ResumeUsage | null;
 }
 
 /**

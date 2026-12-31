@@ -9,7 +9,14 @@ import (
 	"time"
 )
 
-// SyncAccess is Nest's answer to "may this user sync right now?"
+// ResumeUsage is the user's credit balance: résumés held on the server against
+// the number their plan allows.
+type ResumeUsage struct {
+	Used  int `json:"used"`
+	Limit int `json:"limit"`
+}
+
+// SyncAccess is the server's answer to "may this user sync right now?"
 // (GET /api/sync/access). Checked is false before the first answer.
 //
 // The `json:"..."` text after each field is a struct tag: metadata that
@@ -20,6 +27,9 @@ type SyncAccess struct {
 	Allowed bool   `json:"allowed"`
 	Reason  string `json:"reason"`  // "" when allowed
 	Message string `json:"message"` // a sentence for the UI; "" when allowed
+	// Resumes is a pointer so it can be absent: nil when refused, or from a
+	// server that does not count résumés.
+	Resumes *ResumeUsage `json:"resumes"`
 }
 
 var accessMessages = map[string]string{
@@ -86,15 +96,16 @@ func fetchAccess(ctx context.Context, client *http.Client, url string, token fun
 	// An anonymous struct: a one-off type for decoding, with no name needed.
 	// *string tells "null" (nil) apart from a missing or empty reason.
 	var body struct {
-		Allowed bool    `json:"allowed"`
-		Reason  *string `json:"reason"`
+		Allowed bool         `json:"allowed"`
+		Reason  *string      `json:"reason"`
+		Resumes *ResumeUsage `json:"resumes"`
 	}
 	if err := json.NewDecoder(response.Body).Decode(&body); err != nil {
 		// %w wraps err, so callers can still match it with errors.Is / errors.As.
 		return SyncAccess{}, fmt.Errorf("store: sync access check: %w", err)
 	}
 	if body.Allowed {
-		return SyncAccess{Checked: true, Allowed: true}, nil
+		return SyncAccess{Checked: true, Allowed: true, Resumes: body.Resumes}, nil
 	}
 	reason := "PREMIUM_REQUIRED"
 	if body.Reason != nil {

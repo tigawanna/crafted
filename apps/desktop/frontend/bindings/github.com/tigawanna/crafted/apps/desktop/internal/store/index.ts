@@ -16,6 +16,7 @@ export type {
     Match,
     Op,
     ResetResult,
+    ResumeUsage,
     SwitchResult,
     SyncSchedule,
     SyncSummary,
