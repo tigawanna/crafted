@@ -68,9 +68,9 @@ Fill in the last column; the next session acts on it and clears answered rows.
      a restart; sign-out clears the keychain entry.
 
 3. **Live production checks.**
-   - Sync server, right after its first deploy: a signed-in web and desktop
-     sync through the Gateway, preflight from the web origin, the balance in
-     Settings, admin stats, and a cold start after 15 idle minutes. Way back:
+   - Sync server (live; web sync and preflight checked 2026-12-31): a signed-in
+     desktop sync through the Gateway, the balance in Settings, admin stats
+     signed in, and a cold start after 15 idle minutes. Way back:
      `docs/deployment.md`, Rollback.
    - Sync preflight: a verified account syncs; an unverified one is told why
      before any push.

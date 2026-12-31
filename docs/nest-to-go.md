@@ -122,8 +122,8 @@ Each step is its own commit, so each can be merged and deployed alone. Nest stay
 deployed until step 8: to undo a step, remove its paths from `SYNC_SERVER_PATHS`
 and deploy. **Every merge to `main` deploys, so every one needs a go-ahead.**
 
-0. **Deploy the Go server that exists.** Merged to `main` on 2026-12-31; the live
-   checks in next steps, item 3, are still to do.
+0. **Deploy the Go server that exists.** Live since 2026-12-31; a signed-in web
+   sync goes through it. The other live checks are in next steps, item 3.
 1. **API description in the repo.** Add `openapi.yaml`, point the Gateway and
    Kubb at it, and stop dropping `/api/auth/desktop/*`. Desktop sign-in starts
    working, still on Nest. Nothing moves yet.
