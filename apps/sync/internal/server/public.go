@@ -18,11 +18,7 @@ const anonymousFlood = 20
 // API Gateway checks no token here, so whatever identity headers arrive were
 // written by the caller. They are deleted before the handler runs: it cannot
 // trust what it cannot see.
-func (s *Server) open(own *limiter, next http.HandlerFunc) http.HandlerFunc {
-	perAddress := own
-	if perAddress == nil {
-		perAddress = newLimiter(requestsPerMinute, s.limiter.window)
-	}
+func (s *Server) open(perAddress *limiter, next http.HandlerFunc) http.HandlerFunc {
 	everyone := newLimiter(perAddress.max*anonymousFlood, perAddress.window)
 	return func(w http.ResponseWriter, r *http.Request) {
 		auth.RemoveIdentity(r.Header)

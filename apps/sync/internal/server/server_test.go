@@ -147,6 +147,10 @@ func TestBadPushes(t *testing.T) {
 		"unknown type":      "[" + strings.Replace(good, `"insert"`, `"upsert"`, 1) + "]",
 		"payload is a list": "[" + strings.Replace(good, `{"id":"r"}`, `[]`, 1) + "]",
 		"key is an object":  "[" + strings.Replace(good, `"key":"r"`, `"key":{}`, 1) + "]",
+		"no key":            "[" + strings.Replace(good, `"key":"r",`, ``, 1) + "]",
+		"key is null":       "[" + strings.Replace(good, `"key":"r"`, `"key":null`, 1) + "]",
+		"no schema version": "[" + strings.Replace(good, `"schemaVersion":1,`, ``, 1) + "]",
+		"no timestamp":      "[" + strings.Replace(good, `"timestamp":1,`, ``, 1) + "]",
 		"no transaction id": "[" + strings.Replace(good, `"txId":"e"`, `"txId":""`, 1) + "]",
 	} {
 		t.Run(name, func(t *testing.T) { a.expect(400, `"statusCode":400`)(a.call("POST", log, "pro", body)) })
@@ -248,6 +252,26 @@ func TestLimiter(t *testing.T) {
 	if _, ok := short.allow("ben"); !ok || len(short.windows) != 1 {
 		t.Fatalf("expired windows were kept: %v", short.windows)
 	}
+}
+
+// Each route counts on its own, as in Nest.
+func TestEachRouteHasItsOwnBudget(t *testing.T) {
+	a := newAPI(t)
+	testdb.AddUser(t, a.db, "pro", "pro")
+	testdb.AddUser(t, a.db, "ben", "pro")
+	const access = "/api/sync/access"
+	for range requestsPerMinute {
+		a.expect(200, "allowed")(a.call("GET", access, "pro", ""))
+	}
+	a.expect(429, "Too many requests")(a.call("GET", access, "pro", ""))
+	a.expect(200, "events")(a.call("GET", "/api/sync/events", "pro", ""))       // another route
+	a.expect(200, "confirmed")(a.call("POST", "/api/sync/events", "pro", "[]")) // same path, another method
+	a.expect(200, "allowed")(a.call("GET", access, "ben", ""))                  // another user
+
+	for range 5 { // perMinute in routes.go
+		a.expect(200, "claimed")(a.call("POST", "/api/waitlist/claim", "pro", ""))
+	}
+	a.expect(429, "Too many requests")(a.call("POST", "/api/waitlist/claim", "pro", ""))
 }
 
 // The web app reads these through a client generated from Nest's DTO.

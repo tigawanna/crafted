@@ -25,6 +25,42 @@ type Event struct {
 	ClientID      string          `json:"clientId"`
 	SchemaVersion int32           `json:"schemaVersion"`
 	Timestamp     int64           `json:"timestamp"`
+
+	// missing names a required field the JSON did not have. Lowercase fields are
+	// private to this package, and encoding/json never touches them.
+	missing string
+}
+
+// UnmarshalJSON is called by encoding/json for every Event it decodes. It
+// notices fields that are absent: on its own, encoding/json leaves those at
+// their zero value, so an edit without a key would be stored under the key "".
+func (e *Event) UnmarshalJSON(data []byte) error {
+	// A new type made from Event has its fields but not its methods. Decoding
+	// into Event itself would call this method again, forever.
+	type fields Event
+	// Embedding *fields decodes everything straight into e, except the three
+	// names repeated here: the outer field wins. A pointer can be nil, which is
+	// how "absent" (or null) differs from "" and 0.
+	wire := struct {
+		*fields
+		Key           *Key   `json:"key"`
+		SchemaVersion *int32 `json:"schemaVersion"`
+		Timestamp     *int64 `json:"timestamp"`
+	}{fields: (*fields)(e)}
+	if err := json.Unmarshal(data, &wire); err != nil {
+		return err
+	}
+	switch {
+	case wire.Key == nil:
+		e.missing = "key"
+	case wire.SchemaVersion == nil:
+		e.missing = "schemaVersion"
+	case wire.Timestamp == nil:
+		e.missing = "timestamp"
+	default:
+		e.Key, e.SchemaVersion, e.Timestamp = *wire.Key, *wire.SchemaVersion, *wire.Timestamp
+	}
+	return nil
 }
 
 // Key is a row id. Clients may send a string or a number; the log stores text.
@@ -55,6 +91,8 @@ func Validate(batch []Event) error {
 			return fmt.Errorf("event %d: eventId, txId and clientId are required", i)
 		case event.CollectionID == "":
 			return fmt.Errorf("event %d: collectionId is required", i)
+		case event.missing != "":
+			return fmt.Errorf("event %d: %s is required", i, event.missing)
 		case !slices.Contains(eventTypes, event.Type):
 			return fmt.Errorf("event %d: type must be insert, update or delete", i)
 		case !isObject(event.Payload):

@@ -19,18 +19,18 @@ import (
 	"github.com/tigawanna/crafted/apps/sync/internal/wallet"
 )
 
-// Requests per user (or per address, on public routes) per minute.
+// Requests per minute to one route, by one user (or one address, on public
+// routes). A route can set its own number in routes.go.
 const requestsPerMinute = 100
 
 // Server holds what the handlers share. Handlers run at the same time in
 // separate goroutines; everything here is either read-only or, like dbx.DB
-// and the limiter, safe to use from many at once.
+// and the limiters the routes hold, safe to use from many at once.
 type Server struct {
 	db       *dbx.DB
 	auth     auth.Authenticator
 	accounts account.Service
 	log      events.Log
-	limiter  *limiter
 
 	admin     admin.Store
 	claims    claims.Service
@@ -67,7 +67,6 @@ func New(options Options) (http.Handler, error) {
 		auth:     options.Auth,
 		accounts: account.Service{DB: db},
 		log:      events.Log{DB: db},
-		limiter:  newLimiter(requestsPerMinute, time.Minute),
 
 		admin:     admin.Store{DB: db},
 		claims:    projection,

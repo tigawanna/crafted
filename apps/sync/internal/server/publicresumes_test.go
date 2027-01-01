@@ -118,9 +118,8 @@ func TestPublicRoutesIgnoreForgedIdentity(t *testing.T) {
 		if route.public == nil {
 			continue
 		}
-		s := &Server{limiter: newLimiter(1000, 1)}
 		seen := false
-		handler := s.open(nil, func(_ http.ResponseWriter, r *http.Request) {
+		handler := (&Server{}).open(newLimiter(1000, time.Minute), func(_ http.ResponseWriter, r *http.Request) {
 			seen = true
 			if len(r.Header.Values("X-Apigateway-Api-Userinfo"))+len(r.Header.Values("Authorization")) != 0 {
 				t.Errorf("%s can see the caller's identity headers", route.pattern)

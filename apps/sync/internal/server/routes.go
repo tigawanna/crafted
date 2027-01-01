@@ -20,7 +20,7 @@ type route struct {
 	user userHandler
 	// admin also needs the admin role.
 	admin userHandler
-	// perMinute is a budget for this route alone, on top of the shared one.
+	// perMinute is this route's request budget; 0 means requestsPerMinute.
 	perMinute int
 }
 
@@ -79,17 +79,20 @@ func (s *Server) routes() []route {
 
 // handler puts the checks a route asks for in front of it.
 func (s *Server) handler(route route) http.HandlerFunc {
-	var own *limiter // nil: the shared budget is the only one
-	if route.perMinute > 0 {
-		own = newLimiter(route.perMinute, time.Minute)
+	perMinute := route.perMinute
+	if perMinute == 0 {
+		perMinute = requestsPerMinute
 	}
+	// Every route gets its own limiter, as in Nest, so that a page that loads
+	// many lists, or a long first sync, does not block the user's other calls.
+	budget := newLimiter(perMinute, time.Minute)
 	switch {
 	case route.public != nil:
-		return s.open(own, route.public)
+		return s.open(budget, route.public)
 	case route.admin != nil:
-		return s.signedIn(own, adminOnly(route.admin))
+		return s.signedIn(budget, adminOnly(route.admin))
 	default:
-		return s.signedIn(own, route.user)
+		return s.signedIn(budget, route.user)
 	}
 }
 

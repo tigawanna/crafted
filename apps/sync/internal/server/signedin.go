@@ -17,8 +17,8 @@ type userHandler func(w http.ResponseWriter, r *http.Request, user account.Accou
 // limit, loads the account and refuses banned ones. It returns a closure, a
 // function that keeps using s and next after signedIn itself has returned.
 //
-// own is the route's own budget, or nil when it only has the shared one.
-func (s *Server) signedIn(own *limiter, next userHandler) http.HandlerFunc {
+// budget counts this route's requests per user.
+func (s *Server) signedIn(budget *limiter, next userHandler) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		identity, err := s.auth.Authenticate(r.Context(), r.Header)
 		if err != nil {
@@ -27,15 +27,9 @@ func (s *Server) signedIn(own *limiter, next userHandler) http.HandlerFunc {
 			return
 		}
 		// Before any database work, so a runaway client costs no queries.
-		if wait, ok := s.limiter.allow(identity.UID); !ok {
+		if wait, ok := budget.allow(identity.UID); !ok {
 			tooManyRequests(w, wait)
 			return
-		}
-		if own != nil {
-			if wait, ok := own.allow(identity.UID); !ok {
-				tooManyRequests(w, wait)
-				return
-			}
 		}
 		user, err := s.accounts.Resolve(r.Context(), identity)
 		switch {

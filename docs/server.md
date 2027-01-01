@@ -22,8 +22,9 @@ checks it on the others; how is in [Firebase](firebase.md#topology).
 The first call of a new Firebase account creates its `user` row. The link is
 `(firebase, uid)` → `user.id`; accounts are never joined by email address.
 
-Every signed-in user has a request budget per minute, and public routes have one
-per address plus one for everybody together. The counters are in memory, so with
+Every route has its own request budget per minute: 100 for each signed-in user,
+unless `routes.go` sets another number. Public routes count per address, and also
+have a budget for everybody together. The counters are in memory, so with
 two instances the real limit is up to twice as high.
 
 ## Plans and claims
