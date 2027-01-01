@@ -2,9 +2,9 @@
   "lockfileVersion": 1,
   "inputs": {
     "nest-api": {
-      "hash": "378008031108d713510577c3d542b51bca551ecd2c754cc403550427c58394af",
+      "hash": "2a2bd7e972fd1a8235243aa2096696f0dfda91973bedc12d99b7c4a4858de07d",
       "sources": [
-        "../sync/api/openapi.yaml"
+        "../go-api/api/openapi.yaml"
       ]
     }
   },

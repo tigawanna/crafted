@@ -82,7 +82,7 @@ export class SyncCompactionService {
 
 /**
  * Compaction rewrites résumés; it must not add one, because the plan's résumé
- * limit is only checked on a push (apps/sync). An op for a résumé the user does
+ * limit is only checked on a push (apps/go-api). An op for a résumé the user does
  * not hold was planned from an old copy, so the proposal is stale.
  */
 async function holdsEveryResume({

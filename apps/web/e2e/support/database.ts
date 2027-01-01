@@ -64,7 +64,7 @@ export async function getUserIdByEmail(email: string) {
 
 /**
  * Gives a test user an active premium entitlement, as an admin grant would.
- * Managed sync needs premium (`apps/sync/internal/account`).
+ * Managed sync needs premium (`apps/go-api/internal/account`).
  */
 export async function grantPremium(userId: string) {
   await queryServerDb(

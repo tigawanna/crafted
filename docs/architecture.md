@@ -1,7 +1,7 @@
 # Technical architecture
 
 > **Runtime status (2026-12-31):** Hosting serves the web app; the API is one Go
-> server (`apps/sync`) on Cloud Run behind API Gateway,
+> server (`apps/go-api`) on Cloud Run behind API Gateway,
 > deployed by Alchemy from `infra/gcp` on pushes to `main`. Pulumi in
 > `infra/experimental-gcp-pulumi` is an unused experiment. See
 > [Firebase](firebase.md), [Deployment](deployment.md), and
@@ -92,7 +92,7 @@ Serverless Postgres (Neon) — user, entitlements, sync_event
 Local/dev skips Gateway: the server verifies the Firebase ID token itself.
 
 All product HTTP is under `/api` except `/health` and `/ready`. The API is
-described in `apps/sync/api/openapi.yaml`, which makes the Gateway config and the
+described in `apps/go-api/api/openapi.yaml`, which makes the Gateway config and the
 web client in `apps/web/src/services/nest/generated`. The server has no AI
 routes: the assistants run in the page with the user's own key.
 
@@ -129,7 +129,7 @@ Firebase (or equivalent) identity in front of the API.
 | Path                            | Role                                |
 | ------------------------------- | ----------------------------------- |
 | `apps/web`                      | UI, routes, local collections, PDF  |
-| `apps/sync`                     | The API (Go), compaction job        |
+| `apps/go-api`                   | The API (Go), compaction job        |
 | `apps/nest`                     | The old API, about to be removed    |
 | `apps/desktop`                  | Wails desktop app (Go + React)      |
 | `infra/gcp`                     | **Production GCP** (Alchemy)        |

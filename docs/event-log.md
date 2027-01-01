@@ -7,17 +7,17 @@ Compaction is a job in the same Go program: `sync compact`.
 
 | Layer   | Path                                    | Role                             |
 | ------- | --------------------------------------- | -------------------------------- |
-| Compact | `apps/sync/internal/compaction/`        | Delete plan, checkpoints, locks  |
-| Push    | `apps/sync/internal/events/`            | Authenticated append + sequence  |
-| Credits | `apps/sync/internal/resumes/`           | How many résumés a user may hold |
-| Job     | `apps/sync/main.go`, `compact`          | Weekly Cloud Run job             |
-| Admin   | `apps/sync/internal/server/squash.go`   | Manual / dry-run HTTP squash     |
+| Compact | `apps/go-api/internal/compaction/`      | Delete plan, checkpoints, locks  |
+| Push    | `apps/go-api/internal/events/`          | Authenticated append + sequence  |
+| Credits | `apps/go-api/internal/resumes/`         | How many résumés a user may hold |
+| Job     | `apps/go-api/main.go`, `compact`        | Weekly Cloud Run job             |
+| Admin   | `apps/go-api/internal/server/squash.go` | Manual / dry-run HTTP squash     |
 | SQL     | `packages/db` migrations `0003`, `0004` | Projection functions, unused     |
 
 ```mermaid
 flowchart LR
   device[Device OPFS log]
-  sync[Go sync server POST /api/sync/events]
+  sync[Go API POST /api/sync/events]
   pg[(sync_event)]
   job[Cloud Run Job]
   device -->|push JWT| sync
@@ -153,7 +153,7 @@ key: that user's push, sequence assignment, and squash are one-at-a-time.
 **Compaction tries** (`pg_try_advisory_xact_lock`). A busy user is skipped,
 not blocked for the whole job.
 
-The code is `tryLock` in `apps/sync/internal/compaction/compaction.go`.
+The code is `tryLock` in `apps/go-api/internal/compaction/compaction.go`.
 
 **Admin row edits** take the **exclusive**
 global lock. Shared push/compaction cannot run in that window, so events
@@ -291,7 +291,7 @@ database.
 | Admin `POST …/squash` | A request, stopped after 40 seconds            |
 
 ```bash
-cd apps/sync && POSTGRES_URL="$POSTGRES_URL" COMPACTION_DRY_RUN=true go run . compact
+cd apps/go-api && POSTGRES_URL="$POSTGRES_URL" COMPACTION_DRY_RUN=true go run . compact
 ```
 
 `COMPACTION_DRY_RUN` must be exactly `false` before the job deletes anything.

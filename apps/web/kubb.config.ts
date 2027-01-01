@@ -11,7 +11,7 @@ const include = ["auth", "public-resumes", "credits", "waitlist", "admin", "sync
 
 export default defineConfig({
   name: "nest-api",
-  input: "../sync/api/openapi.yaml",
+  input: "../go-api/api/openapi.yaml",
   output: {
     path: "./src/services/nest/generated",
     clean: true,

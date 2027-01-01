@@ -11,7 +11,7 @@ experiment; never apply it.
 explicit approval.** Production is live: Hosting and the Alchemy stack deploy
 from `main` through GitHub Actions; feature branches never deploy.
 
-The API is one Go server (`apps/sync`). The old Nest service is still deployed,
+The API is one Go server (`apps/go-api`). The old Nest service is still deployed,
 without traffic, until it is removed ([plan](nest-to-go.md)).
 
 ```text
@@ -40,10 +40,10 @@ bind `allUsers`. The web app is **not** a Cloud Run service.
 
 ## 2. Server environment and database
 
-Copy `apps/sync/.env.example` → `apps/sync/.env`. Shell values win over the
+Copy `apps/go-api/.env.example` → `apps/go-api/.env`. Shell values win over the
 file. An existing `apps/nest/.env` works too: copy it over.
 
-Run it with `sh apps/sync/scripts/dev.sh` (needs Go), or everything with
+Run it with `sh apps/go-api/scripts/dev.sh` (needs Go), or everything with
 `pnpm dev`. Leave `GATEWAY_*` empty locally: the server then checks the Firebase
 token itself.
 
@@ -75,7 +75,7 @@ cutover if you ever turn projection on.
 
 From the repo root, Docker running, `gcloud` logged in. `pnpm gcp:images:push`
 builds `apps/nest/Dockerfile` (repo-root context, `linux/amd64`), the Go sync
-server (`apps/sync/Dockerfile`) and the spend-guard image, and pushes them to Artifact Registry (`nest` repository in
+server (`apps/go-api/Dockerfile`) and the spend-guard image, and pushes them to Artifact Registry (`nest` repository in
 the stack's region). Push one image at a time if a push dies.
 
 ```bash
@@ -95,7 +95,7 @@ pnpm gcp:deploy   # explicit approval
 
 Gateway policy (which operations are public) is
 `infra/gcp/src/gateway/openapi/policy.ts`; review it when public routes change.
-The routes themselves come from `apps/sync/api/openapi.yaml`.
+The routes themselves come from `apps/go-api/api/openapi.yaml`.
 The weekly compactor schedule stays paused and `COMPACTION_DRY_RUN=true` until
 a dry run and a failure alert exist.
 

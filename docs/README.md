@@ -43,7 +43,7 @@ only.
 
 These stay next to the code they describe:
 
-- [Server README](../apps/sync/README.md) — the Go API: routes, folders, rules,
+- [Server README](../apps/go-api/README.md) — the Go API: routes, folders, rules,
   how to run and test it
 - [AI implementation map (`@repo/ai-chat`)](../packages/ai-chat/README.md)
 - [Desktop store data flow](../apps/desktop/internal/store/README.md)

@@ -3,7 +3,7 @@ import { refreshResumeUsage, type ResumeUsage } from "@/modules/sync/client/acce
 import type { DeadLetterEntry } from "event-sourced-collection";
 import type { AppDb } from "../collection";
 
-/** Failure code from the sync server (`CodeResumeLimit` in apps/sync). */
+/** Failure code from the sync server (`CodeResumeLimit` in apps/go-api). */
 export const RESUME_LIMIT_CODE = "RESUME_LIMIT";
 
 type RefusedEvent = Pick<DeadLetterEntry, "eventId" | "key" | "code" | "timestamp">;

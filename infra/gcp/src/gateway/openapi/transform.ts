@@ -10,7 +10,7 @@ import {
 export type GatewayBackend = { address: string; audience: string; timeoutSeconds: number };
 
 /**
- * API description (`apps/sync/api/openapi.yaml`) → Gateway spec: Firebase
+ * API description (`apps/go-api/api/openapi.yaml`) → Gateway spec: Firebase
  * security, `/api` prefix, Nest and sync backends.
  */
 export type GatewayOpenApiConfig = {

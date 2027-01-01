@@ -1,6 +1,6 @@
 /**
  * Writes made-up event logs with the plan this package makes for each, for the
- * Go port to compare itself against (`apps/sync/internal/compaction`). Both must
+ * Go port to compare itself against (`apps/go-api/internal/compaction`). Both must
  * choose the same events to delete.
  *
  * Run: `pnpm --filter @repo/event-log exec tsx scripts/plan-fixtures.ts`
@@ -66,7 +66,7 @@ function makeCase({ seed }: { seed: number }) {
 }
 
 const outFile = fileURLToPath(
-  new URL("../../../apps/sync/internal/compaction/testdata/plans.json", import.meta.url),
+  new URL("../../../apps/go-api/internal/compaction/testdata/plans.json", import.meta.url),
 );
 const cases = Array.from({ length: CASES }, (_, index) => makeCase({ seed: index + 1 }));
 writeFileSync(outFile, JSON.stringify({ before: BEFORE, cases }));

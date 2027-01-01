@@ -14,7 +14,7 @@ and runs the same AI assistants as the web app.
 ## Sign-in (`internal/auth`)
 
 Firebase cannot redirect to a desktop app, so our server runs a small PKCE handoff
-(`apps/sync/internal/handoff/`, contract in
+(`apps/go-api/internal/handoff/`, contract in
 `packages/isomorphic/src/auth/desktop-handoff.ts`):
 
 1. The app opens the system browser at the web page `/auth/desktop` with a PKCE

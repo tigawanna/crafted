@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { artifactImage, artifactRegistryHost } from "../src/images/registry.ts";
 
 const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
-const syncRoot = fileURLToPath(new URL("../../../apps/sync/", import.meta.url));
+const syncRoot = fileURLToPath(new URL("../../../apps/go-api/", import.meta.url));
 const spendGuardRoot = fileURLToPath(new URL("../spend-guard/", import.meta.url));
 
 const nestRef = artifactImage({ name: "api" });

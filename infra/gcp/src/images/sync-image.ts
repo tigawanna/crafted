@@ -4,9 +4,9 @@ import * as Effect from "effect/Effect";
 import { fileURLToPath } from "node:url";
 import { imagesRepository, pinnedImageRef, registryPushToken } from "./repository.ts";
 
-const syncRoot = fileURLToPath(new URL("../../../../apps/sync/", import.meta.url));
+const syncRoot = fileURLToPath(new URL("../../../../apps/go-api/", import.meta.url));
 
-/** Build + push of the Go sync server (`apps/sync`) as `sync`. */
+/** Build + push of the Go API (`apps/go-api`) as `sync`. */
 export const syncImage = Effect.gen(function* () {
   const images = yield* imagesRepository;
   const password = yield* registryPushToken;

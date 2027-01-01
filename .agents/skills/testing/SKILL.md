@@ -22,10 +22,10 @@ From the repo root:
 pnpm test
 
 # Go server on disposable PGBoxDB
-sh apps/sync/scripts/test-e2e.sh -race
+sh apps/go-api/scripts/test-e2e.sh -race
 
 # one group of server tests
-sh apps/sync/scripts/test-e2e.sh -run TestAdmin
+sh apps/go-api/scripts/test-e2e.sh -run TestAdmin
 
 # browser journeys (Playwright) on disposable PGBoxDB
 pnpm test:e2e
@@ -46,7 +46,7 @@ config start/reuse PGBoxDB and inject the URL.
 | Command                              | DB      | Auto-provisioned? | What it does                          |
 | ------------------------------------ | ------- | ----------------- | ------------------------------------- |
 | `pnpm test`                          | none    | —                 | all workspace unit tests              |
-| `apps/sync/scripts/test-e2e.sh`      | PGBoxDB | yes               | every Go server test, isolated DBs    |
+| `apps/go-api/scripts/test-e2e.sh`    | PGBoxDB | yes               | every Go server test, isolated DBs    |
 | `pnpm test:e2e`                      | PGBoxDB | yes               | web Playwright + Nest E2E, sequential |
 | `pnpm --dir apps/web test:e2e:smoke` | PGBoxDB | yes               | Playwright `@smoke` only              |
 | `pnpm --filter web test`             | none    | —                 | web unit tests                        |
@@ -68,7 +68,7 @@ once makes the runtime available. Default port `55430`; it does not touch
 Postgres on `:5432`.
 
 Native dev database (not tests): role `dennis`, database
-`agentic_json_resume_nest`, `127.0.0.1:5432`. `apps/sync/.env` points at it.
+`agentic_json_resume_nest`, `127.0.0.1:5432`. `apps/go-api/.env` points at it.
 Fresh machine:
 
 ```bash
@@ -77,7 +77,7 @@ sudo -u postgres psql -c "CREATE DATABASE agentic_json_resume_nest OWNER dennis;
 ```
 
 ```bash
-POSTGRES_URL="$(grep '^POSTGRES_URL=' apps/sync/.env | cut -d= -f2-)" \
+POSTGRES_URL="$(grep '^POSTGRES_URL=' apps/go-api/.env | cut -d= -f2-)" \
   pnpm --filter @repo/db db:migrate:postgres
 ```
 
@@ -91,7 +91,7 @@ Vitest → each app creates `nest_test_<uuid>`, migrates, seeds `personas`,
 drops on close. Direct `vitest` without `POSTGRES_URL` fails instead of using
 dev data. `test:e2e:pgbox` aliases `test:e2e`.
 
-**Go sync server.** `sh scripts/test-e2e.sh -race` in `apps/sync` does the same
+**Go API.** `sh scripts/test-e2e.sh -race` in `apps/go-api` does the same
 for the Go tests. Plain `go test ./...` skips the ones that need Postgres.
 
 **Browser E2E.** `apps/web/playwright.config.ts` does not reuse a stale
@@ -104,7 +104,7 @@ drops and recreates the named database, then spawned servers/workers get
 
 Normal local testing: nothing to set.
 
-Dev server uses native DB via `apps/sync/.env`: `sh apps/sync/scripts/dev.sh` and
+Dev server uses native DB via `apps/go-api/.env`: `sh apps/go-api/scripts/dev.sh` and
 `pnpm --filter web dev`.
 
 | Variable            | When                                                |

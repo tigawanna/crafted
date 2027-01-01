@@ -37,7 +37,7 @@ async function publishGateway({
 
 /**
  * Cut 2: Firebase JWT at Google API Gateway, Google identity to Nest
- * and the Go sync server.
+ * and the Go API.
  * Ownership: gcloud owns the parent Api and the Gateway (no Alchemy resource;
  * `pnpm --filter @repo/gcp gateway:destroy` removes them). Alchemy owns each
  * hashed config through `FirebaseApiConfig` and deletes the previous one.

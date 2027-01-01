@@ -15,7 +15,7 @@ import { syncImage } from "../images/sync-image.ts";
 import { grantPostgresAccessor, nestSecrets, postgresUrlEnv } from "../nest/secrets.ts";
 
 /**
- * Go server (`apps/sync`): sync, sign-in handoff, waitlist, credits, admin.
+ * Go server (`apps/go-api`): sync, sign-in handoff, waitlist, credits, admin.
  * Same shape as Nest: IAM on, only GatewayRuntime has `run.invoker`, and the
  * Gateway sends it the routes in `../gateway/openapi/policy.ts`.
  * Its own service account can read the Postgres secret, and may act as

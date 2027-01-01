@@ -22,7 +22,7 @@ Usage:
 
 Options:
   --from <path>      SQLite source (default: .local-db/json-resume.db)
-  --to <url>         Postgres target (default: POSTGRES_URL from env or apps/sync/.env)
+  --to <url>         Postgres target (default: POSTGRES_URL from env or apps/go-api/.env)
   --tables <a,b>     Seed only these tables (dependencies are included)
   --no-deps          With --tables, do not add dependencies
   --batch <n>        Rows per INSERT (default: 250, max: 1000)
@@ -43,7 +43,7 @@ const localHosts = new Set(["localhost", "127.0.0.1", "::1"]);
 function envValue(name: string, env: NodeJS.ProcessEnv): string | undefined {
   if (env[name]) return env[name];
   // apps/nest/.env still counts until Nest is removed.
-  const envPath = ["apps/sync/.env", "apps/nest/.env"]
+  const envPath = ["apps/go-api/.env", "apps/nest/.env"]
     .map((path) => resolve(repoRoot, path))
     .find((path) => existsSync(path));
   if (!envPath) return undefined;

@@ -1,10 +1,10 @@
 # Server
 
-`apps/sync` is the API: one small Go server on Cloud Run behind API Gateway. It
+`apps/go-api` is the API: one small Go server on Cloud Run behind API Gateway. It
 starts in milliseconds, so it can sleep between requests. The code map and the
-commands are in its [README](../apps/sync/README.md); the routes, with their
+commands are in its [README](../apps/go-api/README.md); the routes, with their
 inputs and answers, are in
-[`api/openapi.yaml`](../apps/sync/api/openapi.yaml). This page holds the rules
+[`api/openapi.yaml`](../apps/go-api/api/openapi.yaml). This page holds the rules
 behind them.
 
 ## Who may call

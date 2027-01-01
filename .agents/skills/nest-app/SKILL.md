@@ -5,7 +5,7 @@ description: How apps/nest is wired - DTOs built from drizzle-zod schemas with n
 
 # apps/nest conventions
 
-**Nothing calls `apps/nest` any more.** `apps/sync` (Go) answers every route, and
+**Nothing calls `apps/nest` any more.** `apps/go-api` (Go) answers every route, and
 this app stays only as a way back until it is removed (`docs/nest-to-go.md`). Do
 not add features here.
 

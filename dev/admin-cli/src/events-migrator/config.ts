@@ -19,7 +19,7 @@ const localHosts = new Set(["localhost", "127.0.0.1", "::1"]);
 function envValue({ name, env }: { name: string; env: NodeJS.ProcessEnv }): string | undefined {
   if (env[name]) return env[name];
   // apps/nest/.env still counts until Nest is removed.
-  const envPath = ["apps/sync/.env", "apps/nest/.env"]
+  const envPath = ["apps/go-api/.env", "apps/nest/.env"]
     .map((path) => resolve(repoRoot, path))
     .find((path) => existsSync(path));
   if (!envPath) return undefined;

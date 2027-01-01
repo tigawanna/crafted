@@ -4,7 +4,7 @@ export const HTTP_METHODS = ["get", "post", "put", "patch", "delete", "head", "o
 export const API_PREFIX = "/api";
 
 /**
- * Paths the Go sync server answers (every method on them, preflight included).
+ * Paths the Go API answers (every method on them, preflight included).
  * Everything else goes to Nest, which still has these routes: remove a path
  * here and deploy to send it back.
  */

@@ -1,7 +1,7 @@
 # Sync (web client)
 
 The browser side of managed sync. The server side is
-`apps/sync/internal/events/`, the shared planners are `@repo/isomorphic/sync/`, and
+`apps/go-api/internal/events/`, the shared planners are `@repo/isomorphic/sync/`, and
 the contract is [docs/event-log.md](../../../../../docs/event-log.md). The
 browser database in `data-access-layer/event-sourced/` wires these in;
 background sync runs on the engine's `startAutoSync` with the shared UTC slot

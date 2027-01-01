@@ -1,6 +1,6 @@
 # Production GCP (`@repo/gcp`)
 
-> **This is the production GCP app.** Alchemy deploys Nest, the Go sync server, API Gateway, and
+> **This is the production GCP app.** Alchemy deploys Nest, the Go API, API Gateway, and
 > related Cloud Run jobs. Do not confuse it with the Pulumi experiment in
 > [`infra/experimental-gcp-pulumi`](../experimental-gcp-pulumi/README.md) or
 > the AWS CDK experiment in [`infra/experimental-aws-cdk`](../experimental-aws-cdk/README.md).
@@ -325,7 +325,7 @@ the previous one. `alchemy destroy` leaves the Gateway and Api — run
 
 First hashed apply is **slow** (service-config minutes + Gateway
 update). Later applies with the same spec are a describe + no-op
-attach. The routes come from `apps/sync/api/openapi.yaml`.
+attach. The routes come from `apps/go-api/api/openapi.yaml`.
 
 ### Cut 2 — converter and gcloud challenges
 
@@ -352,13 +352,13 @@ lines are **spam** (internal Google auth); ignore them until the `kind: ERROR` l
 
 ## Cut 5 (landed 2026-12-31) — the Go server
 
-`apps/sync` runs as `cravfted-sync` and answers every route. Nest still runs,
+`apps/go-api` runs as `cravfted-sync` and answers every route. Nest still runs,
 without traffic, as the way back. Same doors as Nest: IAM on, only the Gateway may call it, its own
 audience.
 
 | Resource                | Alchemy id             | GCP                                                                                                                                                     |
 | ----------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Image                   | `SyncImage`            | `nest/sync:latest`, context `apps/sync`                                                                                                                 |
+| Image                   | `SyncImage`            | `nest/sync:latest`, context `apps/go-api`                                                                                                               |
 | Cloud Run               | `SyncApi`              | `cravfted-sync`, gen1, 256Mi, 0 to 2 instances                                                                                                          |
 | Runtime service account | `SyncRuntime`          | reads the Postgres secret; may act as `cravfted-auth` in the Firebase project ([setup](../../docs/firebase.md#letting-the-server-act-in-firebase-once)) |
 | Secret accessor         | `SyncReadsPostgresUrl` | on the shared `cravfted-postgres-url`                                                                                                                   |
@@ -367,7 +367,7 @@ audience.
 - The Gateway spec now has two backends. `SYNC_SERVER_PATHS` in
   `src/gateway/openapi/policy.ts` picks which paths go to `sync-api`, preflight
   included; the rest default to `nest-api`. The public address does not change.
-- The routes are described in `apps/sync/api/openapi.yaml`.
+- The routes are described in `apps/go-api/api/openapi.yaml`.
 - Way back: take a path out of `SYNC_SERVER_PATHS` and deploy.
 - The spend guard scales this service to zero too (`SYNC_API_SERVICE`).
 

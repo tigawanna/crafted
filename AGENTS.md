@@ -42,8 +42,8 @@ implementation maps.
   `docs/firebase.md` (server identity).
 - `docs/do-not-reference/**` is archived history. Never use it for architecture,
   commands, environment variables, or implementation decisions.
-- `apps/sync` is the backend, a small Go server that answers every API route
-  (`apps/sync/README.md`). `apps/nest` is the old one: nothing calls it, and it
+- `apps/go-api` is the backend, a small Go server that answers every API route
+  (`apps/go-api/README.md`). `apps/nest` is the old one: nothing calls it, and it
   stays only as a way back until it is removed (`docs/nest-to-go.md`). Do not
   add to it. `infra/gcp` is production GCP (Alchemy). `infra/experimental-gcp-pulumi`
   and `infra/experimental-aws-cdk` are experiments — do not add product/auth code
@@ -56,12 +56,12 @@ implementation maps.
   production credentials unless the user explicitly authorizes it.
 - In production, API Gateway validates Firebase JWTs but does not
   authorize custom claims. Premium/waitlist/admin enforcement stays in
-  `apps/sync`; Postgres remains the source of truth. Never put Admin credentials or
+  `apps/go-api`; Postgres remains the source of truth. Never put Admin credentials or
   service-account JSON in the repo.
 
 ## Stack
 
-React 19 (compiler; no `useMemo` / `useCallback`), Tailwind CSS v4, TanStack Router / Query / Form, Go + dbx in `apps/sync` for the API, Firebase Authentication for product identity, DaisyUI themes, shadcn/ui, Zod v4 (`z.email()`, `z.url()`), Sonner, Lucide. Urgentry is the local Sentry-compatible store via `VITE_SENTRY_DSN`; do not read `~/.urgentry` SQLite. AI runs in the page (TanStack AI + OpenRouter with the user's own key, `packages/ai-chat`); the server has no AI routes. Vite+: `vp dev` / `vp build` for web and libraries. Production GCP is Alchemy in `infra/gcp`. Pulumi (`infra/experimental-gcp-pulumi`) and AWS CDK (`infra/experimental-aws-cdk`) are experiments, not active deploy targets.
+React 19 (compiler; no `useMemo` / `useCallback`), Tailwind CSS v4, TanStack Router / Query / Form, Go + dbx in `apps/go-api` for the API, Firebase Authentication for product identity, DaisyUI themes, shadcn/ui, Zod v4 (`z.email()`, `z.url()`), Sonner, Lucide. Urgentry is the local Sentry-compatible store via `VITE_SENTRY_DSN`; do not read `~/.urgentry` SQLite. AI runs in the page (TanStack AI + OpenRouter with the user's own key, `packages/ai-chat`); the server has no AI routes. Vite+: `vp dev` / `vp build` for web and libraries. Production GCP is Alchemy in `infra/gcp`. Pulumi (`infra/experimental-gcp-pulumi`) and AWS CDK (`infra/experimental-aws-cdk`) are experiments, not active deploy targets.
 
 ## Desktop (`apps/desktop`)
 
@@ -88,12 +88,12 @@ The user is learning Go. In Go code, add comments that teach as well as describe
 - Point out where the code relies on a Wails primitive: exported methods on a registered service become generated TypeScript functions; `ServiceStartup` / `ServiceShutdown` are lifecycle hooks; `application.RegisterEvent` plus `app.Event.Emit` push typed events to the frontend; package-level functions stay unbound on purpose.
 - Explain _why_, not just _what_. Skip comments that only restate the line below them.
 
-## Server (`apps/sync`)
+## Server (`apps/go-api`)
 
 - Postgres reads and writes use `pocketbase/dbx`. Raw SQL only through dbx's `NewQuery(...).Bind(...)`, and only for what the builder cannot express.
 - Tables come from Drizzle. After changing one the server uses, run `pnpm --filter @repo/db db:generate:sync`; never hand-edit `internal/models/models_gen.go`.
 - The Go teaching comments rule above applies here too.
-- Verify with `go vet ./...` and `sh scripts/test-e2e.sh -race` from `apps/sync`.
+- Verify with `go vet ./...` and `sh scripts/test-e2e.sh -race` from `apps/go-api`.
 
 ## Always
 
@@ -101,8 +101,8 @@ The user is learning Go. In Go code, add comments that teach as well as describe
 - One ternary for a yes/no choice. More than three outcomes, or any nested ternary, uses `if` / `else if` or `switch`.
 - Group related files in a named folder. Do not keep adding loose files to `utils/`, `hooks/`, `lib/`, or `modules/`.
 - Aim for files under ~150 lines, with 200 as the ceiling, when you write new code or when the task is an explicit refactor. Then split by responsibility into a named folder (for example `route.ts`, `list.ts`, `schema.ts`, `helpers.ts`, `*.test.ts`) instead of growing one file or adding loose siblings. The ceiling does not apply when porting, migrating, or adding comments to existing code: keep the existing file shape and don't split as a side task.
-- Backend code goes in `apps/sync`. A new or changed route also goes in
-  `apps/sync/api/openapi.yaml`, from which the Gateway config and the web client
+- Backend code goes in `apps/go-api`. A new or changed route also goes in
+  `apps/go-api/api/openapi.yaml`, from which the Gateway config and the web client
   are made. Do not add `createServerFn`, `src/routes/api/*`, or `*.server.ts` data access.
 - No `any` and no casts that hide type errors. `catch` and `onError` use `unknown`.
 - Schema changes go through Drizzle. Do not hand-edit SQL migrations unless explicitly allowed.

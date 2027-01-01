@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 function postgresUrl() {
   if (process.env.POSTGRES_URL) return process.env.POSTGRES_URL;
   // apps/nest/.env still counts until Nest is removed.
-  const envFile = ["apps/sync/.env", "apps/nest/.env"]
+  const envFile = ["apps/go-api/.env", "apps/nest/.env"]
     .map((path) => resolve(__dirname, "../..", path))
     .find((path) => existsSync(path));
   if (!envFile) throw new Error("POSTGRES_URL is required for the Postgres migration track");

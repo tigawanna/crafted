@@ -31,7 +31,7 @@ pnpm test
 ## API client
 
 The client in `src/services/nest/generated/` is generated with Kubb from
-`apps/sync/api/openapi.yaml`, the description of the API. No server needs to run:
+`apps/go-api/api/openapi.yaml`, the description of the API. No server needs to run:
 
 ```bash
 pnpm --dir apps/web gen:api
@@ -54,7 +54,7 @@ This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
 ## Auth and database ownership
 
 The Go server owns Firebase identity mapping, Postgres access, authorization, and API
-secrets. Configure `apps/sync/.env` from `apps/sync/.env.example`; the web app
+secrets. Configure `apps/go-api/.env` from `apps/go-api/.env.example`; the web app
 uses `services/auth/firebase` and the generated product client. Web must not
 create a server-side Drizzle/Pool client.
 

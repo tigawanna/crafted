@@ -41,15 +41,15 @@ Project ID in this repo: **`mkulima-mdogo-92c1b`**. `.firebaserc` `default` and
 
 ## Files
 
-| Path                                   | Role                                                        |
-| -------------------------------------- | ----------------------------------------------------------- |
-| `firebase.json`                        | Auth providers, Hosting `public`/`rewrites`, emulator ports |
-| `.firebaserc`                          | CLI project ID                                              |
-| `apps/web/src/lib/firebase/`           | App, Auth SDK, Analytics SDK, public config                 |
-| `apps/web/src/services/auth/`          | `authService` singleton; Firebase session is the viewer     |
-| `apps/web/src/lib/env/client-env.ts`   | Validated `VITE_*`                                          |
-| `apps/sync/internal/{auth,account}`    | Token check, identity map                                   |
-| `apps/sync/internal/{claims,firebase}` | Claims outbox, calls to Google                              |
+| Path                                     | Role                                                        |
+| ---------------------------------------- | ----------------------------------------------------------- |
+| `firebase.json`                          | Auth providers, Hosting `public`/`rewrites`, emulator ports |
+| `.firebaserc`                            | CLI project ID                                              |
+| `apps/web/src/lib/firebase/`             | App, Auth SDK, Analytics SDK, public config                 |
+| `apps/web/src/services/auth/`            | `authService` singleton; Firebase session is the viewer     |
+| `apps/web/src/lib/env/client-env.ts`     | Validated `VITE_*`                                          |
+| `apps/go-api/internal/{auth,account}`    | Token check, identity map                                   |
+| `apps/go-api/internal/{claims,firebase}` | Claims outbox, calls to Google                              |
 
 There is no `VITE_AUTH_PROVIDER` / `AUTH_PROVIDER` switch.
 
@@ -81,7 +81,7 @@ failures.
   `IDENTITY_LINK_REQUIRED` (no auto-link).
 - Better Auth is gone. There is nothing to import.
 - Merge claims before storing them, stay under 1,000 bytes, deliver through the
-  `auth_claim_outbox` table (`apps/sync/internal/claims`). A failed delivery is
+  `auth_claim_outbox` table (`apps/go-api/internal/claims`). A failed delivery is
   tried again on the user's next `/api/sync/access`. SQL remains authoritative
   for balances and expiry.
 

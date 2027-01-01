@@ -11,7 +11,7 @@ import { z } from "zod";
 import { resumeDocumentV1Schema } from "@repo/isomorphic/resume/schema/document";
 
 const outFile = fileURLToPath(
-  new URL("../../../apps/sync/internal/publicresumes/document-schema.json", import.meta.url),
+  new URL("../../../apps/go-api/internal/publicresumes/document-schema.json", import.meta.url),
 );
 
 const schema = z.toJSONSchema(resumeDocumentV1Schema, { io: "input", unrepresentable: "throw" });

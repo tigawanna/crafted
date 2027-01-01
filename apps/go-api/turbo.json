@@ -1,0 +1,27 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "dependsOn": [],
+      "command": ["go", "build", "-o", "bin/go-api", "."],
+      "outputs": ["bin/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "command": ["sh", "scripts/dev.sh"]
+    },
+    "test": {
+      "dependsOn": [],
+      "command": ["go", "test", "./..."]
+    },
+    "test:e2e": {
+      "dependsOn": [],
+      "cache": false,
+      "command": ["sh", "scripts/test-e2e.sh"]
+    },
+    "lint": {
+      "command": ["go", "vet", "./..."]
+    }
+  }
+}

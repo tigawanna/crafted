@@ -10,7 +10,7 @@ on:
     branches: [main]
     paths:
       - apps/nest/**
-      - apps/sync/**
+      - apps/go-api/**
       - infra/gcp/**
       # Workspace packages the Nest image copies (apps/nest/Dockerfile).
       - packages/db/**
@@ -49,10 +49,10 @@ jobs:
       # only when something is about to deploy.
       - uses: actions/setup-go@v6
         with:
-          go-version-file: apps/sync/go.mod
-          cache-dependency-path: apps/sync/go.sum
-      - name: Test the Go sync server
-        working-directory: apps/sync
+          go-version-file: apps/go-api/go.mod
+          cache-dependency-path: apps/go-api/go.sum
+      - name: Test the Go API
+        working-directory: apps/go-api
         timeout-minutes: 5
         # The workspace also lists the desktop app, whose modules are not needed.
         env:

@@ -1,6 +1,6 @@
 # Nest API (`apps/nest`)
 
-**The old API. Nothing calls it:** [`apps/sync`](../sync/README.md) answers every
+**The old API. Nothing calls it:** [`apps/go-api`](../go-api/README.md) answers every
 route. It stays only as a way back until it is removed
 ([plan](../../docs/nest-to-go.md)).
 

@@ -10,7 +10,7 @@ record) and move answered owner rows into the step they unblock.
 
 - Production runs from `main` only: web on Firebase Hosting, the API
   on Cloud Run behind API Gateway (Alchemy, `infra/gcp`). Every API route runs
-  on the Go server (`apps/sync`) since 2026-12-31. Nest is still deployed, with
+  on the Go server (`apps/go-api`) since 2026-12-31. Nest is still deployed, with
   no routes pointing at it, as the way back.
   Feature branches push but never deploy. Postgres migrations need an explicit go-ahead each time.
 - AI runs in the page on web and desktop with the user's OpenRouter key; the
@@ -37,7 +37,7 @@ Fill in the last column; the next session acts on it and clears answered rows.
 | 2   | Sign desktop updates before the next release (queue 7)?          | `go run ./cmd/release-sign keygen …`, add `UPDATER_SIGNING_KEY` as a repo secret, commit the public key ([install.md](../apps/desktop/docs/install.md#signing-updates)). Unsigned still checks the release's checksum file. |             |
 | 3   | Run a compaction dry run in production, then unpause (queue 12)? | Production job; needs your go-ahead. The schedule stays paused and `COMPACTION_DRY_RUN=true` until then.                                                                                                                    |             |
 | 4   | Still want client-side compaction (queue 14)?                    | `compactOnClient` has been an empty stub since launch; server compaction covers the log today.                                                                                                                              |             |
-| 5   | What is the 40-résumé plan called, and what does it cost?        | The code calls it `max` (`apps/sync/internal/resumes/limit.go`). Nothing sells or grants it yet, so "upgrade" has nowhere to go.                                                                                            |             |
+| 5   | What is the 40-résumé plan called, and what does it cost?        | The code calls it `max` (`apps/go-api/internal/resumes/limit.go`). Nothing sells or grants it yet, so "upgrade" has nowhere to go.                                                                                          |             |
 
 ## Queue (in order)
 
@@ -136,7 +136,7 @@ Fill in the last column; the next session acts on it and clears answered rows.
     - Sign in from the desktop app, then look for rows in
       `auth_claim_outbox` that are not `delivered`.
     - Confirm that public rate limits see the visitor's address behind the
-      Gateway (`clientAddress` in `apps/sync/internal/server/public.go` assumes
+      Gateway (`clientAddress` in `apps/go-api/internal/server/public.go` assumes
       the order of `X-Forwarded-For`).
     - After a week with no requests in Nest's Cloud Run log, and a separate yes
       from the owner: delete Nest as listed in the plan, step 8. Then rename what

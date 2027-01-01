@@ -11,7 +11,7 @@ import { transformOpenApi } from "./transform.ts";
 
 /** The API description, kept next to the server that answers it. */
 export const API_SPEC_PATH = fileURLToPath(
-  new URL("../../../../../apps/sync/api/openapi.yaml", import.meta.url),
+  new URL("../../../../../apps/go-api/api/openapi.yaml", import.meta.url),
 );
 
 export function gatewayOpenApiYaml({

@@ -4,7 +4,7 @@ Status: **approved 2026-12-31**, with the credit wallet and the Repositories
 page kept. Steps 1 to 7 are done and merged (2026-12-31).
 Step 8 is open. Delete this file when Nest is gone.
 
-Goal: `apps/sync` answers every API call and `apps/nest` is deleted. Nest still
+Goal: `apps/go-api` answers every API call and `apps/nest` is deleted. Nest still
 serves 70 operations. **36 move to Go, 2 (GitHub) become direct calls from the
 page, and 32 are dropped.** Of the dropped ones, 19 already answer 503 in
 production because `SYNC_PROJECTION_ENABLED=false`, and nearly all the others
@@ -105,14 +105,14 @@ the web app and came up while testing the checks below.
 
 | Today                                                          | After                                                                                                                                                              |
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Gateway spec** is exported from Nest on each deploy          | `apps/sync/api/openapi.yaml`, edited by hand and committed. A Go test fails if the file and the server's routes differ, or disagree about which are public         |
+| **Gateway spec** is exported from Nest on each deploy          | `apps/go-api/api/openapi.yaml`, edited by hand and committed. A Go test fails if the file and the server's routes differ, or disagree about which are public       |
 | **Web API client** (Kubb) is generated from a running Nest     | Generated from the same file. Function names stay, so web code does not change                                                                                     |
 | **Weekly compactor** runs `node …/main.js` from the Nest image | The Go image with `compact` as its argument. Same limits; stays paused and dry-run                                                                                 |
-| **`packages/event-log`** plans what to compact                 | Ported to `apps/sync/internal/compaction`. The TypeScript test cases become shared fixtures that both versions must pass                                           |
+| **`packages/event-log`** plans what to compact                 | Ported to `apps/go-api/internal/compaction`. The TypeScript test cases become shared fixtures that both versions must pass                                         |
 | **Custom claims**: Nest retries every 30 s while awake         | Sent right after the change. If that fails, tried again on the user's next `/api/sync/access`. No timer, so the server and Neon can sleep                          |
 | **Firebase Admin SDK**                                         | A small client for the three Google calls we use: sign a token, read a user, set claims. The full Go SDK would bring in many more packages and slow the cold start |
 | **Résumé document check** (Zod) when publishing                | JSON Schema generated from the same Zod schema, as the desktop app already does                                                                                    |
-| **Local development**: web and desktop expect port 5040        | The Go server takes over 5040 and `pnpm dev` starts it. `.env` moves to `apps/sync`; the Drizzle config, seed script and admin CLI read it there                   |
+| **Local development**: web and desktop expect port 5040        | The Go server takes over 5040 and `pnpm dev` starts it. `.env` moves to `apps/go-api`; the Drizzle config, seed script and admin CLI read it there                 |
 | **Web end-to-end tests** start Nest                            | Start the Go server. Still run by hand, not in CI                                                                                                                  |
 | **Spend guard** scales Nest to zero                            | Scales only the Go server                                                                                                                                          |
 

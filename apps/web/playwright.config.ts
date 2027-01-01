@@ -64,7 +64,7 @@ export default defineConfig({
       command:
         "pnpm exec tsx ./scripts/setup-postgres.ts && " +
         "pnpm --filter @repo/db db:migrate:postgres && " +
-        "cd ../sync && go build -o bin/sync . && exec bin/sync",
+        "cd ../go-api && go build -o bin/go-api . && exec bin/go-api",
       url: `${apiOrigin}/ready`,
       // Never reuse a stale server: its schema may predate the jsonb migration.
       reuseExistingServer: false,

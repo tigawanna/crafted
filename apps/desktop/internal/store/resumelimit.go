@@ -9,7 +9,7 @@ import (
 )
 
 // codeResumeLimit is the failure code the sync server uses for a résumé over
-// the plan's limit (CodeResumeLimit in apps/sync). The engine parks the event
+// the plan's limit (CodeResumeLimit in apps/go-api). The engine parks the event
 // in the dead letter; the résumé itself stays on this device.
 const codeResumeLimit = "RESUME_LIMIT"
 
