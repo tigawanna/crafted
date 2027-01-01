@@ -73,10 +73,9 @@ func (l Log) Push(ctx context.Context, userID string, limit int, batch []Event) 
 
 	stored, err := l.store(ctx, userID, limit, accepted)
 	if database.IsRejected(err) {
-		// One transaction is fastest, but one bad event fails all of it. Store
-		// each edit on its own, so only the bad one is held back.
-		slog.WarnContext(ctx, "push batch rejected, storing each edit separately", "error", err)
-		stored, err = l.storeSeparately(ctx, userID, limit, accepted)
+		// One transaction is fastest, but one bad event fails all of it.
+		slog.WarnContext(ctx, "push batch rejected, looking for the bad edit", "error", err)
+		stored, err = l.storeAround(ctx, userID, limit, groupByTx(accepted), err)
 	}
 	if err != nil {
 		return PushResult{}, fmt.Errorf("push: %w", err)
@@ -86,19 +85,30 @@ func (l Log) Push(ctx context.Context, userID string, limit int, batch []Event) 
 	return result, nil
 }
 
-// storeSeparately stores each edit (events sharing a txId) in its own transaction.
-func (l Log) storeSeparately(ctx context.Context, userID string, limit int, batch []Event) (PushResult, error) {
+// storeAround stores everything except the edits the database refuses. groups
+// (events sharing a txId, which succeed or fail together) were just refused as
+// a whole, with the error cause.
+//
+// It halves them and tries each half, and the same again for a half that is
+// refused. One bad edit in 1000 is found in about 20 transactions, where
+// trying each on its own would take 1000.
+func (l Log) storeAround(ctx context.Context, userID string, limit int, groups [][]Event, cause error) (PushResult, error) {
 	var result PushResult
-	for _, group := range groupByTx(batch) {
-		stored, err := l.store(ctx, userID, limit, group)
-		if err != nil && !database.IsRejected(err) {
-			return PushResult{}, err // the database went away: the device retries the batch
+	if len(groups) == 1 {
+		slog.ErrorContext(ctx, "push edit rejected", "tx", groups[0][0].TxID, "error", cause)
+		for _, event := range groups[0] {
+			result.Failed = append(result.Failed, rejected(event.EventID, cause))
+		}
+		return result, nil
+	}
+	middle := len(groups) / 2
+	for _, half := range [][][]Event{groups[:middle], groups[middle:]} {
+		stored, err := l.store(ctx, userID, limit, slices.Concat(half...))
+		if database.IsRejected(err) {
+			stored, err = l.storeAround(ctx, userID, limit, half, err)
 		}
 		if err != nil {
-			slog.ErrorContext(ctx, "push edit rejected", "tx", group[0].TxID, "error", err)
-			for _, event := range group {
-				stored.Failed = append(stored.Failed, rejected(event.EventID, err))
-			}
+			return PushResult{}, err // the database went away: the device retries the batch
 		}
 		result.Confirmed = append(result.Confirmed, stored.Confirmed...)
 		result.Failed = append(result.Failed, stored.Failed...)

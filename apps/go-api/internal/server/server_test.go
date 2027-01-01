@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -35,6 +36,7 @@ func (fakeAuth) Authenticate(_ context.Context, header http.Header) (auth.Identi
 
 // fakeFirebase remembers what the server would have sent to Firebase.
 type fakeFirebase struct {
+	mu     sync.Mutex // guards claims: requests set them from their own goroutines
 	claims map[string]string
 	down   bool
 }
@@ -51,26 +53,36 @@ func (f *fakeFirebase) SetClaims(_ context.Context, uid string, claims map[strin
 		return errors.New("firebase is down")
 	}
 	encoded, err := json.Marshal(claims)
+	f.mu.Lock()
+	defer f.mu.Unlock()
 	f.claims[uid] = string(encoded)
 	return err
 }
 
 type api struct {
-	t        *testing.T
+	t        testing.TB
 	handler  http.Handler
 	db       *dbx.DB
 	firebase *fakeFirebase
 }
 
-func newAPI(t *testing.T) api {
+func newAPI(t testing.TB) api {
 	t.Helper()
 	db := testdb.Open(t)
-	firebase := &fakeFirebase{claims: map[string]string{}}
-	handler, err := New(Options{DB: db, Auth: fakeAuth{}, Firebase: firebase, Origins: []string{webApp}, Production: true})
+	a := api{t: t, db: db, firebase: &fakeFirebase{claims: map[string]string{}}}
+	return a.restarted()
+}
+
+// restarted is the same database behind a new server, whose request budgets
+// have not been touched. Tests that send a lot use it to stay under them.
+func (a api) restarted() api {
+	a.t.Helper()
+	handler, err := New(Options{DB: a.db, Auth: fakeAuth{}, Firebase: a.firebase, Origins: []string{webApp}, Production: true})
 	if err != nil {
-		t.Fatal(err)
+		a.t.Fatal(err)
 	}
-	return api{t: t, handler: handler, db: db, firebase: firebase}
+	a.handler = handler // a is a copy, so the caller's api is unchanged
+	return a
 }
 
 // call sends a request and returns the status and the body without its newline.

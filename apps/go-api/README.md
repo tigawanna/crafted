@@ -80,7 +80,23 @@ go vet ./... && sh scripts/test-e2e.sh -race
 ```
 
 `test-e2e.sh` starts a throwaway PGBoxDB database and applies the real Drizzle
-migrations. Plain `go test ./...` skips the tests that need Postgres.
+migrations. Plain `go test ./...` skips the tests that need Postgres. Tests refuse
+any Postgres that is not on this computer, whatever `POSTGRES_URL` says.
+
+Two more try to break the server. They are not part of the deploy check:
+
+```bash
+sh scripts/fuzz.sh 30s
+```
+
+```bash
+sh scripts/stress.sh
+```
+
+`fuzz.sh` makes up input, for the given time per target. What breaks the server is
+saved in `testdata/fuzz` and fails every test run until it is fixed. `stress.sh`
+starts the real server with production's settings and sends 10,000 requests at
+once, in six ways. It takes about two to three minutes.
 
 The deploy workflow (`.github/workflows/alchemy-gcp.yml`) runs the same checks
 without `-race` before it deploys, so a failing test stops the deploy. Nothing

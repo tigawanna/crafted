@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/tigawanna/crafted/apps/go-api/internal/database"
 	"github.com/tigawanna/crafted/apps/go-api/internal/problem"
 )
 
@@ -36,6 +37,11 @@ func fail(w http.ResponseWriter, r *http.Request, err error) {
 	var known *problem.Error
 	if errors.As(err, &known) {
 		writeError(w, known.Status, known.Message, known.Code)
+		return
+	}
+	// Checked here, once, because any id, search or title can contain it.
+	if database.IsBadText(err) {
+		writeError(w, http.StatusBadRequest, "The request contains characters that cannot be stored", "")
 		return
 	}
 	serverError(w, r, err)

@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 
@@ -22,6 +23,14 @@ import (
 // POSTGRES_URL the test is skipped; scripts/test-e2e.sh sets it to PGBoxDB.
 func Open(t testing.TB) *dbx.DB {
 	t.Helper() // failures are reported at the caller's line, not here
+	db, _ := OpenURL(t)
+	return db
+}
+
+// OpenURL is Open for a test that starts the real server, which needs the
+// address of the database as well.
+func OpenURL(t testing.TB) (*dbx.DB, string) {
+	t.Helper()
 	raw := os.Getenv("POSTGRES_URL")
 	if raw == "" {
 		t.Skip("needs a database: run scripts/test-e2e.sh")
@@ -29,6 +38,11 @@ func Open(t testing.TB) *dbx.DB {
 	address, err := url.Parse(raw)
 	if err != nil {
 		t.Fatal("POSTGRES_URL is not a URL")
+	}
+	// Tests create, flood and drop databases. A hosted server, such as the one
+	// in .env, must never be on the receiving end of that.
+	if !onThisComputer(address) {
+		t.Fatalf("refusing to test against %s: tests only run on a disposable Postgres on this computer (scripts/test-e2e.sh)", address.Hostname())
 	}
 	admin := open(t, raw, 1)
 	name := "sync_test_" + strings.ReplaceAll(uuid.NewString(), "-", "")
@@ -42,7 +56,19 @@ func Open(t testing.TB) *dbx.DB {
 	t.Cleanup(func() { exec(t, admin, `DROP DATABASE "`+name+`" WITH (FORCE)`) })
 	t.Cleanup(func() { db.Close() })
 	migrate(t, db)
-	return db
+	return db, address.String()
+}
+
+// onThisComputer is true only when every place the URL names a server points at
+// this machine. Postgres URLs can also name one in ?host= or ?hostaddr=, and
+// that one wins.
+func onThisComputer(address *url.URL) bool {
+	hosts := []string{address.Hostname()}
+	hosts = append(hosts, address.Query()["host"]...)
+	hosts = append(hosts, address.Query()["hostaddr"]...)
+	return !slices.ContainsFunc(hosts, func(host string) bool {
+		return host != "localhost" && host != "127.0.0.1" && host != "::1"
+	})
 }
 
 func open(t testing.TB, address string, poolMax int) *dbx.DB {

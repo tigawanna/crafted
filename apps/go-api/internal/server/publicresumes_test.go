@@ -15,7 +15,7 @@ import (
 	"github.com/tigawanna/crafted/apps/go-api/internal/testdb"
 )
 
-func makeAdmin(t *testing.T, a api, id string) {
+func makeAdmin(t testing.TB, a api, id string) {
 	t.Helper()
 	testdb.AddUser(t, a.db, id, "pro")
 	_, err := a.db.Update(models.User{}.TableName(), dbx.Params{models.UserCols.Role: "user,admin"}, dbx.HashExp{models.UserCols.ID: id}).Execute()

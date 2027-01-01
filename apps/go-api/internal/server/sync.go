@@ -15,6 +15,11 @@ const (
 	reasonNoPremium  = "PREMIUM_REQUIRED"
 )
 
+// maxBatch is the most edits in one push. Clients send 100 at most, and halve a
+// batch when they get a 413. Without a limit, a thousand-odd bad edits in one
+// request could keep a database connection busy for minutes.
+const maxBatch = 1000
+
 // accessResponse answers "may I sync, and how many résumés do I have left?".
 // Pointers, so an absent value is sent as null.
 type accessResponse struct {
@@ -68,6 +73,10 @@ func (s *Server) push(w http.ResponseWriter, r *http.Request, user account.Accou
 	batch, err := readBody[[]events.Event](w, r)
 	if err != nil {
 		fail(w, r, err)
+		return
+	}
+	if len(batch) > maxBatch {
+		writeError(w, http.StatusRequestEntityTooLarge, "Too many edits in one request", "")
 		return
 	}
 	if err := events.Validate(batch); err != nil {

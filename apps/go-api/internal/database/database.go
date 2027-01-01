@@ -40,6 +40,9 @@ const (
 	uniqueViolation    = "23505"
 	missingReference   = "23503"
 	dataExceptionClass = "22"
+	limitExceededClass = "54"
+	badByteSequence    = "22021"
+	badEscape          = "22P05" // the same null character, written \u0000 inside JSON
 )
 
 // IsUniqueViolation reports whether err is a duplicate key, which here means
@@ -65,10 +68,19 @@ func IsRejected(err error) bool {
 }
 
 // IsBadData reports whether the values themselves can never be stored, such as
-// a \u0000 inside a jsonb payload. Sending them again cannot help.
+// a \u0000 inside a jsonb payload or an id too long for its index. Sending them
+// again cannot help.
 func IsBadData(err error) bool {
 	var pgErr *pgconn.PgError
-	return errors.As(err, &pgErr) && strings.HasPrefix(pgErr.Code, dataExceptionClass)
+	return errors.As(err, &pgErr) &&
+		(strings.HasPrefix(pgErr.Code, dataExceptionClass) || strings.HasPrefix(pgErr.Code, limitExceededClass))
+}
+
+// IsBadText reports whether Postgres refused text it has no way to hold: a null
+// character, or bytes that are not UTF-8. Only a caller can have sent that.
+func IsBadText(err error) bool {
+	var pgErr *pgconn.PgError
+	return errors.As(err, &pgErr) && (pgErr.Code == badByteSequence || pgErr.Code == badEscape)
 }
 
 // Contains matches rows where the column's text holds the search text, ignoring

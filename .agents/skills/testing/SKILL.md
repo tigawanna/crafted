@@ -93,6 +93,8 @@ dev data. `test:e2e:pgbox` aliases `test:e2e`.
 
 **Go API.** `sh scripts/test-e2e.sh -race` in `apps/go-api` does the same
 for the Go tests. Plain `go test ./...` skips the ones that need Postgres.
+`sh scripts/fuzz.sh 30s` and `sh scripts/stress.sh` try to break the server, also
+on throwaway databases. Run them after changing a route, push or the rate limits.
 
 **Browser E2E.** `apps/web/playwright.config.ts` does not reuse a stale
 API/web server on the test ports. URL order: `E2E_POSTGRES_URL`, then

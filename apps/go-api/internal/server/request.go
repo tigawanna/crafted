@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -21,9 +22,14 @@ const maxBody = 1 << 20 // 1 MiB
 // back with no casting.
 func readBody[T any](w http.ResponseWriter, r *http.Request) (T, error) {
 	var body T
-	err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBody)).Decode(&body)
+	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBody))
+	err := decoder.Decode(&body)
 	if err == nil {
-		return body, nil
+		// Decode stops after the first value. Whatever follows it would be
+		// ignored without a word, so insist on reaching the end.
+		if _, err = decoder.Token(); errors.Is(err, io.EOF) {
+			return body, nil
+		}
 	}
 	// errors.As needs a pointer to a variable of the type it looks for.
 	var tooLarge *http.MaxBytesError

@@ -15,12 +15,13 @@ type limiter struct {
 	max    int
 	window time.Duration
 
-	// mu guards windows. Every request reads and changes it from its own
+	// mu guards windows and swept. Every request reads and changes it from its own
 	// goroutine, and a Go map breaks if two goroutines write it at once. The
 	// lock is held only for this bit of arithmetic, never across a query or
 	// another call, so nothing can be waiting on us while we wait on it.
 	mu      sync.Mutex
 	windows map[string]window
+	swept   time.Time // when dropExpired last ran
 }
 
 type window struct {
@@ -53,8 +54,14 @@ func (l *limiter) allow(user string) (retryAfter int, ok bool) {
 }
 
 // dropExpired forgets users who went quiet, so the map cannot grow forever.
+// It looks at everyone, so it runs once per window at most: on every new user,
+// a crowd arriving together would make each of them wait for a longer look.
 // The caller must hold mu.
 func (l *limiter) dropExpired(now time.Time) {
+	if now.Sub(l.swept) < l.window {
+		return
+	}
+	l.swept = now
 	for user, current := range l.windows {
 		if !now.Before(current.ends) {
 			delete(l.windows, user)
