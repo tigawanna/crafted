@@ -1,6 +1,6 @@
 /* Clones a résumé and the library rows its layout points at. */
 import { resumeLayoutSchema } from "@repo/isomorphic/resume/layout";
-import { joinSearchable, newId, nowMs } from "../rows/row-helpers";
+import { joinSearchable, newId, nowMs, withoutSyncFields } from "../rows/row-helpers";
 import { requireResumeCredit } from "./credit-gate";
 import type { AppDb } from "../collections/types";
 import { attachJobDescription } from "../rows/jobs/job-rows";
@@ -51,8 +51,8 @@ export async function cloneResume(
     );
   const description = overrides.description ?? source.description;
 
-  db.collections.resume.insert({
-    ...source,
+  const inserted = db.collections.resume.insert({
+    ...withoutSyncFields({ row: source }),
     id,
     name,
     description,
@@ -63,6 +63,8 @@ export async function cloneResume(
     createdAt: ts,
     updatedAt: ts,
   });
+  // A failed save must reach the caller: the assistant reports what this returns.
+  await inserted.isPersisted.promise;
   if (overrides.jobDescription?.trim()) {
     attachJobDescription(db, source.userId, id, overrides.jobDescription);
   }

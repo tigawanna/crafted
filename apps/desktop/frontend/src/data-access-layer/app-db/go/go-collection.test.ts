@@ -46,6 +46,19 @@ describe("Go-backed collection", () => {
     expect(collection.get("s2")).toMatchObject({ name: "TS", sortOrder: 1 });
   });
 
+  it("never sends TanStack DB's own row fields to Go, which has no such columns", async () => {
+    const { client, calls } = createFakeStoreClient({ seed: { resumeSkill: skills } });
+    const collection = createGoCollection({ name: "resumeSkill", client });
+    await collection.preload();
+    const source = collection.get("s1");
+    if (!source) throw new Error("s1 missing");
+    expect(Object.keys(source)).toContain("$synced");
+
+    await collection.insert({ ...source, id: "s5" }).isPersisted.promise;
+
+    expect(calls.applied.at(-1)?.[0]?.row).toEqual({ id: "s5", name: "Go", sortOrder: 0 });
+  });
+
   it("follows store:changed for rows written and deleted elsewhere", async () => {
     const { client, remoteWrite } = createFakeStoreClient({ seed: { resumeSkill: skills } });
     const collection = createGoCollection({ name: "resumeSkill", client });

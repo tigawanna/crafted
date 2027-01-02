@@ -1,6 +1,7 @@
 /* A TanStack DB collection backed by the Go store: hydrates through the generic
    query, follows store:changed, and sends each transaction as one Apply batch. */
 import type { AppCollectionName, AppRow } from "@repo/app-db/collections/types";
+import { withoutSyncFields } from "@repo/app-db/rows/row-helpers";
 import { createCollection, type Collection } from "@tanstack/db";
 import { FilterOp } from "../../../../bindings/github.com/tigawanna/locally-first/packages/event-sourced-go/models";
 import { OpType } from "../../../../bindings/github.com/tigawanna/crafted/apps/desktop/internal/store/models";
@@ -143,7 +144,7 @@ export function createGoCollection<K extends AppCollectionName>({
           type: OpType.OpInsert,
           collection: name,
           key: String(mutation.key),
-          row: mutation.modified,
+          row: withoutSyncFields({ row: mutation.modified }),
         })),
       ),
     onUpdate: ({ transaction }) =>
@@ -152,7 +153,7 @@ export function createGoCollection<K extends AppCollectionName>({
           type: OpType.OpUpdate,
           collection: name,
           key: String(mutation.key),
-          row: mutation.changes,
+          row: withoutSyncFields({ row: mutation.changes }),
         })),
       ),
     onDelete: ({ transaction }) =>

@@ -59,7 +59,7 @@ async function insertBlankResume(
   await requireResumeCredit({ action: options.action, notify: options.notifyOutOfCredits });
 
   const base = libraryRowBase(ctx.userId);
-  ctx.db.collections.resume.insert({
+  const inserted = ctx.db.collections.resume.insert({
     id: base.id,
     userId: ctx.userId,
     name: values.name,
@@ -80,6 +80,7 @@ async function insertBlankResume(
     createdAt: base.createdAt,
     updatedAt: base.updatedAt,
   });
+  await inserted.isPersisted.promise;
   return base.id;
 }
 

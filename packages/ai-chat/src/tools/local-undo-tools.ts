@@ -1,4 +1,5 @@
 import type { AppDb } from "@repo/app-db/collections/types";
+import { withoutSyncFields } from "@repo/app-db/rows/row-helpers";
 import { revertOwnEvents } from "@repo/app-db/resume/history/revert";
 import type { AiChange, LocalToolContext } from "./tool-context";
 import {
@@ -50,7 +51,7 @@ function snapshot(db: AppDb) {
     for (const row of (collection as unknown as { toArray: ReadonlyArray<Record<string, unknown>> })
       .toArray) {
       const key = String((row as { id?: string }).id ?? "");
-      rows.set(key, { ...row });
+      rows.set(key, withoutSyncFields({ row }));
     }
     result.set(collectionId, rows);
   }

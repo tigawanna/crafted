@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { useLocalToolDb } from "./local-tool-fixtures";
 import { setLocalSummary, updateLocalResumeDetails } from "./local-resume-edit-tools";
 import { createLocalResume } from "./local-resume-lifecycle-tools";
@@ -95,5 +95,22 @@ describe("undo_last_ai_change", () => {
 
     expect(result).toMatchObject({ undoneTool: "create_resume", activeResumeId: null });
     expect(fixture.db().collections.resume.has(created.resumeId)).toBe(false);
+  });
+
+  it("restores a deleted row without the fields TanStack DB adds to rows", async () => {
+    seed();
+    const ctx = context("cv");
+    const { resumeSummary } = fixture.db().collections;
+
+    await trackAiChange(ctx, "mutate_collection", () => {
+      resumeSummary.delete("s1");
+    });
+    const insert = vi.spyOn(resumeSummary, "insert");
+
+    expect(undoLocalAiChange(ctx, {}).reverted).toBe(1);
+    const [row] = insert.mock.calls[0] ?? [];
+    expect(row).toMatchObject({ id: "s1", text: "Old summary" });
+    expect(Object.keys(row ?? {}).filter((key) => key.startsWith("$"))).toEqual([]);
+    insert.mockRestore();
   });
 });

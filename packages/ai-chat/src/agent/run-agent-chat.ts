@@ -17,6 +17,7 @@ import type { OpenRouterSystemPromptMetadata } from "@tanstack/ai-openrouter";
 import { buildOpenRouterModelOptions, buildTextAdapter } from "../openrouter/adapter.ts";
 import type { AgentModelSettings, ChatLogger, ChatRunHost, ChatRunParams } from "./types.ts";
 import { getAgentTraceSink } from "./trace/sink.ts";
+import { toolErrorMiddleware } from "./tool-errors/tool-error-middleware.ts";
 import { agentTraceMiddleware } from "./trace/trace-middleware.ts";
 import { usageLogMiddleware } from "./usage-log.ts";
 
@@ -68,6 +69,7 @@ export function runAgentChat(input: AgentChatInput): AsyncIterable<StreamChunk> 
       fields: { agent: input.agent, model, userId: input.userId, routing },
       logger: input.logger,
     }),
+    toolErrorMiddleware(),
   ];
   // Desktop only: the host registers a sink (Go telemetry); the web has none.
   // First in the list, so it sees every chunk before another middleware can

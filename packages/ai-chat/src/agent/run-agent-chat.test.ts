@@ -67,7 +67,7 @@ describe("runAgentChat", () => {
       },
       tools: [{ name: "search_conversations" }],
       lazyToolsConfig: { includeDescription: "first-sentence" },
-      middleware: [{ name: "openrouter-usage-log" }],
+      middleware: [{ name: "openrouter-usage-log" }, { name: "tool-error-text" }],
     });
   });
 });

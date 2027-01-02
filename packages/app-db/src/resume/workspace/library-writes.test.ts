@@ -1,5 +1,6 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it } from "vitest";
+import { createTransaction } from "@tanstack/db";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { resumeDetailToDocument } from "@repo/isomorphic/resume/converters";
 import { emptyResumeLayout, type ResumeLayout } from "@repo/isomorphic/resume/layout";
 import type { AppDb } from "../../collections/types";
@@ -121,6 +122,31 @@ describe("event-sourced résumé workspace (library writes)", () => {
     expect(layoutOf(resumeId)?.experiences).toEqual([{ id: "e1", bullets: ["b1"] }]);
     expect(db.collections.resume.toArray).toHaveLength(2);
     expect(detailOf(resumeId)?.experiences.map((row) => row.id)).toEqual(["e1"]);
+  });
+
+  it("logs a clone without the fields TanStack DB adds to rows", async () => {
+    insertResume("r1");
+
+    const { resumeId } = await cloneResume(db, "r1", { name: "copy" });
+
+    const event = db.collections.outbox.toArray.find((entry) => entry.key === resumeId);
+    expect(event).toBeDefined();
+    expect(Object.keys(event?.payload ?? {}).filter((key) => key.startsWith("$"))).toEqual([]);
+  });
+
+  it("fails when the copy could not be saved", async () => {
+    insertResume("r1");
+    const { resume } = db.collections;
+    const insert = resume.insert.bind(resume);
+    vi.spyOn(resume, "insert").mockImplementation((row) => {
+      const transaction = createTransaction({
+        mutationFn: () => Promise.reject(new Error("unknown column")),
+      });
+      transaction.mutate(() => insert(row));
+      return transaction;
+    });
+
+    await expect(cloneResume(db, "r1", { name: "copy" })).rejects.toThrow("unknown column");
   });
 
   it("saves a phone contact once and attaches the library row to another résumé", async () => {

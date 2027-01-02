@@ -24,6 +24,19 @@ export function libraryRowBase(userId: string | undefined | null) {
   };
 }
 
+/**
+ * A plain copy of a row read from a collection. TanStack DB adds `$synced`,
+ * `$origin`, `$key` and `$collectionId` to the rows it returns; they are not
+ * columns, so writing them back fails on desktop and pollutes the event log.
+ */
+export function withoutSyncFields<Row extends object>({ row }: { row: Row }): Row {
+  const copy = { ...row };
+  for (const key of Object.keys(copy)) {
+    if (key.startsWith("$")) Reflect.deleteProperty(copy, key);
+  }
+  return copy;
+}
+
 export function touchUpdatedAt() {
   return nowMs();
 }
